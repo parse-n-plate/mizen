@@ -39,7 +39,7 @@ export function OAuthConsentSignIn({ returnTo }: { returnTo: string }) {
         className="h-11 w-full transition-none"
         onClick={() => setAuthOpen(true)}
       >
-        Sign in to continue
+        Sign in
       </Button>
       <BetaAuthModal open={authOpen} onOpenChange={setAuthOpen} returnTo={returnTo} />
     </>
