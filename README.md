@@ -60,6 +60,10 @@ Mizen doesn't accept new signups, so only people you add can sign in. In Supabas
 
 To let people sign in with Google too, turn on the Google provider under **Authentication → Sign In / Providers**. They still need to be added as a user first.
 
+## Use your recipes with an AI agent
+
+Mizen includes an MCP server that lets an AI agent such as Claude Code find, read, add, and edit your recipes. It works on the same library the app shows and runs on your own computer. See [docs/mcp.md](docs/mcp.md) to set it up, move recipes from another Mizen, and back up your library.
+
 ## Development
 
 ```bash
