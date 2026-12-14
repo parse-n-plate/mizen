@@ -114,7 +114,41 @@ Good to know:
 - Use an `https` address. Over plain `http` the token travels unprotected.
 - A request without the right token gets no recipes and changes nothing.
 - The token only works in the `Authorization` header, never in the address.
-- Assistants that only connect through a sign-in page and have no place to enter a token, such as ChatGPT, are not supported yet.
+- Assistants that only connect through a sign-in page and have no place to enter a token, such as ChatGPT, need [sign-in](#3-let-assistants-sign-in) turned on.
+
+### 3. Let assistants sign in
+
+Some assistants, such as ChatGPT, cannot send an access token. They send you to a Mizen page where you sign in and approve the connection. Turning this on also means each person who signs in works on their own library, so you can share the address without sharing a token.
+
+> [!WARNING]
+> Sign-in relies on Supabase's OAuth server, which Supabase marks as beta. It has been tested with generated tokens but not yet against a live Supabase project, ChatGPT, or Claude. Treat it as experimental until you have connected an assistant yourself.
+
+In your Supabase project:
+
+1. Open **Authentication → OAuth Server** and turn it on.
+2. Set the **Authorization Path** to `/oauth/consent`.
+3. Allow dynamic client registration, so assistants can register themselves.
+4. Under **Authentication → URL Configuration**, check that **Site URL** is the address of your Mizen.
+5. On the same page, add `https://recipes.example.com/auth/confirm**` to the redirect URLs (with your own address), so signing in by email link returns you to the approval page. If you changed the sign-in email template, keep `{{ .ConfirmationURL }}` or `{{ .RedirectTo }}` in its link.
+6. Switch the project to asymmetric JWT signing keys (**Project Settings → JWT Keys**). Without this it still works, but Mizen has to ask Supabase about every request.
+
+Where Mizen is hosted, add these and redeploy:
+
+| Variable          | Required | What it's for                                                                |
+| ----------------- | -------- | ---------------------------------------------------------------------------- |
+| `MIZEN_MCP_OAUTH` | Yes      | Set to `1` to turn sign-in on.                                               |
+| `MIZEN_APP_URL`   | Yes      | The public address of your Mizen, for example `https://recipes.example.com`. |
+| `MIZEN_MCP_TOKEN` | No       | Keep it if you also want access-token connections. Sign-in works without it. |
+
+`MIZEN_DATABASE_URL` is still required. `MIZEN_MCP_USER_EMAIL` only applies to access-token connections; a person who signs in always gets their own library.
+
+Then, in the assistant, add a connector with the address `https://recipes.example.com/api/mcp`. It sends you to Mizen, where you sign in if needed and choose **Approve**.
+
+Good to know:
+
+- Only people on your user list can sign in, the same as in the app.
+- Any assistant can ask to connect. Nothing is shared until a signed-in person approves it on the Mizen page, so read which app is asking before you approve.
+- To disconnect an assistant, remove the connector in the assistant. An approval that has been taken away can keep working for up to an hour.
 
 ## Move your recipes from another Mizen
 
@@ -198,7 +232,7 @@ When a request cannot be done, the agent gets one of these error codes:
 ## Limits of this release
 
 - One library per server. The server works on one account's recipes.
-- Remote access uses one shared access token. There is no sign-in page for assistants that need one, such as ChatGPT.
+- Sign-in for assistants is experimental and depends on a Supabase beta feature.
 - There is no tool that imports a recipe from a URL, adjusts servings, builds a shopping list, or deletes a recipe.
 
 ## Troubleshooting
@@ -222,8 +256,9 @@ A working server prints `[mizen-mcp] ready` and waits. Press Ctrl+C to stop it. 
 
 Remote access:
 
-- **The agent gets "Remote access is not turned on for this Mizen."** `MIZEN_MCP_TOKEN` is missing or shorter than 32 characters where Mizen is hosted. Set it and redeploy.
-- **The agent gets "A valid access token is required."** The token the agent sends does not match `MIZEN_MCP_TOKEN`. Check for a missing `Bearer ` before the token.
+- **The agent gets "Remote access is not turned on for this Mizen."** Neither an access token nor sign-in is set up where Mizen is hosted. Set `MIZEN_MCP_TOKEN` (at least 32 characters) or turn on sign-in, then redeploy.
+- **The agent gets "Sign in or send a valid access token."** The token the agent sends does not match `MIZEN_MCP_TOKEN` (check for a missing `Bearer ` before the token), or its sign-in has expired and it needs to connect again.
+- **An assistant says it cannot find how to sign in.** Sign-in is off. Check that `MIZEN_MCP_OAUTH` is `1` and that `MIZEN_APP_URL` is the public address of your Mizen, then open `https://your-mizen/.well-known/oauth-protected-resource` in a browser. It should show a short block of settings, not "Not found".
 - **The agent gets "The recipe library is not available."** The hosted Mizen could not open the database. Check `MIZEN_DATABASE_URL` there; the reason is in the server's logs.
 
 ## Development

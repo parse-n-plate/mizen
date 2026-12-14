@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { resolveEmailAuthFeedback } from "@/lib/auth-feedback";
+import { safeReturnPath } from "@/lib/oauth-consent";
 import { SIGNUPS_CLOSED_MESSAGE, SUNSET_SHUTDOWN_DATE } from "@/lib/sunset";
 import Login from "@solar-icons/react/csr/arrows-action/Login";
 import Letter from "@solar-icons/react/csr/messages/Letter";
@@ -36,19 +37,28 @@ type View = "form" | "link-sent";
 interface BetaAuthModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Same-site path the emailed sign-in link should land on. Defaults to the home page. */
+  returnTo?: string;
+}
+
+// Where the emailed sign-in link lands. /auth/confirm follows `next` once the link is verified.
+function emailSignInLinkTarget(returnTo: string | undefined) {
+  const next = safeReturnPath(returnTo);
+  const base = `${window.location.origin}/auth/confirm`;
+  return next ? `${base}?next=${encodeURIComponent(next)}` : base;
 }
 
 const TRANSITION = { duration: 0.15, ease: [0.4, 0, 0.2, 1] as const };
 const INSTANT = { duration: 0 };
 
-export function BetaAuthModal({ open, onOpenChange }: BetaAuthModalProps) {
+export function BetaAuthModal({ open, onOpenChange, returnTo }: BetaAuthModalProps) {
   const isMobile = useIsMobile();
 
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="dark:bg-card">
-          <AuthContent open={open} onOpenChange={onOpenChange} isMobile />
+          <AuthContent open={open} onOpenChange={onOpenChange} returnTo={returnTo} isMobile />
         </DrawerContent>
       </Drawer>
     );
@@ -60,13 +70,18 @@ export function BetaAuthModal({ open, onOpenChange }: BetaAuthModalProps) {
         showCloseButton
         className="sm:max-w-md p-0 gap-0 overflow-hidden rounded-xl dark:bg-card"
       >
-        <AuthContent open={open} onOpenChange={onOpenChange} isMobile={false} />
+        <AuthContent open={open} onOpenChange={onOpenChange} returnTo={returnTo} isMobile={false} />
       </DialogContent>
     </Dialog>
   );
 }
 
-function AuthContent({ open, onOpenChange, isMobile }: BetaAuthModalProps & { isMobile: boolean }) {
+function AuthContent({
+  open,
+  onOpenChange,
+  returnTo,
+  isMobile,
+}: BetaAuthModalProps & { isMobile: boolean }) {
   const shouldReduceMotion = useReducedMotion();
   const t = shouldReduceMotion ? INSTANT : TRANSITION;
 
@@ -239,7 +254,7 @@ function AuthContent({ open, onOpenChange, isMobile }: BetaAuthModalProps & { is
       email,
       options: {
         shouldCreateUser: false,
-        emailRedirectTo: `${window.location.origin}/auth/confirm`,
+        emailRedirectTo: emailSignInLinkTarget(returnTo),
       },
     });
 
@@ -331,7 +346,7 @@ function AuthContent({ open, onOpenChange, isMobile }: BetaAuthModalProps & { is
       email,
       options: {
         shouldCreateUser: false,
-        emailRedirectTo: `${window.location.origin}/auth/confirm`,
+        emailRedirectTo: emailSignInLinkTarget(returnTo),
       },
     });
 

@@ -33,12 +33,11 @@ export interface Library {
   appUrl?: string;
 }
 
-/**
- * Connects to the configured database and picks the account whose recipes to use. The local
- * commands read `.env.local` themselves; inside the Mizen app, Next.js has already loaded it.
- */
-export async function openLibrary(options: { loadEnv?: boolean } = {}): Promise<Library> {
-  if (options.loadEnv !== false) loadEnvFiles();
+const REVISION_MISSING =
+  "The recipes table has no revision column. Run supabase/migrations/20261214101500_add_recipe_revision.sql in the Supabase SQL Editor, then start again.";
+
+/** Connects to the configured database and checks it is ready for the MCP server. */
+export async function openConfiguredDatabase(): Promise<Db> {
   const databaseUrl = process.env.MIZEN_DATABASE_URL;
   if (!databaseUrl) {
     throw new Error(
@@ -48,16 +47,27 @@ export async function openLibrary(options: { loadEnv?: boolean } = {}): Promise<
 
   const db = await openDatabase(databaseUrl);
   try {
-    const userId = await resolveLibraryUserId(db, process.env.MIZEN_MCP_USER_EMAIL || undefined);
     const { rows } = await db.query(
       `select 1 from information_schema.columns
        where table_schema = 'public' and table_name = 'recipes' and column_name = 'revision'`
     );
-    if (rows.length === 0) {
-      throw new Error(
-        "The recipes table has no revision column. Run supabase/migrations/20261214101500_add_recipe_revision.sql in the Supabase SQL Editor, then start again."
-      );
-    }
+    if (rows.length === 0) throw new Error(REVISION_MISSING);
+    return db;
+  } catch (err) {
+    await db.close().catch(() => {});
+    throw err;
+  }
+}
+
+/**
+ * Connects to the configured database and picks the account whose recipes to use. The local
+ * commands read `.env.local` themselves; inside the Mizen app, Next.js has already loaded it.
+ */
+export async function openLibrary(options: { loadEnv?: boolean } = {}): Promise<Library> {
+  if (options.loadEnv !== false) loadEnvFiles();
+  const db = await openConfiguredDatabase();
+  try {
+    const userId = await resolveLibraryUserId(db, process.env.MIZEN_MCP_USER_EMAIL || undefined);
     return {
       db,
       store: new RecipeStore(db, userId),
