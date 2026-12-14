@@ -1,6 +1,6 @@
 # Use your recipes with an AI agent
 
-Mizen includes an MCP server. It lets an AI agent such as Claude Code find, read, add, and edit the recipes in your library. The agent works on the same recipes the Mizen app shows, so a change made in one place appears in the other. It runs on your own computer against your own database and does not need the hosted Mizen service.
+Mizen includes an MCP server. It lets an AI agent such as Claude Code find, read, add, and edit the recipes in your library. The agent works on the same recipes the Mizen app shows, so a change made in one place appears in the other. It runs on your own computer against your own database and does not need the hosted Mizen service. You can also turn on [remote access](#reach-your-library-from-other-devices), so an agent can reach your library through the address of your Mizen.
 
 ## What you need
 
@@ -78,6 +78,43 @@ To check the tools without an agent, open them in MCP Inspector:
 ```bash
 npx @modelcontextprotocol/inspector npm --silent --prefix /path/to/mizen run mcp
 ```
+
+## Reach your library from other devices
+
+Remote access lets an agent connect to your library through the address of your hosted Mizen, with no Mizen folder on that device. It is off until you set an access token.
+
+### 1. Add settings where Mizen is hosted
+
+Add these to the environment of your hosted Mizen (for example in Vercel, under **Settings → Environment Variables**), then redeploy:
+
+| Variable               | Required  | What it's for                                                                                    |
+| ---------------------- | --------- | ------------------------------------------------------------------------------------------------ |
+| `MIZEN_MCP_TOKEN`      | Yes       | The access token agents must send. At least 32 characters. Make one with `openssl rand -hex 32`. |
+| `MIZEN_DATABASE_URL`   | Yes       | The same database connection string as above.                                                    |
+| `MIZEN_MCP_USER_EMAIL` | Sometimes | The account whose library is used. Needed only when your database has more than one account.     |
+| `MIZEN_APP_URL`        | No        | The address of your Mizen, so the agent gets a link to each recipe.                              |
+
+Treat the token like a password. Anyone who has it can read and change the recipes in that library. To take access away, change the token and redeploy.
+
+### 2. Connect an agent
+
+The address is your Mizen address followed by `/api/mcp`. For Claude Code:
+
+```bash
+claude mcp add --transport http mizen https://recipes.example.com/api/mcp \
+  --header "Authorization: Bearer your-token"
+```
+
+For Claude on the web, desktop, or mobile, add a custom connector with that address and enter the token in the connector's API key field. Claude connects from Anthropic's servers, so your Mizen must be reachable on the public internet over `https`.
+
+Other agents that let you set a header for a remote MCP server work the same way: send `Authorization: Bearer your-token`.
+
+Good to know:
+
+- Use an `https` address. Over plain `http` the token travels unprotected.
+- A request without the right token gets no recipes and changes nothing.
+- The token only works in the `Authorization` header, never in the address.
+- Assistants that only connect through a sign-in page and have no place to enter a token, such as ChatGPT, are not supported yet.
 
 ## Move your recipes from another Mizen
 
@@ -161,7 +198,7 @@ When a request cannot be done, the agent gets one of these error codes:
 ## Limits of this release
 
 - One library per server. The server works on one account's recipes.
-- It runs on your computer only. There is no remote access.
+- Remote access uses one shared access token. There is no sign-in page for assistants that need one, such as ChatGPT.
 - There is no tool that imports a recipe from a URL, adjusts servings, builds a shopping list, or deletes a recipe.
 
 ## Troubleshooting
@@ -182,6 +219,12 @@ A working server prints `[mizen-mcp] ready` and waits. Press Ctrl+C to stop it. 
 - **"MIZEN_DATABASE_URL asks for sslmode=verify-full"** (or `verify-ca`). Set `MIZEN_DATABASE_CA_CERT` to the certificate file, or remove `sslmode` from the connection string.
 - **"No Mizen account uses the email in MIZEN_MCP_USER_EMAIL."** Check the spelling, or add that person in Supabase under **Authentication → Users**.
 - **The agent reports "The recipe library could not be reached. Nothing was changed."** The server lost its connection to the database. Check that your Supabase project is running and that `MIZEN_DATABASE_URL` is still correct.
+
+Remote access:
+
+- **The agent gets "Remote access is not turned on for this Mizen."** `MIZEN_MCP_TOKEN` is missing or shorter than 32 characters where Mizen is hosted. Set it and redeploy.
+- **The agent gets "A valid access token is required."** The token the agent sends does not match `MIZEN_MCP_TOKEN`. Check for a missing `Bearer ` before the token.
+- **The agent gets "The recipe library is not available."** The hosted Mizen could not open the database. Check `MIZEN_DATABASE_URL` there; the reason is in the server's logs.
 
 ## Development
 

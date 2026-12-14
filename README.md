@@ -62,7 +62,7 @@ To let people sign in with Google too, turn on the Google provider under **Authe
 
 ## Use your recipes with an AI agent
 
-Mizen includes an MCP server that lets an AI agent such as Claude Code find, read, add, and edit your recipes. It works on the same library the app shows and runs on your own computer. See [docs/mcp.md](docs/mcp.md) to set it up, move recipes from another Mizen, and back up your library.
+Mizen includes an MCP server that lets an AI agent such as Claude Code find, read, add, and edit your recipes. It works on the same library the app shows. It runs on your own computer, or agents can reach it through the address of your hosted Mizen with an access token. See [docs/mcp.md](docs/mcp.md) to set it up, move recipes from another Mizen, and back up your library.
 
 ## Development
 

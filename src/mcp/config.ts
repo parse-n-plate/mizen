@@ -4,13 +4,12 @@ import { fileURLToPath } from "node:url";
 import { openPostgres, type Db } from "./db";
 import { RecipeStore, resolveLibraryUserId } from "./store";
 
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-
 /**
  * Reads settings from `.env.local` in the Mizen folder, so the server finds them no matter which
  * folder the agent starts it from. Variables already set by the agent's own config win.
  */
 export function loadEnvFiles(): void {
+  const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
   for (const name of [".env.local", ".env"]) {
     const path = resolve(projectRoot, name);
     if (existsSync(path)) process.loadEnvFile(path);
@@ -34,9 +33,12 @@ export interface Library {
   appUrl?: string;
 }
 
-/** Connects to the configured database and picks the account whose recipes to use. */
-export async function openLibrary(): Promise<Library> {
-  loadEnvFiles();
+/**
+ * Connects to the configured database and picks the account whose recipes to use. The local
+ * commands read `.env.local` themselves; inside the Mizen app, Next.js has already loaded it.
+ */
+export async function openLibrary(options: { loadEnv?: boolean } = {}): Promise<Library> {
+  if (options.loadEnv !== false) loadEnvFiles();
   const databaseUrl = process.env.MIZEN_DATABASE_URL;
   if (!databaseUrl) {
     throw new Error(
