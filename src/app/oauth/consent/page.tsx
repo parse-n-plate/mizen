@@ -94,7 +94,7 @@ export default async function OAuthConsentPage({ searchParams }: { searchParams:
         {view.kind === "sign-in" && (
           <>
             <Message title="Sign in to Mizen">
-              An assistant wants to use your recipes. Nothing is shared until you approve it.
+              An assistant wants to use your recipes. Sign in to review the request.
             </Message>
             <div className="mt-8 w-full">
               <OAuthConsentSignIn returnTo={view.returnTo} />
@@ -123,14 +123,12 @@ function Message({ title, children }: { title: string; children: ReactNode }) {
 
 function Approval({ view }: { view: Extract<ConsentView, { kind: "approve" }> }) {
   const also =
-    view.accountDetails.length > 0
-      ? ` It will also see your ${formatList(view.accountDetails)}.`
-      : "";
+    view.accountDetails.length > 0 ? ` and see your ${formatList(view.accountDetails)}` : "";
   return (
     <>
       {/* The app name and return address come from the assistant, so they are plain text only. */}
       <Message title={`Connect ${view.clientName} to Mizen?`}>
-        It can find, read, add, and edit your recipes. It cannot delete them.{also}
+        It can read, add, and edit your recipes{also}. It can&apos;t delete anything.
       </Message>
 
       <form
