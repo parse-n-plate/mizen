@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildBackup, importLibrary, parseLibraryFile } from "../library";
 import { RecipeOperations } from "../operations";
 import { RecipeStore, resolveLibraryUserId } from "../store";
 import { addUser, openPglite, type PgliteDb } from "../testing/pglite";
 import { SAMPLE_IDS, SAMPLE_LIBRARY } from "../testing/sample-library";
+
+// Every test starts its own embedded database, which can take several seconds on a busy machine.
+vi.setConfig({ testTimeout: 30_000 });
 
 const open: PgliteDb[] = [];
 
