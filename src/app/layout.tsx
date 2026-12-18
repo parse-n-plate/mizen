@@ -123,7 +123,11 @@ export default function RootLayout({
           <Agentation endpoint="http://localhost:4747" />
         )}
         {(process.env.NODE_ENV === "development" || process.env.MIZEN_MOTION_TUNING === "true") &&
-          developerFeedbackToolsEnabled && <DialRoot position="bottom-right" />}
+          developerFeedbackToolsEnabled && (
+            // Gated above; productionEnabled keeps the panel on preview builds,
+            // where NODE_ENV is "production" and DialKit 3 would hide it.
+            <DialRoot position="bottom-right" productionEnabled />
+          )}
       </body>
     </html>
   );
