@@ -12,6 +12,7 @@ create table public.recipes (
   recipe jsonb not null,
   source_url text,
   is_favorite boolean not null default false,
+  revision integer not null default 1,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -31,6 +32,27 @@ create policy "Update own recipes" on public.recipes
   with check ((select auth.uid()) = user_id);
 create policy "Delete own recipes" on public.recipes
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- The revision goes up by one every time a recipe's content changes. The MCP
+-- server uses it to reject edits based on an out-of-date copy.
+create function public.bump_recipe_revision()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.recipe is distinct from old.recipe then
+    new.revision := old.revision + 1;
+  else
+    new.revision := old.revision;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger recipes_bump_revision
+  before update on public.recipes
+  for each row execute function public.bump_recipe_revision();
 
 -- Checklist state is personal, including when viewing somebody else's shared recipe.
 create table public.recipe_prep_completion (

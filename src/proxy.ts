@@ -24,6 +24,11 @@ export async function proxy(request: NextRequest) {
   // Standalone public pages do not read protected data or need a session refresh.
   if (isPublicPage(request.nextUrl.pathname)) return NextResponse.next();
 
+  // Agents authenticate to the MCP endpoint with their own token, not a browser session, and
+  // read its sign-in details without any credentials.
+  const { pathname } = request.nextUrl;
+  if (pathname === "/api/mcp" || pathname.startsWith("/.well-known/")) return NextResponse.next();
+
   return await updateSession(request);
 }
 
