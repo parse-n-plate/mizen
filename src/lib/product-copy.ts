@@ -35,7 +35,7 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
 export const PRODUCT_COPY = {
   homepageSub: "One place for every recipe you find online. Clean ingredients, clear steps.",
   freeLine: "Free to use. No account needed.",
-  scrollCue: "See what it does",
+  previewHeading: "Ingredients and steps, nothing else.",
   featuresHeading: "Cook from the recipe, not the blog post",
   aboutHeading: "About Mizen",
   ctaHeading: "Try Mizen now",
