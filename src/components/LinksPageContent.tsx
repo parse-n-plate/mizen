@@ -42,10 +42,10 @@ export function LinksPageContent() {
         <main className={cn(publicPageContainer, publicPageWidths.wide, "flex-1 py-10 sm:py-14")}>
           <section className="grid gap-5 lg:grid-cols-2 lg:items-center">
             <div>
-              <PublicPageTitle>{SUNSET_COPY.heading}.</PublicPageTitle>
+              <PublicPageTitle>{SUNSET_COPY.tryItHeading}.</PublicPageTitle>
               <p className="mt-2 max-w-[420px] text-pretty font-sans text-[16px] leading-7 text-stone-600 dark:text-stone-300">
-                We no longer host Mizen. The code is public, so you can run your own copy for
-                personal, noncommercial use.
+                Mizen’s code is public, so you can try it out on your own for personal,
+                noncommercial use.
               </p>
             </div>
 

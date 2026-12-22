@@ -23,7 +23,7 @@ export const SUNSET_NOTE: SunsetNoteSegment[][] = [
     "From prep to plate, we hope Mizen made cooking calm, organized, and playful! We couldn\u2019t have done it without the help of many friends and family who tested and contributed to the build, as well as Negi\u2019s first-ever project.",
   ],
   [
-    "We\u2019ve stopped hosting Mizen, but the code is public, so anyone can run their own copy. Thank you to everyone who used it. ",
+    "Thank you to everyone who cooked with Mizen. The code is public, so you can try it out on your own whenever you like. ",
     { text: "Negi", href: NEGI_STUDIO_URL },
     " will keep building projects that help people keep doing what they love.",
   ],
@@ -37,26 +37,27 @@ export const SUNSET_NOTE_SIGNATURE: SunsetNoteSegment[] = [
 ];
 
 export const SUNSET_COPY = {
-  heading: "Host your own Mizen",
-  whatHappensNowHeading: "Run your own copy",
+  heading: "Mizen so far",
+  tryItHeading: "Try Mizen yourself",
+  whatHappensNowHeading: "Try it yourself",
   whatHappensNow: [
-    ["We no longer host Mizen, so there are no new accounts on mizen.recipes."],
     [
-      "The code is on ",
+      "Grab the code on ",
       { text: "GitHub", href: MIZEN_REPO_URL },
-      ". Follow the ",
+      " and follow the ",
       { text: "setup guide", href: MIZEN_SELF_HOST_GUIDE_URL },
-      " to run it with a free Supabase project and a Groq API key.",
+      ". All you need is a free Supabase project and a Groq API key.",
     ],
+    ["Run it on your own computer, or deploy it to Vercel to use it anywhere."],
     [
       "It\u2019s free for personal and other noncommercial use under the ",
       { text: "PolyForm Noncommercial License", href: MIZEN_LICENSE_URL },
       ".",
     ],
   ] satisfies SunsetNoteSegment[][],
-  scrollCue: "Read Announcement",
+  scrollCue: "Read Our Note",
   homepageSub: "One place for every recipe you find online. Clean ingredients, clear steps.",
-  sidebarSummary: "Mizen\u2019s code is free to host for personal use.",
+  sidebarSummary: "The code is free to try for personal use.",
 } as const;
 
 export const SIGNUPS_CLOSED_MESSAGE = "This copy of Mizen doesn\u2019t accept new signups.";

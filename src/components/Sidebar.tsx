@@ -558,7 +558,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-sans text-sm font-medium text-stone-900 dark:text-stone-100">
-                      {SUNSET_COPY.heading}
+                      {SUNSET_COPY.tryItHeading}
                     </p>
                     <p className="font-sans text-xs text-stone-500 dark:text-stone-400">
                       {SUNSET_COPY.sidebarSummary}

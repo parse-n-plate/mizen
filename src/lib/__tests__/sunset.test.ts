@@ -18,7 +18,7 @@ describe("SUNSET_NOTE", () => {
       "Mizen started to improve our frustrations with the online recipe experience, which has devolved into intentionally long reads to allow cooks to be bombarded with pop-up ads.",
       "We set out to create a better cooking experience for home cooks. The name comes from mise en place and zen, which pretty much sums up how we wanted cooking at home to feel.",
       "From prep to plate, we hope Mizen made cooking calm, organized, and playful! We couldn’t have done it without the help of many friends and family who tested and contributed to the build, as well as Negi’s first-ever project.",
-      "We’ve stopped hosting Mizen, but the code is public, so anyone can run their own copy. Thank you to everyone who used it. Negi will keep building projects that help people keep doing what they love.",
+      "Thank you to everyone who cooked with Mizen. The code is public, so you can try it out on your own whenever you like. Negi will keep building projects that help people keep doing what they love.",
       "Keep cooking \u{1F9D1}\u{1F3FC}‍\u{1F373}!",
     ]);
   });
@@ -42,7 +42,7 @@ describe("SUNSET_NOTE", () => {
 describe("SUNSET_COPY", () => {
   it("points people to self-hosting instead of a hosted service", () => {
     const all = [SUNSET_COPY.heading, ...SUNSET_COPY.whatHappensNow.map(text)].join(" ");
-    expect(all).not.toMatch(/shut down|sunsetting|beta/i);
+    expect(all).not.toMatch(/shut down|sunsetting|beta|open source|stopped hosting/i);
 
     const links = SUNSET_COPY.whatHappensNow
       .flat()
