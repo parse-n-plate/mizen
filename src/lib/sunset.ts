@@ -5,6 +5,8 @@ export type SunsetNoteSegment = string | { text: string; href: string };
 
 const NEGI_STUDIO_URL = "https://negi.studio/";
 export const MIZEN_REPO_URL = "https://github.com/parse-n-plate/mizen";
+export const MIZEN_SELF_HOST_GUIDE_URL = `${MIZEN_REPO_URL}#host-your-own-copy`;
+export const MIZEN_LICENSE_URL = `${MIZEN_REPO_URL}/blob/main/LICENSE.md`;
 
 export const SUNSET_NOTE: SunsetNoteSegment[][] = [
   [
@@ -21,11 +23,11 @@ export const SUNSET_NOTE: SunsetNoteSegment[][] = [
     "From prep to plate, we hope Mizen made cooking calm, organized, and playful! We couldn\u2019t have done it without the help of many friends and family who tested and contributed to the build, as well as Negi\u2019s first-ever project.",
   ],
   [
-    "We've decided to sunset Mizen. Thank you to everyone who used it. ",
+    "We\u2019ve stopped hosting Mizen, but the code is public, so anyone can run their own copy. Thank you to everyone who used it. ",
     { text: "Negi", href: NEGI_STUDIO_URL },
     " will keep building projects that help people keep doing what they love.",
   ],
-  ["Until then, keep cooking \u{1F9D1}\u{1F3FC}\u200D\u{1F373}!"],
+  ["Keep cooking \u{1F9D1}\u{1F3FC}\u200D\u{1F373}!"],
 ];
 
 export const SUNSET_NOTE_SIGNATURE: SunsetNoteSegment[] = [
@@ -34,25 +36,27 @@ export const SUNSET_NOTE_SIGNATURE: SunsetNoteSegment[] = [
   { text: "Michelle", href: "https://www.michellesunnyside.com/" },
 ];
 
-export const SUNSET_SHUTDOWN_DATE = "the end of March 2027";
-
 export const SUNSET_COPY = {
-  heading: "Mizen is sunsetting",
-  whatHappensNowHeading: "What happens now",
+  heading: "Host your own Mizen",
+  whatHappensNowHeading: "Run your own copy",
   whatHappensNow: [
-    ["Mizen is no longer accepting new signups or waitlist requests."],
+    ["We no longer host Mizen, so there are no new accounts on mizen.recipes."],
     [
-      "If you\u2019re in the beta, sign in and save the recipes you want to keep. Each recipe has Copy and Print buttons.",
-    ],
-    [`Mizen will shut down at ${SUNSET_SHUTDOWN_DATE}. Please save your recipes before then.`],
-    [
-      "Mizen\u2019s code is public, so you can keep using it by hosting your own copy for personal, noncommercial use. The code is on ",
+      "The code is on ",
       { text: "GitHub", href: MIZEN_REPO_URL },
+      ". Follow the ",
+      { text: "setup guide", href: MIZEN_SELF_HOST_GUIDE_URL },
+      " to run it with a free Supabase project and a Groq API key.",
+    ],
+    [
+      "It\u2019s free for personal and other noncommercial use under the ",
+      { text: "PolyForm Noncommercial License", href: MIZEN_LICENSE_URL },
       ".",
     ],
   ] satisfies SunsetNoteSegment[][],
   scrollCue: "Read Announcement",
   homepageSub: "One place for every recipe you find online. Clean ingredients, clear steps.",
+  sidebarSummary: "Mizen\u2019s code is free to host for personal use.",
 } as const;
 
-export const SIGNUPS_CLOSED_MESSAGE = "Mizen is no longer accepting signups.";
+export const SIGNUPS_CLOSED_MESSAGE = "This copy of Mizen doesn\u2019t accept new signups.";

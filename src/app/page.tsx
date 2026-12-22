@@ -27,7 +27,7 @@ export default function HomePage() {
     // Defer toast so Sonner's Toaster is ready
     requestAnimationFrame(() => {
       if (error === "not-approved" || error === "signup_disabled") {
-        toast.error("Your Google account isn\u2019t part of the beta yet.");
+        toast.error("Your Google account hasn\u2019t been added to this copy of Mizen.");
       } else if (error === "auth" || error.startsWith("4")) {
         toast.error("Sign-in failed. Please try again.");
       }

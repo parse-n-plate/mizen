@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { createClient } from "@/lib/supabase/client";
-import { SIGNUPS_CLOSED_MESSAGE, SUNSET_COPY, SUNSET_NOTE_HREF } from "@/lib/sunset";
+import { SUNSET_COPY, SUNSET_NOTE_HREF } from "@/lib/sunset";
 import HomeSmile from "@solar-icons/react/csr/ui/HomeSmile";
 import Settings from "@solar-icons/react/csr/settings/Settings";
 import ChatRoundDots from "@solar-icons/react/csr/messages/ChatRoundDots";
@@ -448,7 +448,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
               onClick={() => setAuthOpen(true)}
               className="flex min-h-10 w-full items-center justify-between rounded-xl border border-stone-200 bg-white px-3 py-2 text-left font-sans text-sm text-stone-900 transition-colors hover:border-stone-300 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-stone-600 dark:hover:bg-stone-800"
             >
-              <span>Beta sign in</span>
+              <span>Sign in</span>
             </button>
           )}
 
@@ -561,7 +561,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                       {SUNSET_COPY.heading}
                     </p>
                     <p className="font-sans text-xs text-stone-500 dark:text-stone-400">
-                      {SIGNUPS_CLOSED_MESSAGE}
+                      {SUNSET_COPY.sidebarSummary}
                     </p>
                   </div>
                 </div>
