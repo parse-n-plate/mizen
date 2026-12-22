@@ -47,18 +47,15 @@ type StickerPlacement = {
  */
 const WIDE: StickerPlacement[] = [
   // Left side
-  { icon: "book", edge: "left", dx: -132, top: 3, dy: 10, size: 66, rotate: -12 },
-  { icon: "whisk", edge: "left", dx: -46, top: 17, size: 56, rotate: -24 },
-  { icon: "knife", edge: "left", dx: -118, top: 37, size: 74, rotate: 20 },
-  { icon: "egg", edge: "left", dx: -14, top: 56, size: 46, rotate: -6 },
-  { icon: "cutting-board", edge: "left", dx: -126, top: 72, size: 60, rotate: -8 },
-  { icon: "measuring-cup", edge: "left", dx: -52, top: 91, size: 50, rotate: 10 },
+  { icon: "book", edge: "left", dx: -132, top: 4, dy: 10, size: 66, rotate: -12 },
+  { icon: "whisk", edge: "left", dx: -46, top: 30, size: 58, rotate: -24 },
+  { icon: "knife", edge: "left", dx: -118, top: 57, size: 74, rotate: 20 },
+  { icon: "egg", edge: "left", dx: -24, top: 84, size: 50, rotate: -6 },
   // Right side
-  { icon: "pot", edge: "right", dx: -70, top: 7, size: 80, rotate: 7 },
-  { icon: "egg-timer", edge: "right", dx: -142, top: 26, size: 54, rotate: 14 },
-  { icon: "rolling-pin", edge: "right", dx: -28, top: 42, size: 58, rotate: 26 },
-  { icon: "saucepan", edge: "right", dx: -124, top: 59, size: 60, rotate: -12 },
-  { icon: "skillet-eggs", edge: "right", dx: -50, top: 78, size: 74, rotate: -6 },
+  { icon: "pot", edge: "right", dx: -70, top: 8, size: 80, rotate: 7 },
+  { icon: "egg-timer", edge: "right", dx: -138, top: 33, size: 56, rotate: 14 },
+  { icon: "rolling-pin", edge: "right", dx: -32, top: 56, size: 60, rotate: 26 },
+  { icon: "skillet-eggs", edge: "right", dx: -104, top: 81, size: 74, rotate: -6 },
 ];
 
 /** Below lg the card fills the width, so a few stickers peek over its corners. */
