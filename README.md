@@ -2,7 +2,7 @@
 
 One place for every recipe you find online. Clean ingredients, clear steps.
 
-Mizen is sunsetting, and the hosted version at [mizen.recipes](https://www.mizen.recipes/) shuts down at the end of March 2027. The code stays public so you can keep using Mizen by hosting your own copy for personal, noncommercial use. See [License](#license).
+We no longer host Mizen at [mizen.recipes](https://www.mizen.recipes/). The code is public, so you can run your own copy for personal, noncommercial use. See [License](#license).
 
 ## Host your own copy
 

@@ -12,12 +12,7 @@ import {
 } from "@/components/PublicPage";
 import { cn } from "@/lib/utils";
 import { favoriteRecipes } from "@/lib/favorite-recipes";
-import {
-  SIGNUPS_CLOSED_MESSAGE,
-  SUNSET_COPY,
-  SUNSET_NOTE_HREF,
-  SUNSET_SHUTDOWN_DATE,
-} from "@/lib/sunset";
+import { MIZEN_REPO_URL, SUNSET_COPY, SUNSET_NOTE_HREF } from "@/lib/sunset";
 
 const connectCards = [
   {
@@ -47,20 +42,28 @@ export function LinksPageContent() {
         <main className={cn(publicPageContainer, publicPageWidths.wide, "flex-1 py-10 sm:py-14")}>
           <section className="grid gap-5 lg:grid-cols-2 lg:items-center">
             <div>
-              <PublicPageTitle>{SUNSET_COPY.heading}.</PublicPageTitle>
+              <PublicPageTitle>{SUNSET_COPY.tryItHeading}.</PublicPageTitle>
               <p className="mt-2 max-w-[420px] text-pretty font-sans text-[16px] leading-7 text-stone-600 dark:text-stone-300">
-                {SIGNUPS_CLOSED_MESSAGE} Mizen will shut down at {SUNSET_SHUTDOWN_DATE}, so beta
-                users should sign in and save their recipes before then.
+                Mizen’s code is public, so you can try it out on your own for personal,
+                noncommercial use.
               </p>
             </div>
 
-            <div className="flex h-full w-full flex-col items-start justify-end">
-              <Link
-                href={SUNSET_NOTE_HREF}
+            <div className="flex h-full w-full flex-wrap items-end justify-start gap-3">
+              <a
+                href={MIZEN_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-[#18A1F7] px-5 font-sans text-[14px] font-semibold leading-[18px] text-white hover:bg-[#1590de] transition-none"
               >
-                Read the note
+                View on GitHub
                 <AltArrowRight size={16} aria-hidden className="shrink-0" />
+              </a>
+              <Link
+                href={SUNSET_NOTE_HREF}
+                className="inline-flex h-10 items-center justify-center rounded-[10px] bg-stone-100 px-5 font-sans text-[14px] font-semibold leading-[18px] text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700 transition-none"
+              >
+                Read the note
               </Link>
             </div>
           </section>
