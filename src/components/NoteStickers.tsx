@@ -40,18 +40,30 @@ type StickerPlacement = {
   rotate: number;
 };
 
-/** lg and up: stickers line both sides of the letter with room to spare. */
+/**
+ * lg and up: scattered like the X post. Distances from the card, sizes and
+ * tilts all vary; a few sit on the card's top and bottom edges or brush its
+ * sides. Outward offsets stay within the ~176px of room beside the card at lg.
+ */
 const WIDE: StickerPlacement[] = [
-  { icon: "fish", edge: "left", dx: -8, top: 0, dy: -18, size: 46, rotate: -8 },
-  { icon: "book", edge: "left", dx: -118, top: 7, size: 62, rotate: -10 },
-  { icon: "whisk", edge: "left", dx: -92, top: 31, size: 66, rotate: -18 },
-  { icon: "knife", edge: "left", dx: -122, top: 55, size: 76, rotate: 14 },
-  { icon: "egg", edge: "left", dx: -86, top: 81, size: 58, rotate: -8 },
-  { icon: "pot", edge: "right", dx: -118, top: 6, size: 80, rotate: 6 },
-  { icon: "tomato", edge: "right", dx: -84, top: 28, size: 56, rotate: 8 },
-  { icon: "rolling-pin", edge: "right", dx: -116, top: 51, size: 66, rotate: 18 },
-  { icon: "skillet-eggs", edge: "right", dx: -90, top: 76, size: 76, rotate: -8 },
-  { icon: "egg-timer", edge: "right", dx: -6, top: 100, dy: 4, size: 58, rotate: 10 },
+  // On the top edge
+  { icon: "fish", edge: "left", dx: 56, top: 0, dy: -26, size: 42, rotate: -10 },
+  { icon: "tomato", edge: "right", dx: 168, top: 0, dy: -30, size: 44, rotate: 9 },
+  // Left side
+  { icon: "book", edge: "left", dx: -132, top: 3, dy: 10, size: 66, rotate: -12 },
+  { icon: "whisk", edge: "left", dx: -46, top: 17, size: 56, rotate: -24 },
+  { icon: "knife", edge: "left", dx: -118, top: 37, size: 74, rotate: 20 },
+  { icon: "egg", edge: "left", dx: -14, top: 56, size: 46, rotate: -6 },
+  { icon: "cutting-board", edge: "left", dx: -126, top: 72, size: 60, rotate: -8 },
+  { icon: "measuring-cup", edge: "left", dx: -52, top: 91, size: 50, rotate: 10 },
+  // Right side
+  { icon: "pot", edge: "right", dx: -70, top: 7, size: 80, rotate: 7 },
+  { icon: "egg-timer", edge: "right", dx: -142, top: 26, size: 54, rotate: 14 },
+  { icon: "rolling-pin", edge: "right", dx: -28, top: 42, size: 58, rotate: 26 },
+  { icon: "saucepan", edge: "right", dx: -124, top: 59, size: 60, rotate: -12 },
+  { icon: "skillet-eggs", edge: "right", dx: -50, top: 78, size: 74, rotate: -6 },
+  // On the bottom edge
+  { icon: "wooden-spoon", edge: "right", dx: 140, top: 100, dy: 22, size: 54, rotate: 32 },
 ];
 
 /** Below lg the card fills the width, so a few stickers peek over its corners. */
