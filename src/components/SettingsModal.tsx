@@ -170,7 +170,7 @@ function DesktopSettingsContent({
                 type="button"
                 onClick={() => onActiveChange(item.id)}
                 className={cn(
-                  "inline-flex min-w-fit items-center gap-2 rounded-lg px-3 py-2 text-left font-sans text-[13px] transition-colors sm:w-full",
+                  "inline-flex min-w-fit items-center gap-2 rounded-lg px-3 py-2 text-left font-sans text-[13px] transition-none sm:w-full",
                   isActive
                     ? "bg-stone-200 text-stone-900 dark:bg-stone-700 dark:text-stone-100"
                     : "text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-200"
@@ -419,7 +419,7 @@ export function MobileSettingsContent({
               }}
               aria-invalid={defaultServingsError ? "true" : "false"}
               aria-label="Default servings"
-              className="h-8 w-14 text-center font-sans text-[13px]"
+              className="h-8 w-14 text-center font-sans text-base pointer-fine:text-[13px]"
             />
           </MobileSettingsRow>
 
@@ -436,7 +436,7 @@ export function MobileSettingsContent({
                     type="button"
                     onClick={() => toggleDiet(diet)}
                     className={cn(
-                      "rounded-full border px-3 py-1.5 font-sans text-[13px] transition-colors",
+                      "rounded-full border px-3 py-1.5 font-sans text-[13px] transition-none",
                       isActive
                         ? "border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900"
                         : "border-stone-200 text-stone-600 dark:border-[#3A3633] dark:text-[#A8A29E]"
@@ -459,20 +459,20 @@ export function MobileSettingsContent({
                   value={substitution.from}
                   onChange={(event) => updateSubstitution(index, "from", event.target.value)}
                   placeholder="From"
-                  className="h-8 min-w-0 flex-1 font-sans text-[13px]"
+                  className="h-8 min-w-0 flex-1 font-sans text-base pointer-fine:text-[13px]"
                 />
                 <AltArrowRight aria-hidden className="size-4 shrink-0 text-stone-400" />
                 <Input
                   value={substitution.to}
                   onChange={(event) => updateSubstitution(index, "to", event.target.value)}
                   placeholder="To"
-                  className="h-8 min-w-0 flex-1 font-sans text-[13px]"
+                  className="h-8 min-w-0 flex-1 font-sans text-base pointer-fine:text-[13px]"
                 />
                 <button
                   type="button"
                   onClick={() => removeSubstitution(index)}
                   aria-label="Remove substitution"
-                  className="shrink-0 text-stone-400 dark:text-[#A8A29E]"
+                  className="relative shrink-0 text-stone-400 dark:text-[#A8A29E] after:absolute after:-inset-y-2 after:-left-2 after:-right-3 after:content-['']"
                 >
                   <CloseCircle className="size-4" />
                 </button>
@@ -643,7 +643,7 @@ function MobileSelect({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="max-w-28 appearance-none bg-transparent pr-7 text-right font-sans text-[13px] leading-4 outline-none"
+        className="max-w-28 appearance-none bg-transparent pr-7 text-right font-sans text-base pointer-fine:text-[13px] leading-4 outline-none"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -1032,7 +1032,7 @@ function CookingSection() {
               }}
               aria-invalid={defaultServingsError ? "true" : "false"}
               aria-label="Default servings"
-              className="h-9 w-20 text-center font-sans text-[13px]"
+              className="h-9 w-20 text-center font-sans text-base pointer-fine:text-[13px]"
             />
             <Badge variant="secondary" className="font-sans text-[12px] tabular-nums">
               {savedDefaultServings !== null ? `Saved: ${savedDefaultServings}` : "Not set"}
@@ -1063,7 +1063,7 @@ function CookingSection() {
                 type="button"
                 onClick={() => toggleDiet(diet)}
                 className={cn(
-                  "rounded-full border px-3 py-1.5 font-sans text-[13px] transition-colors",
+                  "rounded-full border px-3 py-1.5 font-sans text-[13px] transition-none",
                   isActive
                     ? "border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900"
                     : "border-stone-200 text-stone-600 hover:border-stone-300 hover:text-stone-900 dark:border-stone-700 dark:text-stone-400 dark:hover:border-stone-600 dark:hover:text-stone-100"
@@ -1092,7 +1092,7 @@ function CookingSection() {
                   value={substitution.from}
                   onChange={(event) => updateSubstitution(index, "from", event.target.value)}
                   placeholder="From"
-                  className="h-9 flex-1 font-sans text-[13px]"
+                  className="h-9 flex-1 font-sans text-base pointer-fine:text-[13px]"
                 />
                 <span className="shrink-0 font-sans text-xs text-stone-400 dark:text-stone-500">
                   →
@@ -1101,12 +1101,12 @@ function CookingSection() {
                   value={substitution.to}
                   onChange={(event) => updateSubstitution(index, "to", event.target.value)}
                   placeholder="To"
-                  className="h-9 flex-1 font-sans text-[13px]"
+                  className="h-9 flex-1 font-sans text-base pointer-fine:text-[13px]"
                 />
                 <button
                   type="button"
                   onClick={() => removeSubstitution(index)}
-                  className="shrink-0 text-stone-300 transition-colors hover:text-stone-500 dark:text-stone-600 dark:hover:text-stone-400"
+                  className="relative shrink-0 text-stone-300 transition-colors hover:text-stone-500 dark:text-stone-600 dark:hover:text-stone-400 after:absolute after:-inset-y-2 after:-left-2 after:-right-3 after:content-['']"
                   aria-label="Remove substitution"
                 >
                   <CloseCircle className="size-4" />

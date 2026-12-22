@@ -57,7 +57,7 @@ export function StepList({ steps }: StepListProps) {
   return (
     <div>
       <div className="flex items-center justify-between gap-4 mb-3 md:pl-3">
-        <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 flex-shrink-0">
+        <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 flex-shrink-0">
           Directions
         </h3>
       </div>
@@ -115,11 +115,10 @@ function StepRow({
       <div className="md:flex md:gap-4">
         {/* Content */}
         <div className="flex-1 min-w-0 space-y-2.5">
-          {step.title && (
-            <h4 className="font-sans text-body-md-sm font-medium text-heading">
-              <span className="tabular-nums">{index + 1}.</span> {step.title}
-            </h4>
-          )}
+          <h4 className="font-sans text-body-md-sm font-medium text-heading">
+            <span className="tabular-nums">{index + 1}.</span>
+            {step.title ? ` ${step.title}` : null}
+          </h4>
           <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-300">
             {displayText(step.detail, numberFormat)}
           </p>
@@ -129,8 +128,11 @@ function StepRow({
         {hasImage && isSideBySide && (
           <div className="step-image-reveal-x hidden flex-shrink-0 md:grid" data-open={showImages}>
             <div className="overflow-hidden">
-              <div
-                className="step-image-reveal-inner w-[40vw] max-w-[180px] cursor-zoom-in"
+              <button
+                type="button"
+                tabIndex={showImages ? undefined : -1}
+                aria-label={`Enlarge photo for step ${index + 1}`}
+                className="step-image-reveal-inner block w-[40vw] max-w-[180px] cursor-zoom-in rounded-[10px]"
                 onClick={(e) => {
                   const img = e.currentTarget.querySelector("img") ?? e.currentTarget;
                   onImageClick({
@@ -148,7 +150,7 @@ function StepRow({
                   className="w-full h-auto rounded-[10px]"
                   unoptimized
                 />
-              </div>
+              </button>
             </div>
           </div>
         )}
@@ -158,8 +160,11 @@ function StepRow({
       {hasImage && !isMulti && (
         <div className="step-image-reveal grid md:hidden" data-open={showImages}>
           <div className="overflow-hidden">
-            <div
-              className="step-image-reveal-inner mt-3"
+            <button
+              type="button"
+              tabIndex={showImages ? undefined : -1}
+              aria-label={`Enlarge photo for step ${index + 1}`}
+              className="step-image-reveal-inner mt-3 block w-full cursor-zoom-in rounded-[10px]"
               onClick={(e) => {
                 const img = e.currentTarget.querySelector("img") ?? e.currentTarget;
                 onImageClick({
@@ -177,7 +182,7 @@ function StepRow({
                 className="w-full h-auto rounded-[10px]"
                 unoptimized
               />
-            </div>
+            </button>
           </div>
         </div>
       )}
@@ -186,8 +191,11 @@ function StepRow({
       {hasImage && isInline && (
         <div className="step-image-reveal hidden md:grid" data-open={showImages}>
           <div className="overflow-hidden">
-            <div
-              className="step-image-reveal-inner mt-2 cursor-zoom-in"
+            <button
+              type="button"
+              tabIndex={showImages ? undefined : -1}
+              aria-label={`Enlarge photo for step ${index + 1}`}
+              className="step-image-reveal-inner mt-2 block w-full cursor-zoom-in rounded-[10px]"
               onClick={(e) => {
                 const img = e.currentTarget.querySelector("img") ?? e.currentTarget;
                 onImageClick({
@@ -205,7 +213,7 @@ function StepRow({
                 className="w-full h-auto rounded-[10px]"
                 unoptimized
               />
-            </div>
+            </button>
           </div>
         </div>
       )}
@@ -216,9 +224,12 @@ function StepRow({
           <div className="overflow-hidden">
             <div className="step-image-reveal-inner mt-3 md:mt-2 flex flex-col md:flex-row gap-3 md:gap-2">
               {images.map((src, i) => (
-                <div
+                <button
                   key={i}
-                  className="flex-1 min-w-0 cursor-zoom-in"
+                  type="button"
+                  tabIndex={showImages ? undefined : -1}
+                  aria-label={`Enlarge photo ${i + 1} for step ${index + 1}`}
+                  className="block flex-1 min-w-0 cursor-zoom-in rounded-[10px]"
                   onClick={(e) => {
                     const img = e.currentTarget.querySelector("img") ?? e.currentTarget;
                     onImageClick({
@@ -236,7 +247,7 @@ function StepRow({
                     className="w-full h-auto md:h-[140px] rounded-[10px] md:object-cover"
                     unoptimized
                   />
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -244,7 +255,7 @@ function StepRow({
       )}
 
       {step.tips && (
-        <p className="font-sans text-xs italic text-stone-400 dark:text-stone-500 flex items-start gap-1 mt-2.5">
+        <p className="font-sans text-xs italic text-stone-500 dark:text-stone-400 flex items-start gap-1 mt-2.5">
           <Lightbulb width={14} height={14} className="shrink-0 mt-px" />
           {displayText(step.tips, numberFormat)}
         </p>

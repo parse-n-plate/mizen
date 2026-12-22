@@ -38,7 +38,7 @@ export function EquipmentList({
   return (
     <div className="space-y-2">
       <div className="flex items-center md:px-3 mb-4">
-        <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">
+        <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
           Equipment
         </h3>
       </div>
@@ -74,7 +74,7 @@ export function EquipmentList({
                   }`}
                 >
                   <p
-                    className={`font-sans font-medium text-base text-stone-800 dark:text-stone-200 capitalize truncate ${
+                    className={`font-sans font-medium text-base text-stone-800 dark:text-stone-200 capitalize break-words min-w-0 ${
                       isChecked ? "line-through" : ""
                     }`}
                   >
@@ -84,22 +84,25 @@ export function EquipmentList({
                     <div className="flex items-center gap-1 ml-3 flex-shrink-0">
                       {item.stepNumbers.map((stepNum) => {
                         const step = steps?.[stepNum - 1];
-                        const tag = (
+                        const tagClassName =
+                          "inline-flex items-center justify-center rounded-md bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 font-sans text-[11px] font-medium text-stone-500 dark:text-stone-400 transition-none";
+                        // Without a handler the chip is a plain label, not a dead button.
+                        const tag = onStepClick ? (
                           <button
                             key={stepNum}
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              onStepClick?.(stepNum);
+                              onStepClick(stepNum);
                             }}
-                            className={`inline-flex items-center justify-center rounded-md bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 font-sans text-[11px] font-medium text-stone-500 dark:text-stone-400 transition-none ${
-                              onStepClick
-                                ? "cursor-pointer hover:bg-stone-200 dark:hover:bg-stone-700 hover:text-stone-700 dark:hover:text-stone-300"
-                                : ""
-                            }`}
+                            className={`${tagClassName} relative after:absolute after:-inset-y-3 after:-inset-x-0.5 after:content-[''] cursor-pointer hover:bg-stone-200 dark:hover:bg-stone-700 hover:text-stone-700 dark:hover:text-stone-300`}
                           >
                             Step {stepNum}
                           </button>
+                        ) : (
+                          <span key={stepNum} className={tagClassName}>
+                            Step {stepNum}
+                          </span>
                         );
 
                         if (step) {

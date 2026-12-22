@@ -260,7 +260,7 @@ export function EditRecipeDrawer({ open, onOpenChange, recipe, onSave }: EditRec
           value={fields.ingredients}
           onChange={(event) => setField("ingredients", event.target.value)}
           rows={10}
-          className="font-mono text-sm"
+          className="font-mono text-base pointer-fine:text-sm"
         />
         <p className="text-xs text-stone-500 dark:text-stone-400">
           Use one bullet per ingredient. Optional groups use <code>### Group name</code>.
@@ -275,7 +275,7 @@ export function EditRecipeDrawer({ open, onOpenChange, recipe, onSave }: EditRec
           value={fields.instructions}
           onChange={(event) => setField("instructions", event.target.value)}
           rows={10}
-          className="font-mono text-sm"
+          className="font-mono text-base pointer-fine:text-sm"
         />
         <p className="text-xs text-stone-500 dark:text-stone-400">
           Use numbered steps, for example <code>1. Preheat the oven.</code>
@@ -290,7 +290,7 @@ export function EditRecipeDrawer({ open, onOpenChange, recipe, onSave }: EditRec
           value={fields.equipment}
           onChange={(event) => setField("equipment", event.target.value)}
           rows={4}
-          className="font-mono text-sm"
+          className="font-mono text-base pointer-fine:text-sm"
           placeholder="- Large skillet"
         />
         <p className="text-xs text-stone-500 dark:text-stone-400">Use one bullet per item.</p>

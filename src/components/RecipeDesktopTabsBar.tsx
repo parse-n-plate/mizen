@@ -62,50 +62,54 @@ export function RecipeDesktopTabsBar({
 }: RecipeDesktopTabsBarProps) {
   return (
     <div className="group/tabs hidden w-full items-end gap-0 md:flex">
-      <button
-        onClick={() => onTabChange("prep")}
-        className={`folder-tab-trigger press-scale h-12 px-10 font-sans text-[15px] ${
-          activeTab === "prep" ? "font-semibold" : "font-medium"
-        }`}
-        data-state={activeTab === "prep" ? "active" : "inactive"}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/assets/icon-prep.png"
-          alt=""
-          width={24}
-          height={24}
-          className="tab-icon-prep h-6 w-6"
-        />
-        Prep
-        {recipe.prepTimeMinutes ? (
-          <span className="ml-1.5 font-normal text-stone-400 dark:text-stone-500">
-            {formatTime(recipe.prepTimeMinutes)}
-          </span>
-        ) : null}
-      </button>
-      <button
-        onClick={() => onTabChange("cook")}
-        className={`folder-tab-trigger press-scale h-12 px-10 font-sans text-[15px] ${
-          activeTab === "cook" ? "font-semibold" : "font-medium"
-        }`}
-        data-state={activeTab === "cook" ? "active" : "inactive"}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/assets/icon-cook.svg"
-          alt=""
-          width={24}
-          height={24}
-          className="tab-icon-cook h-6 w-6"
-        />
-        Cook
-        {recipe.cookTimeMinutes ? (
-          <span className="ml-1.5 font-normal text-stone-400 dark:text-stone-500">
-            {formatTime(recipe.cookTimeMinutes)}
-          </span>
-        ) : null}
-      </button>
+      <div role="tablist" aria-label="Recipe sections" className="contents">
+        <button
+          onClick={() => onTabChange("prep")}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "prep"}
+          className="folder-tab-trigger press-scale h-12 px-10 font-sans text-[15px] font-medium"
+          data-state={activeTab === "prep" ? "active" : "inactive"}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/icon-prep.png"
+            alt=""
+            width={24}
+            height={24}
+            className="tab-icon-prep h-6 w-6"
+          />
+          Prep
+          {recipe.prepTimeMinutes ? (
+            <span className="ml-1.5 font-normal text-stone-400 dark:text-stone-500">
+              {formatTime(recipe.prepTimeMinutes)}
+            </span>
+          ) : null}
+        </button>
+        <button
+          onClick={() => onTabChange("cook")}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "cook"}
+          className="folder-tab-trigger press-scale h-12 px-10 font-sans text-[15px] font-medium"
+          data-state={activeTab === "cook" ? "active" : "inactive"}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/icon-cook.svg"
+            alt=""
+            width={24}
+            height={24}
+            className="tab-icon-cook h-6 w-6"
+          />
+          Cook
+          {recipe.cookTimeMinutes ? (
+            <span className="ml-1.5 font-normal text-stone-400 dark:text-stone-500">
+              {formatTime(recipe.cookTimeMinutes)}
+            </span>
+          ) : null}
+        </button>
+      </div>
 
       <div className="ml-auto flex items-center gap-1 pb-2">
         <DropdownMenu>
@@ -115,7 +119,7 @@ export function RecipeDesktopTabsBar({
                 <button
                   type="button"
                   aria-label="Convert units"
-                  className={`press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg transition ${
+                  className={`press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-100 ${
                     isConverted
                       ? "border border-[var(--color-blue)]/15 bg-[var(--color-blue-light)] text-[var(--color-blue)]"
                       : "text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
@@ -174,7 +178,7 @@ export function RecipeDesktopTabsBar({
               type="button"
               onClick={onCopyRecipe}
               aria-label="Copy recipe for an AI chat"
-              className="press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
+              className="press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition-transform duration-100 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
             >
               <svg
                 className="h-4 w-4"
@@ -191,7 +195,7 @@ export function RecipeDesktopTabsBar({
               </svg>
             </button>
           </TooltipTrigger>
-          <TooltipContent>{copied ? "Copied!" : "Copy Recipe"}</TooltipContent>
+          <TooltipContent>{copied ? "Copied!" : "Copy recipe"}</TooltipContent>
         </Tooltip>
 
         {showReport && onReport && (
@@ -201,7 +205,7 @@ export function RecipeDesktopTabsBar({
                 type="button"
                 onClick={onReport}
                 aria-label="Report recipe"
-                className="press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
+                className="press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition-transform duration-100 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
               >
                 <Flag size={16} aria-hidden="true" />
               </button>
@@ -215,7 +219,7 @@ export function RecipeDesktopTabsBar({
             <button
               type="button"
               aria-label="More actions"
-              className="press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
+              className="press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition-transform duration-100 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
             >
               <svg
                 className="h-4 w-4"
