@@ -226,7 +226,7 @@ function UrlChip({ url, onRemove }: { url: string; onRemove: () => void }) {
           e.stopPropagation();
           onRemove();
         }}
-        className="flex items-center justify-center rounded-lg shrink-0 size-6 opacity-0 group-hover:opacity-100 hover:bg-stone-200 dark:hover:bg-stone-700 transition-opacity"
+        className="flex items-center justify-center rounded-lg shrink-0 size-6 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 focus-visible:opacity-100 hover:bg-stone-200 dark:hover:bg-stone-700 transition-opacity"
         aria-label="Remove URL"
       >
         <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
@@ -273,7 +273,7 @@ function ThumbnailClose({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="absolute -top-1.5 -right-1.5 flex items-center justify-center rounded-full bg-[#8A8A8A] hover:bg-[#7A7A7A] size-6 opacity-0 group-hover/thumb:opacity-100 transition-opacity duration-150 ease-out z-10"
+      className="absolute -top-1.5 -right-1.5 flex items-center justify-center rounded-full bg-[#8A8A8A] hover:bg-[#7A7A7A] size-6 opacity-0 group-hover/thumb:opacity-100 pointer-coarse:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 ease-out z-10"
       aria-label="Remove"
     >
       <CloseIcon size={10} />
@@ -319,7 +319,7 @@ function TextPreview({ text, onChange }: { text: string; onChange: (value: strin
         onChange={(e) => onChange(e.target.value)}
         aria-label="Pasted recipe text"
         name="recipe-text"
-        className="w-full h-full text-[14px] leading-[22px] text-stone-700 dark:text-stone-300 font-sans bg-transparent border-0 outline-none resize-none overflow-y-auto"
+        className="w-full h-full text-base pointer-fine:text-[14px] leading-[22px] text-stone-700 dark:text-stone-300 font-sans bg-transparent border-0 outline-none resize-none overflow-y-auto"
       />
     </div>
   );
@@ -796,7 +796,7 @@ export function Search({
                   onPaste={onPaste}
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
-                  className={`grow text-[15px] leading-[18px] bg-transparent border-0 outline-none placeholder:text-stone-300 dark:placeholder:text-stone-600 font-sans pl-3 ${
+                  className={`grow text-base pointer-fine:text-[15px] leading-[18px] bg-transparent border-0 outline-none placeholder:text-stone-300 dark:placeholder:text-stone-600 font-sans pl-3 ${
                     isLoading
                       ? "text-[var(--color-blue)] opacity-50"
                       : "text-stone-800 dark:text-stone-200"
@@ -815,7 +815,7 @@ export function Search({
                       e.stopPropagation();
                       clearContent();
                     }}
-                    className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-colors"
+                    className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-none"
                     aria-label="Clear"
                   >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -836,7 +836,7 @@ export function Search({
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={isLoading}
-                      className="flex items-center justify-center rounded-[10px] shrink-0 size-9 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors disabled:opacity-50"
+                      className="flex items-center justify-center rounded-[10px] shrink-0 size-9 hover:bg-stone-100 dark:hover:bg-stone-800 transition-none disabled:opacity-50"
                       aria-label="Upload image"
                     >
                       <ImageIcon />
@@ -845,7 +845,7 @@ export function Search({
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center justify-center rounded-[10px] shrink-0 size-9 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                        className="flex items-center justify-center rounded-[10px] shrink-0 size-9 hover:bg-stone-100 dark:hover:bg-stone-800 transition-none"
                         aria-label="Attach file"
                       >
                         <PaperclipIcon />
@@ -879,7 +879,7 @@ export function Search({
                   <button
                     type="button"
                     onClick={clearContent}
-                    className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-colors"
+                    className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-none"
                     aria-label="Clear"
                   >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -916,7 +916,7 @@ export function Search({
                     <button
                       type="button"
                       onClick={clearContent}
-                      className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-colors"
+                      className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-none"
                       aria-label="Clear"
                     >
                       <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -998,7 +998,7 @@ export function Search({
               e.stopPropagation();
               setDismissedUrl(clipboardUrl);
             }}
-            className="ml-0.5 flex size-6 items-center justify-center rounded-full transition-colors hover:bg-stone-100 dark:hover:bg-stone-700"
+            className="relative ml-0.5 flex size-6 items-center justify-center rounded-full transition-none hover:bg-stone-100 dark:hover:bg-stone-700 after:absolute after:-inset-2.5 after:content-['']"
             aria-label="Dismiss"
           >
             <svg

@@ -304,7 +304,7 @@ export function SearchCommandView({
               variant="ghost"
               size="icon-xs"
               onClick={() => setSearch("")}
-              className="shrink-0 text-muted-foreground"
+              className="relative shrink-0 text-muted-foreground after:absolute after:-inset-2.5 after:content-['']"
               aria-label="Clear search"
             >
               <X size={16} aria-hidden="true" />

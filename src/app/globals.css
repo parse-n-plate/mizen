@@ -561,6 +561,9 @@ html {
 
 body {
   font-family: var(--font-family-sans);
+  /* Every weight in use is loaded, so a missing one should fail visibly
+     instead of being faked. Italics are still synthesized (none are loaded). */
+  font-synthesis-weight: none;
   margin: 0;
   padding: 0;
   overflow-x: clip;
@@ -578,6 +581,7 @@ body {
     line-height: var(--line-height-heading);
     color: var(--color-text-heading);
     font-weight: 600;
+    text-wrap: balance;
   }
 }
 
@@ -673,10 +677,8 @@ body {
     padding: 0 8px;
     white-space: nowrap;
     border-radius: 16px 16px 0 0 !important;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      transform 100ms ease;
+    /* Tabs are switched constantly: hover and active colors change instantly. */
+    transition: transform 100ms ease-out;
     background-color: transparent !important;
     color: var(--color-text-muted);
     border: 1px solid transparent !important;
@@ -735,10 +737,8 @@ body {
     padding: 0 8px;
     white-space: nowrap;
     border-radius: 16px 16px 0 0 !important;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      transform 100ms ease;
+    /* Tabs are switched constantly: hover and active colors change instantly. */
+    transition: transform 100ms ease-out;
     background-color: transparent !important;
     color: var(--color-text-muted);
     border: 1px solid transparent !important;
@@ -1537,11 +1537,11 @@ body {
   .press-scale {
     transition-property: transform;
     transition-duration: 100ms;
-    transition-timing-function: ease;
+    transition-timing-function: ease-out;
   }
 
   .press-scale:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
 
   #primary-sidebar > .flex > .press-scale:active,

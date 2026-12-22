@@ -55,6 +55,7 @@ export function ServingsAdjuster({
       if (value === "" || (numValue >= 1 && numValue <= 99)) {
         setInputValue(value);
         if (!isNaN(numValue) && numValue >= 1) {
+          setDragValue(null);
           onServingsChange(numValue);
         }
       }
@@ -121,11 +122,13 @@ export function ServingsAdjuster({
         break;
       case "Home":
         e.preventDefault();
+        setDragValue(null);
         onServingsChange(sliderMin);
         setInputValue(String(sliderMin));
         break;
       case "End":
         e.preventDefault();
+        setDragValue(null);
         onServingsChange(sliderMax);
         setInputValue(String(sliderMax));
         break;
@@ -200,7 +203,7 @@ export function ServingsAdjuster({
               onChange={handleInputChange}
               onFocus={() => setIsEditingInput(true)}
               onBlur={handleInputBlur}
-              className={`w-[3ch] text-[13px] font-semibold bg-transparent border-none outline-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${hasChanged ? "text-[var(--color-blue)]" : "text-stone-800 dark:text-stone-200 focus:text-primary"}`}
+              className={`w-[3ch] text-base pointer-fine:text-[13px] font-semibold tabular-nums bg-transparent border-none outline-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${hasChanged ? "text-[var(--color-blue)]" : "text-stone-800 dark:text-stone-200 focus:text-primary"}`}
               aria-label="Number of servings"
             />
           </span>
@@ -216,7 +219,7 @@ export function ServingsAdjuster({
                   shouldReduceMotion ? { duration: 0 } : { duration: 0.15, ease: "easeOut" }
                 }
                 onClick={handleReset}
-                className="absolute top-0 bottom-0 right-1.5 my-auto flex items-center justify-center w-5 h-5 rounded-full text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300 cursor-pointer"
+                className="absolute top-0 bottom-0 right-1.5 my-auto flex items-center justify-center w-5 h-5 rounded-full after:absolute after:-inset-3 after:content-[''] text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300 cursor-pointer"
                 aria-label="Reset to original servings"
                 type="button"
               >

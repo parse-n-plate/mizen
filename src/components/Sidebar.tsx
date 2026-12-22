@@ -110,7 +110,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
       return;
     }
     if (file.size > MAX_IMAGE_SIZE) {
-      toast.error("Image is too large (max 10 MB).");
+      toast.error("Image is too large (max 4 MB).");
       return;
     }
     closeQuickAdd();
@@ -192,7 +192,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
             </Link>
             <button
               onClick={onToggle}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-600 dark:hover:text-stone-300 transition-none"
+              className="relative after:absolute after:content-[''] after:-inset-2 flex h-7 w-7 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-600 dark:hover:text-stone-300 transition-none"
               aria-label="Collapse sidebar"
               aria-expanded={!collapsed}
               aria-controls="primary-sidebar"
@@ -204,7 +204,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
           {/* Search bar */}
           <button
             type="button"
-            className="flex items-center justify-between rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-2 gap-2 w-full hover:border-stone-300 dark:hover:border-stone-600 transition-colors"
+            className="flex items-center justify-between rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-2 gap-2 w-full hover:border-stone-300 dark:hover:border-stone-600 transition-none"
             onClick={user ? onOpenSearch : () => setAuthOpen(true)}
           >
             <div className="flex items-center gap-2">
@@ -224,7 +224,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                 const className = cn(
                   "flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-sans text-sm transition-none",
                   item.active
-                    ? "bg-stone-200/60 dark:bg-stone-700/35 text-stone-900 dark:text-stone-100 font-medium"
+                    ? "bg-stone-200/60 dark:bg-stone-700/35 text-stone-900 dark:text-stone-100"
                     : "text-stone-500 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-700/35 hover:text-stone-700 dark:hover:text-stone-300"
                 );
                 const content = (
@@ -246,7 +246,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                     ) : null}
                     <span className="flex-1">{item.label}</span>
                     {item.label === "Home" && user && recipeCount != null && (
-                      <span className="font-sans text-xs text-stone-400 dark:text-stone-500">
+                      <span className="font-sans text-xs tabular-nums text-stone-400 dark:text-stone-500">
                         {recipeCount}
                       </span>
                     )}
@@ -278,7 +278,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                   setQuickAddMode("menu");
                   setQuickAddOpen(!quickAddOpen);
                 }}
-                className="flex w-full h-8 items-center justify-center gap-1.5 rounded-lg px-3 bg-stone-900 text-stone-50 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200 transition-colors"
+                className="flex w-full h-8 items-center justify-center gap-1.5 rounded-lg px-3 bg-stone-900 text-stone-50 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200 transition-none"
                 aria-label="Add recipe"
               >
                 {quickAddLoading ? (
@@ -325,7 +325,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
               {quickAddOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={closeQuickAdd} />
-                  <div className="popover-animate absolute left-0 top-full z-40 mt-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-lg overflow-hidden">
+                  <div className="popover-animate [transform-origin:top_left] absolute left-0 top-full z-40 mt-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-lg overflow-hidden">
                     {quickAddMode === "menu" ? (
                       <div className="py-1 w-44">
                         <p className="px-3 py-1.5 font-sans text-xs font-medium text-stone-400 dark:text-stone-500">
@@ -333,7 +333,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                         </p>
                         <button
                           onClick={() => setQuickAddMode("link")}
-                          className="flex w-full items-center gap-2.5 px-3 py-2 font-sans text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors"
+                          className="flex w-full items-center gap-2.5 px-3 py-2 font-sans text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 transition-none"
                         >
                           <svg
                             className="h-4 w-4 flex-shrink-0 text-stone-400 dark:text-stone-500"
@@ -355,7 +355,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                             closeQuickAdd();
                             fileInputRef.current?.click();
                           }}
-                          className="flex w-full items-center gap-2.5 px-3 py-2 font-sans text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors"
+                          className="flex w-full items-center gap-2.5 px-3 py-2 font-sans text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 transition-none"
                         >
                           <svg
                             className="h-4 w-4 flex-shrink-0 text-stone-400 dark:text-stone-500"
@@ -397,12 +397,14 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                             onChange={(e) => setQuickAddUrl(e.target.value)}
                             onKeyDown={(e) => e.key === "Enter" && handleQuickAddUrl()}
                             placeholder="https://..."
-                            className="flex-1 bg-transparent font-sans text-sm text-stone-700 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-500 outline-none"
+                            className="flex-1 bg-transparent font-sans text-base pointer-fine:text-sm text-stone-700 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-500 outline-none"
                           />
                           <button
+                            type="button"
                             onClick={handleQuickAddUrl}
                             disabled={!quickAddUrl.trim() || quickAddLoading}
-                            className="flex h-5 w-5 items-center justify-center rounded text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300 disabled:opacity-30 transition-colors"
+                            aria-label="Add recipe from link"
+                            className="relative after:absolute after:content-[''] after:-inset-2 flex h-5 w-5 items-center justify-center rounded text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300 disabled:opacity-30 transition-colors"
                           >
                             <svg
                               className="h-3.5 w-3.5"
@@ -446,7 +448,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
             <button
               type="button"
               onClick={() => setAuthOpen(true)}
-              className="flex min-h-10 w-full items-center justify-between rounded-xl border border-stone-200 bg-white px-3 py-2 text-left font-sans text-sm text-stone-900 transition-colors hover:border-stone-300 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-stone-600 dark:hover:bg-stone-800"
+              className="flex min-h-10 w-full items-center justify-between rounded-xl border border-stone-200 bg-white px-3 py-2 text-left font-sans text-sm text-stone-900 transition-none hover:border-stone-300 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-stone-600 dark:hover:bg-stone-800"
             >
               <span>Sign in</span>
             </button>
@@ -456,7 +458,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
 
           <a
             href="mailto:hello@mizen.recipes?subject=Mizen%20feedback"
-            className="mt-4 flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-sans text-sm text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800/50 hover:text-stone-700 dark:hover:text-stone-300 transition-none first:mt-0"
+            className="mt-4 flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-sans text-sm text-stone-500 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-700/35 hover:text-stone-700 dark:hover:text-stone-300 transition-none first:mt-0"
           >
             <ChatRoundDots size={17} className="shrink-0" />
             Share feedback
@@ -467,7 +469,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="group/user mt-2 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-stone-100 dark:hover:bg-stone-800/50 transition-none"
+                  className="group/user mt-2 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-stone-200/60 dark:hover:bg-stone-700/35 transition-none"
                   aria-label="Open account menu"
                 >
                   {user.user_metadata?.avatar_url ? (

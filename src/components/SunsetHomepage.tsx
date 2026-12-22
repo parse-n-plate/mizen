@@ -27,15 +27,16 @@ import { sunsetPaletteStyle } from "@/lib/sunset-edge-colors";
 import { useSunsetEdgeColors } from "@/hooks/useSunsetEdgeColors";
 
 function HeroBook() {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.img
       src="/assets/hero-book.svg"
       alt=""
       aria-hidden
-      className="h-[1.05em] w-auto shrink-0 cursor-pointer"
+      className="h-[1.05em] w-auto shrink-0"
       draggable={false}
       whileHover={{
-        rotate: [0, -4, 4, -4, 0],
+        rotate: reduceMotion ? 0 : [0, -4, 4, -4, 0],
         scale: 1.05,
         transition: {
           rotate: { duration: 0.6, ease: "easeInOut" },
@@ -48,15 +49,16 @@ function HeroBook() {
 }
 
 function HeroPot() {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.img
       src="/assets/hero-pot.svg"
       alt=""
       aria-hidden
-      className="h-[1.2em] w-auto shrink-0 cursor-pointer"
+      className="h-[1.2em] w-auto shrink-0"
       draggable={false}
       whileHover={{
-        rotate: [0, -3, 3, -3, 2, -1, 0],
+        rotate: reduceMotion ? 0 : [0, -3, 3, -3, 2, -1, 0],
         transition: { duration: 0.5, ease: "easeInOut" },
       }}
       whileTap={{ scale: 0.95 }}

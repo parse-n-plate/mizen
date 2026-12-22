@@ -70,7 +70,7 @@ export function IngredientList({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4 md:pl-3 mb-4">
-        <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 flex-shrink-0">
+        <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 flex-shrink-0">
           Ingredients
         </h3>
       </div>
@@ -169,7 +169,7 @@ function IngredientGroupSection({
                 >
                   <div className="flex items-baseline gap-1.5 min-w-0">
                     <p
-                      className={`font-sans font-medium text-base text-stone-800 dark:text-stone-200 capitalize truncate ${
+                      className={`font-sans font-medium text-base text-stone-800 dark:text-stone-200 capitalize break-words min-w-0 ${
                         isChecked ? "line-through" : ""
                       }`}
                     >
@@ -178,7 +178,7 @@ function IngredientGroupSection({
                   </div>
                   <div className="flex items-baseline gap-2 ml-3 flex-shrink-0">
                     {amount && (
-                      <p className="font-sans text-sm text-stone-400 dark:text-stone-500">
+                      <p className="font-sans text-sm tabular-nums text-stone-500 dark:text-stone-400">
                         {diffEntry ? (
                           <span key={diffGeneration}>
                             <span className="amount-diff-old">{diffEntry.oldAmount}</span>{" "}

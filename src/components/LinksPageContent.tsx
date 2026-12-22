@@ -88,7 +88,7 @@ export function LinksPageContent() {
                           : undefined
                       }
                       rel={card.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                      className="links-link-card group relative flex min-h-[174px] min-w-0 flex-col justify-between overflow-hidden rounded-[14px] border border-stone-200 bg-white p-4 text-stone-950 outline-none ring-stone-950/10 focus-visible:ring-4 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-50 sm:min-h-[190px] sm:p-5"
+                      className="links-link-card group relative flex min-h-[174px] min-w-0 flex-col justify-between overflow-hidden rounded-[14px] border border-stone-200 bg-white p-4 text-stone-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue dark:border-stone-800 dark:bg-stone-900 dark:text-stone-50 sm:min-h-[190px] sm:p-5"
                     >
                       <div className="flex min-h-20 items-start justify-center gap-4 sm:min-h-24">
                         <div className="flex min-h-20 flex-1 justify-center sm:min-h-24">
