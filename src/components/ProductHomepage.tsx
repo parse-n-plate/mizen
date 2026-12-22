@@ -12,7 +12,7 @@ import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
 import { accountsEnabled } from "@/lib/accounts";
 import { useAppAccess } from "@/hooks/useAppAccess";
-import { PublicFooterNav } from "@/components/PublicPage";
+import { PublicBrand, PublicFooterNav } from "@/components/PublicPage";
 import { WhoMadeIt } from "@/components/WhoMadeIt";
 import {
   ABOUT_NOTE,
@@ -238,18 +238,20 @@ export function ProductHomepage() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[1380px] bg-[image:var(--sunset-sky)] will-change-[opacity] dark:hidden"
       />
       <header className="absolute inset-x-0 top-0 z-10">
-        <nav
-          aria-label="Site"
+        <div
           className={cn(
-            "mx-auto flex w-full max-w-[1200px] items-center justify-end gap-8 pt-[max(1.5rem,env(safe-area-inset-top))]",
+            "mx-auto flex w-full max-w-[1200px] items-center justify-between gap-6 pt-[max(1.5rem,env(safe-area-inset-top))]",
             PAGE_X
           )}
         >
-          <Link href="/faq" className={HEADER_LINK}>
-            FAQ
-          </Link>
-          <LandingAuthCta onSignIn={() => setAuthOpen(true)} className={HEADER_LINK} />
-        </nav>
+          <PublicBrand />
+          <nav aria-label="Site" className="flex items-center gap-8">
+            <Link href="/faq" className={HEADER_LINK}>
+              FAQ
+            </Link>
+            <LandingAuthCta onSignIn={() => setAuthOpen(true)} className={HEADER_LINK} />
+          </nav>
+        </div>
       </header>
 
       {/* Content sits above the sky layer. */}
