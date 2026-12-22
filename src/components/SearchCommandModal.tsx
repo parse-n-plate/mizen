@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useRecipe, type HistoryEntry } from "@/context/RecipeContext";
 import type { ParsedRecipe, SavedRecipe } from "@/lib/types";
+import { listSavedRecipes } from "@/lib/recipe-store";
 
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
@@ -159,8 +160,7 @@ export function SearchCommandView({
     if (!active) return;
     let cancelled = false;
 
-    fetch("/api/recipes", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : []))
+    listSavedRecipes()
       .then((data) => {
         if (!cancelled && Array.isArray(data)) setSavedRecipes(data as SavedRecipe[]);
       })

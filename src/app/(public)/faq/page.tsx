@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "FAQ | Mizen",
-  description: "Answers to common questions about Mizen and how to host your own copy.",
+  description: "Answers to common questions about Mizen, a free recipe app from Negi Studio.",
 };
 
 export default function FaqPage() {
@@ -20,7 +20,7 @@ export default function FaqPage() {
       <main className={cn(publicPageContainer, publicPageWidths.document, "flex-1 py-10 sm:py-14")}>
         <PublicPageTitle>FAQ</PublicPageTitle>
         <p className="mt-6 font-sans text-base leading-7 text-stone-600 dark:text-stone-400">
-          What changed with Mizen, and how to run your own copy.
+          How Mizen works, where your recipes are saved, and how to run your own copy.
         </p>
         <div className="mt-10">
           <Faq />

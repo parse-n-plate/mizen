@@ -24,6 +24,7 @@ import { FavoritesEmptyState } from "@/components/FavoritesEmptyState";
 import { HeartButton } from "@/components/HeartButton";
 
 import type { SavedRecipe } from "@/lib/types";
+import { deleteSavedRecipe, setRecipeFavorite } from "@/lib/recipe-store";
 
 type SourceKind = "image" | "url" | "text";
 
@@ -136,10 +137,8 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
 
   const handleDelete = async (id: string) => {
     try {
-      const res = await fetch(`/api/recipes/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setRecipes((prev) => prev.filter((r) => r.id !== id));
-      }
+      await deleteSavedRecipe(id);
+      setRecipes((prev) => prev.filter((r) => r.id !== id));
     } catch {
       // Silent fail
     }
@@ -149,13 +148,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
     if (updatingFavoriteId) return;
     setUpdatingFavoriteId(item.id);
     try {
-      const res = await fetch(`/api/recipes/${item.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isFavorite: !item.is_favorite }),
-      });
-      if (!res.ok) throw new Error("Failed to update favorite");
-      const updated = (await res.json()) as SavedRecipe;
+      const updated = await setRecipeFavorite(item.id, !item.is_favorite);
       setRecipes((previous) =>
         previous.map((recipe) =>
           recipe.id === updated.id ? { ...recipe, is_favorite: updated.is_favorite } : recipe

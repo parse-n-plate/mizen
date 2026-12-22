@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRecipe } from "@/context/RecipeContext";
 import type { SavedRecipe } from "@/lib/types";
+import { deleteSavedRecipe } from "@/lib/recipe-store";
 
 interface CookbookGridProps {
   initialRecipes: SavedRecipe[];
@@ -25,10 +26,8 @@ export function CookbookGrid({ initialRecipes }: CookbookGridProps) {
   const handleDelete = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     try {
-      const res = await fetch(`/api/recipes/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setRecipes((prev) => prev.filter((r) => r.id !== id));
-      }
+      await deleteSavedRecipe(id);
+      setRecipes((prev) => prev.filter((r) => r.id !== id));
     } catch {
       // Silent fail
     }

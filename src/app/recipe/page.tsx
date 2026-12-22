@@ -15,6 +15,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useRecipe } from "@/context/RecipeContext";
 import type { ParsedRecipe, SavedRecipe } from "@/lib/types";
 import { useUser } from "@/hooks/useUser";
+import { useAppAccess } from "@/hooks/useAppAccess";
+import { accountsEnabled } from "@/lib/accounts";
+import {
+  deleteSavedRecipe,
+  getSavedRecipeBySlug,
+  saveRecipe,
+  setRecipeFavorite,
+  updateSavedRecipe,
+} from "@/lib/recipe-store";
 import { usePreference } from "@/hooks/usePreference";
 import { useIngredientDiff } from "@/hooks/useIngredientDiff";
 import { useTabScrollMemory } from "@/hooks/useTabScrollMemory";
@@ -104,6 +113,7 @@ function RecipePageContent() {
   const { recipe, setRecipe, savedMeta, setSavedMeta, removeFromHistory, updateRecipe } =
     useRecipe();
   const { user } = useUser();
+  const { inApp } = useAppAccess();
   const linkedRecipeSlug = searchParams.get("slug");
   const loadedLinkedRecipeSlug = useRef<string | null>(null);
   const [linkedRecipeLoadFinished, setLinkedRecipeLoadFinished] = useState(!linkedRecipeSlug);
@@ -134,11 +144,8 @@ function RecipePageContent() {
 
     const loadRecipe = async () => {
       try {
-        const response = await fetch(`/api/recipes?slug=${encodeURIComponent(linkedRecipeSlug)}`, {
-          cache: "no-store",
-        });
-        const savedRecipe = (await response.json()) as SavedRecipe | null;
-        if (!response.ok || !savedRecipe || cancelled) return;
+        const savedRecipe: SavedRecipe | null = await getSavedRecipeBySlug(linkedRecipeSlug);
+        if (!savedRecipe || cancelled) return;
 
         loadedLinkedRecipeSlug.current = linkedRecipeSlug;
         setRecipe(savedRecipe.recipe);
@@ -302,34 +309,24 @@ function RecipePageContent() {
     [displayedInstructions]
   );
 
-  const shareUrl = savedMeta
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/r/${savedMeta.slug}`
-    : "";
+  // Browser-only recipes have no public page, so sharing falls back to the source link.
+  const shareUrl =
+    savedMeta && accountsEnabled
+      ? `${typeof window !== "undefined" ? window.location.origin : ""}/r/${savedMeta.slug}`
+      : "";
 
   const handleSave = async () => {
-    if (!recipe || !user || saving) return;
+    if (!recipe || !inApp || saving) return;
     setSaving(true);
     try {
       let currentMeta = savedMeta;
       if (!currentMeta) {
-        const response = await fetch("/api/recipes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ recipe }),
-        });
-        if (!response.ok) throw new Error("Failed to save recipe");
-        const saved = await response.json();
+        const saved = await saveRecipe(recipe);
         if (!saved?.id || !saved?.slug) throw new Error("Invalid saved recipe");
         currentMeta = { id: saved.id, slug: saved.slug, isFavorite: !!saved.is_favorite };
         setSavedMeta(currentMeta);
       }
-      const res = await fetch(`/api/recipes/${currentMeta.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isFavorite: true }),
-      });
-      if (!res.ok) throw new Error("Failed to favorite recipe");
-      const saved = await res.json();
+      const saved = await setRecipeFavorite(currentMeta.id, true);
       if (!saved?.id || !saved?.slug) throw new Error("Invalid favorite response");
       setSavedMeta({ id: saved.id, slug: saved.slug, isFavorite: true });
       toast.success("Added to favorites");
@@ -344,12 +341,7 @@ function RecipePageContent() {
     if (!savedMeta || unsaving) return;
     setUnsaving(true);
     try {
-      const res = await fetch(`/api/recipes/${savedMeta.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isFavorite: false }),
-      });
-      if (!res.ok) throw new Error("Failed to remove favorite");
+      await setRecipeFavorite(savedMeta.id, false);
       setSavedMeta({ ...savedMeta, isFavorite: false });
       toast.success("Removed from favorites");
     } catch {
@@ -420,11 +412,7 @@ function RecipePageContent() {
       if (!window.confirm("Delete this recipe? This can't be undone.")) return;
       try {
         if (savedMeta) {
-          const res = await fetch(`/api/recipes/${savedMeta.id}`, { method: "DELETE" });
-          if (!res.ok) {
-            toast.error("Failed to delete recipe");
-            return;
-          }
+          await deleteSavedRecipe(savedMeta.id);
         }
         removeFromHistory();
         toast.success("Recipe deleted");
@@ -440,17 +428,12 @@ function RecipePageContent() {
   ): Promise<{ ok: boolean; error?: string }> => {
     if (savedMeta) {
       try {
-        const res = await fetch(`/api/recipes/${savedMeta.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ recipe: updated }),
-        });
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          return { ok: false, error: data.error || "Failed to save changes. Please try again." };
-        }
-      } catch {
-        return { ok: false, error: "Failed to save changes. Please try again." };
+        await updateSavedRecipe(savedMeta.id, updated);
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : "Failed to save changes. Please try again.",
+        };
       }
     }
     updateRecipe(updated);
@@ -603,7 +586,7 @@ function RecipePageContent() {
                   <ServingsIcon className="h-[18px] w-[18px]" />
                 </button>
               )}
-              {user && (
+              {inApp && (
                 <HeartButton
                   isFavorite={!!savedMeta?.isFavorite}
                   saving={saving}
@@ -629,7 +612,7 @@ function RecipePageContent() {
             </div>
 
             {/* Save heart button */}
-            {user && (
+            {inApp && (
               <div className="hidden md:block">
                 <HeartButton
                   isFavorite={!!savedMeta?.isFavorite}

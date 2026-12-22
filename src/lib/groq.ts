@@ -2,7 +2,10 @@ import Groq from "groq-sdk";
 
 // Groq retired llama-3.3-70b-versatile on August 16, 2026.
 // Keep text model selection in one place so all extraction paths stay aligned.
-export const GROQ_TEXT_MODEL = "openai/gpt-oss-120b";
+// GROQ_TEXT_MODEL lets a deployment try a cheaper model (for example
+// openai/gpt-oss-20b) without a code change, after checking extraction quality.
+export const DEFAULT_GROQ_TEXT_MODEL = "openai/gpt-oss-120b";
+export const GROQ_TEXT_MODEL = process.env.GROQ_TEXT_MODEL?.trim() || DEFAULT_GROQ_TEXT_MODEL;
 
 // Groq retired Llama 4 Scout on July 17, 2026. Qwen 3.6 remains vision-capable.
 export const GROQ_VISION_MODEL = "qwen/qwen3.6-27b";

@@ -2,21 +2,29 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
+import LinkRound from "@solar-icons/react/csr/text-formatting/LinkRound";
+import ChecklistMinimalistic from "@solar-icons/react/csr/list/ChecklistMinimalistic";
+import ChefHat from "@solar-icons/react/csr/food/ChefHat";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
-import { LandingAuthCta } from "@/components/LandingAuthCta";
+import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
-import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { accountsEnabled } from "@/lib/accounts";
+import { useAppAccess } from "@/hooks/useAppAccess";
 import { PublicBrand, PublicFooterNav } from "@/components/PublicPage";
 import { WhoMadeIt } from "@/components/WhoMadeIt";
 import {
-  SUNSET_COPY,
-  SUNSET_NOTE,
-  SUNSET_NOTE_ID,
-  SUNSET_NOTE_SIGNATURE,
-  type SunsetNoteSegment,
-} from "@/lib/sunset";
+  ABOUT_NOTE,
+  ABOUT_SECTION_ID,
+  ABOUT_SIGNATURE,
+  NEGI_STUDIO_URL,
+  PRODUCT_COPY,
+  PRODUCT_FEATURES,
+  type CopySegment,
+  type ProductFeature,
+} from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 import { developerFeedbackToolsEnabled } from "@/lib/features";
 import { useNoteEntrance } from "@/hooks/useNoteEntrance";
@@ -122,6 +130,39 @@ function ExampleRecipeCard({ className }: { className?: string }) {
   );
 }
 
+const FEATURES_SECTION_ID = "features";
+
+const FEATURE_ICONS: Record<ProductFeature["id"], typeof LinkRound> = {
+  import: LinkRound,
+  clean: ChecklistMinimalistic,
+  scale: ChefHat,
+};
+
+const PRIMARY_CTA =
+  "inline-flex h-11 items-center justify-center rounded-xl bg-stone-900 px-5 font-sans text-[15px] font-semibold text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-stone-200 transition-none";
+
+/**
+ * Without accounts, the page invites people straight into the app. With accounts,
+ * the header's sign-in button is the way in, so this renders nothing.
+ */
+function PrimaryCta({ className }: { className?: string }) {
+  const { inApp, loading } = useAppAccess();
+  if (accountsEnabled) return null;
+  if (loading) {
+    return <span aria-hidden className={cn("inline-block h-11 w-[124px]", className)} />;
+  }
+  if (inApp) {
+    return (
+      <Link href="/" className={cn(PRIMARY_CTA, className)}>
+        Open app
+      </Link>
+    );
+  }
+  return (
+    <TryItNowButton className={cn(PRIMARY_CTA, className)}>{PRODUCT_COPY.ctaButton}</TryItNowButton>
+  );
+}
+
 function ScrollCue() {
   const reduceMotion = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
@@ -135,13 +176,13 @@ function ScrollCue() {
 
   return (
     <a
-      href={`#${SUNSET_NOTE_ID}`}
+      href={`#${FEATURES_SECTION_ID}`}
       onClick={(event) => {
-        const note = document.getElementById(SUNSET_NOTE_ID);
-        if (!note) return;
+        const section = document.getElementById(FEATURES_SECTION_ID);
+        if (!section) return;
         event.preventDefault();
-        note.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-        window.history.replaceState(null, "", `#${SUNSET_NOTE_ID}`);
+        section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        window.history.replaceState(null, "", `#${FEATURES_SECTION_ID}`);
       }}
       aria-hidden={scrolled}
       tabIndex={scrolled ? -1 : undefined}
@@ -150,7 +191,7 @@ function ScrollCue() {
         scrolled && "pointer-events-none opacity-0"
       )}
     >
-      {SUNSET_COPY.scrollCue}
+      {PRODUCT_COPY.scrollCue}
       <motion.span
         aria-hidden
         animate={reduceMotion ? undefined : { y: [0, 4, 0] }}
@@ -162,7 +203,7 @@ function ScrollCue() {
   );
 }
 
-function NoteSegments({ segments }: { segments: SunsetNoteSegment[] }) {
+function NoteSegments({ segments }: { segments: CopySegment[] }) {
   return segments.map((segment, i) =>
     typeof segment === "string" ? (
       segment
@@ -180,7 +221,7 @@ function NoteSegments({ segments }: { segments: SunsetNoteSegment[] }) {
   );
 }
 
-export function SunsetHomepage() {
+export function ProductHomepage() {
   const [authOpen, setAuthOpen] = useState(false);
   const noteRef = useRef<HTMLDivElement>(null);
   const noteConfigRef = useRef<NoteEntranceConfig>(NOTE_ENTRANCE_DEFAULTS);
@@ -219,8 +260,17 @@ export function SunsetHomepage() {
             </h1>
 
             <p className="mt-4 max-w-[26rem] text-balance font-sans text-base leading-relaxed text-stone-500 dark:text-stone-400 lg:text-[17px]">
-              {SUNSET_COPY.homepageSub}
+              {PRODUCT_COPY.homepageSub}
             </p>
+
+            {!accountsEnabled && (
+              <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
+                <PrimaryCta />
+                <p className="font-sans text-sm font-medium text-stone-500 dark:text-stone-400">
+                  {PRODUCT_COPY.freeLine}
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="relative min-w-0">
@@ -234,53 +284,107 @@ export function SunsetHomepage() {
       <div className="relative">
         <div className="pb-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 sm:pb-16 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))]">
           <section
-            id={SUNSET_NOTE_ID}
-            aria-labelledby="sunset-note-heading"
-            className="mx-auto w-full max-w-2xl scroll-mt-6"
+            id={FEATURES_SECTION_ID}
+            aria-labelledby="features-heading"
+            className="mx-auto w-full max-w-[1040px] scroll-mt-6"
           >
-            {/* The card is the animated unit; the section (and its #note anchor) never moves. */}
+            <h2
+              id="features-heading"
+              className="text-balance text-center font-serif text-3xl font-bold tracking-[-0.02em] text-stone-950 dark:text-stone-50 sm:text-4xl"
+            >
+              {PRODUCT_COPY.featuresHeading}
+            </h2>
+            <ul className="mt-8 grid gap-4 sm:mt-10 md:grid-cols-3">
+              {PRODUCT_FEATURES.map((feature) => {
+                const Icon = FEATURE_ICONS[feature.id];
+                return (
+                  <li
+                    key={feature.id}
+                    className="rounded-2xl bg-white p-6 md:shadow-[0_8px_30px_rgb(24_161_247/0.12)] dark:border dark:border-stone-800 dark:bg-stone-900 dark:shadow-none"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-blue-light,#E8F5FE)] text-[#18A1F7] dark:bg-stone-800">
+                      <Icon size={22} aria-hidden />
+                    </span>
+                    <h3 className="mt-4 font-serif text-xl font-semibold text-stone-950 dark:text-stone-50">
+                      {feature.title}
+                    </h3>
+                    <p className="mt-2 font-sans text-[15px] leading-6 text-stone-600 dark:text-stone-400">
+                      {feature.body}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section
+            id={ABOUT_SECTION_ID}
+            aria-labelledby="about-heading"
+            className="mx-auto mt-12 w-full max-w-2xl scroll-mt-6 sm:mt-16"
+          >
+            {/* The card is the animated unit; the section (and its #about anchor) never moves. */}
             <div
               ref={noteRef}
               className="rounded-2xl bg-white px-6 py-10 md:shadow-[0_8px_30px_rgb(24_161_247/0.18)] dark:shadow-none dark:border dark:border-stone-800 dark:bg-stone-900 sm:px-10 sm:py-12"
             >
               <h2
-                id="sunset-note-heading"
+                id="about-heading"
                 className="font-serif text-3xl font-bold tracking-[-0.02em] text-stone-950 dark:text-stone-50 sm:text-4xl"
               >
-                {SUNSET_COPY.heading}
+                {PRODUCT_COPY.aboutHeading}
               </h2>
 
               <div className="mt-6 space-y-4 font-sans text-base leading-7 text-stone-700 dark:text-stone-300">
-                {SUNSET_NOTE.map((paragraph, i) => (
+                {ABOUT_NOTE.map((paragraph, i) => (
                   <p key={i}>
                     <NoteSegments segments={paragraph} />
                   </p>
                 ))}
                 <p>
-                  <NoteSegments segments={SUNSET_NOTE_SIGNATURE} />
+                  <NoteSegments segments={ABOUT_SIGNATURE} />
                 </p>
               </div>
-
-              <h3 className="mt-10 font-serif text-2xl font-semibold text-stone-950 dark:text-stone-50">
-                {SUNSET_COPY.whatHappensNowHeading}
-              </h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 font-sans text-base leading-7 text-stone-600 dark:text-stone-400">
-                {SUNSET_COPY.whatHappensNow.map((item, i) => (
-                  <li key={i}>
-                    <NoteSegments segments={item} />
-                  </li>
-                ))}
-              </ul>
             </div>
           </section>
+
+          {!accountsEnabled && (
+            <section
+              aria-labelledby="try-heading"
+              className="mx-auto mt-12 flex w-full max-w-2xl flex-col items-center text-center sm:mt-16"
+            >
+              <h2
+                id="try-heading"
+                className="font-serif text-3xl font-bold tracking-[-0.02em] text-stone-950 dark:text-stone-50 sm:text-4xl"
+              >
+                {PRODUCT_COPY.ctaHeading}
+              </h2>
+              <p className="mt-3 max-w-md text-balance font-sans text-base leading-7 text-stone-700 dark:text-stone-300">
+                {PRODUCT_COPY.ctaBody}
+              </p>
+              <PrimaryCta className="mt-6" />
+            </section>
+          )}
         </div>
 
         <footer className="pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] pt-6">
           <div className="mx-auto flex w-full min-w-0 max-w-[1120px] flex-wrap items-center justify-between gap-x-8 gap-y-4 pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]">
-            <WhoMadeIt
-              borderColor="border-[#7CC4F9] dark:border-stone-950"
-              textClassName="font-sans text-sm font-medium text-[#226097] mix-blend-multiply dark:text-[rgb(255_255_255/0.5)] dark:mix-blend-plus-lighter"
-            />
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <WhoMadeIt
+                borderColor="border-[#7CC4F9] dark:border-stone-950"
+                textClassName="font-sans text-sm font-medium text-[#226097] mix-blend-multiply dark:text-[rgb(255_255_255/0.5)] dark:mix-blend-plus-lighter"
+              />
+              <p className="font-sans text-sm font-medium text-[#226097] mix-blend-multiply dark:text-[rgb(255_255_255/0.5)] dark:mix-blend-plus-lighter">
+                {PRODUCT_COPY.madeBy}{" "}
+                <a
+                  href={NEGI_STUDIO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-current/40 underline-offset-4 hover:text-[#163F66] dark:hover:text-[#fff] transition-none"
+                >
+                  Negi Studio
+                </a>
+              </p>
+            </div>
             <PublicFooterNav linkClassName="font-medium text-[#226097] mix-blend-multiply hover:text-[#163F66] dark:text-[rgb(255_255_255/0.5)] dark:mix-blend-plus-lighter dark:hover:text-[#fff]" />
           </div>
         </footer>
@@ -289,7 +393,7 @@ export function SunsetHomepage() {
       {SunsetNoteMotionDial && (
         <SunsetNoteMotionDial onConfigChange={setNoteConfig} onReplay={replayNote} />
       )}
-      {isSupabaseConfigured && <BetaAuthModal open={authOpen} onOpenChange={setAuthOpen} />}
+      {accountsEnabled && <BetaAuthModal open={authOpen} onOpenChange={setAuthOpen} />}
     </div>
   );
 }

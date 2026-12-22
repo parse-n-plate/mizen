@@ -16,6 +16,9 @@ vi.mock("@/hooks/useUser", () => ({
   useUser: () => auth,
 }));
 
+// These cases cover the signed-in app shell.
+vi.mock("@/lib/accounts", () => ({ accountsEnabled: true }));
+
 vi.mock("@/context/RecipeContext", () => ({
   RecipeProvider: ({ children }: { children: React.ReactNode }) => children,
   useRecipe: () => ({

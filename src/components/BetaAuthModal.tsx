@@ -22,7 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { resolveEmailAuthFeedback } from "@/lib/auth-feedback";
-import { SIGNUPS_CLOSED_MESSAGE } from "@/lib/sunset";
+import { SIGNUPS_CLOSED_MESSAGE } from "@/lib/product-copy";
 import Login from "@solar-icons/react/csr/arrows-action/Login";
 import Letter from "@solar-icons/react/csr/messages/Letter";
 import Restart from "@solar-icons/react/csr/arrows/Restart";

@@ -2,6 +2,7 @@ import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { NextResponse } from "next/server";
 import { isPublicPage } from "@/lib/public-pages";
+import { accountsEnabled } from "@/lib/accounts";
 
 export function shouldRedirectOAuthRootCallback(request: Pick<NextRequest, "method" | "nextUrl">) {
   return (
@@ -15,7 +16,7 @@ export function shouldRedirectOAuthRootCallback(request: Pick<NextRequest, "meth
 export async function proxy(request: NextRequest) {
   // Supabase may redirect OAuth codes to the root URL if the callback URL
   // isn't in the dashboard allowlist. Forward them to the proper handler.
-  if (shouldRedirectOAuthRootCallback(request)) {
+  if (accountsEnabled && shouldRedirectOAuthRootCallback(request)) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/callback";
     return NextResponse.redirect(url);
@@ -23,6 +24,9 @@ export async function proxy(request: NextRequest) {
 
   // Standalone public pages do not read protected data or need a session refresh.
   if (isPublicPage(request.nextUrl.pathname)) return NextResponse.next();
+
+  // Without accounts, every page is open and there is no session to refresh.
+  if (!accountsEnabled) return NextResponse.next();
 
   return await updateSession(request);
 }

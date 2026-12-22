@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { RecipeProvider } from "@/context/RecipeContext";
-import { useUser } from "@/hooks/useUser";
+import { APP_SEEN_KEY, markAppEntered, useAppAccess } from "@/hooks/useAppAccess";
+import { accountsEnabled } from "@/lib/accounts";
 import { Sidebar } from "@/components/Sidebar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { MobileScreenTransition } from "@/components/MobileScreenTransition";
@@ -40,7 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function SessionAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user, loading } = useUser();
+  const { inApp, loading } = useAppAccess();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -54,32 +55,39 @@ function SessionAppShell({ children }: { children: ReactNode }) {
   // clips that overflow, collapses the html scroll area, and snaps the page to the top. Letting
   // the wrapper grow with its content keeps body tall so the lock can't collapse the scroll.
   const isScrollingLanding = isHomePage || isDesignSystemPage;
-  // Treat loading state as landing on homepage so sidebar don't flash
-  // before auth resolves
-  const isLanding = isPublicStandalonePage || (isHomePage && (loading || !user));
+  // Treat loading state as landing on homepage so the sidebar doesn't flash
+  // before we know whether this visitor uses the app
+  const isLanding = isPublicStandalonePage || (isHomePage && (loading || !inApp));
   const showMobileNav =
-    !!user && ["/", "/cookbook", "/favorites", "/profile", "/search"].includes(pathname);
+    inApp && ["/", "/cookbook", "/favorites", "/profile", "/search"].includes(pathname);
   // Pages that render their own inline expand button — suppress the shell-level gutter
   const hasInlineExpand = pathname.startsWith("/recipe");
-  const showSplash = !!user && !isLanding;
-  const isHomeRecipeView = pathname === "/" && !!user;
+  const showSplash = inApp && !isLanding;
+  const isHomeRecipeView = pathname === "/" && inApp;
 
   useEffect(() => {
     try {
-      if (user) {
-        localStorage.setItem("mizen:core-app-seen", "true");
+      if (inApp) {
+        localStorage.setItem(APP_SEEN_KEY, "true");
         document.documentElement.removeAttribute("data-early-splash");
       } else if (!loading) {
-        localStorage.removeItem("mizen:core-app-seen");
+        localStorage.removeItem(APP_SEEN_KEY);
         document.documentElement.removeAttribute("data-early-splash");
       }
     } catch {
       document.documentElement.removeAttribute("data-early-splash");
     }
-  }, [loading, user]);
+  }, [inApp, loading]);
+
+  // Without accounts, opening any app page (a recipe, search, settings) means this
+  // browser now uses the app, so the homepage shows its recipes from then on.
+  useEffect(() => {
+    if (accountsEnabled || loading || inApp || isHomePage || isPublicStandalonePage) return;
+    markAppEntered();
+  }, [inApp, isHomePage, isPublicStandalonePage, loading]);
 
   useEffect(() => {
-    if (!user || isLanding) return;
+    if (!inApp || isLanding) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -95,7 +103,7 @@ function SessionAppShell({ children }: { children: ReactNode }) {
     // Capture runs before the palette's Ctrl+K binding, which otherwise moves the selection.
     window.addEventListener("keydown", handleKeyDown, true);
     return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [isLanding, searchOpen, user]);
+  }, [inApp, isLanding, searchOpen]);
 
   return (
     <SidebarContext.Provider

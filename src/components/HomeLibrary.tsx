@@ -11,6 +11,9 @@ import { useRecipe } from "@/context/RecipeContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import type { SavedRecipe } from "@/lib/types";
+import { listSavedRecipes } from "@/lib/recipe-store";
+import { accountsEnabled } from "@/lib/accounts";
+import { PRODUCT_COPY } from "@/lib/product-copy";
 
 function HomeCollection() {
   const searchParams = useSearchParams();
@@ -26,12 +29,9 @@ function HomeCollection() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/recipes", { cache: "no-store", signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Unable to load recipes");
-        const data: SavedRecipe[] = await response.json();
-        if (!Array.isArray(data)) throw new Error("Invalid recipe list");
-        setRecipes(data);
+    listSavedRecipes(controller.signal)
+      .then((data: SavedRecipe[]) => {
+        if (!controller.signal.aborted) setRecipes(data);
       })
       .catch(() => {
         if (!controller.signal.aborted) setLoadError(true);
@@ -127,6 +127,12 @@ function HomeCollection() {
             </Link>
           ))}
         </nav>
+        {!accountsEnabled && (
+          // The desktop sidebar carries the same notice.
+          <p className="-mt-2 font-sans text-xs leading-5 text-stone-400 dark:text-stone-500 md:hidden">
+            {PRODUCT_COPY.storageNotice} {PRODUCT_COPY.storageNoticeDetail}
+          </p>
+        )}
         {loadError ? (
           <EmptyState
             variant="loadError"
