@@ -53,16 +53,16 @@ const WIDE: StickerPlacement[] = [
   { icon: "egg", edge: "left", dx: -24, top: 84, size: 50, rotate: -6 },
   // Right side
   { icon: "pot", edge: "right", dx: -70, top: 8, size: 80, rotate: 7 },
-  { icon: "egg-timer", edge: "right", dx: -138, top: 33, size: 56, rotate: 14 },
+  { icon: "tomato", edge: "right", dx: -138, top: 33, size: 54, rotate: 10 },
   { icon: "rolling-pin", edge: "right", dx: -32, top: 56, size: 60, rotate: 26 },
-  { icon: "skillet-eggs", edge: "right", dx: -104, top: 81, size: 74, rotate: -6 },
+  { icon: "saucepan", edge: "right", dx: -104, top: 81, size: 64, rotate: -10 },
 ];
 
 /** Below lg the card fills the width, so a few stickers peek over its corners. */
 const COMPACT: StickerPlacement[] = [
   { icon: "book", edge: "left", dx: 26, top: 0, dy: -10, size: 40, rotate: -10 },
   { icon: "pot", edge: "right", dx: 20, top: 0, dy: -6, size: 50, rotate: 6 },
-  { icon: "skillet-eggs", edge: "left", dx: 18, top: 100, dy: 2, size: 46, rotate: -8 },
+  { icon: "saucepan", edge: "left", dx: 22, top: 100, dy: 2, size: 40, rotate: -8 },
   { icon: "tomato", edge: "right", dx: 14, top: 100, dy: 0, size: 38, rotate: 8 },
 ];
 
