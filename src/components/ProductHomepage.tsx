@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import LinkRound from "@solar-icons/react/csr/text-formatting/LinkRound";
 import ChecklistMinimalistic from "@solar-icons/react/csr/list/ChecklistMinimalistic";
 import ChefHat from "@solar-icons/react/csr/food/ChefHat";
@@ -205,9 +205,18 @@ export function ProductHomepage() {
   }, []);
   const { replay: replayNote } = useNoteEntrance(noteRef, getNoteConfig);
 
-  // The blue sky fades in toward the bottom; Safari's bars follow it on phones.
+  // The blue sky fades in as the closing section scrolls into view, and is
+  // fully blue once that section's top reaches the middle of the screen.
+  // Safari's bars follow it on phones.
   const pageRef = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress: bottomProgress } = useScroll({
+    target: bottomRef,
+    offset: ["start end", "start 50%"],
+  });
+  const skyOpacity = useTransform(bottomProgress, [0, 1], [0, 1]);
   useSunsetEdgeColors({ page: pageRef, sky: skyRef });
 
   return (
@@ -216,10 +225,11 @@ export function ProductHomepage() {
       style={sunsetPaletteStyle}
       className="landing-scroll relative flex min-h-screen flex-1 flex-col bg-[var(--sunset-base-light)] text-stone-900 dark:bg-[var(--sunset-base-dark)] dark:text-stone-100"
     >
-      <div
+      <motion.div
         ref={skyRef}
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[1380px] bg-[image:var(--sunset-sky)] dark:hidden"
+        style={{ opacity: reduceMotion ? 1 : skyOpacity }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[1380px] bg-[image:var(--sunset-sky)] will-change-[opacity] dark:hidden"
       />
       <header className="absolute inset-x-0 top-0 z-10">
         <nav
@@ -320,48 +330,51 @@ export function ProductHomepage() {
           </div>
         </section>
 
-        {!accountsEnabled && (
-          <section
-            aria-labelledby="try-heading"
-            className={cn("flex flex-col items-center py-24 text-center sm:py-36", PAGE_X)}
-          >
-            <h2 id="try-heading" className={SECTION_HEADING}>
-              {PRODUCT_COPY.ctaHeading}
-            </h2>
-            <p className="mt-4 max-w-md text-balance font-sans text-[17px] leading-7 text-stone-700 dark:text-stone-400">
-              {PRODUCT_COPY.ctaBody}
-            </p>
-            <PrimaryCta className="mt-10" />
-          </section>
-        )}
-
-        <footer className="mt-auto pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] pt-6">
-          <div
-            className={cn(
-              "mx-auto flex w-full min-w-0 max-w-[1200px] flex-wrap items-center justify-between gap-x-8 gap-y-4",
-              PAGE_X
-            )}
-          >
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <WhoMadeIt
-                borderColor="border-[#7CC4F9] dark:border-stone-950"
-                textClassName={FOOTER_TEXT}
-              />
-              <p className={FOOTER_TEXT}>
-                {PRODUCT_COPY.madeBy}{" "}
-                <a
-                  href={NEGI_STUDIO_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline decoration-current/40 underline-offset-4 hover:text-[#163F66] dark:hover:text-[#fff] transition-none"
-                >
-                  Negi Studio
-                </a>
+        {/* Scroll target for the sky fade: the closing section (when shown) and footer. */}
+        <div ref={bottomRef} className="mt-auto flex flex-col">
+          {!accountsEnabled && (
+            <section
+              aria-labelledby="try-heading"
+              className={cn("flex flex-col items-center py-24 text-center sm:py-36", PAGE_X)}
+            >
+              <h2 id="try-heading" className={SECTION_HEADING}>
+                {PRODUCT_COPY.ctaHeading}
+              </h2>
+              <p className="mt-4 max-w-md text-balance font-sans text-[17px] leading-7 text-stone-700 dark:text-stone-400">
+                {PRODUCT_COPY.ctaBody}
               </p>
+              <PrimaryCta className="mt-10" />
+            </section>
+          )}
+
+          <footer className="pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] pt-6">
+            <div
+              className={cn(
+                "mx-auto flex w-full min-w-0 max-w-[1200px] flex-wrap items-center justify-between gap-x-8 gap-y-4",
+                PAGE_X
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <WhoMadeIt
+                  borderColor="border-[#7CC4F9] dark:border-stone-950"
+                  textClassName={FOOTER_TEXT}
+                />
+                <p className={FOOTER_TEXT}>
+                  {PRODUCT_COPY.madeBy}{" "}
+                  <a
+                    href={NEGI_STUDIO_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-current/40 underline-offset-4 hover:text-[#163F66] dark:hover:text-[#fff] transition-none"
+                  >
+                    Negi Studio
+                  </a>
+                </p>
+              </div>
+              <PublicFooterNav linkClassName="font-medium text-[#226097] mix-blend-multiply hover:text-[#163F66] dark:text-[rgb(255_255_255/0.5)] dark:mix-blend-plus-lighter dark:hover:text-[#fff]" />
             </div>
-            <PublicFooterNav linkClassName="font-medium text-[#226097] mix-blend-multiply hover:text-[#163F66] dark:text-[rgb(255_255_255/0.5)] dark:mix-blend-plus-lighter dark:hover:text-[#fff]" />
-          </div>
-        </footer>
+          </footer>
+        </div>
       </div>
 
       {SunsetNoteMotionDial && (

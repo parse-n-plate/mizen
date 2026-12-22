@@ -75,6 +75,8 @@ export type EdgeColorInput = {
   page: Box;
   /** The light-mode sky gradient layer. */
   sky?: Box | null;
+  /** The sky layer's current opacity (it fades in on scroll). Defaults to 1. */
+  skyOpacity?: number;
 };
 
 export type EdgeColors = { top: string; bottom: string };
@@ -91,7 +93,9 @@ function skyColorAt(y: number, sky: Box, base: Rgb): Rgb {
 function colorAt(y: number, input: EdgeColorInput): Rgb {
   if (input.theme === "dark") return hexToRgb(SUNSET_PALETTE.dark.base);
   const base = hexToRgb(SUNSET_PALETTE.light.base);
-  return input.sky ? skyColorAt(y, input.sky, base) : base;
+  if (!input.sky) return base;
+  const opacity = Math.min(1, Math.max(0, input.skyOpacity ?? 1));
+  return over(base, skyColorAt(y, input.sky, base), opacity);
 }
 
 /**
