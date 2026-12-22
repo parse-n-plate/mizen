@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta } from "@/components/LandingAuthCta";
+import { NoteStickers } from "@/components/NoteStickers";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { PublicBrand, PublicFooterNav } from "@/components/PublicPage";
@@ -231,13 +232,14 @@ export function SunsetHomepage() {
         <ScrollCue />
       </section>
 
-      <div className="relative">
+      <div className="relative overflow-x-clip">
         <div className="pb-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 sm:pb-16 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))]">
           <section
             id={SUNSET_NOTE_ID}
             aria-labelledby="sunset-note-heading"
-            className="mx-auto w-full max-w-2xl scroll-mt-6"
+            className="relative mx-auto w-full max-w-2xl scroll-mt-6"
           >
+            <NoteStickers />
             {/* The card is the animated unit; the section (and its #note anchor) never moves. */}
             <div
               ref={noteRef}
