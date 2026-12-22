@@ -19,7 +19,8 @@ export const SUNSET_PALETTE = {
   light: {
     base: "#ffffff",
     skyMid: "#b2e3fe",
-    skyEnd: "#7cc4f9",
+    // Deep enough at the bottom for the closing section's white text.
+    skyEnd: "#2f8fe8",
   },
   dark: {
     base: "#0c0a09", // stone-950; dark mode is a flat color

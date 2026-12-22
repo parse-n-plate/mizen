@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "motion/react";
 import LinkRound from "@solar-icons/react/csr/text-formatting/LinkRound";
 import ChecklistMinimalistic from "@solar-icons/react/csr/list/ChecklistMinimalistic";
 import ChefHat from "@solar-icons/react/csr/food/ChefHat";
@@ -148,9 +148,15 @@ const SECTION_HEADING =
 const PRIMARY_CTA =
   "inline-flex h-11 items-center justify-center rounded-full bg-stone-900 px-6 font-sans text-[15px] font-semibold text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-stone-200 transition-none";
 
-// Blue text that blends into the sky at the bottom of the page.
+// The closing section and footer sit where the sky fades in. Their text blends
+// from dark to white with the sky (--sky-fade runs 0 → 1), so it reads on the
+// white page mid-scroll and on the blue once the sky is in.
+const ON_SKY_HEADING =
+  "text-[color:color-mix(in_srgb,#fff_calc(var(--sky-fade,1)*100%),#0c0a09)] dark:text-stone-50";
+const ON_SKY_BODY =
+  "text-[color:color-mix(in_srgb,#fff_calc(var(--sky-fade,1)*100%),#44403c)] dark:text-stone-400";
 const FOOTER_TEXT =
-  "font-sans text-sm font-medium text-[#226097] mix-blend-multiply dark:text-[rgb(255_255_255/0.5)] dark:mix-blend-plus-lighter";
+  "font-sans text-sm font-medium text-[color:color-mix(in_srgb,rgb(255_255_255/0.9)_calc(var(--sky-fade,1)*100%),#57534e)] dark:text-[rgb(255_255_255/0.5)]";
 
 const HEADER_LINK =
   "rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-transparent dark:text-stone-500 dark:hover:bg-transparent dark:hover:text-stone-100 transition-none";
@@ -331,16 +337,25 @@ export function ProductHomepage() {
         </section>
 
         {/* Scroll target for the sky fade: the closing section (when shown) and footer. */}
-        <div ref={bottomRef} className="mt-auto flex flex-col">
+        <motion.div
+          ref={bottomRef}
+          style={{ "--sky-fade": reduceMotion ? 1 : skyOpacity } as unknown as MotionStyle}
+          className="mt-auto flex flex-col"
+        >
           {!accountsEnabled && (
             <section
               aria-labelledby="try-heading"
               className={cn("flex flex-col items-center py-24 text-center sm:py-36", PAGE_X)}
             >
-              <h2 id="try-heading" className={SECTION_HEADING}>
+              <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
                 {PRODUCT_COPY.ctaHeading}
               </h2>
-              <p className="mt-4 max-w-md text-balance font-sans text-[17px] leading-7 text-stone-700 dark:text-stone-400">
+              <p
+                className={cn(
+                  "mt-4 max-w-md text-balance font-sans text-[17px] font-medium leading-7",
+                  ON_SKY_BODY
+                )}
+              >
                 {PRODUCT_COPY.ctaBody}
               </p>
               <PrimaryCta className="mt-10" />
@@ -356,7 +371,7 @@ export function ProductHomepage() {
             >
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <WhoMadeIt
-                  borderColor="border-[#7CC4F9] dark:border-stone-950"
+                  borderColor="border-[#2F8FE8] dark:border-stone-950"
                   textClassName={FOOTER_TEXT}
                 />
                 <p className={FOOTER_TEXT}>
@@ -365,16 +380,18 @@ export function ProductHomepage() {
                     href={NEGI_STUDIO_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline decoration-current/40 underline-offset-4 hover:text-[#163F66] dark:hover:text-[#fff] transition-none"
+                    className="underline decoration-current/50 underline-offset-4 hover:opacity-80 transition-none"
                   >
                     Negi Studio
                   </a>
                 </p>
               </div>
-              <PublicFooterNav linkClassName="font-medium text-[#226097] mix-blend-multiply hover:text-[#163F66] dark:text-[rgb(255_255_255/0.5)] dark:mix-blend-plus-lighter dark:hover:text-[#fff]" />
+              <PublicFooterNav
+                linkClassName={cn(FOOTER_TEXT, "hover:opacity-80 dark:hover:text-white")}
+              />
             </div>
           </footer>
-        </div>
+        </motion.div>
       </div>
 
       {SunsetNoteMotionDial && (
