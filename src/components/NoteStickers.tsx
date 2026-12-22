@@ -41,14 +41,11 @@ type StickerPlacement = {
 };
 
 /**
- * lg and up: scattered like the X post. Distances from the card, sizes and
- * tilts all vary; a few sit on the card's top and bottom edges or brush its
- * sides. Outward offsets stay within the ~176px of room beside the card at lg.
+ * lg and up: scattered along both sides like the X post. Distances from the
+ * card, sizes and tilts all vary, and a few brush its sides. Outward offsets
+ * stay within the ~176px of room beside the card at lg.
  */
 const WIDE: StickerPlacement[] = [
-  // On the top edge
-  { icon: "fish", edge: "left", dx: 56, top: 0, dy: -26, size: 42, rotate: -10 },
-  { icon: "tomato", edge: "right", dx: 168, top: 0, dy: -30, size: 44, rotate: 9 },
   // Left side
   { icon: "book", edge: "left", dx: -132, top: 3, dy: 10, size: 66, rotate: -12 },
   { icon: "whisk", edge: "left", dx: -46, top: 17, size: 56, rotate: -24 },
@@ -62,8 +59,6 @@ const WIDE: StickerPlacement[] = [
   { icon: "rolling-pin", edge: "right", dx: -28, top: 42, size: 58, rotate: 26 },
   { icon: "saucepan", edge: "right", dx: -124, top: 59, size: 60, rotate: -12 },
   { icon: "skillet-eggs", edge: "right", dx: -50, top: 78, size: 74, rotate: -6 },
-  // On the bottom edge
-  { icon: "wooden-spoon", edge: "right", dx: 140, top: 100, dy: 22, size: 54, rotate: 32 },
 ];
 
 /** Below lg the card fills the width, so a few stickers peek over its corners. */
