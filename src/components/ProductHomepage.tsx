@@ -2,7 +2,6 @@
 
 import { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import LinkRound from "@solar-icons/react/csr/text-formatting/LinkRound";
@@ -30,6 +29,8 @@ import { developerFeedbackToolsEnabled } from "@/lib/features";
 import { useNoteEntrance } from "@/hooks/useNoteEntrance";
 import { NOTE_ENTRANCE_DEFAULTS, type NoteEntranceConfig } from "@/lib/sunset-note-motion";
 import { SUNSET_EXAMPLE_RECIPES } from "@/lib/sunset-example-recipe";
+import { sunsetPaletteStyle } from "@/lib/sunset-edge-colors";
+import { useSunsetEdgeColors } from "@/hooks/useSunsetEdgeColors";
 
 function HeroBook() {
   return (
@@ -147,6 +148,10 @@ const SECTION_HEADING =
 const PRIMARY_CTA =
   "inline-flex h-11 items-center justify-center rounded-full bg-stone-900 px-6 font-sans text-[15px] font-semibold text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-stone-200 transition-none";
 
+// Blue text that blends into the sky at the bottom of the page.
+const FOOTER_TEXT =
+  "font-sans text-sm font-medium text-[#226097] mix-blend-multiply dark:text-[rgb(255_255_255/0.5)] dark:mix-blend-plus-lighter";
+
 const HEADER_LINK =
   "rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-transparent dark:text-stone-500 dark:hover:bg-transparent dark:hover:text-stone-100 transition-none";
 
@@ -200,8 +205,22 @@ export function ProductHomepage() {
   }, []);
   const { replay: replayNote } = useNoteEntrance(noteRef, getNoteConfig);
 
+  // The blue sky fades in toward the bottom; Safari's bars follow it on phones.
+  const pageRef = useRef<HTMLDivElement>(null);
+  const skyRef = useRef<HTMLDivElement>(null);
+  useSunsetEdgeColors({ page: pageRef, sky: skyRef });
+
   return (
-    <div className="landing-scroll relative flex min-h-screen flex-1 flex-col bg-white text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+    <div
+      ref={pageRef}
+      style={sunsetPaletteStyle}
+      className="landing-scroll relative flex min-h-screen flex-1 flex-col bg-[var(--sunset-base-light)] text-stone-900 dark:bg-[var(--sunset-base-dark)] dark:text-stone-100"
+    >
+      <div
+        ref={skyRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[1380px] bg-[image:var(--sunset-sky)] dark:hidden"
+      />
       <header className="absolute inset-x-0 top-0 z-10">
         <nav
           aria-label="Site"
@@ -217,146 +236,133 @@ export function ProductHomepage() {
         </nav>
       </header>
 
-      <section
-        className={cn(
-          "flex min-h-[92svh] flex-col items-center justify-center pb-16 pt-28 text-center",
-          PAGE_X
-        )}
-      >
-        <Link
-          href="/"
-          aria-label="Mizen"
-          className="inline-flex items-center gap-2.5 rounded-full border-[3px] border-stone-900 py-1.5 pl-2 pr-5 font-serif text-[26px] font-bold tracking-[-0.02em] text-stone-900 dark:border-stone-100 dark:text-stone-50 transition-none"
-        >
-          <Image
-            src="/apple-touch-icon.png"
-            alt=""
-            width={34}
-            height={34}
-            className="h-[34px] w-[34px]"
-            priority
-          />
-          Mizen
-        </Link>
-
-        <h1 className="mt-14 max-w-[760px] text-balance font-serif text-[clamp(34px,6.2vw,56px)] font-semibold leading-[1.32] tracking-[-0.02em] text-stone-950 dark:text-stone-50">
-          <HeroHeadline />
-        </h1>
-
-        <p className="mt-6 max-w-[30rem] text-balance font-sans text-lg leading-8 text-stone-500 dark:text-stone-400">
-          {PRODUCT_COPY.homepageSub}
-        </p>
-
-        {!accountsEnabled && (
-          <div className="mt-10 flex flex-col items-center gap-3">
-            <PrimaryCta />
-            <p className="font-sans text-sm text-stone-400 dark:text-stone-500">
-              {PRODUCT_COPY.freeLine}
-            </p>
-          </div>
-        )}
-      </section>
-
-      <section aria-labelledby="preview-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
-        <h2 id="preview-heading" className={SECTION_HEADING}>
-          {PRODUCT_COPY.previewHeading}
-        </h2>
-        <div className="mt-12 sm:mt-16">
-          <ExampleRecipeCard />
-        </div>
-      </section>
-
-      <section
-        id="features"
-        aria-labelledby="features-heading"
-        className={cn("scroll-mt-6 py-20 sm:py-32", PAGE_X)}
-      >
-        <h2 id="features-heading" className={SECTION_HEADING}>
-          {PRODUCT_COPY.featuresHeading}
-        </h2>
-        <ul className="mx-auto mt-14 grid max-w-[960px] gap-x-12 gap-y-12 sm:mt-20 md:grid-cols-3">
-          {PRODUCT_FEATURES.map((feature) => {
-            const Icon = FEATURE_ICONS[feature.id];
-            return (
-              <li key={feature.id}>
-                <Icon size={30} aria-hidden className="text-stone-500 dark:text-stone-400" />
-                <h3 className="mt-8 font-sans text-[17px] font-medium text-stone-950 dark:text-stone-50">
-                  {feature.title}
-                </h3>
-                <p className="mt-1.5 font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
-                  {feature.body}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section
-        id={ABOUT_SECTION_ID}
-        aria-labelledby="about-heading"
-        className={cn("scroll-mt-6 py-20 sm:py-28", PAGE_X)}
-      >
-        {/* The block is the animated unit; the section (and its #about anchor) never moves. */}
-        <div ref={noteRef} className="mx-auto max-w-[620px]">
-          <h2 id="about-heading" className={SECTION_HEADING}>
-            {PRODUCT_COPY.aboutHeading}
-          </h2>
-          <div className="mt-10 space-y-5 font-sans text-[17px] leading-8 text-stone-600 dark:text-stone-300">
-            {ABOUT_NOTE.map((paragraph, i) => (
-              <p key={i}>
-                <NoteSegments segments={paragraph} />
-              </p>
-            ))}
-            <p>
-              <NoteSegments segments={ABOUT_SIGNATURE} />
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {!accountsEnabled && (
+      {/* Content sits above the sky layer. */}
+      <div className="relative flex flex-1 flex-col">
         <section
-          aria-labelledby="try-heading"
-          className={cn("flex flex-col items-center py-24 text-center sm:py-36", PAGE_X)}
-        >
-          <h2 id="try-heading" className={SECTION_HEADING}>
-            {PRODUCT_COPY.ctaHeading}
-          </h2>
-          <p className="mt-4 max-w-md text-balance font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
-            {PRODUCT_COPY.ctaBody}
-          </p>
-          <PrimaryCta className="mt-10" />
-        </section>
-      )}
-
-      <footer className="mt-auto pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] pt-6">
-        <div
           className={cn(
-            "mx-auto flex w-full min-w-0 max-w-[1200px] flex-wrap items-center justify-between gap-x-8 gap-y-4",
+            "flex min-h-[92svh] flex-col items-center justify-center pb-16 pt-28 text-center",
             PAGE_X
           )}
         >
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <WhoMadeIt
-              borderColor="border-white dark:border-stone-950"
-              textClassName="font-sans text-sm text-stone-400 dark:text-stone-500"
-            />
-            <p className="font-sans text-sm text-stone-400 dark:text-stone-500">
-              {PRODUCT_COPY.madeBy}{" "}
-              <a
-                href={NEGI_STUDIO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-stone-600 underline decoration-stone-300 underline-offset-4 hover:text-stone-900 dark:text-stone-300 dark:decoration-stone-600 dark:hover:text-stone-100 transition-none"
-              >
-                Negi Studio
-              </a>
-            </p>
+          <h1 className="max-w-[760px] text-balance font-serif text-[clamp(34px,6.2vw,56px)] font-semibold leading-[1.32] tracking-[-0.02em] text-stone-950 dark:text-stone-50">
+            <HeroHeadline />
+          </h1>
+
+          <p className="mt-6 max-w-[30rem] text-balance font-sans text-lg leading-8 text-stone-500 dark:text-stone-400">
+            {PRODUCT_COPY.homepageSub}
+          </p>
+
+          {!accountsEnabled && (
+            <div className="mt-10 flex flex-col items-center gap-3">
+              <PrimaryCta />
+              <p className="font-sans text-sm text-stone-400 dark:text-stone-500">
+                {PRODUCT_COPY.freeLine}
+              </p>
+            </div>
+          )}
+        </section>
+
+        <section aria-labelledby="preview-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
+          <h2 id="preview-heading" className={SECTION_HEADING}>
+            {PRODUCT_COPY.previewHeading}
+          </h2>
+          <div className="mt-12 sm:mt-16">
+            <ExampleRecipeCard />
           </div>
-          <PublicFooterNav linkClassName="text-stone-400 hover:text-stone-900 dark:text-stone-500 dark:hover:text-stone-100" />
-        </div>
-      </footer>
+        </section>
+
+        <section
+          id="features"
+          aria-labelledby="features-heading"
+          className={cn("scroll-mt-6 py-20 sm:py-32", PAGE_X)}
+        >
+          <h2 id="features-heading" className={SECTION_HEADING}>
+            {PRODUCT_COPY.featuresHeading}
+          </h2>
+          <ul className="mx-auto mt-14 grid max-w-[960px] gap-x-12 gap-y-12 sm:mt-20 md:grid-cols-3">
+            {PRODUCT_FEATURES.map((feature) => {
+              const Icon = FEATURE_ICONS[feature.id];
+              return (
+                <li key={feature.id}>
+                  <Icon size={30} aria-hidden className="text-stone-500 dark:text-stone-400" />
+                  <h3 className="mt-8 font-sans text-[17px] font-medium text-stone-950 dark:text-stone-50">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-1.5 font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
+                    {feature.body}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section
+          id={ABOUT_SECTION_ID}
+          aria-labelledby="about-heading"
+          className={cn("scroll-mt-6 py-20 sm:py-28", PAGE_X)}
+        >
+          {/* The block is the animated unit; the section (and its #about anchor) never moves. */}
+          <div ref={noteRef} className="mx-auto max-w-[620px]">
+            <h2 id="about-heading" className={SECTION_HEADING}>
+              {PRODUCT_COPY.aboutHeading}
+            </h2>
+            <div className="mt-10 space-y-5 font-sans text-[17px] leading-8 text-stone-700 dark:text-stone-300">
+              {ABOUT_NOTE.map((paragraph, i) => (
+                <p key={i}>
+                  <NoteSegments segments={paragraph} />
+                </p>
+              ))}
+              <p>
+                <NoteSegments segments={ABOUT_SIGNATURE} />
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {!accountsEnabled && (
+          <section
+            aria-labelledby="try-heading"
+            className={cn("flex flex-col items-center py-24 text-center sm:py-36", PAGE_X)}
+          >
+            <h2 id="try-heading" className={SECTION_HEADING}>
+              {PRODUCT_COPY.ctaHeading}
+            </h2>
+            <p className="mt-4 max-w-md text-balance font-sans text-[17px] leading-7 text-stone-700 dark:text-stone-400">
+              {PRODUCT_COPY.ctaBody}
+            </p>
+            <PrimaryCta className="mt-10" />
+          </section>
+        )}
+
+        <footer className="mt-auto pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] pt-6">
+          <div
+            className={cn(
+              "mx-auto flex w-full min-w-0 max-w-[1200px] flex-wrap items-center justify-between gap-x-8 gap-y-4",
+              PAGE_X
+            )}
+          >
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <WhoMadeIt
+                borderColor="border-[#7CC4F9] dark:border-stone-950"
+                textClassName={FOOTER_TEXT}
+              />
+              <p className={FOOTER_TEXT}>
+                {PRODUCT_COPY.madeBy}{" "}
+                <a
+                  href={NEGI_STUDIO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-current/40 underline-offset-4 hover:text-[#163F66] dark:hover:text-[#fff] transition-none"
+                >
+                  Negi Studio
+                </a>
+              </p>
+            </div>
+            <PublicFooterNav linkClassName="font-medium text-[#226097] mix-blend-multiply hover:text-[#163F66] dark:text-[rgb(255_255_255/0.5)] dark:mix-blend-plus-lighter dark:hover:text-[#fff]" />
+          </div>
+        </footer>
+      </div>
 
       {SunsetNoteMotionDial && (
         <SunsetNoteMotionDial onConfigChange={setNoteConfig} onReplay={replayNote} />
