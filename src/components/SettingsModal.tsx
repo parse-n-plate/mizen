@@ -48,7 +48,6 @@ import InfoCircle from "@solar-icons/react/csr/ui/InfoCircle";
 import Letter from "@solar-icons/react/csr/messages/Letter";
 import Tuning2 from "@solar-icons/react/csr/settings/Tuning2";
 import User from "@solar-icons/react/csr/users/User";
-import { X } from "lucide-react";
 import { accountsEnabled } from "@/lib/accounts";
 
 type Section = "account" | "preferences" | "cooking" | "about";
@@ -123,7 +122,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
               className="absolute right-3 top-3 z-10"
               aria-label="Close settings"
             >
-              <X className="size-5" strokeWidth={2} />
+              <CloseCircle className="size-5" />
             </Button>
           </DialogClose>
           <DesktopSettingsContent

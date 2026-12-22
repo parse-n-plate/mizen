@@ -18,7 +18,6 @@ import { useUser } from "@/hooks/useUser";
 import { useAppAccess } from "@/hooks/useAppAccess";
 import { accountsEnabled } from "@/lib/accounts";
 import {
-  deleteSavedRecipe,
   getSavedRecipeBySlug,
   saveRecipe,
   setRecipeFavorite,
@@ -88,15 +87,16 @@ import Ruler from "@solar-icons/react/csr/tools/Ruler";
 import Eye from "@solar-icons/react/csr/security/Eye";
 import EyeClosed from "@solar-icons/react/csr/security/EyeClosed";
 import Gallery from "@solar-icons/react/csr/video/Gallery";
-import {
-  Copy,
-  EllipsisVertical,
-  MessageSquare,
-  Pencil,
-  Printer,
-  Share2,
-  Trash2,
-} from "lucide-react";
+import Copy from "@solar-icons/react/csr/ui/Copy";
+import MenuDots from "@solar-icons/react/csr/ui/MenuDots";
+import ChatRoundDots from "@solar-icons/react/csr/messages/ChatRoundDots";
+import Pen from "@solar-icons/react/csr/messages/Pen";
+import Printer from "@solar-icons/react/csr/devices/Printer";
+import Share from "@solar-icons/react/csr/ui/Share";
+import TrashBinMinimalistic from "@solar-icons/react/csr/ui/TrashBinMinimalistic";
+import InfoCircle from "@solar-icons/react/csr/ui/InfoCircle";
+import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
+import { deleteRecipeWithUndo } from "@/lib/delete-recipe";
 import { ServingsIcon } from "@/components/ServingsIcon";
 
 export default function RecipePage() {
@@ -411,18 +411,14 @@ function RecipePageContent() {
 
   const handleDelete = (e: Event) => {
     e.preventDefault();
-    setTimeout(async () => {
-      if (!window.confirm("Delete this recipe? This can't be undone.")) return;
-      try {
-        if (savedMeta) {
-          await deleteSavedRecipe(savedMeta.id);
-        }
-        removeFromHistory();
-        toast.success("Recipe deleted");
-        router.push("/");
-      } catch {
-        toast.error("Failed to delete recipe");
-      }
+    // Let the menu close before leaving the page.
+    setTimeout(() => {
+      // Saved recipes get an Undo window; the toast and the pending delete
+      // outlive this page, so Undo still works from the library.
+      if (savedMeta) deleteRecipeWithUndo(savedMeta.id, recipe?.title);
+      else toast.success("Recipe deleted");
+      removeFromHistory();
+      router.push("/");
     });
   };
 
@@ -708,21 +704,10 @@ function RecipePageContent() {
                     <div
                       className={`flex items-center gap-2 px-3.5 py-2.5 mb-4 rounded-lg bg-[var(--color-blue-light)] border border-[var(--color-blue)]/15 ${bannerExiting ? "unit-banner-exit" : "unit-banner-enter"}`}
                     >
-                      <svg
+                      <InfoCircle
                         className="h-3.5 w-3.5 text-[var(--color-blue)] flex-shrink-0"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
                         aria-hidden="true"
-                      >
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 16v-4" />
-                        <path d="M12 8h.01" />
-                      </svg>
+                      />
                       <span className="font-sans text-[13px] text-[var(--color-blue)]">
                         Units converted to {unitSystem === "metric" ? "metric" : "imperial"}.
                       </span>
@@ -744,20 +729,7 @@ function RecipePageContent() {
                         aria-label="Dismiss"
                         className="relative text-[var(--color-blue)] hover:opacity-80 transition-opacity cursor-pointer p-0.5 after:absolute after:-inset-y-3 after:-left-1 after:-right-3 after:content-['']"
                       >
-                        <svg
-                          className="h-3.5 w-3.5"
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <line x1="18" y1="6" x2="6" y2="18" />
-                          <line x1="6" y1="6" x2="18" y2="18" />
-                        </svg>
+                        <CloseCircle className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -849,7 +821,7 @@ function RecipePageContent() {
                 aria-label="More recipe actions"
                 className="press-scale inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-light)]/80 bg-[var(--color-surface)] text-[var(--color-text-heading)] shadow-[0_12px_30px_rgba(0,0,0,0.08)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue)] dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
               >
-                <EllipsisVertical className="h-5 w-5" aria-hidden="true" />
+                <MenuDots className="h-5 w-5 rotate-90" weight="Bold" aria-hidden="true" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -862,7 +834,7 @@ function RecipePageContent() {
                 className="text-stone-700 dark:text-stone-300 focus:bg-stone-100 dark:focus:bg-stone-800 focus:text-stone-900 dark:focus:text-stone-50"
               >
                 Edit
-                <Pencil className="ml-auto h-4 w-4" />
+                <Pen className="ml-auto h-4 w-4" />
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleCopyRecipe}
@@ -877,7 +849,7 @@ function RecipePageContent() {
                 className="text-stone-700 dark:text-stone-300 focus:bg-stone-100 dark:focus:bg-stone-800 focus:text-stone-900 dark:focus:text-stone-50"
               >
                 Share
-                <Share2 className="ml-auto h-4 w-4" />
+                <Share className="ml-auto h-4 w-4" />
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={() => window.print()}
@@ -892,7 +864,7 @@ function RecipePageContent() {
                   className="text-stone-700 dark:text-stone-300 focus:bg-stone-100 dark:focus:bg-stone-800 focus:text-stone-900 dark:focus:text-stone-50"
                 >
                   Feedback
-                  <MessageSquare className="ml-auto h-4 w-4" />
+                  <ChatRoundDots className="ml-auto h-4 w-4" />
                 </DropdownMenuItem>
               )}
               {hasStepImages && (
@@ -910,7 +882,7 @@ function RecipePageContent() {
                 className="text-stone-700 dark:text-stone-300 focus:bg-stone-100 dark:focus:bg-stone-800 focus:text-red-600 dark:focus:text-red-400"
               >
                 Delete
-                <Trash2 className="ml-auto h-4 w-4 text-red-500 dark:text-red-400" />
+                <TrashBinMinimalistic className="ml-auto h-4 w-4 text-red-500 dark:text-red-400" />
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

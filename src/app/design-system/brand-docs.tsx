@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import CheckCircle from "@solar-icons/react/ssr/ui/CheckCircle";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CopyPageButton } from "./copy-page-button";
@@ -44,7 +44,7 @@ function GuidanceList({ items }: { items: string[] }) {
           key={item}
           className="flex gap-3 text-[15px] leading-7 text-stone-600 dark:text-stone-400"
         >
-          <Check className="mt-1 h-4 w-4 shrink-0 text-[var(--color-blue)]" />
+          <CheckCircle className="mt-1 h-4 w-4 shrink-0 text-[var(--color-blue)]" />
           <span>{item}</span>
         </li>
       ))}

@@ -2,7 +2,7 @@
 
 import type { ReactNode, Ref } from "react";
 import { Accordion as AccordionPrimitive } from "radix-ui";
-import { ChevronDown } from "lucide-react";
+import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
 import { Button } from "@/components/ui/button";
 
 interface RecipeSectionProps {
@@ -60,7 +60,7 @@ export function RecipeSection({
                       {count}
                     </span>
                   )}
-                  <ChevronDown className="ingredient-group-chevron size-4 text-muted-foreground" />
+                  <AltArrowDown className="ingredient-group-chevron size-4 text-muted-foreground" />
                 </span>
                 {summary && (
                   <span className="mt-1 flex items-start gap-1.5 whitespace-normal text-left font-sans text-sm font-normal text-muted-foreground">

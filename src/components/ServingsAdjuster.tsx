@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useState, useRef, useEffect, useTransition, useCallback } from "react";
-import { X } from "lucide-react";
+import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ServingsIcon } from "@/components/ServingsIcon";
 
@@ -223,7 +223,7 @@ export function ServingsAdjuster({
                 aria-label="Reset to original servings"
                 type="button"
               >
-                <X className="w-3.5 h-3.5" />
+                <CloseCircle className="w-3.5 h-3.5" />
               </motion.button>
             )}
           </AnimatePresence>

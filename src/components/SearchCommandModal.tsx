@@ -4,7 +4,10 @@ import { EmptyState } from "@/components/EmptyState";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Link as LinkIcon, Upload, X } from "lucide-react";
+import UploadMinimalistic from "@solar-icons/react/csr/arrows-action/UploadMinimalistic";
+import Book from "@solar-icons/react/csr/school/Book";
+import LinkIcon from "@solar-icons/react/csr/text-formatting/Link";
+import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
 import UndoLeftRound from "@solar-icons/react/csr/arrows-action/UndoLeftRound";
 import BookMinimalistic from "@solar-icons/react/csr/school/BookMinimalistic";
 import ClockCircle from "@solar-icons/react/csr/time/ClockCircle";
@@ -287,7 +290,7 @@ export function SearchCommandView({
               onClick={handleClose}
               aria-label="Close search"
             >
-              <X size={18} aria-hidden="true" />
+              <CloseCircle size={18} aria-hidden="true" />
             </Button>
           )}
         </div>
@@ -307,7 +310,7 @@ export function SearchCommandView({
               className="relative shrink-0 text-muted-foreground after:absolute after:-inset-2.5 after:content-['']"
               aria-label="Clear search"
             >
-              <X size={16} aria-hidden="true" />
+              <CloseCircle size={16} aria-hidden="true" />
             </Button>
           ) : null
         }
@@ -344,7 +347,7 @@ export function SearchCommandView({
               onSelect={() => imageInputRef.current?.click()}
               disabled={isLoading}
             >
-              <Upload className="size-5 text-muted-foreground" aria-hidden="true" />
+              <UploadMinimalistic className="size-5 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">Add via Image</p>
                 <p className="text-xs text-muted-foreground">Upload a recipe photo</p>
@@ -391,7 +394,7 @@ export function SearchCommandView({
                   onSelect={() => openRecipe(item)}
                   className="group"
                 >
-                  <BookOpen className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <Book className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{item.recipe.title}</p>
                     {meta && <p className="truncate text-xs text-muted-foreground">{meta}</p>}

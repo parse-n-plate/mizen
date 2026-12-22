@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import Magnifer from "@solar-icons/react/ssr/search/Magnifer";
 import { Input } from "@/components/ui/input";
 import { DesignSystemAreaSwitcher } from "./area-switcher";
 import { DesignSystemHashRedirect } from "./hash-redirect";
@@ -35,7 +35,7 @@ export default function DesignSystemLayout({ children }: { children: React.React
           {designSystemSearchEnabled && (
             <div className="hidden w-full max-w-[240px] items-center md:flex">
               <div className="relative w-full">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <Magnifer className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                 <Input
                   readOnly
                   value=""

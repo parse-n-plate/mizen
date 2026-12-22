@@ -1111,25 +1111,6 @@ body {
     color: var(--color-text-muted);
   }
 
-  /* ═══════════════════════════════════════════════════════════════════════════
-     LOADING ANIMATION — Vertical step state
-  ═══════════════════════════════════════════════════════════════════════════ */
-
-  .loading-progress-container {
-    width: 100%;
-    height: 6px;
-    background: var(--color-gray-light);
-    border-radius: 100px;
-    overflow: hidden;
-  }
-
-  .loading-progress-bar {
-    height: 100%;
-    background: var(--color-orange);
-    border-radius: 100px;
-    transition: width 0.5s ease-out;
-  }
-
   .step-title {
     font-family: "Albert Sans", "Helvetica", "system-ui", sans-serif;
     font-size: 18px;
@@ -1261,26 +1242,6 @@ body {
 
   .tooltip[data-instant] {
     transition-duration: 0ms;
-  }
-
-  /* ═══════════════════════════════════════════════════════════════════════════
-     POPOVER / DROPDOWN — Enter animation for floating panels
-  ═══════════════════════════════════════════════════════════════════════════ */
-
-  @keyframes popover-in {
-    from {
-      opacity: 0;
-      transform: scale(0.95) translateY(-4px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-  }
-
-  .popover-animate {
-    animation: popover-in 150ms var(--ease-out-quart) forwards;
-    transform-origin: top right;
   }
 
   /* ═══════════════════════════════════════════════════════════════════════════
