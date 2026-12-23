@@ -34,6 +34,9 @@ const INGREDIENTS: { name: string; amount: string }[] = [
   { name: "Shortening", amount: "2 tbsp" },
 ];
 
+// Phone hardware and camera UI use literal #000/#fff: the theme inverts
+// `white`/`black` in dark mode, and a camera looks the same in either theme.
+
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 function useStageLoop(active: boolean) {
@@ -50,7 +53,7 @@ function useStageLoop(active: boolean) {
 }
 
 function CornerBrackets() {
-  const corner = "absolute size-6 border-white";
+  const corner = "absolute size-6 border-[#fff]";
   return (
     <div aria-hidden className="pointer-events-none absolute inset-[14%_10%]">
       <span className={cn(corner, "left-0 top-0 rounded-tl-lg border-l-[3px] border-t-[3px]")} />
@@ -86,20 +89,20 @@ function CameraScreen({ reading, reduceMotion }: { reading: boolean; reduceMotio
           />
         )}
         <div className="absolute inset-x-0 top-11 flex justify-center">
-          <span className="rounded-full bg-black/45 px-3 py-1 font-sans text-[11px] font-medium text-white backdrop-blur">
+          <span className="rounded-full bg-[#000]/45 px-3 py-1 font-sans text-[11px] font-medium text-[#fff] backdrop-blur">
             {reading ? "Reading recipe\u2026" : "Scan a recipe"}
           </span>
         </div>
       </div>
       {/* Camera controls */}
-      <div className="flex h-[22%] items-center justify-center bg-black">
+      <div className="flex h-[22%] items-center justify-center bg-[#000]">
         <span
           className={cn(
-            "flex size-14 items-center justify-center rounded-full border-[3px] border-white/90",
+            "flex size-14 items-center justify-center rounded-full border-[3px] border-[#fff]/90",
             reading && "opacity-60"
           )}
         >
-          <span className="size-11 rounded-full bg-white" />
+          <span className="size-11 rounded-full bg-[#fff]" />
         </span>
       </div>
     </div>
@@ -262,7 +265,7 @@ export function PhoneImportMockup({ className }: { className?: string }) {
         className
       )}
     >
-      <div className="relative h-full w-full overflow-hidden rounded-[36px] bg-black">
+      <div className="relative h-full w-full overflow-hidden rounded-[36px] bg-[#000]">
         <AnimatePresence initial={false} mode="popLayout">
           {stage === "recipe" ? (
             <motion.div
@@ -291,7 +294,7 @@ export function PhoneImportMockup({ className }: { className?: string }) {
         {/* Dynamic island */}
         <div
           aria-hidden
-          className="absolute left-1/2 top-2.5 h-6 w-20 -translate-x-1/2 rounded-full bg-black"
+          className="absolute left-1/2 top-2.5 h-6 w-20 -translate-x-1/2 rounded-full bg-[#000]"
         />
       </div>
     </div>
