@@ -24,9 +24,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { createClient } from "@/lib/supabase/client";
-import { PRODUCT_COPY } from "@/lib/product-copy";
+import { ABOUT_HREF, PRODUCT_COPY } from "@/lib/product-copy";
 import HomeSmile from "@solar-icons/react/csr/ui/HomeSmile";
 import Settings from "@solar-icons/react/csr/settings/Settings";
+import InfoCircle from "@solar-icons/react/csr/ui/InfoCircle";
 import ChatRoundDots from "@solar-icons/react/csr/messages/ChatRoundDots";
 import Magnifer from "@solar-icons/react/csr/search/Magnifer";
 import SidebarMinimalistic from "@solar-icons/react/csr/it/SidebarMinimalistic";
@@ -570,6 +571,13 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                 <Settings size={17} className="shrink-0" />
                 Settings
               </button>
+              <Link
+                href={ABOUT_HREF}
+                className="mt-1 flex items-center gap-2.5 rounded-lg px-2.5 py-2 font-sans text-sm text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800/50 hover:text-stone-700 dark:hover:text-stone-300 transition-none"
+              >
+                <InfoCircle size={17} className="shrink-0" />
+                About Mizen
+              </Link>
               <p className="mt-3 px-2.5 font-sans text-xs leading-5 text-stone-400 dark:text-stone-500">
                 {PRODUCT_COPY.storageNotice} {PRODUCT_COPY.storageNoticeDetail}
               </p>

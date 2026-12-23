@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { HomeLibrary } from "@/components/HomeLibrary";
-import { SunsetHomepage } from "@/components/SunsetHomepage";
+import { ProductHomepage } from "@/components/ProductHomepage";
 import { useAppAccess } from "@/hooks/useAppAccess";
 
 export default function HomePage() {
@@ -36,5 +36,5 @@ export default function HomePage() {
 
   if (loading) return null;
   if (inApp) return <HomeLibrary />;
-  return <SunsetHomepage />;
+  return <ProductHomepage />;
 }
