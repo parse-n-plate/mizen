@@ -6,7 +6,13 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "motion/react";
 import LinkRound from "@solar-icons/react/csr/text-formatting/LinkRound";
 import ChecklistMinimalistic from "@solar-icons/react/csr/list/ChecklistMinimalistic";
-import ChefHat from "@solar-icons/react/csr/food/ChefHat";
+import UsersGroupRounded from "@solar-icons/react/csr/users/UsersGroupRounded";
+import Ruler from "@solar-icons/react/csr/tools/Ruler";
+import NotesMinimalistic from "@solar-icons/react/csr/notes/NotesMinimalistic";
+import Gift from "@solar-icons/react/csr/ui/Gift";
+import Printer from "@solar-icons/react/csr/devices/Printer";
+import Heart from "@solar-icons/react/csr/like/Heart";
+import PenNewSquare from "@solar-icons/react/csr/messages/PenNewSquare";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
@@ -145,8 +151,14 @@ function ExampleRecipeCard() {
 
 const FEATURE_ICONS: Record<ProductFeature["id"], typeof LinkRound> = {
   import: LinkRound,
-  clean: ChecklistMinimalistic,
-  scale: ChefHat,
+  servings: UsersGroupRounded,
+  units: Ruler,
+  "check-off": ChecklistMinimalistic,
+  "prep-notes": NotesMinimalistic,
+  free: Gift,
+  "copy-print": Printer,
+  favorites: Heart,
+  edit: PenNewSquare,
 };
 
 const PAGE_X =
@@ -307,13 +319,13 @@ export function ProductHomepage() {
           <h2 id="features-heading" className={SECTION_HEADING}>
             {PRODUCT_COPY.featuresHeading}
           </h2>
-          <ul className="mx-auto mt-14 grid max-w-[960px] gap-x-12 gap-y-12 sm:mt-20 md:grid-cols-3">
+          <ul className="mx-auto mt-14 grid max-w-[960px] gap-x-12 gap-y-10 sm:mt-20 sm:gap-y-14 md:grid-cols-3">
             {PRODUCT_FEATURES.map((feature) => {
               const Icon = FEATURE_ICONS[feature.id];
               return (
                 <li key={feature.id}>
-                  <Icon size={30} aria-hidden className="text-stone-500 dark:text-stone-400" />
-                  <h3 className="mt-8 font-sans text-[17px] font-medium text-stone-950 dark:text-stone-50">
+                  <Icon size={28} aria-hidden className="text-stone-500 dark:text-stone-400" />
+                  <h3 className="mt-5 font-sans text-[17px] font-medium text-stone-950 dark:text-stone-50">
                     {feature.title}
                   </h3>
                   <p className="mt-1.5 font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">

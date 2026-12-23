@@ -30,8 +30,8 @@ describe("product copy", () => {
     expect(allCopy).not.toMatch(/open source/i);
   });
 
-  it("shows three features", () => {
-    expect(PRODUCT_FEATURES).toHaveLength(3);
+  it("fills complete rows of three features", () => {
+    expect(PRODUCT_FEATURES.length % 3).toBe(0);
   });
 
   it("says plainly that recipes stay in this browser", () => {

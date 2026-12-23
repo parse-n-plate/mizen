@@ -9,26 +9,66 @@ export const MIZEN_SELF_HOST_GUIDE_URL = `${MIZEN_REPO_URL}#host-your-own-copy`;
 export const MIZEN_LICENSE_URL = `${MIZEN_REPO_URL}/blob/main/LICENSE.md`;
 
 export type ProductFeature = {
-  id: "import" | "clean" | "scale";
+  id:
+    | "import"
+    | "servings"
+    | "units"
+    | "check-off"
+    | "prep-notes"
+    | "free"
+    | "copy-print"
+    | "favorites"
+    | "edit";
   title: string;
   body: string;
 };
 
+/** Shown three to a row on the product page, strongest first. */
 export const PRODUCT_FEATURES: ProductFeature[] = [
   {
     id: "import",
-    title: "Any link or photo",
-    body: "Paste a recipe link, or snap a photo of a cookbook page. Mizen pulls out the recipe for you.",
+    title: "Any link, text, or photo",
+    body: "Paste a recipe link or its text, or snap a photo of a cookbook page.",
   },
   {
-    id: "clean",
-    title: "Just ingredients and steps",
-    body: "Every recipe in the same clean format, without the ads, pop-ups, and long stories.",
+    id: "servings",
+    title: "Scale the servings",
+    body: "Cooking for two or ten? Change the servings and every amount follows.",
   },
   {
-    id: "scale",
-    title: "Scaled and prepped",
-    body: "Change the servings and the amounts follow. Prep notes call out what to do before you cook.",
+    id: "units",
+    title: "Your units",
+    body: "Switch between metric and imperial, and between \u00b0F and \u00b0C.",
+  },
+  {
+    id: "check-off",
+    title: "Check off as you go",
+    body: "Tick off ingredients and prep steps so you never lose your place.",
+  },
+  {
+    id: "prep-notes",
+    title: "Prep notes",
+    body: "See what to chop, soak, or preheat before you start cooking.",
+  },
+  {
+    id: "free",
+    title: "Free, no account",
+    body: "Nothing to sign up for. Your recipes stay in this browser.",
+  },
+  {
+    id: "copy-print",
+    title: "Copy or print",
+    body: "Take any recipe with you as plain text or on paper.",
+  },
+  {
+    id: "favorites",
+    title: "Favorites and search",
+    body: "Heart the keepers and find any saved recipe with \u2318K.",
+  },
+  {
+    id: "edit",
+    title: "Edit as plain text",
+    body: "Fix an amount or add a note in a simple text editor.",
   },
 ];
 
