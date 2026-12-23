@@ -15,7 +15,8 @@ import Heart from "@solar-icons/react/csr/like/Heart";
 import PenNewSquare from "@solar-icons/react/csr/messages/PenNewSquare";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
-import { NoteStickers } from "@/components/NoteStickers";
+import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
+import { CLOSING_SECTION_DEFAULTS, type ClosingSectionConfig } from "@/lib/homepage-layout";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
 import { accountsEnabled } from "@/lib/accounts";
 import { useAppAccess } from "@/hooks/useAppAccess";
@@ -101,6 +102,36 @@ const SunsetNoteMotionDial =
   developerFeedbackToolsEnabled
     ? dynamic(() => import("@/components/SunsetNoteMotionDial"), { ssr: false })
     : null;
+
+const HomepageLayoutDial =
+  (process.env.NODE_ENV === "development" || process.env.MIZEN_MOTION_TUNING === "true") &&
+  developerFeedbackToolsEnabled
+    ? dynamic(() => import("@/components/HomepageLayoutDial"), { ssr: false })
+    : null;
+
+// Inline version of the closing heading: stickers sit in the line like the
+// hero's book and pot.
+function ClosingHeadingInline({ config }: { config: ClosingSectionConfig }) {
+  return (
+    <span className="whitespace-nowrap">
+      Try <InlineSticker icon="pan" {...config.pan} /> Mizen{" "}
+      <InlineSticker icon="tomato" {...config.tomato} /> now
+    </span>
+  );
+}
+
+/**
+ * A heading with stickers set into the line. Screen readers get the plain
+ * copy; the decorated version is hidden from them.
+ */
+function StickerHeading({ text, children }: { text: string; children: React.ReactNode }) {
+  return (
+    <>
+      <span className="sr-only">{text.replace("\n", " ")}</span>
+      <span aria-hidden>{children}</span>
+    </>
+  );
+}
 
 const NOTE_LINK =
   "rounded-sm font-medium text-stone-900 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue dark:text-stone-100 dark:decoration-stone-600 dark:hover:decoration-stone-100 transition-none";
@@ -210,6 +241,7 @@ function NoteSegments({ segments }: { segments: CopySegment[] }) {
 
 export function ProductHomepage() {
   const [authOpen, setAuthOpen] = useState(false);
+  const [closing, setClosing] = useState<ClosingSectionConfig>(CLOSING_SECTION_DEFAULTS);
   const noteRef = useRef<HTMLDivElement>(null);
   const noteConfigRef = useRef<NoteEntranceConfig>(NOTE_ENTRANCE_DEFAULTS);
   const getNoteConfig = useCallback(() => noteConfigRef.current, []);
@@ -283,7 +315,12 @@ export function ProductHomepage() {
 
         <section aria-labelledby="preview-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
           <h2 id="preview-heading" className={SECTION_HEADING}>
-            {PRODUCT_COPY.previewHeading}
+            <StickerHeading text={PRODUCT_COPY.previewHeading}>
+              Ingredients <InlineSticker icon="tomato" rotate={-8} /> and steps{" "}
+              <InlineSticker icon="whisk" rotate={12} />,
+              <br />
+              nothing else.
+            </StickerHeading>
           </h2>
           <div className="mt-12 sm:mt-16">
             <ExampleRecipeCard />
@@ -296,7 +333,12 @@ export function ProductHomepage() {
           className={cn("scroll-mt-6 py-20 sm:py-32", PAGE_X)}
         >
           <h2 id="features-heading" className={SECTION_HEADING}>
-            {PRODUCT_COPY.featuresHeading}
+            <StickerHeading text={PRODUCT_COPY.featuresHeading}>
+              Cook <InlineSticker icon="skillet-eggs" rotate={-6} /> from the{" "}
+              <InlineSticker icon="book" rotate={8} /> recipe,
+              <br />
+              not the blog post
+            </StickerHeading>
           </h2>
           <ul className="mx-auto mt-14 grid max-w-[960px] gap-x-12 gap-y-10 sm:mt-20 sm:gap-y-14 md:grid-cols-3">
             {PRODUCT_FEATURES.map((feature) => {
@@ -352,9 +394,18 @@ export function ProductHomepage() {
             >
               {/* Stickers scatter around this box, as they do around the note on prod. */}
               <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center py-12 text-center sm:py-16">
-                <NoteStickers />
+                {closing.stickers === "scattered" && <NoteStickers />}
                 <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
-                  {PRODUCT_COPY.ctaHeading}
+                  {closing.stickers === "inline" ? (
+                    <>
+                      <span className="sr-only">{PRODUCT_COPY.ctaHeading}</span>
+                      <span aria-hidden>
+                        <ClosingHeadingInline config={closing} />
+                      </span>
+                    </>
+                  ) : (
+                    PRODUCT_COPY.ctaHeading
+                  )}
                 </h2>
                 <p
                   className={cn(
@@ -399,6 +450,7 @@ export function ProductHomepage() {
         </motion.div>
       </div>
 
+      {HomepageLayoutDial && <HomepageLayoutDial onConfigChange={setClosing} />}
       {SunsetNoteMotionDial && (
         <SunsetNoteMotionDial onConfigChange={setNoteConfig} onReplay={replayNote} />
       )}
