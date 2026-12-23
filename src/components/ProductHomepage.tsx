@@ -169,7 +169,7 @@ const FOOTER_TEXT =
   "font-sans text-sm font-medium text-[color:color-mix(in_srgb,rgb(255_255_255/0.9)_calc(var(--sky-fade,1)*100%),#57534e)] dark:text-[rgb(255_255_255/0.5)]";
 
 const HEADER_LINK =
-  "rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-transparent dark:text-stone-500 dark:hover:bg-transparent dark:hover:text-stone-100 transition-none";
+  "whitespace-nowrap rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-transparent dark:text-stone-500 dark:hover:bg-transparent dark:hover:text-stone-100 transition-none";
 
 /**
  * Without accounts, the page invites people straight into the app. With accounts,
@@ -256,9 +256,12 @@ export function ProductHomepage() {
           )}
         >
           <PublicBrand />
-          <nav aria-label="Site" className="flex items-center gap-8">
+          <nav aria-label="Site" className="flex items-center gap-4 sm:gap-8">
             <Link href="/faq" className={HEADER_LINK}>
               FAQ
+            </Link>
+            <Link href="/changelog" className={HEADER_LINK}>
+              Changelog
             </Link>
             <LandingAuthCta onSignIn={() => setAuthOpen(true)} className={HEADER_LINK} />
           </nav>
@@ -280,15 +283,6 @@ export function ProductHomepage() {
           <p className="mt-6 max-w-[30rem] text-balance font-sans text-lg leading-8 text-stone-500 dark:text-stone-400">
             {PRODUCT_COPY.homepageSub}
           </p>
-
-          {!accountsEnabled && (
-            <div className="mt-10 flex flex-col items-center gap-3">
-              <PrimaryCta />
-              <p className="font-sans text-sm text-stone-400 dark:text-stone-500">
-                {PRODUCT_COPY.freeLine}
-              </p>
-            </div>
-          )}
         </section>
 
         <section aria-labelledby="preview-heading" className={cn("py-16 sm:py-24", PAGE_X)}>

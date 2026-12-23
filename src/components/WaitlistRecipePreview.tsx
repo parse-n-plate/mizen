@@ -284,7 +284,7 @@ export function WaitlistRecipePreview({
   return (
     <div className="flex flex-col h-full">
       {/* Header area — not scrollable */}
-      <div className="px-5 sm:px-8 pt-6 pb-0">
+      <div className="px-5 sm:px-8 pt-8 pb-2 sm:pt-10 sm:pb-3">
         <div className="mb-5">
           <RecipeHeader
             recipe={recipe}
