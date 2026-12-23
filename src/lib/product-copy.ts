@@ -78,6 +78,9 @@ export const PRODUCT_COPY = {
   previewHeading: "Ingredients and steps,\nnothing else.",
   featuresHeading: "Cook from the recipe,\nnot the blog post",
   aboutHeading: "About Mizen",
+  photoHeading: "In a cookbook?\nSnap a photo.",
+  photoBody:
+    "Point your phone at a cookbook page or a handwritten recipe card. Mizen reads it and turns it into the same clean recipe.",
   ctaHeading: "Try Mizen now",
   ctaBody:
     "It\u2019s free, and there\u2019s nothing to sign up for. Recipes you add are saved in this browser.",
