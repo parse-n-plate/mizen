@@ -15,6 +15,7 @@ import Heart from "@solar-icons/react/csr/like/Heart";
 import PenNewSquare from "@solar-icons/react/csr/messages/PenNewSquare";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
+import { PhoneImportMockup } from "@/components/PhoneImportMockup";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
 import { CLOSING_SECTION_DEFAULTS, type ClosingSectionConfig } from "@/lib/homepage-layout";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
@@ -324,6 +325,26 @@ export function ProductHomepage() {
           </h2>
           <div className="mt-12 sm:mt-16">
             <ExampleRecipeCard />
+          </div>
+        </section>
+
+        <section aria-labelledby="photo-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
+          <div className="mx-auto grid max-w-[960px] items-center gap-12 md:grid-cols-2 md:gap-16">
+            <div className="text-center md:text-left">
+              <h2 id="photo-heading" className={cn(SECTION_HEADING, "md:text-left")}>
+                <StickerHeading text={PRODUCT_COPY.photoHeading}>
+                  In a <InlineSticker icon="book" rotate={-8} /> cookbook?
+                  <br />
+                  Snap a photo.
+                </StickerHeading>
+              </h2>
+              <p className="mx-auto mt-5 max-w-[26rem] text-balance font-sans text-[17px] leading-7 text-stone-500 md:mx-0 dark:text-stone-400">
+                {PRODUCT_COPY.photoBody}
+              </p>
+            </div>
+            <div className="flex justify-center">
+              <PhoneImportMockup />
+            </div>
           </div>
         </section>
 
