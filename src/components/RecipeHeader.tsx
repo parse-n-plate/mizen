@@ -10,7 +10,7 @@ import { useSidebar } from "@/components/AppShell";
 import { RecipeSwitcher } from "@/components/RecipeSwitcher";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { formatTime } from "@/lib/utils";
+import { cn, formatTime } from "@/lib/utils";
 
 interface RecipeHeaderProps {
   recipe: ParsedRecipe;
@@ -20,6 +20,8 @@ interface RecipeHeaderProps {
   isServingsOpen?: boolean;
   onServingsOpenChange?: (open: boolean) => void;
   showSwitcher?: boolean;
+  /** Show author, source, and servings as pills (used by the homepage example card). */
+  pillMeta?: boolean;
 }
 
 export { formatTime } from "@/lib/utils";
@@ -41,6 +43,7 @@ export function RecipeHeader({
   isServingsOpen,
   onServingsOpenChange,
   showSwitcher = false,
+  pillMeta = false,
 }: RecipeHeaderProps) {
   const [isSliderOpenLocal, setIsSliderOpenLocal] = useState(false);
   const metadataRef = useRef<HTMLDivElement>(null);
@@ -68,6 +71,11 @@ export function RecipeHeader({
     meta.push({ label: "Total", value: formatTime(recipe.totalTimeMinutes) });
 
   const hasServings = !!(recipe.servings && recipe.servings > 0);
+
+  // Pill mode wraps each metadata item in a soft rounded chip.
+  const pill = pillMeta
+    ? "inline-flex items-center rounded-full bg-stone-100 px-3 py-1 text-sm dark:bg-stone-800"
+    : "";
 
   return (
     <div className="flex min-w-0 flex-col gap-1 md:gap-1.5">
@@ -113,23 +121,35 @@ export function RecipeHeader({
       {/* Inline metadata row */}
       <div
         ref={metadataRef}
-        className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-sans text-sm text-stone-500 dark:text-stone-400 md:gap-3"
+        className={cn(
+          "flex min-w-0 flex-wrap items-center font-sans text-sm text-stone-500 dark:text-stone-400",
+          pillMeta ? "mt-1 gap-2" : "gap-x-2 gap-y-1 md:gap-3"
+        )}
       >
-        {recipe.author && <span className="text-base">{recipe.author}</span>}
+        {recipe.author && (
+          <span className={pillMeta ? cn(pill, "text-stone-600 dark:text-stone-300") : "text-base"}>
+            {recipe.author}
+          </span>
+        )}
 
         {recipe.sourceUrl && (
           <a
             href={recipe.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="max-w-full truncate text-[16px] text-stone-400 transition-none hover:text-stone-600 hover:underline dark:text-stone-500 dark:hover:text-stone-300"
+            className={cn(
+              "max-w-full truncate text-stone-400 transition-none hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300",
+              pillMeta
+                ? cn(pill, "hover:bg-stone-200 dark:hover:bg-stone-700")
+                : "text-[16px] hover:underline"
+            )}
           >
             {sourceHostname(recipe.sourceUrl)}
           </a>
         )}
 
         {meta.map((m) => (
-          <span key={m.label} className="flex items-center gap-1.5">
+          <span key={m.label} className={cn("flex items-center gap-1.5", pill)}>
             <span>
               <span className="text-stone-400 dark:text-stone-500">{m.label}</span>{" "}
               <span className="font-medium text-stone-600 dark:text-stone-300">{m.value}</span>
@@ -144,7 +164,22 @@ export function RecipeHeader({
               <Popover open={desktopServingsOpen} onOpenChange={setIsSliderOpen} modal={false}>
                 <PopoverTrigger
                   type="button"
-                  className={`hidden md:inline-flex items-center gap-1 px-1.5 py-0.5 -mx-1.5 -my-0.5 rounded-md transition-none cursor-pointer ${isAdjusted ? "hover:bg-[var(--color-blue)]/8" : "hover:bg-stone-100 dark:hover:bg-stone-800"}`}
+                  className={cn(
+                    "hidden md:inline-flex items-center gap-1 transition-none cursor-pointer",
+                    pillMeta
+                      ? cn(
+                          pill,
+                          isAdjusted
+                            ? "bg-[var(--color-blue)]/8 hover:bg-[var(--color-blue)]/12"
+                            : "hover:bg-stone-200 dark:hover:bg-stone-700"
+                        )
+                      : cn(
+                          "px-1.5 py-0.5 -mx-1.5 -my-0.5 rounded-md",
+                          isAdjusted
+                            ? "hover:bg-[var(--color-blue)]/8"
+                            : "hover:bg-stone-100 dark:hover:bg-stone-800"
+                        )
+                  )}
                   aria-label="Adjust servings"
                 >
                   <span
@@ -185,7 +220,7 @@ export function RecipeHeader({
                 </PopoverContent>
               </Popover>
 
-              <span className="flex items-center gap-1 md:hidden">
+              <span className={cn("flex items-center gap-1 md:hidden", pill)}>
                 <span
                   className={`flex items-center justify-center w-3.5 h-3.5 ${isAdjusted ? "text-[var(--color-blue)]" : "text-stone-400 dark:text-stone-500"}`}
                 >
@@ -208,7 +243,7 @@ export function RecipeHeader({
               </span>
             </>
           ) : (
-            <span className="flex items-center gap-1.5">
+            <span className={cn("flex items-center gap-1.5", pill)}>
               <span>
                 <span className="text-stone-400 dark:text-stone-500">Serves</span>{" "}
                 <span className="font-medium tabular-nums text-stone-600 dark:text-stone-300">

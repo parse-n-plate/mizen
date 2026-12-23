@@ -291,6 +291,7 @@ export function WaitlistRecipePreview({
             servings={servings}
             originalServings={originalServings}
             onServingsChange={setServings}
+            pillMeta
           />
         </div>
 
