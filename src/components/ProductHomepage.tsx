@@ -120,6 +120,19 @@ function ClosingHeadingInline({ config }: { config: ClosingSectionConfig }) {
   );
 }
 
+/**
+ * A heading with stickers set into the line. Screen readers get the plain
+ * copy; the decorated version is hidden from them.
+ */
+function StickerHeading({ text, children }: { text: string; children: React.ReactNode }) {
+  return (
+    <>
+      <span className="sr-only">{text.replace("\n", " ")}</span>
+      <span aria-hidden>{children}</span>
+    </>
+  );
+}
+
 const NOTE_LINK =
   "rounded-sm font-medium text-stone-900 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue dark:text-stone-100 dark:decoration-stone-600 dark:hover:decoration-stone-100 transition-none";
 
@@ -302,7 +315,12 @@ export function ProductHomepage() {
 
         <section aria-labelledby="preview-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
           <h2 id="preview-heading" className={SECTION_HEADING}>
-            {PRODUCT_COPY.previewHeading}
+            <StickerHeading text={PRODUCT_COPY.previewHeading}>
+              Ingredients <InlineSticker icon="tomato" rotate={-8} /> and steps{" "}
+              <InlineSticker icon="whisk" rotate={12} />,
+              <br />
+              nothing else.
+            </StickerHeading>
           </h2>
           <div className="mt-12 sm:mt-16">
             <ExampleRecipeCard />
@@ -315,7 +333,12 @@ export function ProductHomepage() {
           className={cn("scroll-mt-6 py-20 sm:py-32", PAGE_X)}
         >
           <h2 id="features-heading" className={SECTION_HEADING}>
-            {PRODUCT_COPY.featuresHeading}
+            <StickerHeading text={PRODUCT_COPY.featuresHeading}>
+              Cook <InlineSticker icon="skillet-eggs" rotate={-6} /> from the{" "}
+              <InlineSticker icon="book" rotate={8} /> recipe,
+              <br />
+              not the blog post
+            </StickerHeading>
           </h2>
           <ul className="mx-auto mt-14 grid max-w-[960px] gap-x-12 gap-y-10 sm:mt-20 sm:gap-y-14 md:grid-cols-3">
             {PRODUCT_FEATURES.map((feature) => {
