@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import Paperclip from "@solar-icons/react/csr/messages/Paperclip";
-import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
+import { CloseIcon } from "@/components/ui/close-icon";
 import DangerCircle from "@solar-icons/react/csr/ui/DangerCircle";
 import Gallery from "@solar-icons/react/csr/video/Gallery";
 import { useRouter } from "next/navigation";
@@ -122,7 +122,7 @@ function SpinnerIcon() {
   );
 }
 
-function CloseIcon({ size = 6 }: { size?: number }) {
+function PillCloseIcon({ size = 6 }: { size?: number }) {
   return (
     <svg
       width={size + 2}
@@ -257,7 +257,7 @@ function ThumbnailClose({ onClick }: { onClick: () => void }) {
       className="absolute -top-1.5 -right-1.5 flex items-center justify-center rounded-full bg-[#8A8A8A] hover:bg-[#7A7A7A] size-6 opacity-0 group-hover/thumb:opacity-100 pointer-coarse:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 ease-out z-10"
       aria-label="Remove"
     >
-      <CloseIcon size={10} />
+      <PillCloseIcon size={10} />
     </button>
   );
 }
@@ -799,7 +799,7 @@ export function Search({
                     className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-none"
                     aria-label="Clear"
                   >
-                    <CloseCircle
+                    <CloseIcon
                       size={16}
                       className="text-stone-500 dark:text-stone-400"
                       aria-hidden="true"
@@ -860,7 +860,7 @@ export function Search({
                     className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-none"
                     aria-label="Clear"
                   >
-                    <CloseCircle
+                    <CloseIcon
                       size={16}
                       className="text-stone-500 dark:text-stone-400"
                       aria-hidden="true"
@@ -894,7 +894,7 @@ export function Search({
                       className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-none"
                       aria-label="Clear"
                     >
-                      <CloseCircle
+                      <CloseIcon
                         size={16}
                         className="text-stone-500 dark:text-stone-400"
                         aria-hidden="true"

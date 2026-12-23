@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import AltArrowLeft from "@solar-icons/react/csr/arrows/AltArrowLeft";
-import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
+import { CloseIcon } from "@/components/ui/close-icon";
 import CloseSquare from "@solar-icons/react/csr/ui/CloseSquare";
 import AddCircle from "@solar-icons/react/csr/ui/AddCircle";
 import Gallery from "@solar-icons/react/csr/video/Gallery";
@@ -321,7 +321,7 @@ export function FeedbackDialog({
                         className="absolute -top-1 -right-1 bg-white dark:bg-stone-800 rounded-full shadow-sm after:absolute after:-inset-3 after:content-['']"
                         aria-label={`Remove image ${i + 1}`}
                       >
-                        <CloseCircle size={18} className="text-stone-500" />
+                        <CloseIcon size={18} className="text-stone-500" />
                       </button>
                     </div>
                   ))}

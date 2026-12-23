@@ -43,7 +43,7 @@ import { toast } from "sonner";
 import AddCircle from "@solar-icons/react/csr/ui/AddCircle";
 import AltArrowRight from "@solar-icons/react/csr/arrows/AltArrowRight";
 import ChefHat from "@solar-icons/react/csr/food/ChefHat";
-import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
+import { CloseIcon } from "@/components/ui/close-icon";
 import InfoCircle from "@solar-icons/react/csr/ui/InfoCircle";
 import Letter from "@solar-icons/react/csr/messages/Letter";
 import Tuning2 from "@solar-icons/react/csr/settings/Tuning2";
@@ -122,7 +122,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
               className="absolute right-3 top-3 z-10"
               aria-label="Close settings"
             >
-              <CloseCircle className="size-5" />
+              <CloseIcon className="size-5" />
             </Button>
           </DialogClose>
           <DesktopSettingsContent
@@ -475,7 +475,7 @@ export function MobileSettingsContent({
                   aria-label="Remove substitution"
                   className="relative shrink-0 text-stone-400 dark:text-[#A8A29E] after:absolute after:-inset-y-2 after:-left-2 after:-right-3 after:content-['']"
                 >
-                  <CloseCircle className="size-4" />
+                  <CloseIcon className="size-4" />
                 </button>
               </div>
             ))}
@@ -1112,7 +1112,7 @@ function CookingSection() {
                   className="relative shrink-0 text-stone-300 transition-colors hover:text-stone-500 dark:text-stone-600 dark:hover:text-stone-400 after:absolute after:-inset-y-2 after:-left-2 after:-right-3 after:content-['']"
                   aria-label="Remove substitution"
                 >
-                  <CloseCircle className="size-4" />
+                  <CloseIcon className="size-4" />
                 </button>
               </div>
             ))}

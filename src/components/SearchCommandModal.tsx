@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import UploadMinimalistic from "@solar-icons/react/csr/arrows-action/UploadMinimalistic";
 import Book from "@solar-icons/react/csr/school/Book";
 import LinkIcon from "@solar-icons/react/csr/text-formatting/Link";
-import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
+import { CloseIcon } from "@/components/ui/close-icon";
 import UndoLeftRound from "@solar-icons/react/csr/arrows-action/UndoLeftRound";
 import BookMinimalistic from "@solar-icons/react/csr/school/BookMinimalistic";
 import ClockCircle from "@solar-icons/react/csr/time/ClockCircle";
@@ -290,7 +290,7 @@ export function SearchCommandView({
               onClick={handleClose}
               aria-label="Close search"
             >
-              <CloseCircle size={18} aria-hidden="true" />
+              <CloseIcon size={18} aria-hidden="true" />
             </Button>
           )}
         </div>
@@ -310,7 +310,7 @@ export function SearchCommandView({
               className="relative shrink-0 text-muted-foreground after:absolute after:-inset-2.5 after:content-['']"
               aria-label="Clear search"
             >
-              <CloseCircle size={16} aria-hidden="true" />
+              <CloseIcon size={16} aria-hidden="true" />
             </Button>
           ) : null
         }

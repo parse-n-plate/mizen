@@ -95,7 +95,7 @@ import Printer from "@solar-icons/react/csr/devices/Printer";
 import Share from "@solar-icons/react/csr/ui/Share";
 import TrashBinMinimalistic from "@solar-icons/react/csr/ui/TrashBinMinimalistic";
 import InfoCircle from "@solar-icons/react/csr/ui/InfoCircle";
-import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
+import { CloseIcon } from "@/components/ui/close-icon";
 import { deleteRecipeWithUndo } from "@/lib/delete-recipe";
 import { ServingsIcon } from "@/components/ServingsIcon";
 
@@ -729,7 +729,7 @@ function RecipePageContent() {
                         aria-label="Dismiss"
                         className="relative text-[var(--color-blue)] hover:opacity-80 transition-opacity cursor-pointer p-0.5 after:absolute after:-inset-y-3 after:-left-1 after:-right-3 after:content-['']"
                       >
-                        <CloseCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                        <CloseIcon className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
