@@ -9,8 +9,8 @@ import {
   MIZEN_LICENSE_URL,
   MIZEN_REPO_URL,
   MIZEN_SELF_HOST_GUIDE_URL,
-  SUNSET_NOTE_HREF,
-} from "@/lib/sunset";
+  ABOUT_HREF,
+} from "@/lib/product-copy";
 
 const answerLink =
   "underline underline-offset-4 hover:text-stone-900 dark:hover:text-stone-100 transition-none";
@@ -21,29 +21,41 @@ const questions = [
     answer: (
       <>
         Mizen is a recipe app for saving recipes and coming back to them later. It brings recipes
-        from different sources into a consistent format with ingredients and cooking steps.
+        from different sources into a consistent format with ingredients and cooking steps.{" "}
+        <Link href={ABOUT_HREF} className={answerLink}>
+          Read about Mizen
+        </Link>
+        .
       </>
     ),
   },
   {
-    id: "hosting",
-    question: "Is Mizen still running?",
+    id: "free",
+    question: "Is it free? Do I need an account?",
     answer: (
       <>
-        We no longer host Mizen, but its code is public, so you can run your own copy.{" "}
-        <Link href={SUNSET_NOTE_HREF} className={answerLink}>
-          Read the note
-        </Link>{" "}
-        for the background.
+        Mizen is free, and there&rsquo;s no account to create. Open the app and add a recipe. Recipe
+        imports have a daily limit so it can stay free for everyone.
+      </>
+    ),
+  },
+  {
+    id: "storage",
+    question: "Where are my recipes saved?",
+    answer: (
+      <>
+        In the browser you used to add them. They won&rsquo;t show up on another device or in a
+        private window, and clearing your browser&rsquo;s site data removes them. To keep a recipe
+        somewhere else, use Copy or Print on the recipe page.
       </>
     ),
   },
   {
     id: "self-host",
-    question: "How do I host my own copy?",
+    question: "Can I host my own copy?",
     answer: (
       <>
-        The code is on{" "}
+        Yes. The code is on{" "}
         <a href={MIZEN_REPO_URL} target="_blank" rel="noopener noreferrer" className={answerLink}>
           GitHub
         </a>
@@ -56,14 +68,14 @@ const questions = [
         >
           setup guide
         </a>
-        . You need Node.js, a free Supabase project, and a Groq API key, and you can deploy it to
-        Vercel or run it on your own computer.
+        . You need Node.js and a Groq API key. Add a free Supabase project if you want sign-in and
+        recipes that sync across devices.
       </>
     ),
   },
   {
     id: "license",
-    question: "What can I use it for?",
+    question: "What can I do with the code?",
     answer: (
       <>
         Mizen is licensed under the{" "}
@@ -75,15 +87,10 @@ const questions = [
         >
           PolyForm Noncommercial License 1.0.0
         </a>
-        . You can use, change, and share it for personal and other noncommercial purposes. You can’t
-        use it to make money, including charging for a hosted copy.
+        . You can use, change, and share it for personal and other noncommercial purposes. You
+        can&rsquo;t use it to make money, including charging for a hosted copy.
       </>
     ),
-  },
-  {
-    id: "signups",
-    question: "Can I sign up on mizen.recipes?",
-    answer: <>No. There are no new accounts on mizen.recipes. Host your own copy instead.</>,
   },
 ];
 

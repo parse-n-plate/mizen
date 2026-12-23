@@ -49,3 +49,28 @@ describe("computeSunsetEdgeColors", () => {
     ).toEqual({ top: SUNSET_PALETTE.dark.base, bottom: SUNSET_PALETTE.dark.base });
   });
 });
+
+describe("computeSunsetEdgeColors with a fading sky", () => {
+  const input = {
+    theme: "light" as const,
+    viewportHeight: 844,
+    page: { top: -2000, height: 4000, width: 390 },
+    sky: { top: -580, height: 1380, width: 390 },
+  };
+
+  it("stays white while the sky is hidden", () => {
+    const colors = computeSunsetEdgeColors({ ...input, skyOpacity: 0 });
+    expect(colors.bottom).toBe(SUNSET_PALETTE.light.base);
+  });
+
+  it("reaches the deepest sky color once the sky is fully shown", () => {
+    const colors = computeSunsetEdgeColors({ ...input, skyOpacity: 1 });
+    expect(colors.bottom).toBe(SUNSET_PALETTE.light.skyEnd);
+  });
+
+  it("is in between while the sky fades in", () => {
+    const half = computeSunsetEdgeColors({ ...input, skyOpacity: 0.5 }).bottom;
+    expect(half).not.toBe(SUNSET_PALETTE.light.base);
+    expect(half).not.toBe(SUNSET_PALETTE.light.skyEnd);
+  });
+});
