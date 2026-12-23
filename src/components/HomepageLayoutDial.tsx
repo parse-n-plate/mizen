@@ -2,7 +2,20 @@
 
 import { useEffect, useRef } from "react";
 import { useDialKit } from "dialkit";
-import { CLOSING_SECTION_DEFAULTS, type ClosingSectionConfig } from "@/lib/homepage-layout";
+import {
+  CLOSING_SECTION_DEFAULTS,
+  type ClosingSectionConfig,
+  type InlineStickerStyle,
+} from "@/lib/homepage-layout";
+
+function stickerControls(defaults: InlineStickerStyle) {
+  return {
+    size: [defaults.size, 0.5, 1.8, 0.05] as [number, number, number, number],
+    align: [defaults.align, -0.8, 0.2, 0.02] as [number, number, number, number],
+    gap: [defaults.gap, 0, 0.4, 0.01] as [number, number, number, number],
+    rotate: [defaults.rotate, -30, 30, 1] as [number, number, number, number],
+  };
+}
 
 /**
  * Compares layouts for the homepage's closing section. Loaded through the same
@@ -14,7 +27,7 @@ export default function HomepageLayoutDial({
 }: {
   onConfigChange: (config: ClosingSectionConfig) => void;
 }) {
-  const { stickers, inlineSize, inlineAlign, inlineGap } = useDialKit("Closing section", {
+  const { stickers, pan, tomato } = useDialKit("Closing section", {
     stickers: {
       type: "select",
       options: [
@@ -23,9 +36,8 @@ export default function HomepageLayoutDial({
       ],
       default: CLOSING_SECTION_DEFAULTS.stickers,
     },
-    inlineSize: [CLOSING_SECTION_DEFAULTS.inlineSize, 0.5, 1.8, 0.05],
-    inlineAlign: [CLOSING_SECTION_DEFAULTS.inlineAlign, -0.8, 0.2, 0.02],
-    inlineGap: [CLOSING_SECTION_DEFAULTS.inlineGap, 0, 0.4, 0.01],
+    pan: stickerControls(CLOSING_SECTION_DEFAULTS.pan),
+    tomato: stickerControls(CLOSING_SECTION_DEFAULTS.tomato),
   });
 
   const onChangeRef = useRef(onConfigChange);
@@ -36,11 +48,25 @@ export default function HomepageLayoutDial({
   useEffect(() => {
     onChangeRef.current({
       stickers: stickers === "inline" ? "inline" : "scattered",
-      inlineSize,
-      inlineAlign,
-      inlineGap,
+      pan: { size: pan.size, align: pan.align, gap: pan.gap, rotate: pan.rotate },
+      tomato: {
+        size: tomato.size,
+        align: tomato.align,
+        gap: tomato.gap,
+        rotate: tomato.rotate,
+      },
     });
-  }, [stickers, inlineSize, inlineAlign, inlineGap]);
+  }, [
+    stickers,
+    pan.size,
+    pan.align,
+    pan.gap,
+    pan.rotate,
+    tomato.size,
+    tomato.align,
+    tomato.gap,
+    tomato.rotate,
+  ]);
 
   return null;
 }

@@ -106,11 +106,10 @@ const HomepageLayoutDial =
 // Inline version of the closing heading: stickers sit in the line like the
 // hero's book and pot.
 function ClosingHeadingInline({ config }: { config: ClosingSectionConfig }) {
-  const sticker = { size: config.inlineSize, align: config.inlineAlign, gap: config.inlineGap };
   return (
     <span className="whitespace-nowrap">
-      Try <InlineSticker icon="pan" rotate={-8} {...sticker} /> Mizen{" "}
-      <InlineSticker icon="tomato" rotate={10} {...sticker} /> now
+      Try <InlineSticker icon="pan" {...config.pan} /> Mizen{" "}
+      <InlineSticker icon="tomato" {...config.tomato} /> now
     </span>
   );
 }
