@@ -168,6 +168,11 @@ const ON_SKY_BODY =
 const FOOTER_TEXT =
   "font-sans text-sm font-medium text-[color:color-mix(in_srgb,rgb(255_255_255/0.9)_calc(var(--sky-fade,1)*100%),#57534e)] dark:text-[rgb(255_255_255/0.5)]";
 
+// Hover follows the sky like the resting color: full white on the blue, near
+// black on the white page, with an underline so the change reads on both.
+const FOOTER_LINK_HOVER =
+  "underline-offset-4 decoration-current/60 hover:underline hover:text-[color:color-mix(in_srgb,#fff_calc(var(--sky-fade,1)*100%),#1c1917)] dark:hover:text-white";
+
 const HEADER_LINK =
   "whitespace-nowrap rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-transparent dark:text-stone-500 dark:hover:bg-transparent dark:hover:text-stone-100 transition-none";
 
@@ -406,9 +411,7 @@ export function ProductHomepage() {
                   </>
                 }
               />
-              <PublicFooterNav
-                linkClassName={cn(FOOTER_TEXT, "hover:opacity-80 dark:hover:text-white")}
-              />
+              <PublicFooterNav linkClassName={cn(FOOTER_TEXT, FOOTER_LINK_HOVER)} />
             </div>
           </footer>
         </motion.div>
