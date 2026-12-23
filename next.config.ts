@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import { isMotionTuningBuild } from "./src/lib/motion-tuning";
 
-const RETIRED_PAGES = ["/homepage", "/get-started", "/changelog", "/recipes/:slug"];
+const RETIRED_PAGES = ["/homepage", "/get-started", "/recipes/:slug"];
 
 const nextConfig: NextConfig = {
   devIndicators: false,
