@@ -1,4 +1,11 @@
-export const PUBLIC_PAGE_PATHS = ["/about", "/privacy", "/terms", "/faq", "/links"] as const;
+export const PUBLIC_PAGE_PATHS = [
+  "/about",
+  "/privacy",
+  "/terms",
+  "/faq",
+  "/links",
+  "/changelog",
+] as const;
 
 export function isPublicPage(pathname: string): boolean {
   return PUBLIC_PAGE_PATHS.some((path) => path === pathname);

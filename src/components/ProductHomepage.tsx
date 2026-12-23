@@ -256,6 +256,9 @@ export function ProductHomepage() {
             <Link href="/faq" className={HEADER_LINK}>
               FAQ
             </Link>
+            <Link href="/changelog" className={HEADER_LINK}>
+              Changelog
+            </Link>
             <LandingAuthCta onSignIn={() => setAuthOpen(true)} className={HEADER_LINK} />
           </nav>
         </div>
