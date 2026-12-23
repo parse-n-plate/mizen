@@ -9,6 +9,7 @@ import ChecklistMinimalistic from "@solar-icons/react/csr/list/ChecklistMinimali
 import ChefHat from "@solar-icons/react/csr/food/ChefHat";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
+import { NoteStickers } from "@/components/NoteStickers";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
 import { accountsEnabled } from "@/lib/accounts";
 import { useAppAccess } from "@/hooks/useAppAccess";
@@ -33,15 +34,16 @@ import { sunsetPaletteStyle } from "@/lib/sunset-edge-colors";
 import { useSunsetEdgeColors } from "@/hooks/useSunsetEdgeColors";
 
 function HeroBook() {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.img
       src="/assets/hero-book.svg"
       alt=""
       aria-hidden
-      className="h-[0.9em] w-auto shrink-0 cursor-pointer"
+      className="mx-[0.06em] inline-block h-[1.05em] w-auto align-[-0.14em]"
       draggable={false}
       whileHover={{
-        rotate: [0, -4, 4, -4, 0],
+        rotate: reduceMotion ? 0 : [0, -4, 4, -4, 0],
         scale: 1.05,
         transition: {
           rotate: { duration: 0.6, ease: "easeInOut" },
@@ -54,15 +56,16 @@ function HeroBook() {
 }
 
 function HeroPot() {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.img
       src="/assets/hero-pot.svg"
       alt=""
       aria-hidden
-      className="h-[1em] w-auto shrink-0 cursor-pointer"
+      className="mx-[0.06em] inline-block h-[1.2em] w-auto align-[-0.24em]"
       draggable={false}
       whileHover={{
-        rotate: [0, -3, 3, -3, 2, -1, 0],
+        rotate: reduceMotion ? 0 : [0, -3, 3, -3, 2, -1, 0],
         transition: { duration: 0.5, ease: "easeInOut" },
       }}
       whileTap={{ scale: 0.95 }}
@@ -70,26 +73,15 @@ function HeroPot() {
   );
 }
 
-// Graphical-style word chips: a small illustration tucked into a soft pill
-// beside the word it illustrates.
-function WordChip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <span className="mx-[0.12em] inline-flex items-center gap-[0.22em] whitespace-nowrap rounded-full bg-stone-100 py-[0.04em] pl-[0.18em] pr-[0.36em] align-[-0.12em] leading-none dark:bg-stone-800/80">
-      {icon}
-      <span className="pb-[0.06em] leading-[1.2]">{children}</span>
-    </span>
-  );
-}
-
 function HeroHeadline() {
-  // Each line stays whole so a chip never drifts away from its punctuation.
+  // Each line stays whole so an illustration never drifts away from its word.
   return (
     <>
       <span className="block whitespace-nowrap">
-        Every <WordChip icon={<HeroBook />}>recipe</WordChip>,
+        Every <HeroBook /> recipe,
       </span>
       <span className="block whitespace-nowrap">
-        same <WordChip icon={<HeroPot />}>format</WordChip>.
+        same <HeroPot /> format.
       </span>
     </>
   );
@@ -143,7 +135,7 @@ const PAGE_X =
   "pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]";
 
 const SECTION_HEADING =
-  "text-balance text-center font-serif text-[clamp(30px,4.6vw,44px)] font-semibold leading-[1.2] tracking-[-0.02em] text-stone-950 dark:text-stone-50";
+  "whitespace-pre-line text-balance text-center font-serif text-[clamp(30px,4.6vw,44px)] font-semibold leading-[1.2] tracking-[-0.02em] text-stone-950 dark:text-stone-50";
 
 const PRIMARY_CTA =
   "inline-flex h-11 items-center justify-center rounded-full bg-stone-900 px-6 font-sans text-[15px] font-semibold text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-stone-200 transition-none";
@@ -347,20 +339,24 @@ export function ProductHomepage() {
           {!accountsEnabled && (
             <section
               aria-labelledby="try-heading"
-              className={cn("flex flex-col items-center py-24 text-center sm:py-36", PAGE_X)}
+              className={cn("overflow-x-clip py-16 sm:py-24", PAGE_X)}
             >
-              <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
-                {PRODUCT_COPY.ctaHeading}
-              </h2>
-              <p
-                className={cn(
-                  "mt-4 max-w-md text-balance font-sans text-[17px] font-medium leading-7",
-                  ON_SKY_BODY
-                )}
-              >
-                {PRODUCT_COPY.ctaBody}
-              </p>
-              <PrimaryCta className="mt-10" />
+              {/* Stickers scatter around this box, as they do around the note on prod. */}
+              <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center py-12 text-center sm:py-16">
+                <NoteStickers />
+                <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
+                  {PRODUCT_COPY.ctaHeading}
+                </h2>
+                <p
+                  className={cn(
+                    "mt-4 max-w-md text-balance font-sans text-[17px] font-medium leading-7",
+                    ON_SKY_BODY
+                  )}
+                >
+                  {PRODUCT_COPY.ctaBody}
+                </p>
+                <PrimaryCta className="mt-10" />
+              </div>
             </section>
           )}
 
@@ -371,23 +367,23 @@ export function ProductHomepage() {
                 PAGE_X
               )}
             >
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <WhoMadeIt
-                  borderColor="border-[#2F8FE8] dark:border-stone-950"
-                  textClassName={FOOTER_TEXT}
-                />
-                <p className={FOOTER_TEXT}>
-                  {PRODUCT_COPY.madeBy}{" "}
-                  <a
-                    href={NEGI_STUDIO_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline decoration-current/50 underline-offset-4 hover:opacity-80 transition-none"
-                  >
-                    Negi Studio
-                  </a>
-                </p>
-              </div>
+              <WhoMadeIt
+                borderColor="border-[#2F8FE8] dark:border-stone-950"
+                textClassName={FOOTER_TEXT}
+                label={
+                  <>
+                    {PRODUCT_COPY.madeBy}{" "}
+                    <a
+                      href={NEGI_STUDIO_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-current/50 underline-offset-4 hover:opacity-80 transition-none"
+                    >
+                      Negi Studio
+                    </a>
+                  </>
+                }
+              />
               <PublicFooterNav
                 linkClassName={cn(FOOTER_TEXT, "hover:opacity-80 dark:hover:text-white")}
               />

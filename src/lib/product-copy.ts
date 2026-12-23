@@ -35,14 +35,15 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
 export const PRODUCT_COPY = {
   homepageSub: "One place for every recipe you find online. Clean ingredients, clear steps.",
   freeLine: "Free to use. No account needed.",
-  previewHeading: "Ingredients and steps, nothing else.",
-  featuresHeading: "Cook from the recipe, not the blog post",
+  // "\n" marks a deliberate line break; headings render with whitespace-pre-line.
+  previewHeading: "Ingredients and steps,\nnothing else.",
+  featuresHeading: "Cook from the recipe,\nnot the blog post",
   aboutHeading: "About Mizen",
   ctaHeading: "Try Mizen now",
   ctaBody:
     "It\u2019s free, and there\u2019s nothing to sign up for. Recipes you add are saved in this browser.",
   ctaButton: "Try it now",
-  madeBy: "A free tool from",
+  madeBy: "Cooked with love by",
   storageNotice: "Recipes are saved in this browser only.",
   storageNoticeDetail: "Clearing site data removes them. Use Copy or Print to keep a recipe.",
 } as const;
