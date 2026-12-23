@@ -1,9 +1,29 @@
 import { NextResponse } from "next/server";
 import { parseRecipeFromUrl, parseRecipeFromImage, parseRecipeFromText } from "@/utils/parseRecipe";
+import { consumeImport, importLimitMessage, importTokenCookie } from "@/lib/import-limit";
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB (Groq base64 limit)
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const DATA_URL_MIME_PATTERN = /^data:([^;,]+)(?:;[^,]*)?,/i;
+
+type ParseOutcome = { success: boolean };
+
+/** Counts the import against today's limit, then runs the model call if allowed. */
+async function runLimited(request: Request, parse: () => Promise<ParseOutcome>) {
+  const limit = await consumeImport(request);
+  let response: NextResponse;
+  if (limit.allowed) {
+    const result = await parse();
+    response = NextResponse.json(result, { status: result.success ? 200 : 422 });
+  } else {
+    response = NextResponse.json(
+      { success: false, error: importLimitMessage(limit), code: "IMPORT_LIMIT" },
+      { status: 429 }
+    );
+  }
+  if (limit.newToken) response.cookies.set(importTokenCookie(limit.newToken));
+  return response;
+}
 
 export async function POST(request: Request) {
   try {
@@ -94,10 +114,7 @@ export async function POST(request: Request) {
       const buffer = Buffer.from(await file.arrayBuffer());
       const base64 = `data:${file.type};base64,${buffer.toString("base64")}`;
 
-      const result = await parseRecipeFromImage(base64);
-      return NextResponse.json(result, {
-        status: result.success ? 200 : 422,
-      });
+      return await runLimited(request, () => parseRecipeFromImage(base64));
     }
 
     // Legacy JSON image path
@@ -140,10 +157,7 @@ export async function POST(request: Request) {
         dataUrl = `data:${legacyMimeType};base64,${legacyImage}`;
       }
 
-      const result = await parseRecipeFromImage(dataUrl);
-      return NextResponse.json(result, {
-        status: result.success ? 200 : 422,
-      });
+      return await runLimited(request, () => parseRecipeFromImage(dataUrl));
     }
 
     // Text path
@@ -155,10 +169,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const result = await parseRecipeFromText(text);
-      return NextResponse.json(result, {
-        status: result.success ? 200 : 422,
-      });
+      return await runLimited(request, () => parseRecipeFromText(text));
     }
 
     // URL path
@@ -175,10 +186,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Invalid URL format" }, { status: 400 });
     }
 
-    const result = await parseRecipeFromUrl(url);
-    return NextResponse.json(result, {
-      status: result.success ? 200 : 422,
-    });
+    const validUrl = url;
+    return await runLimited(request, () => parseRecipeFromUrl(validUrl));
   } catch (error) {
     const message = error instanceof Error ? error.message : "Internal server error";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
