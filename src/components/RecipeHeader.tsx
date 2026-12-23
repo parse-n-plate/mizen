@@ -165,7 +165,7 @@ export function RecipeHeader({
                 <PopoverTrigger
                   type="button"
                   className={cn(
-                    "hidden md:inline-flex items-center gap-1 transition-none cursor-pointer",
+                    "items-center gap-1 transition-none cursor-pointer",
                     pillMeta
                       ? cn(
                           pill,
@@ -178,7 +178,9 @@ export function RecipeHeader({
                           isAdjusted
                             ? "hover:bg-[var(--color-blue)]/8"
                             : "hover:bg-stone-100 dark:hover:bg-stone-800"
-                        )
+                        ),
+                    // Last, so the pill's inline-flex can't override hidden on phones.
+                    "hidden md:inline-flex"
                   )}
                   aria-label="Adjust servings"
                 >
@@ -220,7 +222,7 @@ export function RecipeHeader({
                 </PopoverContent>
               </Popover>
 
-              <span className={cn("flex items-center gap-1 md:hidden", pill)}>
+              <span className={cn("items-center gap-1", pill, "flex md:hidden")}>
                 <span
                   className={`flex items-center justify-center w-3.5 h-3.5 ${isAdjusted ? "text-[var(--color-blue)]" : "text-stone-400 dark:text-stone-500"}`}
                 >

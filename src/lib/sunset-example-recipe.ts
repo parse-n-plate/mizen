@@ -254,7 +254,23 @@ const RECIPES: Record<"banana-bread-cookies" | "kimchi-ragu", ParsedRecipe> = {
   },
 };
 
+/**
+ * Stand-in photo for every Cook step until real step photos exist.
+ * It is 16:9 so StepList shows it full width under the step (wider than 1.4:1). To swap in
+ * real ones, set `imageUrl` on a step above; this only fills steps without one.
+ */
+export const STEP_PHOTO_PLACEHOLDER = "/assets/example-steps/placeholder.svg";
+
+function withStepPhotos(recipe: ParsedRecipe): ParsedRecipe {
+  return {
+    ...recipe,
+    instructions: recipe.instructions.map((step) =>
+      step.imageUrl || step.imageUrls?.length ? step : { ...step, imageUrl: STEP_PHOTO_PLACEHOLDER }
+    ),
+  };
+}
+
 export const SUNSET_EXAMPLE_RECIPES: ParsedRecipe[] = [
-  RECIPES["banana-bread-cookies"],
-  RECIPES["kimchi-ragu"],
+  withStepPhotos(RECIPES["banana-bread-cookies"]),
+  withStepPhotos(RECIPES["kimchi-ragu"]),
 ];

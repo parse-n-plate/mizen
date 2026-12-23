@@ -170,13 +170,11 @@ const SECTION_HEADING =
 const PRIMARY_CTA =
   "inline-flex h-11 items-center justify-center rounded-full bg-stone-900 px-6 font-sans text-[15px] font-semibold text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-stone-200 transition-none";
 
-// The closing section and footer sit where the sky fades in. Their text blends
-// from dark to white with the sky (--sky-fade runs 0 → 1), so it reads on the
-// white page mid-scroll and on the blue once the sky is in.
-const ON_SKY_HEADING =
-  "text-[color:color-mix(in_srgb,#fff_calc(var(--sky-fade,1)*100%),#0c0a09)] dark:text-stone-50";
-const ON_SKY_BODY =
-  "text-[color:color-mix(in_srgb,#fff_calc(var(--sky-fade,1)*100%),#44403c)] dark:text-stone-400";
+// The closing section stays white throughout; the sky fades in behind it.
+// The footer text below still blends from dark to white with the sky
+// (--sky-fade runs 0 → 1), so it reads on the white page mid-scroll.
+const ON_SKY_HEADING = "text-white dark:text-stone-50";
+const ON_SKY_BODY = "text-white dark:text-stone-400";
 const FOOTER_TEXT =
   "font-sans text-sm font-medium text-[color:color-mix(in_srgb,rgb(255_255_255/0.9)_calc(var(--sky-fade,1)*100%),#57534e)] dark:text-[rgb(255_255_255/0.5)]";
 
