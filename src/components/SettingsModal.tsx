@@ -49,6 +49,7 @@ import Letter from "@solar-icons/react/csr/messages/Letter";
 import Tuning2 from "@solar-icons/react/csr/settings/Tuning2";
 import User from "@solar-icons/react/csr/users/User";
 import { X } from "lucide-react";
+import { accountsEnabled } from "@/lib/accounts";
 
 type Section = "account" | "preferences" | "cooking" | "about";
 
@@ -61,7 +62,8 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { id: "cooking", label: "Cooking", icon: ChefHat },
   { id: "preferences", label: "Preferences", icon: Tuning2 },
-  { id: "account", label: "Account", icon: User },
+  // Without accounts there is nothing to sign in to or out of.
+  ...(accountsEnabled ? [{ id: "account" as const, label: "Account", icon: User }] : []),
   { id: "about", label: "About", icon: InfoCircle },
 ];
 
@@ -198,7 +200,7 @@ function DesktopSettingsContent({
 
 export function SettingsPage() {
   const { user, signOut } = useUser();
-  const [active, setActive] = useState<Section>("account");
+  const [active, setActive] = useState<Section>(accountsEnabled ? "account" : "cooking");
   const name = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Guest";
 
   const handleSignOut = async () => {
@@ -522,32 +524,34 @@ export function MobileSettingsContent({
           </MobileSettingsDisclosure>
         </MobileSettingsGroup>
 
-        <MobileSettingsGroup title="Account">
-          <MobileSettingsRow label="Email">
-            <span className="max-w-32 truncate text-right text-stone-500 dark:text-[#A8A29E]">
-              {email || "No email on file"}
-            </span>
-          </MobileSettingsRow>
-          <div className="flex items-center justify-between gap-3 px-3.5 py-3.5">
-            <a
-              href="mailto:support@mizen.app?subject=Delete my account"
-              className="font-sans text-[13px] text-stone-500 dark:text-[#A8A29E]"
-            >
-              Delete account
-            </a>
-            {onSignOut ? (
-              <Button variant="outline" size="sm" onClick={onSignOut}>
-                Sign out
-              </Button>
-            ) : (
-              <form action="/api/auth/signout" method="post">
-                <Button variant="outline" size="sm" type="submit">
+        {accountsEnabled && (
+          <MobileSettingsGroup title="Account">
+            <MobileSettingsRow label="Email">
+              <span className="max-w-32 truncate text-right text-stone-500 dark:text-[#A8A29E]">
+                {email || "No email on file"}
+              </span>
+            </MobileSettingsRow>
+            <div className="flex items-center justify-between gap-3 px-3.5 py-3.5">
+              <a
+                href="mailto:support@mizen.app?subject=Delete my account"
+                className="font-sans text-[13px] text-stone-500 dark:text-[#A8A29E]"
+              >
+                Delete account
+              </a>
+              {onSignOut ? (
+                <Button variant="outline" size="sm" onClick={onSignOut}>
                   Sign out
                 </Button>
-              </form>
-            )}
-          </div>
-        </MobileSettingsGroup>
+              ) : (
+                <form action="/api/auth/signout" method="post">
+                  <Button variant="outline" size="sm" type="submit">
+                    Sign out
+                  </Button>
+                </form>
+              )}
+            </div>
+          </MobileSettingsGroup>
+        )}
 
         <MobileSettingsGroup title="About">
           <MobileSettingsRow label="Version">

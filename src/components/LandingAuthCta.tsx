@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useUser } from "@/hooks/useUser";
-import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { useRouter } from "next/navigation";
+import { useAppAccess } from "@/hooks/useAppAccess";
+import { accountsEnabled } from "@/lib/accounts";
 import { cn } from "@/lib/utils";
 
 type LandingAuthCtaProps = {
@@ -11,14 +12,41 @@ type LandingAuthCtaProps = {
   signedInLabel?: string;
 };
 
+/** Opens the app without an account, marking this browser as an app user. */
+export function TryItNowButton({
+  className,
+  children = "Try it now",
+}: {
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const router = useRouter();
+  const { enterApp } = useAppAccess();
+
+  return (
+    <Link
+      href="/"
+      prefetch={false}
+      onClick={(event) => {
+        event.preventDefault();
+        enterApp();
+        router.push("/");
+        window.scrollTo({ top: 0 });
+      }}
+      className={className}
+    >
+      {children}
+    </Link>
+  );
+}
+
 export function LandingAuthCta({
   onSignIn,
   className,
   signedInLabel = "Open app",
 }: LandingAuthCtaProps) {
-  const { user, loading } = useUser();
+  const { inApp, loading } = useAppAccess();
 
-  if (!isSupabaseConfigured) return null;
   if (loading) {
     return (
       <span
@@ -36,12 +64,16 @@ export function LandingAuthCta({
     className
   );
 
-  if (user) {
+  if (inApp) {
     return (
       <Link href="/" prefetch={false} className={ctaClassName}>
         {signedInLabel}
       </Link>
     );
+  }
+
+  if (!accountsEnabled) {
+    return <TryItNowButton className={ctaClassName} />;
   }
 
   return (

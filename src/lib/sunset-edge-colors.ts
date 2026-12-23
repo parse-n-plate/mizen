@@ -146,6 +146,7 @@ export const SUNSET_EDGES_ATTRIBUTE = "data-sunset-edges";
 export const sunsetEdgesHeadScript = `(function(){try{
 if(location.pathname!=="/")return;
 if(/(?:^|;\\s*)sb-[^=]*-auth-token/.test(document.cookie))return;
+if(localStorage.getItem("mizen:core-app-seen")==="true")return;
 var d=document.documentElement,dark=d.classList.contains("dark");
 var c=dark?${JSON.stringify(SUNSET_FIRST_PAINT_COLORS.dark)}:${JSON.stringify(SUNSET_FIRST_PAINT_COLORS.light)};
 d.setAttribute("${SUNSET_EDGES_ATTRIBUTE}","true");

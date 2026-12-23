@@ -3,6 +3,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { ParsedRecipe, SavedRecipe } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
+import { accountsEnabled } from "@/lib/accounts";
+import { markAppEntered } from "@/hooks/useAppAccess";
+import { listSavedRecipes, RECIPES_CHANGED_EVENT, saveRecipe } from "@/lib/recipe-store";
 
 interface SavedMeta {
   id: string;
@@ -83,8 +86,10 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
 
     const reconcile = async () => {
       try {
-        const res = await fetch("/api/recipes", { cache: "no-store" });
-        if (!res.ok) {
+        let saved: SavedRecipe[];
+        try {
+          saved = await listSavedRecipes();
+        } catch {
           if (cancelled) return;
           // Not signed in or server error — clear all saved markers locally.
           setHistory((prev) => {
@@ -108,7 +113,6 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
           });
           return;
         }
-        const saved = (await res.json()) as SavedRecipe[];
         if (cancelled || !Array.isArray(saved)) return;
 
         const byKey = new Map<string, SavedRecipe>();
@@ -173,6 +177,17 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
 
     reconcile();
 
+    if (!accountsEnabled) {
+      // Keep favorites and deletions in sync across tabs and pages in this browser.
+      window.addEventListener(RECIPES_CHANGED_EVENT, reconcile);
+      window.addEventListener("storage", reconcile);
+      return () => {
+        cancelled = true;
+        window.removeEventListener(RECIPES_CHANGED_EVENT, reconcile);
+        window.removeEventListener("storage", reconcile);
+      };
+    }
+
     const supabase = createClient();
     if (!supabase)
       return () => {
@@ -225,15 +240,10 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
 
         // Parsed recipes belong in a user's cookbook immediately. The heart only
         // controls whether this already-persisted recipe is a favorite.
+        if (!accountsEnabled) markAppEntered();
         if (!restoredMeta) {
-          void fetch("/api/recipes", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ recipe: newRecipe }),
-          })
-            .then(async (response) => {
-              if (!response.ok) return;
-              const saved = (await response.json()) as SavedRecipe;
+          void saveRecipe(newRecipe)
+            .then((saved) => {
               if (!saved?.id || !saved?.slug) return;
               const meta = {
                 id: saved.id,
@@ -251,7 +261,7 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
               localStorage.setItem(META_STORAGE_KEY, JSON.stringify(meta));
             })
             .catch(() => {
-              // Guests and transient failures keep the local recipe available.
+              // Signed-out visitors and transient failures keep the recent recipe available.
             });
         }
       } else {

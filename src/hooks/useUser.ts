@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { accountsEnabled } from "@/lib/accounts";
 import type { User } from "@supabase/supabase-js";
 
 export function useUser() {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [loading, setLoading] = useState(accountsEnabled);
   const [supabaseDown, setSupabaseDown] = useState(false);
 
   useEffect(() => {
-    const supabase = createClient();
+    // Without accounts there is never a signed-in user, even if Supabase keys are set.
+    const supabase = accountsEnabled ? createClient() : null;
     if (!supabase) {
       return;
     }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRecipe } from "@/context/RecipeContext";
 import type { SavedRecipe } from "@/lib/types";
+import { deleteSavedRecipe } from "@/lib/recipe-store";
 
 interface RecipeCardProps {
   item: SavedRecipe;
@@ -25,10 +26,8 @@ export function RecipeCard({ item, onDelete }: RecipeCardProps) {
     e.stopPropagation();
     setDeleting(true);
     try {
-      const res = await fetch(`/api/recipes/${item.id}`, { method: "DELETE" });
-      if (res.ok) {
-        onDelete(item.id);
-      }
+      await deleteSavedRecipe(item.id);
+      onDelete(item.id);
     } catch {
       // Silent fail
     } finally {

@@ -7,6 +7,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useUser } from "@/hooks/useUser";
+import { useAppAccess } from "@/hooks/useAppAccess";
+import { accountsEnabled } from "@/lib/accounts";
+import { listSavedRecipes, RECIPES_CHANGED_EVENT } from "@/lib/recipe-store";
 import { useRecipe } from "@/context/RecipeContext";
 import { detectCollectionUrl } from "@/utils/urlPatterns";
 import { SettingsModal } from "@/components/SettingsModal";
@@ -20,9 +23,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { createClient } from "@/lib/supabase/client";
-import { SUNSET_COPY, SUNSET_NOTE_HREF } from "@/lib/sunset";
+import { PRODUCT_COPY } from "@/lib/product-copy";
 import HomeSmile from "@solar-icons/react/csr/ui/HomeSmile";
 import Settings from "@solar-icons/react/csr/settings/Settings";
 import ChatRoundDots from "@solar-icons/react/csr/messages/ChatRoundDots";
@@ -49,6 +51,7 @@ type SidebarNavItem = {
 
 export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
   const { user, loading: authLoading } = useUser();
+  const { inApp } = useAppAccess();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -142,7 +145,19 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
   };
 
   useEffect(() => {
-    if (!user || !isSupabaseConfigured) return;
+    if (!accountsEnabled) {
+      const refreshCount = () => {
+        void listSavedRecipes().then((recipes) => setRecipeCount(recipes.length));
+      };
+      refreshCount();
+      window.addEventListener(RECIPES_CHANGED_EVENT, refreshCount);
+      window.addEventListener("storage", refreshCount);
+      return () => {
+        window.removeEventListener(RECIPES_CHANGED_EVENT, refreshCount);
+        window.removeEventListener("storage", refreshCount);
+      };
+    }
+    if (!user) return;
     const supabase = createClient();
     if (!supabase) return;
     supabase
@@ -205,7 +220,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
           <button
             type="button"
             className="flex items-center justify-between rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-2 gap-2 w-full hover:border-stone-300 dark:hover:border-stone-600 transition-none"
-            onClick={user ? onOpenSearch : () => setAuthOpen(true)}
+            onClick={inApp ? onOpenSearch : () => setAuthOpen(true)}
           >
             <div className="flex items-center gap-2">
               <Magnifer size={15} className="text-stone-400 dark:text-stone-500 shrink-0" />
@@ -245,7 +260,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                       />
                     ) : null}
                     <span className="flex-1">{item.label}</span>
-                    {item.label === "Home" && user && recipeCount != null && (
+                    {item.label === "Home" && inApp && recipeCount != null && (
                       <span className="font-sans text-xs tabular-nums text-stone-400 dark:text-stone-500">
                         {recipeCount}
                       </span>
@@ -271,7 +286,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
           </nav>
 
           {/* Quick-add recipe */}
-          {user && (
+          {inApp && (
             <div className="relative">
               <button
                 onClick={() => {
@@ -444,7 +459,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
 
         {/* Bottom section */}
         <div className="flex flex-col px-4 pb-6 w-[240px]">
-          {!authLoading && !user && (
+          {accountsEnabled && !authLoading && !user && (
             <button
               type="button"
               onClick={() => setAuthOpen(true)}
@@ -454,6 +469,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
             </button>
           )}
 
+          {/* Early-access note for signed-in testers; not shown on the account-free app. */}
           {user && <ReleaseNotice compact />}
 
           <a
@@ -544,37 +560,20 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
             </DropdownMenu>
           )}
 
-          {!authLoading && !user && (
-            <div className="mt-3 flex flex-col">
-              <div className="rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-700 dark:bg-stone-900">
-                <div className="flex items-center gap-2.5">
-                  <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-[#FAFAF9] ring-1 ring-stone-200 dark:bg-stone-800 dark:ring-stone-700">
-                    <Image
-                      src="/apple-touch-icon.png"
-                      alt=""
-                      width={28}
-                      height={28}
-                      className="h-7 w-7 scale-90 object-cover"
-                      aria-hidden
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-sans text-sm font-medium text-stone-900 dark:text-stone-100">
-                      {SUNSET_COPY.tryItHeading}
-                    </p>
-                    <p className="font-sans text-xs text-stone-500 dark:text-stone-400">
-                      {SUNSET_COPY.sidebarSummary}
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  href={SUNSET_NOTE_HREF}
-                  className="mt-3 block font-sans text-xs font-medium text-stone-600 underline underline-offset-2 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 transition-none"
-                >
-                  Read the note
-                </Link>
-              </div>
-            </div>
+          {!accountsEnabled && (
+            <>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                className="mt-1 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-sans text-sm text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800/50 hover:text-stone-700 dark:hover:text-stone-300 transition-none"
+              >
+                <Settings size={17} className="shrink-0" />
+                Settings
+              </button>
+              <p className="mt-3 px-2.5 font-sans text-xs leading-5 text-stone-400 dark:text-stone-500">
+                {PRODUCT_COPY.storageNotice} {PRODUCT_COPY.storageNoticeDetail}
+              </p>
+            </>
           )}
         </div>
       </aside>
