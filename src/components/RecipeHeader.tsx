@@ -24,6 +24,15 @@ interface RecipeHeaderProps {
 
 export { formatTime } from "@/lib/utils";
 
+/** A malformed source URL should not take the whole header down. */
+function sourceHostname(sourceUrl: string): string {
+  try {
+    return new URL(sourceUrl).hostname.replace("www.", "");
+  } catch {
+    return sourceUrl;
+  }
+}
+
 export function RecipeHeader({
   recipe,
   servings,
@@ -113,9 +122,9 @@ export function RecipeHeader({
             href={recipe.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="max-w-full truncate text-[16px] text-stone-400 transition-colors hover:text-stone-600 hover:underline dark:text-stone-500 dark:hover:text-stone-300"
+            className="max-w-full truncate text-[16px] text-stone-400 transition-none hover:text-stone-600 hover:underline dark:text-stone-500 dark:hover:text-stone-300"
           >
-            {new URL(recipe.sourceUrl).hostname.replace("www.", "")}
+            {sourceHostname(recipe.sourceUrl)}
           </a>
         )}
 
@@ -135,7 +144,7 @@ export function RecipeHeader({
               <Popover open={desktopServingsOpen} onOpenChange={setIsSliderOpen} modal={false}>
                 <PopoverTrigger
                   type="button"
-                  className={`hidden md:inline-flex items-center gap-1 px-1.5 py-0.5 -mx-1.5 -my-0.5 rounded-md transition-colors cursor-pointer ${isAdjusted ? "hover:bg-[var(--color-blue)]/8" : "hover:bg-stone-100 dark:hover:bg-stone-800"}`}
+                  className={`hidden md:inline-flex items-center gap-1 px-1.5 py-0.5 -mx-1.5 -my-0.5 rounded-md transition-none cursor-pointer ${isAdjusted ? "hover:bg-[var(--color-blue)]/8" : "hover:bg-stone-100 dark:hover:bg-stone-800"}`}
                   aria-label="Adjust servings"
                 >
                   <span
@@ -151,7 +160,7 @@ export function RecipeHeader({
                     Serves
                   </span>{" "}
                   <span
-                    className={`font-medium ${isAdjusted ? "text-[var(--color-blue)]" : "text-stone-600 dark:text-stone-300"}`}
+                    className={`font-medium tabular-nums ${isAdjusted ? "text-[var(--color-blue)]" : "text-stone-600 dark:text-stone-300"}`}
                   >
                     {displayServings}
                   </span>
@@ -191,7 +200,7 @@ export function RecipeHeader({
                     Serves
                   </span>{" "}
                   <span
-                    className={`font-medium ${isAdjusted ? "text-[var(--color-blue)]" : "text-stone-600 dark:text-stone-300"}`}
+                    className={`font-medium tabular-nums ${isAdjusted ? "text-[var(--color-blue)]" : "text-stone-600 dark:text-stone-300"}`}
                   >
                     {displayServings}
                   </span>
@@ -202,7 +211,7 @@ export function RecipeHeader({
             <span className="flex items-center gap-1.5">
               <span>
                 <span className="text-stone-400 dark:text-stone-500">Serves</span>{" "}
-                <span className="font-medium text-stone-600 dark:text-stone-300">
+                <span className="font-medium tabular-nums text-stone-600 dark:text-stone-300">
                   {displayServings}
                 </span>
               </span>

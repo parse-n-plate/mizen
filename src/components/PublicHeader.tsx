@@ -64,7 +64,7 @@ export function PublicHeader({
             <Link
               href="/"
               prefetch={false}
-              className="inline-flex rounded-lg bg-stone-100 px-3 py-1.5 font-sans text-sm font-medium text-stone-600 hover:bg-stone-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 transition-none"
+              className="relative after:absolute after:content-[''] after:inset-x-0 after:-inset-y-1.5 inline-flex rounded-lg bg-stone-100 px-3 py-1.5 font-sans text-sm font-medium text-stone-600 hover:bg-stone-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 transition-none"
             >
               Open app
             </Link>

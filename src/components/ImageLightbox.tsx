@@ -27,6 +27,7 @@ export function ImageLightbox({
 }) {
   const [active, setActive] = useState(false);
   const sourceElRef = useRef(sourceEl);
+  const rootRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sourceRestoredRef = useRef(false);
   const borderRadius = 10;
@@ -83,9 +84,29 @@ export function ImageLightbox({
     setActive(false);
     closeTimerRef.current = setTimeout(() => {
       restoreSource();
+      // Hand focus back to the control that opened the lightbox.
+      const source = sourceElRef.current;
+      const trigger = source.closest<HTMLElement>("button, a[href], [tabindex]") ?? source;
+      trigger.focus({ preventScroll: true });
       onClose();
     }, duration);
   }, [onClose, duration, restoreSource]);
+
+  // Move focus into the dialog so Escape and screen readers land in it.
+  useEffect(() => {
+    rootRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // The image animates back to where the thumbnail was when it opened, so
+  // close as soon as the page behind starts to move.
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      // ctrl+wheel is a trackpad pinch, not a scroll.
+      if (!e.ctrlKey) handleClose();
+    };
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => window.removeEventListener("wheel", onWheel);
+  }, [handleClose]);
 
   useEffect(() => {
     return () => {
@@ -126,6 +147,8 @@ export function ImageLightbox({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") handleClose();
+      // Only the dialog itself is focusable, so keep Tab from leaving it.
+      if (e.key === "Tab") e.preventDefault();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -133,10 +156,12 @@ export function ImageLightbox({
 
   return createPortal(
     <div
+      ref={rootRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={alt}
-      className="fixed inset-0 z-50 cursor-zoom-out"
+      className="fixed inset-0 z-50 cursor-zoom-out outline-none"
       onClick={handleRootClick}
       onPointerDown={handleRootPointerDown}
     >

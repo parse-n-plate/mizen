@@ -121,7 +121,7 @@ function HomeCollection() {
               href={filter.href}
               scroll={false}
               aria-current={filter.active ? "page" : undefined}
-              className={`-mb-px border-b-2 px-0 pb-3 pt-1 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue)] ${filter.active ? "border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100" : "border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-900 dark:text-stone-400 dark:hover:border-stone-600 dark:hover:text-stone-100"}`}
+              className={`-mb-px border-b-2 px-0 pb-3 pt-1 font-sans text-sm font-medium transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue)] ${filter.active ? "border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100" : "border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-900 dark:text-stone-400 dark:hover:border-stone-600 dark:hover:text-stone-100"}`}
             >
               {filter.label}
             </Link>

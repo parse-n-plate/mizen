@@ -108,6 +108,7 @@ function RecipeSourceIcon({ domain, kind }: { domain: string | null; kind: Sourc
     <span
       className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-stone-400 dark:text-stone-500"
       title={SOURCE_KIND_LABEL[kind]}
+      role="img"
       aria-label={SOURCE_KIND_LABEL[kind]}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -140,7 +141,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
       await deleteSavedRecipe(id);
       setRecipes((prev) => prev.filter((r) => r.id !== id));
     } catch {
-      // Silent fail
+      toast.error("Couldn't delete that recipe. Please try again.");
     }
   };
 
@@ -169,11 +170,11 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
     <div className="flex flex-col">
       {groups.map((group, groupIndex) => (
         <div key={group.label}>
-          <h3
+          <h2
             className={`font-sans text-xs font-medium text-stone-400 dark:text-stone-500 px-0 ${groupIndex === 0 ? "pb-2" : "pt-6 pb-2"}`}
           >
             {group.label}
-          </h3>
+          </h2>
           {group.items.map((item) => {
             let domain: string | null = null;
             if (item.source_url) {
@@ -191,6 +192,8 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
                 tabIndex={0}
                 onClick={() => handleOpen(item)}
                 onKeyDown={(e) => {
+                  // Keys pressed on the nested heart and menu buttons bubble up here.
+                  if (e.target !== e.currentTarget) return;
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     handleOpen(item);
@@ -217,7 +220,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
                     className={`mr-1 transition-opacity ${
                       item.is_favorite
                         ? "opacity-100"
-                        : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100"
+                        : "opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-within:opacity-100"
                     }`}
                     onClick={(event) => event.stopPropagation()}
                   >
@@ -234,7 +237,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
                       <button
                         type="button"
                         onClick={(e) => e.stopPropagation()}
-                        className="flex h-8 w-8 items-center justify-center rounded-md text-stone-400 dark:text-stone-500 hover:bg-stone-300 dark:hover:bg-stone-600 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
+                        className="relative after:absolute after:content-[''] after:-inset-y-1.5 after:-left-1 after:-right-1.5 flex h-8 w-8 items-center justify-center rounded-md text-stone-400 dark:text-stone-500 hover:bg-stone-300 dark:hover:bg-stone-600 hover:text-stone-700 dark:hover:text-stone-200 transition-none"
                         aria-label="More actions"
                         suppressHydrationWarning
                       >
@@ -280,7 +283,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
 
       <Link
         href="/#search"
-        className="-mx-3 flex items-center gap-3 rounded-xl px-3 py-3.5 text-stone-400 dark:text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-700/35 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
+        className="-mx-3 flex items-center gap-3 rounded-xl px-3 py-3.5 text-stone-400 dark:text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-700/35 hover:text-stone-600 dark:hover:text-stone-300 transition-none"
       >
         <svg
           width="16"

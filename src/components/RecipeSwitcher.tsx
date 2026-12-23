@@ -36,15 +36,18 @@ export function RecipeSwitcher({ title, variant }: RecipeSwitcherProps) {
       <>
         <h1 className={`md:hidden ${H1_CLASSES}`}>{title}</h1>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label="Switch recipe"
-              className="hidden md:flex items-baseline text-left -mx-1 px-1 rounded-md hover:bg-stone-100 dark:hover:bg-stone-800/60 transition-colors cursor-pointer"
-            >
-              <h1 className={H1_CLASSES}>{title}</h1>
-            </button>
-          </DropdownMenuTrigger>
+          {/* The heading wraps the trigger so the title stays an h1 for assistive tech. */}
+          <h1 className={`hidden md:block ${H1_CLASSES}`}>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={`${title}, switch recipe`}
+                className="flex items-baseline text-left -mx-1 px-1 rounded-md hover:bg-stone-100 dark:hover:bg-stone-800/60 transition-none cursor-pointer"
+              >
+                {title}
+              </button>
+            </DropdownMenuTrigger>
+          </h1>
           <SwitcherContent entries={otherEntries} onSelect={setRecipe} />
         </DropdownMenu>
       </>

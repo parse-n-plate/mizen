@@ -96,13 +96,13 @@ function PrepChecklist({
     >
       <div className="pb-2 pt-4 md:px-3">
         <h3 className="sr-only font-sans">Before cooking</h3>
-        <ul className="space-y-3">
+        <ul className="-my-1.5">
           {sorted.map((note) => {
             const key = prepNoteKey(note);
             const checked = completion[key] === true;
             return (
               <li key={key}>
-                <label className="flex items-start gap-2.5 text-sm text-stone-800 dark:text-stone-200">
+                <label className="flex items-start gap-2.5 py-1.5 text-sm text-stone-800 dark:text-stone-200">
                   <IngredientCheckbox
                     checked={checked}
                     disabled={!ready || authLoading || saving}
