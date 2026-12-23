@@ -260,6 +260,8 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                       align="end"
+                      // Clicks bubble through the portal to the row, which would open the recipe.
+                      onClick={(e) => e.stopPropagation()}
                       className="bg-white dark:bg-stone-900 border-stone-200 dark:border-stone-700"
                     >
                       <DropdownMenuItem
