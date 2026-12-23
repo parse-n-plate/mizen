@@ -8,7 +8,7 @@ import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta } from "@/components/LandingAuthCta";
 import { NoteStickers } from "@/components/NoteStickers";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
-import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { accountsEnabled } from "@/lib/accounts";
 import { PublicBrand, PublicFooterNav } from "@/components/PublicPage";
 import { WhoMadeIt } from "@/components/WhoMadeIt";
 import {
@@ -293,7 +293,7 @@ export function SunsetHomepage() {
       {SunsetNoteMotionDial && (
         <SunsetNoteMotionDial onConfigChange={setNoteConfig} onReplay={replayNote} />
       )}
-      {isSupabaseConfigured && <BetaAuthModal open={authOpen} onOpenChange={setAuthOpen} />}
+      {accountsEnabled && <BetaAuthModal open={authOpen} onOpenChange={setAuthOpen} />}
     </div>
   );
 }

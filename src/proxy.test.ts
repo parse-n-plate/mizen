@@ -8,6 +8,13 @@ vi.mock("@/lib/supabase/middleware", () => ({
   updateSession: vi.fn(),
 }));
 
+const flags = vi.hoisted(() => ({ accounts: true }));
+vi.mock("@/lib/accounts", () => ({
+  get accountsEnabled() {
+    return flags.accounts;
+  },
+}));
+
 const createRequest = (url: string, method = "GET") => {
   const nextUrl = new URL(url);
   return {
@@ -20,6 +27,7 @@ const createRequest = (url: string, method = "GET") => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  flags.accounts = true;
 });
 
 describe("shouldRedirectOAuthRootCallback", () => {
@@ -93,5 +101,14 @@ describe("proxy", () => {
     expect(updateSession).toHaveBeenCalledTimes(1);
     expect(updateSession).toHaveBeenCalledWith(request);
     expect(response).toBe(delegatedResponse);
+  });
+
+  it("serves every page without a session lookup when accounts are off", async () => {
+    flags.accounts = false;
+    for (const path of ["/", "/recipe", "/cookbook", "/profile", "/?code=abc&state=xyz"]) {
+      const response = await proxy(createRequest(`https://example.com${path}`) as never);
+      expect(response.headers.get("location")).toBeNull();
+    }
+    expect(updateSession).not.toHaveBeenCalled();
   });
 });

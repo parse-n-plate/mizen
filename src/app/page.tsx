@@ -4,10 +4,10 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import { HomeLibrary } from "@/components/HomeLibrary";
 import { SunsetHomepage } from "@/components/SunsetHomepage";
-import { useUser } from "@/hooks/useUser";
+import { useAppAccess } from "@/hooks/useAppAccess";
 
 export default function HomePage() {
-  const { user, loading } = useUser();
+  const { inApp, loading } = useAppAccess();
 
   // Show toast for auth errors from /auth/callback redirects (query params)
   // or from Supabase error fragments (hash params, per Supabase docs).
@@ -35,6 +35,6 @@ export default function HomePage() {
   }, []);
 
   if (loading) return null;
-  if (user) return <HomeLibrary />;
+  if (inApp) return <HomeLibrary />;
   return <SunsetHomepage />;
 }
