@@ -7,11 +7,11 @@ import AltArrowLeft from "@solar-icons/react/csr/arrows/AltArrowLeft";
 import AltArrowRight from "@solar-icons/react/csr/arrows/AltArrowRight";
 import ChecklistMinimalistic from "@solar-icons/react/csr/list/ChecklistMinimalistic";
 import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
+import Copy from "@solar-icons/react/csr/ui/Copy";
 import Gift from "@solar-icons/react/csr/ui/Gift";
 import Heart from "@solar-icons/react/csr/like/Heart";
 import LinkRound from "@solar-icons/react/csr/text-formatting/LinkRound";
 import NotesMinimalistic from "@solar-icons/react/csr/notes/NotesMinimalistic";
-import PenNewSquare from "@solar-icons/react/csr/messages/PenNewSquare";
 import Printer from "@solar-icons/react/csr/devices/Printer";
 import Ruler from "@solar-icons/react/csr/tools/Ruler";
 import UsersGroupRounded from "@solar-icons/react/csr/users/UsersGroupRounded";
@@ -31,9 +31,9 @@ const FEATURE_ICONS: Record<FeatureId, typeof LinkRound> = {
   "check-off": ChecklistMinimalistic,
   "prep-notes": NotesMinimalistic,
   free: Gift,
-  "copy-print": Printer,
+  print: Printer,
   favorites: Heart,
-  edit: PenNewSquare,
+  copy: Copy,
 };
 
 const DESKTOP = "(min-width: 913px)";

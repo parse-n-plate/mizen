@@ -16,9 +16,9 @@ export type ProductFeature = {
     | "check-off"
     | "prep-notes"
     | "free"
-    | "copy-print"
+    | "print"
     | "favorites"
-    | "edit";
+    | "copy";
   title: string;
   body: string;
 };
@@ -37,7 +37,7 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
   },
   {
     id: "units",
-    title: "Your units",
+    title: "Measure your way",
     body: "Switch between metric and imperial, and between \u00b0F and \u00b0C.",
   },
   {
@@ -56,9 +56,9 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
     body: "Nothing to sign up for. Your recipes stay in this browser.",
   },
   {
-    id: "copy-print",
-    title: "Copy or print",
-    body: "Take any recipe with you as plain text or on paper.",
+    id: "print",
+    title: "Print a clean page",
+    body: "Put just the ingredients and steps on paper to keep by the stove.",
   },
   {
     id: "favorites",
@@ -66,9 +66,9 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
     body: "Heart the keepers and find any saved recipe with \u2318K.",
   },
   {
-    id: "edit",
-    title: "Edit as plain text",
-    body: "Fix an amount or add a note in a simple text editor.",
+    id: "copy",
+    title: "Copy the whole recipe",
+    body: "Paste it into a message, your notes, or an AI chat.",
   },
 ];
 
@@ -93,22 +93,22 @@ export const PRODUCT_COPY = {
 /** Draft section: what Mizen is, who it is for, and why to use it. */
 export const HOME_COOKS_COPY = {
   heading: "Made for people who cook at home",
-  body: "Mizen turns any recipe you find into a clean page you can cook from. No life story, no pop-ups, and nothing to sign up for.",
+  body: "Keep the recipes you love in one place, then take each one from the cutting board to the table.",
   moments: [
     {
-      id: "tuesday",
-      title: "It\u2019s Tuesday and you\u2019re hungry",
-      body: "Paste the link and skip straight to what to buy and what to do.",
+      id: "keep",
+      title: "Keep every recipe here",
+      body: "Weeknight standbys and family favorites, all in one library.",
     },
     {
-      id: "guests",
-      title: "Two more people are coming",
-      body: "Change the servings and every amount changes with it.",
+      id: "prep",
+      title: "Prep first",
+      body: "Open the Prep tab and check off each ingredient as you set it out.",
     },
     {
-      id: "card",
-      title: "It\u2019s on a card in the drawer",
-      body: "Take a photo of a handwritten recipe and keep it with the rest.",
+      id: "cook",
+      title: "Then cook",
+      body: "Switch to the Cook tab and follow the steps from first to last.",
     },
   ],
 } as const;

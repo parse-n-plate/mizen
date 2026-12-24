@@ -97,7 +97,7 @@ describe("FeatureExplorer", () => {
 
   it("takes the other features out of reach in the focus layout", () => {
     render("focus");
-    act(() => button("Your units").click());
+    act(() => button("Measure your way").click());
     expect(host.querySelectorAll("li[inert]")).toHaveLength(PRODUCT_FEATURES.length - 1);
     act(() => button("Show all").click());
     expect(host.querySelectorAll("li[inert]")).toHaveLength(0);

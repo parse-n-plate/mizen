@@ -4,11 +4,9 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { SearchIcon } from "lucide-react";
 import Alarm from "@solar-icons/react/csr/time/Alarm";
-import Ruler from "@solar-icons/react/csr/tools/Ruler";
 import { HeartButton } from "@/components/HeartButton";
 import { IngredientList } from "@/components/IngredientList";
 import { ServingsAdjuster } from "@/components/ServingsAdjuster";
-import { StepList } from "@/components/StepList";
 import { RecipeSection } from "@/components/shared/recipe-section";
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
 import { UnitSystemSelect } from "@/components/ui/unit-system-select";
@@ -38,7 +36,7 @@ const EASE = [0.23, 1, 0.32, 1] as const;
 
 type ShotProps = {
   className?: string;
-  /** Room for more of the app. Only the import picture uses it. */
+  /** Room to lay the inputs side by side. Only the import picture uses it. */
   wide?: boolean;
 };
 
@@ -148,8 +146,9 @@ const INGREDIENT_ART: Record<string, Food> = {
   "red onion": "red-onion",
   parsley: "parsley",
   lemon: "lemon",
+  salmon: "salmon",
 };
-const ingredientIcon = (name: string) => <FoodIcon food={INGREDIENT_ART[name]} />;
+export const ingredientIcon = (name: string) => <FoodIcon food={INGREDIENT_ART[name]} />;
 
 /** Artwork with the white die-cut edge the homepage's stickers have. Sized by its class. */
 export function Sticker({ src, className }: { src: string; className?: string }) {
@@ -196,7 +195,7 @@ export function Surface({ children, className }: { children: ReactNode; classNam
   );
 }
 
-function group(groupName: string, items: [string, string, string][]): IngredientGroup[] {
+export function group(groupName: string, items: [string, string, string][]): IngredientGroup[] {
   return [
     {
       groupName,
@@ -216,110 +215,163 @@ const PASTA = group("Pasta", [
 
 /* ── Any link, text, or photo: the add-recipe bar on Home ── */
 
-const IMPORT_BEATS = [700, 1300, 2500] as const;
-const PASTA_STEPS = [
-  { title: "Boil the pasta", detail: "Cook the spaghetti in salted water until just tender." },
-  { title: "Warm the garlic", detail: "Heat the olive oil and garlic over low heat until golden." },
-  { title: "Toss", detail: "Add the tomatoes and pasta, and stir until glossy." },
+const IMPORT_BEATS = [900, 1800, 3000] as const;
+
+/** The add bar holding each kind of input it takes. All three stay up, so the last frame shows them all. */
+const INPUTS: { id: string; content: ReactNode }[] = [
+  {
+    id: "link",
+    content: (
+      <>
+        <FoodIcon food="pasta" />
+        <InputLabel title="Garlic Spaghetti" note="thenoodlepot.com" />
+      </>
+    ),
+  },
+  {
+    id: "text",
+    content: (
+      <span className="line-clamp-2 text-[12px] leading-[16px] text-stone-600 dark:text-stone-300">
+        Boil 12 oz spaghetti. Warm 4 cloves garlic in the olive oil, then toss with tomatoes
+      </span>
+    ),
+  },
+  {
+    id: "photo",
+    content: (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          alt=""
+          src="/assets/homemade-white-bread-recipe.jpg"
+          draggable={false}
+          className="-my-1 -ml-1 h-9 w-12 shrink-0 rounded-lg object-cover"
+        />
+        <InputLabel title="Recipe card" note="Photo" />
+      </>
+    ),
+  },
 ];
 
-/** `wide` is the leading picture: from tablets up, the whole recipe page instead of its title. */
+function InputLabel({ title, note }: { title: string; note: string }) {
+  return (
+    <span className="flex min-w-0 flex-col">
+      <span className="truncate text-[13px] font-medium leading-[17px] text-stone-700 dark:text-stone-200">
+        {title}
+      </span>
+      <span className="truncate text-[11px] leading-[14px] text-stone-400 dark:text-stone-500">
+        {note}
+      </span>
+    </span>
+  );
+}
+
 function ImportShot({ className, wide }: ShotProps) {
   return (
     <Shot beats={IMPORT_BEATS} className={className}>
       {(step) => (
         <div className="absolute inset-0 md:[zoom:1.2]">
-          <Surface
+          <div
             className={cn(
-              "inset-x-5 top-8 flex h-[60px] items-center gap-2 pl-2 pr-1.5",
-              wide && "md:inset-x-[21%]"
+              "absolute inset-x-5 top-5 grid gap-2",
+              wide && "md:inset-x-[4%] md:top-8 md:grid-cols-3 md:gap-3.5"
             )}
           >
-            {step === 0 ? (
-              <span className="pl-3 text-[15px] text-stone-400 dark:text-stone-500">
-                Paste a URL, text, or image&hellip;
-              </span>
-            ) : (
-              <motion.span
-                initial={{ opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.25, ease: EASE }}
-                className="flex min-w-0 items-center gap-2 rounded-xl bg-stone-100 py-1.5 pl-2.5 pr-3 dark:bg-stone-800"
-              >
-                <FoodIcon food="pasta" />
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-[13px] font-medium leading-[17px] text-stone-700 dark:text-stone-200">
-                    Garlic Spaghetti
-                  </span>
-                  <span className="truncate text-[11px] leading-[14px] text-stone-400 dark:text-stone-500">
-                    thenoodlepot.com
-                  </span>
-                </span>
-              </motion.span>
-            )}
-            <motion.span
-              animate={{ scale: step === 2 ? [1, 0.9, 1] : 1 }}
-              transition={{ duration: 0.25 }}
-              className={cn(
-                "ml-auto flex size-10 shrink-0 items-center justify-center rounded-xl",
-                step === 0 ? "bg-stone-200 dark:bg-stone-700" : "bg-[var(--color-blue)]"
-              )}
-            >
-              {step === 2 ? (
-                <span className="size-4 animate-spin rounded-full border-[1.5px] border-[#fff]/40 border-t-[#fff]" />
-              ) : (
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                  <path
-                    d="M9 3v12M9 3l-4 4M9 3l4 4"
-                    stroke="#fff"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              )}
-            </motion.span>
-          </Surface>
+            {INPUTS.map(({ id, content }, index) => {
+              const shown = step >= index;
+              return (
+                <motion.div
+                  key={id}
+                  initial={false}
+                  animate={
+                    shown ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 14, scale: 0.96 }
+                  }
+                  transition={{ duration: shown && step > 0 ? 0.4 : 0, ease: EASE }}
+                  className="relative h-[54px] md:h-[60px]"
+                >
+                  <Surface className="inset-0 flex items-center gap-2 pl-2 pr-1.5">
+                    <span className="flex min-w-0 items-center gap-2 rounded-xl bg-stone-100 px-2.5 py-1.5 dark:bg-stone-800">
+                      {content}
+                    </span>
+                    <span className="ml-auto flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-blue)]">
+                      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                        <path
+                          d="M9 3v12M9 3l-4 4M9 3l4 4"
+                          stroke="#fff"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </Surface>
+                </motion.div>
+              );
+            })}
+          </div>
           <motion.div
             initial={false}
-            animate={{ y: step >= 3 ? 0 : 260 }}
+            animate={{ y: step >= 3 ? 0 : 290 }}
             transition={{ duration: step >= 3 ? 0.7 : 0, ease: EASE }}
-            className={cn("absolute inset-x-5 top-[112px]", wide && "md:inset-x-[9%]")}
+            className={cn(
+              "absolute inset-x-5 top-[214px]",
+              wide ? "md:inset-x-[17%] md:top-[120px]" : "md:top-[210px]"
+            )}
           >
-            <Surface className={cn("inset-x-0 h-[340px] px-6 pt-6", wide && "md:px-8")}>
+            <Surface className={cn("inset-x-0 h-[400px] pt-4", wide && "md:pt-6")}>
               <Sticker
                 src={foodSrc("pasta")}
                 className={cn(
-                  "absolute -right-3 top-7 size-[84px] rotate-6",
-                  wide && "md:-right-7 md:-top-4 md:size-[128px]"
+                  "absolute -right-2 -top-3 size-[64px] rotate-6",
+                  wide && "md:-right-7 md:-top-4 md:size-[112px]"
                 )}
               />
-              <p className="font-serif text-[25px] font-bold leading-[1.15] md:text-[28px] tracking-tight">
+              <p className="px-6 font-serif text-[22px] font-bold leading-[1.15] tracking-tight md:text-[28px]">
                 Garlic Spaghetti
               </p>
-              <p className="mt-3 text-sm text-stone-400 dark:text-stone-500">
-                Serves <span className="font-medium text-stone-600 dark:text-stone-300">4</span>
-              </p>
-              <div className={cn("mt-5", wide && "md:grid md:grid-cols-[5fr_6fr] md:gap-8")}>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                    Ingredients
-                  </p>
-                  <div className="mt-1 md:-mx-3 [&>div>div:first-child]:hidden [&_.ingredient-group-accordion>div:first-child]:hidden">
-                    <IngredientList groups={PASTA} renderIcon={ingredientIcon} />
-                  </div>
-                </div>
-                {wide && (
-                  <div className="hidden md:block">
-                    <StepList steps={PASTA_STEPS} />
-                  </div>
-                )}
+              <RecipeTabsBar active="prep" className="mt-3 md:mt-5" />
+              <div className="px-6 pt-1 md:px-3 [&>div>div:first-child]:hidden [&_.ingredient-group-accordion>div:first-child]:hidden">
+                <IngredientList groups={PASTA} renderIcon={ingredientIcon} />
               </div>
             </Surface>
           </motion.div>
         </div>
       )}
     </Shot>
+  );
+}
+
+/** The recipe page's Prep and Cook tabs. */
+export function RecipeTabsBar({
+  active,
+  className,
+}: {
+  active: "prep" | "cook";
+  className?: string;
+}) {
+  const tabs = [
+    { id: "prep", label: "Prep", icon: BRAND_ICONS_BY_ID.knife.src },
+    { id: "cook", label: "Cook", icon: "/assets/icon-cook.svg" },
+  ];
+  return (
+    <div
+      className={cn(
+        "flex items-end border-b border-[var(--color-border-light)] px-4 dark:border-stone-700",
+        className
+      )}
+    >
+      {tabs.map(({ id, label, icon }) => (
+        <span
+          key={id}
+          data-state={id === active ? "active" : "inactive"}
+          className="folder-tab-trigger -mb-px h-11 !px-6 font-sans text-[15px] font-medium"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="" src={icon} draggable={false} className="size-6" />
+          {label}
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -376,9 +428,10 @@ const UNIT_OPTIONS = [
 ];
 const BAKE = [
   { title: "Mix", detail: "Add 1 cup milk." },
-  { title: "Bake", detail: "Bake at 350\u00b0F." },
+  { title: "Bake", detail: "Bake bread at 350\u00b0F." },
 ];
-const BAKE_ART: Food[] = ["milk", "loaf"];
+/** Words that get their picture set in front of them, like the homepage headings. */
+const INLINE_ART: Record<string, Food> = { milk: "milk", bread: "loaf" };
 
 function UnitsShot({ className }: { className?: string }) {
   return (
@@ -403,27 +456,37 @@ function UnitsShot({ className }: { className?: string }) {
           : BAKE;
         return (
           <Surface className="-right-10 left-4 top-7 h-[480px] px-5 pt-5 md:left-7 md:px-7 md:pt-7">
-            {steps.map((item, row) => (
+            {steps.map((item) => (
               <motion.p
                 key={`${item.title}-${metric}`}
                 initial={{ opacity: 0.2 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.35 }}
-                className="mb-3 whitespace-nowrap text-[22px] font-medium leading-[1.35] text-stone-800 md:mb-4 md:text-[28px] dark:text-stone-100"
+                className="mb-3 whitespace-nowrap text-[20px] font-medium leading-[1.35] text-stone-800 md:mb-4 md:text-[28px] dark:text-stone-100"
               >
-                {item.detail.split(/(\d+\s?(?:mL|g)\b|\d+\u00b0C)/).map((part, index) =>
-                  index % 2 ? (
-                    <span key={index} className="text-[var(--color-blue)]">
-                      {part}
-                    </span>
-                  ) : (
-                    part
-                  )
-                )}
-                <Sticker
-                  src={foodSrc(BAKE_ART[row])}
-                  className="-my-3 ml-2 inline-block size-[46px] rotate-6 align-middle md:ml-3 md:size-[60px]"
-                />
+                {item.detail
+                  .split(/(\d+\s?(?:mL|g)\b|\d+\u00b0C|\bmilk\b|\bbread\b)/)
+                  .map((part, index) => {
+                    const art = INLINE_ART[part];
+                    if (art) {
+                      return (
+                        <span key={index}>
+                          <Sticker
+                            src={foodSrc(art)}
+                            className="-mx-[0.1em] inline-block size-[1.4em] -translate-y-[0.06em] rotate-6 align-middle"
+                          />{" "}
+                          {part}
+                        </span>
+                      );
+                    }
+                    return index % 2 ? (
+                      <span key={index} className="text-[var(--color-blue)]">
+                        {part}
+                      </span>
+                    ) : (
+                      part
+                    );
+                  })}
               </motion.p>
             ))}
           </Surface>
@@ -590,84 +653,130 @@ function LibraryRow({ title, site, food }: (typeof LIBRARY)[number]) {
   );
 }
 
-/* ── Copy or print: the recipe toolbar, and the page it prints ── */
+/* ── Print a clean page: a sheet feeding out of a printer ── */
 
-const COPY_BEATS = [700, 1500] as const;
+const PRINT_BEATS = [500, 950, 1400, 1850] as const;
+/** How much of the sheet is still inside the printer after each beat. */
+const SHEET_LEFT = ["-94%", "-68%", "-42%", "-18%", "0%"];
+/** Fine grain, so the sheet reads as paper and not as another white screen. */
+const PAPER_GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .1 0"/></filter><rect width="160" height="160" filter="url(#g)"/></svg>'
+)}")`;
 
-function CopyPrintShot({ className }: { className?: string }) {
+function PrintShot({ className }: { className?: string }) {
   return (
-    <Shot beats={COPY_BEATS} className={className}>
+    <Shot beats={PRINT_BEATS} fade={false} className={className}>
       {(step) => (
         <>
-          <motion.div
-            initial={false}
-            animate={step >= 2 ? { y: 0, rotate: -4 } : { y: 130, rotate: 0 }}
-            transition={{ duration: step >= 2 ? 0.8 : 0, ease: EASE }}
-            className="absolute left-[14%] top-[128px] h-[400px] w-[72%] bg-[#fff] px-7 pt-7 text-[#1c1917] shadow-[0_28px_50px_-18px_rgba(14,62,110,0.55)]"
-          >
-            <p className="font-serif text-[26px] font-bold leading-tight tracking-tight">
-              Lemon Orzo Soup
-            </p>
-            <Sticker
-              src={foodSrc("soup")}
-              className="absolute right-4 top-[92px] size-[72px] rotate-6 md:right-7 md:top-[76px] md:size-[104px]"
-            />
-            <p className="mt-1.5 font-sans text-sm text-[#78716c]">Serves 4</p>
-            <ul className="mt-4 space-y-2 font-sans text-[15px]">
-              {["1 cup orzo", "6 cups broth", "2 lemons", "1 bunch dill"].map((line) => (
-                <li key={line} className="border-b border-[#e7e5e4] pb-2">
-                  {line}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-          <div className="absolute left-1/2 top-9 -translate-x-1/2">
-            <div className="relative flex items-center gap-1 rounded-2xl bg-white p-1.5 text-stone-400 shadow-[0_20px_36px_-14px_rgba(14,62,110,0.5)] dark:bg-stone-900 dark:text-stone-500">
-              <span className="flex size-12 items-center justify-center">
-                <Ruler size={22} />
-              </span>
-              <motion.span
-                animate={{ scale: step === 1 ? [1, 0.88, 1] : 1 }}
-                transition={{ duration: 0.25 }}
-                className={cn(
-                  "relative flex size-12 items-center justify-center rounded-xl",
-                  step >= 1 && "bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-stone-50"
-                )}
+          {/* Everything above this box's top edge is still inside the printer. */}
+          <div className="absolute inset-x-0 bottom-0 top-[88px] overflow-hidden">
+            <motion.div
+              initial={false}
+              animate={{ y: SHEET_LEFT[step] }}
+              transition={{ duration: step > 0 ? 0.38 : 0, ease: "easeOut" }}
+              className="absolute left-1/2 top-0 h-[218px] w-[200px] -translate-x-1/2 md:h-[248px] md:w-[290px]"
+            >
+              {/* The lifted bottom corners throw a wider shadow than the sheet itself. */}
+              <span className="absolute inset-x-2 bottom-1 h-6 rounded-[50%] shadow-[0_16px_18px_rgba(14,62,110,0.45)]" />
+              <div
+                style={{ backgroundImage: PAPER_GRAIN }}
+                className="absolute inset-0 overflow-hidden rounded-b-[2px] bg-[#fefcf6] px-5 pt-5 text-[#26221d] shadow-[0_1px_2px_rgba(14,62,110,0.25)] md:px-8"
               >
-                <LineIcon>
-                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                </LineIcon>
-              </motion.span>
-              <span
-                className={cn(
-                  "flex size-12 items-center justify-center rounded-xl",
-                  step >= 2 && "bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-stone-50"
-                )}
-              >
-                <LineIcon>
-                  <polyline points="6 9 6 2 18 2 18 9" />
-                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                  <rect width="12" height="8" x="6" y="14" />
-                </LineIcon>
-              </span>
-            </div>
-            <AnimatePresence>
-              {step >= 1 && (
-                <motion.span
-                  key="copied"
-                  initial={{ opacity: 0, y: -4, x: "-50%" }}
-                  animate={{ opacity: 1, y: 0, x: "-50%" }}
-                  exit={{ opacity: 0, x: "-50%", transition: { duration: 0 } }}
-                  transition={{ duration: 0.2, ease: EASE }}
-                  className="absolute left-1/2 top-[68px] rounded-md bg-stone-900 px-3 py-1.5 font-sans text-sm font-medium text-[#fff] dark:bg-stone-700"
-                >
-                  Copied!
-                </motion.span>
+                <p className="whitespace-nowrap font-serif text-[17px] font-bold leading-tight tracking-tight md:text-[23px]">
+                  Lemon Orzo Soup
+                </p>
+                <p className="mt-1 font-serif text-[11px] md:text-xs">Serves 4</p>
+                <div className="mt-3 border-t border-[#26221d] pt-2.5 font-serif text-[12px] leading-[19px] md:text-[13px] md:leading-[21px]">
+                  {["1 cup orzo", "6 cups broth", "2 lemons", "1 bunch dill"].map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
+                <div className="mt-2.5 border-t border-[#26221d]/30 pt-2 font-serif text-[12px] leading-[19px] md:text-[13px] md:leading-[21px]">
+                  <p>1. Simmer orzo in broth.</p>
+                  <p>2. Add the lemon and dill.</p>
+                </div>
+                {/* Shade under the printer's lip, and light catching the curl at the bottom. */}
+                <span className="absolute inset-0 bg-[linear-gradient(rgba(60,45,20,0.22),transparent_9%,transparent_74%,rgba(255,255,255,0.35)_90%,rgba(90,70,35,0.14))]" />
+              </div>
+            </motion.div>
+          </div>
+          <div className="absolute left-1/2 top-8 h-[62px] w-[240px] -translate-x-1/2 rounded-[18px] rounded-b-[10px] bg-[linear-gradient(#57534e,#33302d)] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_14px_24px_-10px_rgba(14,62,110,0.6)] md:w-[350px]">
+            <span className="absolute left-5 top-5 h-1.5 w-12 rounded-full bg-[#fff]/20" />
+            <span
+              className={cn(
+                "absolute right-5 top-[18px] size-2.5 rounded-full",
+                step > 0 && step < PRINT_BEATS.length ? "bg-[#ffc62b]" : "bg-[#5fd38a]"
               )}
-            </AnimatePresence>
+            />
+            <span className="absolute inset-x-4 bottom-0 h-2 rounded-t-full bg-[#0f0e0d]" />
           </div>
         </>
+      )}
+    </Shot>
+  );
+}
+
+/* ── Copy the whole recipe: the copy button, then the recipe pasted into a chat ── */
+
+const COPY_BEATS = [700, 1700] as const;
+/** The start of what the app's copy button puts on the clipboard. */
+const COPIED_LINES = [
+  "# Lemon Orzo Soup",
+  "Servings: 4",
+  "",
+  "## Ingredients",
+  "- 1 cup orzo",
+  "- 6 cups broth",
+];
+
+function CopyShot({ className }: { className?: string }) {
+  return (
+    <Shot
+      beats={COPY_BEATS}
+      className={className}
+      front={(step) => (
+        <div className="absolute left-7 top-6 flex items-center gap-2.5 md:left-9">
+          <motion.span
+            animate={{ scale: step === 1 ? [1, 0.88, 1] : 1 }}
+            transition={{ duration: 0.25 }}
+            className="flex size-14 items-center justify-center rounded-2xl bg-white text-stone-900 shadow-[0_20px_36px_-14px_rgba(14,62,110,0.6)] dark:bg-stone-800 dark:text-stone-50"
+          >
+            <LineIcon>
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </LineIcon>
+          </motion.span>
+          <motion.span
+            initial={false}
+            animate={step >= 1 ? { opacity: 1, x: 0 } : { opacity: 0, x: -6 }}
+            transition={{ duration: step >= 1 ? 0.2 : 0, ease: EASE }}
+            className="rounded-md bg-stone-900 px-3 py-1.5 font-sans text-sm font-medium text-[#fff] dark:bg-stone-700"
+          >
+            Copied!
+          </motion.span>
+        </div>
+      )}
+    >
+      {(step) => (
+        <Surface className="-right-10 left-12 top-[58px] h-[460px] pl-5 pr-14 pt-12 md:left-[72px] md:pl-7">
+          <p className="w-fit whitespace-nowrap rounded-[18px] rounded-bl-[6px] bg-stone-100 px-4 py-2.5 text-[15px] dark:bg-stone-800">
+            What was in that soup?
+          </p>
+          <motion.div
+            initial={false}
+            animate={
+              step >= 2 ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 16, scale: 0.96 }
+            }
+            transition={{ duration: step >= 2 ? 0.4 : 0, ease: EASE }}
+            className="ml-auto mt-3 w-[168px] origin-bottom-right rounded-[18px] rounded-br-[6px] bg-[#1c7c44] px-4 py-3 text-[14px] leading-[22px] text-[#fff] md:text-[15px] md:leading-[23px] md:w-[240px]"
+          >
+            {COPIED_LINES.map((line, index) => (
+              <p key={index} className={line ? undefined : "h-2.5"}>
+                {line}
+              </p>
+            ))}
+          </motion.div>
+        </Surface>
       )}
     </Shot>
   );
@@ -772,44 +881,6 @@ export function Caret() {
   );
 }
 
-/* ── Edit as plain text: the Edit recipe form ── */
-
-const EDIT_TEXT = ", diced";
-const EDIT_BEATS = Array.from(EDIT_TEXT, (_, index) => 700 + index * 90);
-
-function EditShot({ className }: { className?: string }) {
-  return (
-    <Shot
-      beats={EDIT_BEATS}
-      className={className}
-      front={() => (
-        <Sticker
-          src={foodSrc("red-onion")}
-          className="absolute right-5 top-5 size-[64px] md:right-9 md:top-6 md:size-[96px]"
-        />
-      )}
-    >
-      {(step) => (
-        <Surface className="-right-20 left-7 top-10 h-[460px] px-6 pt-6 md:[zoom:1.15]">
-          <p className="text-lg font-semibold leading-none">Edit recipe</p>
-          <p className="mt-6 text-sm font-medium">Ingredients</p>
-          {/* Drawn rather than a real textarea so the caret can follow the text. */}
-          <div className="mt-1.5 h-[320px] whitespace-nowrap rounded-md border border-ring px-3 py-2.5 font-mono text-[14px] leading-8 md:text-[15px] text-stone-500 ring-[3px] ring-ring/50 dark:text-stone-400">
-            <p>- **8** corn tortillas</p>
-            <p className="text-stone-900 dark:text-stone-50">
-              - **1** onion{EDIT_TEXT.slice(0, step)}
-              <Caret />
-            </p>
-            <p>- **1 cup** cabbage</p>
-            <p>- **1** lime</p>
-            <p>- **1/2 cup** crema</p>
-          </div>
-        </Surface>
-      )}
-    </Shot>
-  );
-}
-
 const SHOTS: Record<ProductFeature["id"], (props: ShotProps) => ReactNode> = {
   import: ImportShot,
   servings: ServingsShot,
@@ -817,9 +888,9 @@ const SHOTS: Record<ProductFeature["id"], (props: ShotProps) => ReactNode> = {
   "check-off": CheckOffShot,
   "prep-notes": PrepNotesShot,
   free: FreeShot,
-  "copy-print": CopyPrintShot,
+  print: PrintShot,
   favorites: FavoritesShot,
-  edit: EditShot,
+  copy: CopyShot,
 };
 
 /** Decorative: the feature's title and text say what the picture shows. */

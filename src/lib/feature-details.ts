@@ -27,16 +27,16 @@ export const FEATURE_DETAILS: Record<ProductFeature["id"], string[]> = {
     "Open Mizen and add a recipe. There is no sign-up form.",
     "Recipes are saved on the device you are using. Clearing this browser\u2019s site data deletes them.",
   ],
-  "copy-print": [
-    "Copy the whole recipe as tidy text for a message or your notes.",
-    "Or print a clean page to keep by the stove.",
+  print: [
+    "The page has the recipe on it and nothing else.",
+    "Keep it by the stove, or hand it to someone who would rather read paper.",
   ],
   favorites: [
     "Heart the recipes you make again and again.",
     "Type a few letters to find any recipe you have saved.",
   ],
-  edit: [
-    "Swap an ingredient, correct an amount, or write down what you did differently.",
-    "It is all plain text, so there are no forms to fill in.",
+  copy: [
+    "One tap copies the title, servings, ingredients, and steps.",
+    "It is all plain text, so it pastes neatly almost anywhere.",
   ],
 };
