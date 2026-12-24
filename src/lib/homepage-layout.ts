@@ -28,13 +28,14 @@ export const CLOSING_SECTION_DEFAULTS: ClosingSectionConfig = {
 
 /**
  * Layouts for the nine-feature section.
+ * - board: one bordered board with a leading feature and eight smaller ones. The chosen layout.
  * - static: plain grid.
  * - expand: hover dims the rest, click opens a close-up under that row.
  * - focus: click fades the rest and a close-up takes their space.
  * - swipe: a side-scrolling row of close-up cards.
  * - more: phones get a short list that fades into a "Show more" button; larger screens stay static.
  */
-export const FEATURES_LAYOUTS = ["static", "expand", "focus", "swipe", "more"] as const;
+export const FEATURES_LAYOUTS = ["board", "static", "expand", "focus", "swipe", "more"] as const;
 export type FeaturesLayout = (typeof FEATURES_LAYOUTS)[number];
 
 export type HomepageDraftConfig = {
@@ -46,7 +47,7 @@ export type HomepageDraftConfig = {
 };
 
 export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
-  features: "static",
+  features: "board",
   homeCooks: false,
   assistant: false,
 };

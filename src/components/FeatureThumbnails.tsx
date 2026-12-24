@@ -8,6 +8,7 @@ import Ruler from "@solar-icons/react/csr/tools/Ruler";
 import { HeartButton } from "@/components/HeartButton";
 import { IngredientList } from "@/components/IngredientList";
 import { ServingsAdjuster } from "@/components/ServingsAdjuster";
+import { StepList } from "@/components/StepList";
 import { RecipeSection } from "@/components/shared/recipe-section";
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
 import { UnitSystemSelect } from "@/components/ui/unit-system-select";
@@ -41,6 +42,12 @@ const FADE = {
   corner:
     "linear-gradient(to bottom, #000 58%, transparent 98%), linear-gradient(to right, #000 70%, transparent 100%)",
 } as const;
+
+type ShotProps = {
+  className?: string;
+  /** Room for more of the app. Only the import picture uses it. */
+  wide?: boolean;
+};
 
 function Shot({
   beats,
@@ -130,7 +137,7 @@ const noop = () => {};
 
 const PASTA = group("Pasta", [
   ["12", "oz", "spaghetti"],
-  ["2", "cups", "cherry tomatoes"],
+  ["2", "cups", "tomatoes"],
   ["4", "cloves", "garlic"],
   ["1/4", "cup", "olive oil"],
 ]);
@@ -138,13 +145,24 @@ const PASTA = group("Pasta", [
 /* ── Any link, text, or photo: the add-recipe bar on Home ── */
 
 const IMPORT_BEATS = [700, 1300, 2500] as const;
+const PASTA_STEPS = [
+  { title: "Boil the pasta", detail: "Cook the spaghetti in salted water until just tender." },
+  { title: "Warm the garlic", detail: "Heat the olive oil and garlic over low heat until golden." },
+  { title: "Toss", detail: "Add the tomatoes and pasta, and stir until glossy." },
+];
 
-function ImportShot({ className }: { className?: string }) {
+/** `wide` is the leading picture: from tablets up, the whole recipe page instead of its title. */
+function ImportShot({ className, wide }: ShotProps) {
   return (
     <Shot beats={IMPORT_BEATS} light="topLeft" fade="bottom" className={className}>
       {(step) => (
         <div className="absolute inset-0 md:[zoom:1.2]">
-          <Surface className="inset-x-5 top-8 flex h-[60px] items-center gap-2 pl-2 pr-1.5">
+          <Surface
+            className={cn(
+              "inset-x-5 top-8 flex h-[60px] items-center gap-2 pl-2 pr-1.5",
+              wide && "md:inset-x-[21%]"
+            )}
+          >
             {step === 0 ? (
               <span className="pl-3 text-[15px] text-stone-400 dark:text-stone-500">
                 Paste a URL, text, or image&hellip;
@@ -194,20 +212,29 @@ function ImportShot({ className }: { className?: string }) {
             initial={false}
             animate={{ y: step >= 3 ? 0 : 260 }}
             transition={{ duration: step >= 3 ? 0.7 : 0, ease: EASE }}
-            className="absolute inset-x-5 top-[112px]"
+            className={cn("absolute inset-x-5 top-[112px]", wide && "md:inset-x-[9%]")}
           >
-            <Surface className="inset-x-0 h-[340px] px-6 pt-6">
+            <Surface className={cn("inset-x-0 h-[340px] px-6 pt-6", wide && "md:px-8")}>
               <p className="font-serif text-[25px] font-bold leading-[1.15] md:text-[28px] tracking-tight">
                 Garlic Spaghetti
               </p>
               <p className="mt-3 text-sm text-stone-400 dark:text-stone-500">
                 Serves <span className="font-medium text-stone-600 dark:text-stone-300">4</span>
               </p>
-              <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                Ingredients
-              </p>
-              <div className="-mx-2 mt-1 [&>div>div:first-child]:hidden [&_.ingredient-group-accordion>div:first-child]:hidden">
-                <IngredientList groups={PASTA} />
+              <div className={cn("mt-5", wide && "md:grid md:grid-cols-[5fr_6fr] md:gap-8")}>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                    Ingredients
+                  </p>
+                  <div className="mt-1 md:-mx-3 [&>div>div:first-child]:hidden [&_.ingredient-group-accordion>div:first-child]:hidden">
+                    <IngredientList groups={PASTA} />
+                  </div>
+                </div>
+                {wide && (
+                  <div className="hidden md:block">
+                    <StepList steps={PASTA_STEPS} />
+                  </div>
+                )}
               </div>
             </Surface>
           </motion.div>
@@ -673,7 +700,7 @@ function EditShot({ className }: { className?: string }) {
   );
 }
 
-const SHOTS: Record<ProductFeature["id"], (props: { className?: string }) => ReactNode> = {
+const SHOTS: Record<ProductFeature["id"], (props: ShotProps) => ReactNode> = {
   import: ImportShot,
   servings: ServingsShot,
   units: UnitsShot,
@@ -688,11 +715,10 @@ const SHOTS: Record<ProductFeature["id"], (props: { className?: string }) => Rea
 /** Decorative: the feature's title and text say what the picture shows. */
 export function FeatureThumbnail({
   id,
-  className,
-}: {
+  ...props
+}: ShotProps & {
   id: ProductFeature["id"];
-  className?: string;
 }) {
   const Picture = SHOTS[id];
-  return <Picture className={className} />;
+  return <Picture {...props} />;
 }

@@ -593,7 +593,63 @@ function ShowMoreList() {
   );
 }
 
+const [LEAD, ...SUPPORTING] = PRODUCT_FEATURES;
+const HAIRLINE = "border-stone-200 dark:border-stone-800";
+
+/**
+ * One bordered board: a leading feature across the top, the other eight in pairs below it.
+ * On phones the eight become a row to swipe inside the same border, so the page stays short.
+ */
+function BoardLayout() {
+  const desktop = useMediaQuery(DESKTOP);
+  return (
+    <div
+      className={cn(
+        "mx-auto mt-12 max-w-[960px] overflow-hidden rounded-[20px] border bg-white sm:mt-20 dark:bg-stone-950",
+        HAIRLINE
+      )}
+    >
+      <div className="p-2.5">
+        <FeatureThumbnail id={LEAD.id} wide className="h-[330px] rounded-[10px] md:h-[480px]" />
+        <BoardCaption feature={LEAD} />
+      </div>
+      <ul
+        aria-label="More features"
+        // The row scrolls sideways only on phones, so only there does it take keyboard focus.
+        tabIndex={desktop ? undefined : 0}
+        className={cn(
+          "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain border-t [scrollbar-width:none] md:grid md:grid-cols-2 md:overflow-visible [&::-webkit-scrollbar]:hidden",
+          HAIRLINE
+        )}
+      >
+        {SUPPORTING.map((feature) => (
+          <li
+            key={feature.id}
+            className={cn(
+              "w-[86%] shrink-0 snap-start border-r p-2.5 last:border-r-0 md:w-auto md:even:border-r-0 md:[&:nth-child(n+3)]:border-t",
+              HAIRLINE
+            )}
+          >
+            <FeatureThumbnail id={feature.id} className="h-[330px] rounded-[10px] md:h-[360px]" />
+            <BoardCaption feature={feature} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function BoardCaption({ feature }: { feature: ProductFeature }) {
+  return (
+    <div className="px-3 pb-6 pt-5 md:px-4 md:pb-8">
+      <h3 className={TITLE}>{feature.title}</h3>
+      <p className={cn("mt-1", BODY)}>{feature.body}</p>
+    </div>
+  );
+}
+
 export function FeatureExplorer({ layout }: { layout: FeaturesLayout }) {
+  if (layout === "board") return <BoardLayout />;
   if (layout === "expand") return <ExpandLayout />;
   if (layout === "focus") return <FocusLayout />;
   if (layout === "swipe") return <SwipeList />;

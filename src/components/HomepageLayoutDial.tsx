@@ -36,6 +36,7 @@ export default function HomepageLayoutDial({
     features: {
       type: "select",
       options: [
+        { value: "board", label: "Board" },
         { value: "static", label: "Static" },
         { value: "expand", label: "A: Expand" },
         { value: "focus", label: "B: Focus" },
@@ -70,7 +71,8 @@ export default function HomepageLayoutDial({
 
   useEffect(() => {
     onDraftRef.current({
-      features: FEATURES_LAYOUTS.find((layout) => layout === features) ?? "static",
+      features:
+        FEATURES_LAYOUTS.find((layout) => layout === features) ?? HOMEPAGE_DRAFT_DEFAULTS.features,
       homeCooks,
       assistant,
     });

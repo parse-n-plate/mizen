@@ -60,15 +60,17 @@ afterEach(() => {
 });
 
 describe("FeatureExplorer", () => {
-  it("keeps every draft off by default", () => {
+  it("shows the board by default and keeps the draft sections off", () => {
     expect(HOMEPAGE_DRAFT_DEFAULTS).toEqual({
-      features: "static",
+      features: "board",
       homeCooks: false,
       assistant: false,
     });
-    render("static");
-    expect(host.querySelectorAll("li h3")).toHaveLength(PRODUCT_FEATURES.length);
-    expect(host.querySelector("button")).toBeNull();
+    render(HOMEPAGE_DRAFT_DEFAULTS.features);
+    const titles = [...host.querySelectorAll("h3")]
+      .filter((title) => !title.closest("[inert]"))
+      .map((title) => title.textContent);
+    expect(titles).toEqual(PRODUCT_FEATURES.map((feature) => feature.title));
   });
 
   it("opens one feature at a time in the expand layout", () => {
@@ -82,10 +84,13 @@ describe("FeatureExplorer", () => {
   });
 
   it("keeps the pictures out of the keyboard and screen reader order", () => {
-    render("swipe");
-    const pictures = host.querySelectorAll("li > [aria-hidden]");
-    expect(pictures).toHaveLength(PRODUCT_FEATURES.length);
-    for (const control of host.querySelectorAll("li button, li input, li [tabindex]")) {
+    render("board");
+    expect(host.querySelectorAll("[aria-hidden]:has(> [inert])")).toHaveLength(
+      PRODUCT_FEATURES.length
+    );
+    const controls = host.querySelectorAll("button, input, [role=slider], li [tabindex]");
+    expect(controls.length).toBeGreaterThan(0);
+    for (const control of controls) {
       expect(control.closest("[inert]")).not.toBeNull();
     }
   });
