@@ -1,6 +1,6 @@
 import type { ProductFeature } from "@/lib/product-copy";
 
-/** Longer copy shown next to each feature's demo. */
+/** Longer copy shown next to each feature's close-up. */
 export const FEATURE_DETAILS: Record<ProductFeature["id"], string[]> = {
   import: [
     "Paste the address of a recipe page and Mizen leaves the story and the ads behind.",

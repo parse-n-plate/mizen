@@ -3,28 +3,49 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FeatureExplorer } from "@/components/FeatureExplorer";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { FEATURE_DETAILS } from "@/lib/feature-details";
 import { HOMEPAGE_DRAFT_DEFAULTS, type FeaturesLayout } from "@/lib/homepage-layout";
 import { PRODUCT_FEATURES } from "@/lib/product-copy";
+
+// HeartButton asks for hover support as it loads, so this has to exist before the imports run.
+vi.hoisted(() => {
+  window.matchMedia = ((query: string) => ({
+    matches: true,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as unknown as typeof window.matchMedia;
+});
 
 let host: HTMLDivElement;
 let root: Root;
 
 const render = (layout: FeaturesLayout) =>
-  act(() => root.render(<FeatureExplorer layout={layout} />));
+  act(() =>
+    root.render(
+      <TooltipProvider>
+        <FeatureExplorer layout={layout} />
+      </TooltipProvider>
+    )
+  );
 const button = (name: string) =>
   [...host.querySelectorAll("button")].find((element) => element.textContent?.startsWith(name))!;
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal(
-    "matchMedia",
-    (query: string) =>
-      ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }) as unknown
-  );
-  vi.stubGlobal(
     "ResizeObserver",
     class {
       observe() {}
+      disconnect() {}
+    }
+  );
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      unobserve() {}
       disconnect() {}
     }
   );
@@ -54,10 +75,19 @@ describe("FeatureExplorer", () => {
     render("expand");
     act(() => button("Scale the servings").click());
     expect(button("Scale the servings").getAttribute("aria-expanded")).toBe("true");
-    act(() => (host.querySelector('[aria-label="More servings"]') as HTMLElement).click());
-    expect(host.textContent).toContain("15 oz");
+    expect(host.textContent).toContain(FEATURE_DETAILS.servings[0]);
     act(() => button("Prep notes").click());
-    expect(host.querySelectorAll('[aria-expanded="true"]')).toHaveLength(1);
+    const open = [...host.querySelectorAll('[aria-expanded="true"]')];
+    expect(open.filter((element) => !element.closest("[inert]"))).toHaveLength(1);
+  });
+
+  it("keeps the pictures out of the keyboard and screen reader order", () => {
+    render("swipe");
+    const pictures = host.querySelectorAll("li > [aria-hidden]");
+    expect(pictures).toHaveLength(PRODUCT_FEATURES.length);
+    for (const control of host.querySelectorAll("li button, li input, li [tabindex]")) {
+      expect(control.closest("[inert]")).not.toBeNull();
+    }
   });
 
   it("takes the other features out of reach in the focus layout", () => {

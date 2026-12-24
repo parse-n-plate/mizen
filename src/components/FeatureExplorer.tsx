@@ -15,7 +15,7 @@ import PenNewSquare from "@solar-icons/react/csr/messages/PenNewSquare";
 import Printer from "@solar-icons/react/csr/devices/Printer";
 import Ruler from "@solar-icons/react/csr/tools/Ruler";
 import UsersGroupRounded from "@solar-icons/react/csr/users/UsersGroupRounded";
-import { FeatureDemo } from "@/components/FeatureDemos";
+import { FeatureThumbnail } from "@/components/FeatureThumbnails";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { FEATURE_DETAILS } from "@/lib/feature-details";
 import type { FeaturesLayout } from "@/lib/homepage-layout";
@@ -99,7 +99,7 @@ function holdInPlace(element: HTMLElement, duration: number) {
   requestAnimationFrame(tick);
 }
 
-/** A: hover or keyboard focus dims the rest; a click opens a demo under that row. */
+/** A: hover or keyboard focus dims the rest; a click opens a close-up under that row. */
 function ExpandLayout() {
   const columns = useMediaQuery(DESKTOP) ? 3 : 1;
   const reduceMotion = useReducedMotion();
@@ -187,14 +187,12 @@ function ExpandLayout() {
                       animate={{ opacity: 1 }}
                       transition={{ duration: reduceMotion ? 0 : 0.2 }}
                       className={cn(
-                        "mb-6 grid items-center gap-8 p-4 sm:p-8 md:h-[372px] md:grid-cols-2 md:gap-12 md:px-12",
+                        "mb-6 grid items-center gap-8 p-4 md:h-[388px] md:grid-cols-2 md:gap-12 md:pl-12",
                         STAGE
                       )}
                     >
                       <Details id={open} className="px-1 pt-2 md:p-0" />
-                      <div className="flex justify-center">
-                        <FeatureDemo id={open} />
-                      </div>
+                      <FeatureThumbnail id={open} className="h-[320px] rounded-xl md:h-full" />
                     </motion.div>
                   </motion.li>
                 )}
@@ -209,7 +207,7 @@ function ExpandLayout() {
 
 type Spot = { x: number; y: number; height: number };
 
-/** B: a click fades the rest, and the demo fills the space they leave. */
+/** B: a click fades the rest, and a close-up fills the space they leave. */
 function FocusLayout() {
   const desktop = useMediaQuery(DESKTOP);
   const reduceMotion = useReducedMotion();
@@ -429,22 +427,11 @@ function FocusLayout() {
                 </button>
               </div>
             </div>
-            <div
-              className={cn(
-                "row-start-1 flex items-center justify-center p-4 md:col-span-2 md:row-auto md:p-10",
-                STAGE
-              )}
-            >
-              <motion.div
-                key={selected}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: reduceMotion ? 0 : 0.2 }}
-                className="flex w-full justify-center"
-              >
-                <FeatureDemo id={selected} />
-              </motion.div>
-            </div>
+            <FeatureThumbnail
+              key={selected}
+              id={selected}
+              className="row-start-1 h-[330px] rounded-2xl md:col-span-2 md:row-auto md:h-auto"
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -453,7 +440,7 @@ function FocusLayout() {
 }
 
 /**
- * C: a side-scrolling row of cards, each with its own demo. On larger screens the
+ * C: a side-scrolling row of cards, each with a close-up of the app. On larger screens the
  * first card lines up with the page's 960px column and the row runs off both edges.
  */
 function SwipeList() {
@@ -504,14 +491,7 @@ function SwipeList() {
             key={feature.id}
             className="flex w-[84%] max-w-[360px] shrink-0 snap-start flex-col md:w-[400px] md:max-w-none"
           >
-            <div
-              className={cn(
-                "flex h-[330px] items-center justify-center p-3 md:h-[380px] md:p-6",
-                STAGE
-              )}
-            >
-              <FeatureDemo id={feature.id} />
-            </div>
+            <FeatureThumbnail id={feature.id} className="h-[330px] rounded-2xl md:h-[380px]" />
             <h3 className={cn("mt-5 px-1", TITLE)}>{feature.title}</h3>
             <p className={cn("mt-1 px-1", BODY)}>{feature.body}</p>
           </li>
