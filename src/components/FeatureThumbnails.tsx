@@ -124,7 +124,7 @@ export type Food =
   | "tomato";
 
 /** Plain shapes for now. Final artwork can replace these files under the same names. */
-const foodSrc = (food: Food) => `/assets/food/${food}.svg`;
+export const foodSrc = (food: Food) => `/assets/food/${food}.svg`;
 
 export function FoodIcon({ food, className }: { food: Food; className?: string }) {
   return (
@@ -152,7 +152,7 @@ const INGREDIENT_ART: Record<string, Food> = {
 const ingredientIcon = (name: string) => <FoodIcon food={INGREDIENT_ART[name]} />;
 
 /** Artwork with the white die-cut edge the homepage's stickers have. Sized by its class. */
-function Sticker({ src, className }: { src: string; className?: string }) {
+export function Sticker({ src, className }: { src: string; className?: string }) {
   const key = stickerArtKey(src, STICKER_STROKE);
   const art = useSyncExternalStore(
     subscribeStickerArt,

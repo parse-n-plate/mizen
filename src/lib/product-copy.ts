@@ -96,22 +96,24 @@ export const HOME_COOKS_COPY = {
   body: "Mizen turns any recipe you find into a clean page you can cook from. No life story, no pop-ups, and nothing to sign up for.",
   moments: [
     {
+      id: "tuesday",
       title: "It\u2019s Tuesday and you\u2019re hungry",
       body: "Paste the link and skip straight to what to buy and what to do.",
-      image: "/assets/brand-icons/skillet-eggs.png",
     },
     {
+      id: "guests",
       title: "Two more people are coming",
       body: "Change the servings and every amount changes with it.",
-      image: "/assets/brand-icons/measuring-cup.png",
     },
     {
+      id: "card",
       title: "It\u2019s on a card in the drawer",
       body: "Take a photo of a handwritten recipe and keep it with the rest.",
-      image: "/assets/brand-icons/wooden-spoon.png",
     },
   ],
 } as const;
+
+export type HomeCooksMoment = (typeof HOME_COOKS_COPY.moments)[number];
 
 /**
  * Draft section for the MCP server, in terms of what it lets people do.

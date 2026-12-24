@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { HomeCooksPicture } from "@/components/HomeCooksPictures";
 import { InlineSticker } from "@/components/NoteStickers";
 import { HOME_COOKS_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
@@ -24,29 +24,46 @@ export function HomeCooksSection({
       <p className="mx-auto mt-5 max-w-[34rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
         {HOME_COOKS_COPY.body}
       </p>
-      <ul className="mx-auto mt-12 grid max-w-[960px] gap-4 sm:mt-16 md:grid-cols-3">
-        {HOME_COOKS_COPY.moments.map((moment) => (
-          <li
-            key={moment.title}
-            className="flex gap-5 rounded-2xl bg-stone-100 p-6 md:flex-col md:gap-10 dark:bg-stone-900/60"
-          >
-            <Image
-              src={moment.image}
-              alt=""
-              width={72}
-              height={72}
-              className="size-14 shrink-0 object-contain md:size-[72px]"
-            />
-            <div>
-              <h3 className="font-sans text-[17px] font-medium text-stone-950 dark:text-stone-50">
-                {moment.title}
-              </h3>
-              <p className="mt-1.5 font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
-                {moment.body}
-              </p>
-            </div>
-          </li>
-        ))}
+      {/* One leading moment, with the other two stacked beside it (below it on small screens). */}
+      <ul className="mx-auto mt-12 grid max-w-[1080px] gap-4 sm:mt-16 sm:max-[1120px]:grid-cols-2 min-[1120px]:auto-rows-[312px] min-[1120px]:grid-cols-3">
+        {HOME_COOKS_COPY.moments.map((moment, index) => {
+          const lead = index === 0;
+          return (
+            <li
+              key={moment.id}
+              className={cn(
+                "flex flex-col overflow-hidden rounded-2xl",
+                lead
+                  ? "bg-[linear-gradient(#d3edff,#a3d5fb)] sm:max-[1120px]:col-span-2 min-[1120px]:col-span-2 min-[1120px]:row-span-2 dark:bg-[linear-gradient(#1d4a73,#143454)]"
+                  : "bg-stone-100 dark:bg-stone-900/60"
+              )}
+            >
+              <div className={cn("p-6", lead && "sm:p-8 sm:pb-6")}>
+                <h3
+                  className={cn(
+                    "font-sans text-[17px] font-medium text-stone-950 dark:text-stone-50",
+                    lead && "text-[21px] sm:text-2xl"
+                  )}
+                >
+                  {moment.title}
+                </h3>
+                <p
+                  className={cn(
+                    "mt-1 text-pretty font-sans text-[17px] leading-7",
+                    lead
+                      ? "text-[#35566e] dark:text-[#bcd9ef]"
+                      : "text-stone-500 dark:text-stone-400"
+                  )}
+                >
+                  {moment.body}
+                </p>
+              </div>
+              <div className="min-h-0 min-[1120px]:flex-1 max-[1120px]:mt-auto">
+                <HomeCooksPicture id={moment.id} />
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
