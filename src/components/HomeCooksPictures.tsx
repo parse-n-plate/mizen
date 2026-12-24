@@ -7,9 +7,9 @@ import {
   RecipeTabsBar,
   Shot,
   Sticker,
+  SALMON,
   Surface,
   foodSrc,
-  group,
   ingredientIcon,
   type Food,
 } from "@/components/FeatureThumbnails";
@@ -20,7 +20,7 @@ import type { HomeCooksMoment } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 
 /**
- * One recipe followed from the library, through Prep, to Cook. The tile supplies
+ * One recipe followed through Prep and Cook, then kept in the library. The tile supplies
  * the background, so these sit on nothing. Each plays once in view and again on
  * hover, like the feature pictures.
  */
@@ -30,7 +30,7 @@ const ON_TILE = "bg-none dark:bg-none";
 const noop = () => {};
 const RECIPE_TITLE = "Lemon Salmon";
 
-/* ── Keep every recipe here: tonight's recipe is picked from the library ── */
+/* ── Keep every recipe here: tonight's recipe, back in the library ── */
 
 const KEEP_BEATS = [900] as const;
 const LIBRARY: { title: string; food: Food; color: string }[] = [
@@ -54,7 +54,7 @@ function KeepPicture() {
                 animate={picked ? { y: -10, rotate: -2 } : { y: 0, rotate: 0 }}
                 transition={{ duration: picked ? 0.5 : 0, ease: EASE }}
                 className={cn(
-                  "w-[136px] shrink-0 md:w-[150px] rounded-2xl bg-white p-2 text-stone-900 dark:bg-stone-900 dark:text-stone-50",
+                  "w-[136px] shrink-0 md:w-[150px] rounded-2xl bg-white p-2 text-stone-900 dark:bg-stone-800 dark:text-stone-50",
                   picked
                     ? "shadow-[0_0_0_2px_var(--color-blue),0_24px_34px_-14px_rgba(14,62,110,0.55)]"
                     : "shadow-[0_0_0_1px_rgba(14,62,110,0.08),0_10px_20px_-12px_rgba(14,62,110,0.4)]"
@@ -104,12 +104,6 @@ const PAGE_HEIGHT = "h-[372px] md:h-[400px]";
 /* ── Prep first: the ingredients, checked off one by one ── */
 
 const PREP_BEATS = [700, 1300, 1900] as const;
-const SALMON = group("Main", [
-  ["4", "fillets", "salmon"],
-  ["1", "", "lemon"],
-  ["3", "cloves", "garlic"],
-  ["1", "handful", "parsley"],
-]);
 
 function PrepPicture() {
   return (

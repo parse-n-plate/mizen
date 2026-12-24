@@ -1,5 +1,5 @@
 import { AssistantShot } from "@/components/AssistantShot";
-import { ASSISTANT_COPY, MIZEN_SELF_HOST_GUIDE_URL } from "@/lib/product-copy";
+import { ASSISTANT_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,15 +26,16 @@ export function AssistantSection({
           <p className="mx-auto mt-5 max-w-[26rem] text-balance font-sans text-[17px] leading-7 text-stone-500 md:mx-0 dark:text-stone-400">
             {ASSISTANT_COPY.body}
           </p>
-          <p className="mx-auto mt-4 max-w-[26rem] text-balance font-sans text-[15px] leading-6 text-stone-500 md:mx-0 dark:text-stone-400">
-            {ASSISTANT_COPY.requirement}{" "}
-            <a
-              href={MIZEN_SELF_HOST_GUIDE_URL}
-              className="text-stone-800 underline underline-offset-4 dark:text-stone-200"
-            >
-              {ASSISTANT_COPY.requirementLink}
-            </a>
-          </p>
+          <ul className="mx-auto mt-7 max-w-[26rem] space-y-4 font-sans text-[17px] leading-7 md:mx-0">
+            {ASSISTANT_COPY.uses.map((use) => (
+              <li key={use.title}>
+                <h3 className="font-sans font-medium text-stone-950 dark:text-stone-50">
+                  {use.title}
+                </h3>
+                <p className="text-pretty text-stone-500 dark:text-stone-400">{use.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <AssistantShot className="h-[512px] rounded-2xl sm:h-[540px]" />

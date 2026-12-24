@@ -3,19 +3,17 @@ import { InlineSticker } from "@/components/NoteStickers";
 import { HOME_COOKS_COPY, type HomeCooksMoment } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 
-/** A color per stage, so the three pictures don't read as one more white screen on blue. */
+const SKY = {
+  tile: "bg-[linear-gradient(#d3edff,#a3d5fb)] dark:bg-[linear-gradient(#1d4a73,#143454)]",
+  body: "text-[#35566e] dark:text-[#bcd9ef]",
+};
+/** Prep and Cook share the sky; the library sits below them on quiet gray. */
 const TILES: Record<HomeCooksMoment["id"], { tile: string; body: string }> = {
+  prep: SKY,
+  cook: SKY,
   keep: {
-    tile: "bg-[linear-gradient(#d3edff,#a3d5fb)] dark:bg-[linear-gradient(#1d4a73,#143454)]",
-    body: "text-[#35566e] dark:text-[#bcd9ef]",
-  },
-  prep: {
-    tile: "bg-[linear-gradient(#fff3cc,#ffe08f)] dark:bg-[linear-gradient(#54431a,#3a2e10)]",
-    body: "text-[#6b5518] dark:text-[#ecdcae]",
-  },
-  cook: {
-    tile: "bg-[linear-gradient(#ffe5db,#ffc2aa)] dark:bg-[linear-gradient(#5e3223,#412115)]",
-    body: "text-[#7a4430] dark:text-[#f3cdbf]",
+    tile: "bg-stone-100 dark:bg-stone-900/60",
+    body: "text-stone-500 dark:text-stone-400",
   },
 };
 
@@ -40,7 +38,7 @@ export function HomeCooksSection({
       <p className="mx-auto mt-5 max-w-[34rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
         {HOME_COOKS_COPY.body}
       </p>
-      {/* One recipe from start to finish: the library across the top, then Prep and Cook side by side. */}
+      {/* Prep and Cook side by side, then the library across the bottom. */}
       <ol className="mx-auto mt-12 grid max-w-[1080px] gap-4 sm:mt-16 md:grid-cols-2">
         {HOME_COOKS_COPY.moments.map((moment) => (
           <li

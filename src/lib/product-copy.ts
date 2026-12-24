@@ -13,12 +13,12 @@ export type ProductFeature = {
     | "import"
     | "servings"
     | "units"
-    | "check-off"
     | "prep-notes"
     | "free"
-    | "print"
+    | "edit"
+    | "share"
     | "favorites"
-    | "copy";
+    | "link";
   title: string;
   body: string;
 };
@@ -41,9 +41,9 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
     body: "Switch between metric and imperial, and between \u00b0F and \u00b0C.",
   },
   {
-    id: "check-off",
-    title: "Check off as you go",
-    body: "Tick off ingredients and prep steps so you never lose your place.",
+    id: "free",
+    title: "Free, no account",
+    body: "Nothing to sign up for. Your recipes stay in the browser.",
   },
   {
     id: "prep-notes",
@@ -51,14 +51,14 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
     body: "See what to chop, soak, or preheat before you start cooking.",
   },
   {
-    id: "free",
-    title: "Free, no account",
-    body: "Nothing to sign up for. Your recipes stay in this browser.",
+    id: "edit",
+    title: "Make it your own",
+    body: "Swap an ingredient, fix an amount, or add a note for next time.",
   },
   {
-    id: "print",
-    title: "Print a clean page",
-    body: "Put just the ingredients and steps on paper to keep by the stove.",
+    id: "share",
+    title: "Share it with friends",
+    body: "Pick who gets tonight\u2019s dinner and send the recipe their way.",
   },
   {
     id: "favorites",
@@ -66,9 +66,9 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
     body: "Heart the keepers and find any saved recipe with \u2318K.",
   },
   {
-    id: "copy",
-    title: "Copy the whole recipe",
-    body: "Paste it into a message, your notes, or an AI chat.",
+    id: "link",
+    title: "Send a Mizen link",
+    body: "One tap opens the whole recipe, ready to cook.",
   },
 ];
 
@@ -96,11 +96,6 @@ export const HOME_COOKS_COPY = {
   body: "Keep the recipes you love in one place, then take each one from the cutting board to the table.",
   moments: [
     {
-      id: "keep",
-      title: "Keep every recipe here",
-      body: "Weeknight standbys and family favorites, all in one library.",
-    },
-    {
       id: "prep",
       title: "Prep first",
       body: "Open the Prep tab and check off each ingredient as you set it out.",
@@ -109,6 +104,11 @@ export const HOME_COOKS_COPY = {
       id: "cook",
       title: "Then cook",
       body: "Switch to the Cook tab and follow the steps from first to last.",
+    },
+    {
+      id: "keep",
+      title: "Keep every recipe here",
+      body: "Weeknight standbys and family favorites, all in one library.",
     },
   ],
 } as const;
@@ -121,21 +121,35 @@ export type HomeCooksMoment = (typeof HOME_COOKS_COPY.moments)[number];
  */
 export const ASSISTANT_COPY = {
   heading: "Ask your recipes a question",
-  body: "Connect an AI assistant like Claude to your recipes. Ask what you can make tonight, have it save something new, or tell it what to change.",
-  requirement: "For now, this works with a copy of Mizen you host yourself.",
-  requirementLink: "How to host your own",
-  demo: {
-    saved: {
-      ask: "Save the garlic rice we just made up.",
-      reply: "Done. It\u2019s in your recipes.",
-      recipe: { title: "Garlic Rice", time: "25 min", food: "garlic" },
+  body: "Connect Mizen to your AI chat, then type @mizen to bring your recipes into the conversation.",
+  uses: [
+    {
+      title: "Ask about a recipe",
+      body: "Find out what you can make ahead, or what a step means.",
     },
-    ask: "I have chickpeas and a lemon. What can I make?",
-    reply: "Two of your recipes use both. The salad is the quickest.",
-    results: [
-      { title: "Lemon Chickpea Salad", time: "15 min", food: "lemon" },
-      { title: "Smoky Chickpea Stew", time: "40 min", food: "stew" },
-    ],
+    {
+      title: "Cook with what you have",
+      body: "Say what\u2019s in the fridge and have the recipe adjusted to match.",
+    },
+    {
+      title: "Keep the changes",
+      body: "The new version is saved in Mizen, not lost in a chat.",
+    },
+  ],
+  demo: {
+    earlier: {
+      ask: "Can I make the orzo soup ahead?",
+      reply: "Yes. Keep the orzo separate until you reheat it, so it stays firm.",
+    },
+    ask: "I have dill but no parsley. Can you change the Lemon Salmon?",
+    reply: "Dill is great with salmon. I swapped it in and saved your recipe.",
+    result: {
+      title: "Lemon Salmon",
+      food: "salmon",
+      amount: "1 handful",
+      before: "parsley",
+      after: "dill",
+    },
   },
 } as const;
 

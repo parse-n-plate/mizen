@@ -15,10 +15,6 @@ export const FEATURE_DETAILS: Record<ProductFeature["id"], string[]> = {
     "Read any recipe in the measurements your kitchen uses.",
     "Oven temperatures inside the steps change too.",
   ],
-  "check-off": [
-    "Tap an ingredient once it is out on the counter.",
-    "Step away from the stove and pick up where you left off.",
-  ],
   "prep-notes": [
     "Mizen pulls out the jobs that need doing before the heat goes on.",
     "Anything that takes a while, like soaking or thawing, is easy to spot early.",
@@ -27,16 +23,20 @@ export const FEATURE_DETAILS: Record<ProductFeature["id"], string[]> = {
     "Open Mizen and add a recipe. There is no sign-up form.",
     "Recipes are saved on the device you are using. Clearing this browser\u2019s site data deletes them.",
   ],
-  print: [
-    "The page has the recipe on it and nothing else.",
-    "Keep it by the stove, or hand it to someone who would rather read paper.",
+  edit: [
+    "Swap an ingredient, correct an amount, or write down what you did differently.",
+    "It is all plain text, so there are no forms to fill in.",
+  ],
+  share: [
+    "Pick a recipe, choose who it is for, and send it.",
+    "Good for the friend who always asks what was in that.",
   ],
   favorites: [
     "Heart the recipes you make again and again.",
     "Type a few letters to find any recipe you have saved.",
   ],
-  copy: [
-    "One tap copies the title, servings, ingredients, and steps.",
-    "It is all plain text, so it pastes neatly almost anywhere.",
+  link: [
+    "The link opens a clean page with the ingredients and the steps.",
+    "Paste it into a message, an email, or the family group chat.",
   ],
 };
