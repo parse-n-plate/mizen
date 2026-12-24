@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { BookOpen, LinkIcon, SearchIcon } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 import Alarm from "@solar-icons/react/csr/time/Alarm";
 import Ruler from "@solar-icons/react/csr/tools/Ruler";
 import { HeartButton } from "@/components/HeartButton";
@@ -12,10 +12,17 @@ import { StepList } from "@/components/StepList";
 import { RecipeSection } from "@/components/shared/recipe-section";
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
 import { UnitSystemSelect } from "@/components/ui/unit-system-select";
+import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
 import type { DiffMap } from "@/hooks/useIngredientDiff";
 import type { ProductFeature } from "@/lib/product-copy";
 import { convertInstructionTemperatures, convertInstructionUnits } from "@/lib/recipe-preferences";
 import type { IngredientGroup } from "@/lib/types";
+import {
+  peekStickerArt,
+  requestStickerArt,
+  stickerArtKey,
+  subscribeStickerArt,
+} from "@/lib/sticker-art";
 import { cn } from "@/lib/utils";
 import { scaleIngredients } from "@/utils/ingredientScaler";
 
@@ -26,22 +33,8 @@ import { scaleIngredients } from "@/utils/ingredientScaler";
  * scrolls into view and again on hover; reduced motion shows the end state.
  */
 
+const STICKER_STROKE = 0.07;
 const EASE = [0.23, 1, 0.32, 1] as const;
-
-/** Where the light sits in the sky, varied so neighbors don't match. */
-const LIGHT = {
-  topLeft: "0% 0%",
-  top: "50% -10%",
-  topRight: "100% 0%",
-  left: "-10% 60%",
-  bottomLeft: "0% 100%",
-} as const;
-
-const FADE = {
-  bottom: "linear-gradient(to bottom, #000 62%, transparent 98%)",
-  corner:
-    "linear-gradient(to bottom, #000 58%, transparent 98%), linear-gradient(to right, #000 70%, transparent 100%)",
-} as const;
 
 type ShotProps = {
   className?: string;
@@ -51,16 +44,12 @@ type ShotProps = {
 
 function Shot({
   beats,
-  light,
-  fade,
   className,
   front,
   children,
 }: {
   /** Milliseconds from the start at which each step happens. */
   beats: readonly number[];
-  light: keyof typeof LIGHT;
-  fade: keyof typeof FADE;
   className?: string;
   /** The focal piece when it sits on top: drawn above the fade, so it stays sharp. */
   front?: (step: number) => ReactNode;
@@ -88,16 +77,14 @@ function Shot({
         setPlayed(0);
         setRun((value) => value + 1);
       }}
-      style={{ "--light": LIGHT[light] } as CSSProperties}
       className={cn(
-        "relative w-full overflow-hidden bg-[radial-gradient(135%_120%_at_var(--light),#e6f5ff,#b2e3fe_30%,#70bbf6_66%,#2f8fe8)] text-left dark:bg-[radial-gradient(135%_120%_at_var(--light),#3d85c4,#22609c_32%,#123c66_72%,#0b2747)]",
+        "relative w-full overflow-hidden bg-[linear-gradient(#d3edff,#a3d5fb)] text-left dark:bg-[linear-gradient(#1d4a73,#143454)]",
         className
       )}
     >
       <div
         inert
-        className="absolute inset-0 select-none"
-        style={{ maskImage: FADE[fade], maskComposite: "intersect" }}
+        className="absolute inset-0 select-none [mask-image:linear-gradient(#000_80%,transparent)]"
       >
         {children(step)}
       </div>
@@ -109,6 +96,85 @@ function Shot({
     </div>
   );
 }
+
+type Food =
+  | "chickpeas"
+  | "cucumber"
+  | "curry"
+  | "garlic"
+  | "lemon"
+  | "loaf"
+  | "milk"
+  | "olive-oil"
+  | "parsley"
+  | "pasta"
+  | "pie"
+  | "red-onion"
+  | "salmon"
+  | "soup"
+  | "spaghetti"
+  | "stew"
+  | "taco"
+  | "tomato";
+
+const foodSrc = (food: Food) =>
+  food === "tomato" ? BRAND_ICONS_BY_ID.tomato.src : `/assets/food/${food}.svg`;
+
+function FoodIcon({ food, className }: { food: Food; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      alt=""
+      src={foodSrc(food)}
+      draggable={false}
+      className={cn("size-6 shrink-0 object-contain", className)}
+    />
+  );
+}
+
+const INGREDIENT_ART: Record<string, Food> = {
+  spaghetti: "spaghetti",
+  tomatoes: "tomato",
+  garlic: "garlic",
+  "olive oil": "olive-oil",
+  chickpeas: "chickpeas",
+  cucumber: "cucumber",
+  "red onion": "red-onion",
+  parsley: "parsley",
+  lemon: "lemon",
+};
+const ingredientIcon = (name: string) => <FoodIcon food={INGREDIENT_ART[name]} />;
+
+/** Artwork with the white die-cut edge the homepage's stickers have. Sized by its class. */
+function Sticker({ src, className }: { src: string; className?: string }) {
+  const key = stickerArtKey(src, STICKER_STROKE);
+  const art = useSyncExternalStore(
+    subscribeStickerArt,
+    () => peekStickerArt(key),
+    () => undefined
+  );
+  useEffect(() => requestStickerArt(src, STICKER_STROKE), [src]);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      alt=""
+      src={art ?? src}
+      draggable={false}
+      className={cn(
+        "max-w-none object-contain drop-shadow-[0_5px_8px_rgba(12,74,120,0.25)]",
+        className
+      )}
+    />
+  );
+}
+
+/** Invented recipes and sites, so no picture names a real one. */
+const LIBRARY: { title: string; site: string; food: Food }[] = [
+  { title: "Miso Salmon", site: "misoandmarrow.com", food: "salmon" },
+  { title: "Banana Bread", site: "butterandthyme.kitchen", food: "loaf" },
+  { title: "Lemon Orzo Soup", site: "bigpotlittlepot.com", food: "soup" },
+  { title: "Crispy Potato Tacos", site: "saucytuesday.com", food: "taco" },
+];
 
 /** A piece of the app lifted onto the sky. */
 function Surface({ children, className }: { children: ReactNode; className?: string }) {
@@ -154,7 +220,7 @@ const PASTA_STEPS = [
 /** `wide` is the leading picture: from tablets up, the whole recipe page instead of its title. */
 function ImportShot({ className, wide }: ShotProps) {
   return (
-    <Shot beats={IMPORT_BEATS} light="topLeft" fade="bottom" className={className}>
+    <Shot beats={IMPORT_BEATS} className={className}>
       {(step) => (
         <div className="absolute inset-0 md:[zoom:1.2]">
           <Surface
@@ -174,13 +240,13 @@ function ImportShot({ className, wide }: ShotProps) {
                 transition={{ duration: 0.25, ease: EASE }}
                 className="flex min-w-0 items-center gap-2 rounded-xl bg-stone-100 py-1.5 pl-2.5 pr-3 dark:bg-stone-800"
               >
-                <LinkIcon className="size-4 shrink-0 text-[var(--color-blue)]" />
+                <FoodIcon food="pasta" />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-[13px] font-medium leading-[17px] text-stone-700 dark:text-stone-200">
                     Garlic Spaghetti
                   </span>
                   <span className="truncate text-[11px] leading-[14px] text-stone-400 dark:text-stone-500">
-                    example.com
+                    thenoodlepot.com
                   </span>
                 </span>
               </motion.span>
@@ -215,6 +281,13 @@ function ImportShot({ className, wide }: ShotProps) {
             className={cn("absolute inset-x-5 top-[112px]", wide && "md:inset-x-[9%]")}
           >
             <Surface className={cn("inset-x-0 h-[340px] px-6 pt-6", wide && "md:px-8")}>
+              <Sticker
+                src={foodSrc("pasta")}
+                className={cn(
+                  "absolute -right-3 top-7 size-[84px] rotate-6",
+                  wide && "md:-right-7 md:-top-4 md:size-[128px]"
+                )}
+              />
               <p className="font-serif text-[25px] font-bold leading-[1.15] md:text-[28px] tracking-tight">
                 Garlic Spaghetti
               </p>
@@ -227,7 +300,7 @@ function ImportShot({ className, wide }: ShotProps) {
                     Ingredients
                   </p>
                   <div className="mt-1 md:-mx-3 [&>div>div:first-child]:hidden [&_.ingredient-group-accordion>div:first-child]:hidden">
-                    <IngredientList groups={PASTA} />
+                    <IngredientList groups={PASTA} renderIcon={ingredientIcon} />
                   </div>
                 </div>
                 {wide && (
@@ -250,7 +323,7 @@ const SERVINGS_BEATS = [700, 1000, 1300, 1600] as const;
 
 function ServingsShot({ className }: { className?: string }) {
   return (
-    <Shot beats={SERVINGS_BEATS} light="topRight" fade="bottom" className={className}>
+    <Shot beats={SERVINGS_BEATS} className={className}>
       {(step) => {
         const servings = 4 + step;
         const diff: DiffMap = new Map(
@@ -268,6 +341,7 @@ function ServingsShot({ className }: { className?: string }) {
                 groups={scaleIngredients(PASTA, 4, servings)}
                 diffMap={diff}
                 diffGeneration={0}
+                renderIcon={ingredientIcon}
               />
             </Surface>
             <div className="absolute inset-x-3 top-8 rounded-2xl shadow-[0_20px_36px_-14px_rgba(14,62,110,0.5)] [&_[role=slider]_*]:!transition-[width,left] [&_[role=slider]_*]:!duration-300">
@@ -298,16 +372,15 @@ const BAKE = [
   { title: "Mix", detail: "Add 1 cup milk." },
   { title: "Bake", detail: "Bake at 350\u00b0F." },
 ];
+const BAKE_ART: Food[] = ["milk", "loaf"];
 
 function UnitsShot({ className }: { className?: string }) {
   return (
     <Shot
       beats={UNITS_BEATS}
-      light="left"
-      fade="corner"
       className={className}
       front={(step) => (
-        <div className="absolute bottom-6 left-7 md:bottom-8 md:left-[84px] md:[zoom:1.15]">
+        <div className="absolute bottom-6 left-4 md:bottom-8 md:left-[84px] md:[zoom:1.15]">
           <UnitSystemSelect
             value={step > 0 ? "metric" : "original"}
             options={UNIT_OPTIONS}
@@ -324,7 +397,7 @@ function UnitsShot({ className }: { className?: string }) {
           : BAKE;
         return (
           <Surface className="-right-10 left-4 top-7 h-[480px] px-5 pt-5 md:left-7 md:px-7 md:pt-7">
-            {steps.map((item) => (
+            {steps.map((item, row) => (
               <motion.p
                 key={`${item.title}-${metric}`}
                 initial={{ opacity: 0.2 }}
@@ -341,6 +414,10 @@ function UnitsShot({ className }: { className?: string }) {
                     part
                   )
                 )}
+                <Sticker
+                  src={foodSrc(BAKE_ART[row])}
+                  className="-my-3 ml-2 inline-block size-[46px] rotate-6 align-middle md:ml-3 md:size-[60px]"
+                />
               </motion.p>
             ))}
           </Surface>
@@ -363,13 +440,14 @@ const SALAD = group("Chopped salad", [
 
 function CheckOffShot({ className }: { className?: string }) {
   return (
-    <Shot beats={CHECK_BEATS} light="bottomLeft" fade="corner" className={className}>
+    <Shot beats={CHECK_BEATS} className={className}>
       {(step) => (
         <Surface className="-right-24 left-8 top-9 h-[520px] pl-5 pt-3 [zoom:1.25] md:[zoom:1.4] [&>div>div:first-child]:hidden">
           <IngredientList
             groups={SALAD}
             checkedItems={new Set(["Chopped salad-0", "Chopped salad-1"].slice(0, step))}
             onCheckedItemsChange={noop}
+            renderIcon={ingredientIcon}
           />
         </Surface>
       )}
@@ -383,7 +461,16 @@ const PREP_BEATS = [900, 2100] as const;
 
 function PrepNotesShot({ className }: { className?: string }) {
   return (
-    <Shot beats={PREP_BEATS} light="top" fade="bottom" className={className}>
+    <Shot
+      beats={PREP_BEATS}
+      className={className}
+      front={() => (
+        <Sticker
+          src={BRAND_ICONS_BY_ID["egg-timer"].src}
+          className="absolute right-3 top-6 h-[92px] rotate-12 md:right-6 md:top-7 md:h-[120px]"
+        />
+      )}
+    >
       {(step) => (
         <Surface className="inset-x-5 top-14 h-[440px] px-4 pt-3 md:px-2 md:[zoom:1.2]">
           <RecipeSection
@@ -440,7 +527,7 @@ const FREE_BEATS = [900] as const;
 
 function FreeShot({ className }: { className?: string }) {
   return (
-    <Shot beats={FREE_BEATS} light="topRight" fade="corner" className={className}>
+    <Shot beats={FREE_BEATS} className={className}>
       {(step) => (
         <Surface className="-right-16 left-7 top-10 h-[460px] overflow-hidden md:[zoom:1.15]">
           <div className="flex h-11 items-center gap-1.5 bg-stone-100 px-4 dark:bg-stone-800">
@@ -471,13 +558,13 @@ function FreeShot({ className }: { className?: string }) {
                   transition={{ duration: 0.45, ease: EASE }}
                   className="overflow-hidden"
                 >
-                  <LibraryRow title="Miso Salmon" />
+                  <LibraryRow {...LIBRARY[0]} />
                 </motion.div>
               )}
             </AnimatePresence>
-            <LibraryRow title="Banana Bread" />
-            <LibraryRow title="Lemon Orzo Soup" />
-            <LibraryRow title="Crispy Potato Tacos" />
+            {LIBRARY.slice(1).map((recipe) => (
+              <LibraryRow key={recipe.title} {...recipe} />
+            ))}
           </div>
         </Surface>
       )}
@@ -485,12 +572,13 @@ function FreeShot({ className }: { className?: string }) {
   );
 }
 
-function LibraryRow({ title }: { title: string }) {
+function LibraryRow({ title, site, food }: (typeof LIBRARY)[number]) {
   return (
-    <div className="flex items-center gap-3 py-3">
-      <LinkIcon className="size-3.5 shrink-0 text-stone-400 dark:text-stone-500" />
-      <span className="whitespace-nowrap font-serif text-base font-semibold leading-snug">
-        {title}
+    <div className="flex items-center gap-3 py-2.5">
+      <FoodIcon food={food} className="size-7" />
+      <span className="flex flex-col whitespace-nowrap">
+        <span className="font-serif text-base font-semibold leading-snug">{title}</span>
+        <span className="text-xs text-stone-400 dark:text-stone-500">{site}</span>
       </span>
     </div>
   );
@@ -502,7 +590,7 @@ const COPY_BEATS = [700, 1500] as const;
 
 function CopyPrintShot({ className }: { className?: string }) {
   return (
-    <Shot beats={COPY_BEATS} light="left" fade="bottom" className={className}>
+    <Shot beats={COPY_BEATS} className={className}>
       {(step) => (
         <>
           <motion.div
@@ -514,6 +602,10 @@ function CopyPrintShot({ className }: { className?: string }) {
             <p className="font-serif text-[26px] font-bold leading-tight tracking-tight">
               Lemon Orzo Soup
             </p>
+            <Sticker
+              src={foodSrc("soup")}
+              className="absolute right-4 top-[92px] size-[72px] rotate-6 md:right-7 md:top-[76px] md:size-[104px]"
+            />
             <p className="mt-1.5 font-sans text-sm text-[#78716c]">Serves 4</p>
             <ul className="mt-4 space-y-2 font-sans text-[15px]">
               {["1 cup orzo", "6 cups broth", "2 lemons", "1 bunch dill"].map((line) => (
@@ -594,14 +686,17 @@ function LineIcon({ children }: { children: ReactNode }) {
 /* ── Favorites and search: the ⌘K palette and the favorite button ── */
 
 const SEARCH_BEATS = [600, 720, 840, 960, 1080, 1200, 2000] as const;
-const LIBRARY = ["Smoky Chickpea Stew", "Crispy Potato Tacos", "Chicken Pot Pie", "Chickpea Curry"];
+const SEARCHABLE: { title: string; food: Food }[] = [
+  { title: "Smoky Chickpea Stew", food: "stew" },
+  { title: "Crispy Potato Tacos", food: "taco" },
+  { title: "Chicken Pot Pie", food: "pie" },
+  { title: "Chickpea Curry", food: "curry" },
+];
 
 function FavoritesShot({ className }: { className?: string }) {
   return (
     <Shot
       beats={SEARCH_BEATS}
-      light="topLeft"
-      fade="corner"
       className={className}
       front={(step) => {
         const saved = step >= SEARCH_BEATS.length;
@@ -627,24 +722,23 @@ function FavoritesShot({ className }: { className?: string }) {
     >
       {(step) => {
         const query = "chickp".slice(0, step);
-        const matches = LIBRARY.filter((title) => title.toLowerCase().includes(query));
+        const matches = SEARCHABLE.filter(({ title }) => title.toLowerCase().includes(query));
         return (
           <>
             <Surface className="-right-14 left-7 top-9 h-[460px] md:[zoom:1.2]">
               <div className="flex h-14 items-center gap-2 border-b border-border px-4 text-base">
                 <SearchIcon className="size-5 shrink-0 text-muted-foreground" />
-                {query ? (
-                  <span>{query}</span>
-                ) : (
-                  <span className="text-muted-foreground">Search or paste a URL</span>
-                )}
-                <Caret />
+                <span>
+                  {query}
+                  <Caret />
+                  {!query && <span className="text-muted-foreground">Search or paste a URL</span>}
+                </span>
               </div>
               <div className="p-2">
                 <p className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
                   {query ? "Recipes" : "Recent"}
                 </p>
-                {matches.map((title, index) => (
+                {matches.map(({ title, food }, index) => (
                   <div
                     key={title}
                     className={cn(
@@ -652,7 +746,7 @@ function FavoritesShot({ className }: { className?: string }) {
                       index === 0 && "bg-accent text-accent-foreground"
                     )}
                   >
-                    <BookOpen className="size-5 shrink-0 text-muted-foreground" />
+                    <FoodIcon food={food} />
                     <span className="whitespace-nowrap font-medium">{title}</span>
                   </div>
                 ))}
@@ -665,9 +759,10 @@ function FavoritesShot({ className }: { className?: string }) {
   );
 }
 
+/** Set inside the text it follows, so it sits right after the last letter on the same line. */
 function Caret() {
   return (
-    <span className="-ml-1.5 inline-block h-[1.2em] w-px translate-y-[0.2em] self-center bg-stone-900 motion-safe:animate-pulse dark:bg-stone-100" />
+    <span className="ml-px inline-block h-[1.2em] w-[1.5px] align-[-0.22em] bg-stone-900 motion-safe:animate-pulse dark:bg-stone-100" />
   );
 }
 
@@ -678,7 +773,19 @@ const EDIT_BEATS = Array.from(EDIT_TEXT, (_, index) => 700 + index * 90);
 
 function EditShot({ className }: { className?: string }) {
   return (
-    <Shot beats={EDIT_BEATS} light="top" fade="corner" className={className}>
+    <Shot
+      beats={EDIT_BEATS}
+      className={className}
+      front={() => (
+        <div className="absolute right-2 top-5 flex md:right-7 md:top-6">
+          <Sticker src={foodSrc("red-onion")} className="size-[60px] -rotate-6 md:size-[100px]" />
+          <Sticker
+            src={BRAND_ICONS_BY_ID.knife.src}
+            className="-ml-6 mt-3 size-[60px] md:-ml-9 md:size-[100px]"
+          />
+        </div>
+      )}
+    >
       {(step) => (
         <Surface className="-right-20 left-7 top-10 h-[460px] px-6 pt-6 md:[zoom:1.15]">
           <p className="text-lg font-semibold leading-none">Edit recipe</p>

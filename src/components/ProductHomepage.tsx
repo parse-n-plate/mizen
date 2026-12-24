@@ -309,8 +309,8 @@ export function ProductHomepage({
         >
           <h2 id="features-heading" className={SECTION_HEADING}>
             <StickerHeading text={PRODUCT_COPY.featuresHeading}>
-              Cook <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} /> from the{" "}
-              <InlineSticker icon="book" rotate={8} /> recipe,
+              Cook <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} gap={-0.14} />{" "}
+              from the <InlineSticker icon="book" rotate={8} gap={-0.04} /> recipe,
               <br />
               not the blog post
             </StickerHeading>
