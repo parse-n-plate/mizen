@@ -452,10 +452,15 @@ function FocusLayout() {
   );
 }
 
-/** C, phones: a side-scrolling row of cards, each with its own demo. */
+/**
+ * C: a side-scrolling row of cards, each with its own demo. On larger screens the
+ * first card lines up with the page's 960px column and the row runs off both edges.
+ */
 function SwipeList() {
   const scrollerRef = useRef<HTMLUListElement>(null);
+  const reduceMotion = useReducedMotion();
   const [current, setCurrent] = useState(0);
+  const [atEnd, setAtEnd] = useState(false);
   const count = PRODUCT_FEATURES.length;
 
   const cardStep = () => {
@@ -464,30 +469,47 @@ function SwipeList() {
     return (cards[1] as HTMLElement).offsetLeft - (cards[0] as HTMLElement).offsetLeft;
   };
 
-  const go = (by: number) =>
-    scrollerRef.current?.scrollTo({ left: (current + by) * cardStep(), behavior: "smooth" });
+  // Counts from the real position, since several cards fit at once on desktop
+  // and the row stops scrolling before the last ones reach the left edge.
+  const go = (by: number) => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const step = cardStep();
+    scroller.scrollTo({
+      left: (Math.round(scroller.scrollLeft / step) + by) * step,
+      behavior: reduceMotion ? "instant" : "smooth",
+    });
+  };
 
   return (
-    <div className="mt-12 md:hidden">
+    <div className="mt-12 md:mt-20">
       <ul
         ref={scrollerRef}
         tabIndex={0}
         aria-label="Features"
         onScroll={(event) => {
           const { scrollLeft, scrollWidth, clientWidth } = event.currentTarget;
-          // The last card can't reach the left edge on wider screens.
-          const atEnd = scrollLeft + clientWidth >= scrollWidth - 2;
+          const ended = scrollLeft + clientWidth >= scrollWidth - 2;
+          setAtEnd(ended);
           setCurrent(
-            atEnd
+            ended
               ? count - 1
               : Math.max(0, Math.min(count - 1, Math.round(scrollLeft / cardStep())))
           );
         }}
-        className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto overscroll-x-contain px-6 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 [&::-webkit-scrollbar]:hidden"
+        className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto overscroll-x-contain px-6 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-[max(2rem,calc(50%-480px))] sm:px-[max(2rem,calc(50%-448px))] md:gap-5 [&::-webkit-scrollbar]:hidden"
       >
         {PRODUCT_FEATURES.map((feature) => (
-          <li key={feature.id} className="flex w-[84%] max-w-[360px] shrink-0 snap-start flex-col">
-            <div className={cn("flex h-[330px] items-center p-3", STAGE)}>
+          <li
+            key={feature.id}
+            className="flex w-[84%] max-w-[360px] shrink-0 snap-start flex-col md:w-[400px] md:max-w-none"
+          >
+            <div
+              className={cn(
+                "flex h-[330px] items-center justify-center p-3 md:h-[380px] md:p-6",
+                STAGE
+              )}
+            >
               <FeatureDemo id={feature.id} />
             </div>
             <h3 className={cn("mt-5 px-1", TITLE)}>{feature.title}</h3>
@@ -495,8 +517,8 @@ function SwipeList() {
           </li>
         ))}
       </ul>
-      <div className="mt-6 flex items-center justify-between">
-        <div aria-hidden className="flex gap-1.5 px-1">
+      <div className="mx-auto mt-6 flex max-w-[960px] items-center justify-between md:mt-8 md:justify-end">
+        <div aria-hidden className="flex gap-1.5 px-1 md:hidden">
           {PRODUCT_FEATURES.map((feature, i) => (
             <span
               key={feature.id}
@@ -522,7 +544,7 @@ function SwipeList() {
           <button
             type="button"
             aria-label="Next feature"
-            disabled={current === count - 1}
+            disabled={atEnd}
             onClick={() => go(1)}
             className={cn(ROUND_BUTTON, "disabled:opacity-30")}
           >
@@ -594,10 +616,11 @@ function ShowMoreList() {
 export function FeatureExplorer({ layout }: { layout: FeaturesLayout }) {
   if (layout === "expand") return <ExpandLayout />;
   if (layout === "focus") return <FocusLayout />;
+  if (layout === "swipe") return <SwipeList />;
   if (layout === "static") return <StaticGrid />;
   return (
     <>
-      {layout === "swipe" ? <SwipeList /> : <ShowMoreList />}
+      <ShowMoreList />
       <StaticGrid className="hidden md:grid" />
     </>
   );

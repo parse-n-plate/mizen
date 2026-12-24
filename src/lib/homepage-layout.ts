@@ -31,7 +31,7 @@ export const CLOSING_SECTION_DEFAULTS: ClosingSectionConfig = {
  * - static: plain grid.
  * - expand: hover dims the rest, click opens a demo under that row.
  * - focus: click fades the rest and the demo takes their space.
- * - swipe: phones get a side-scrolling row of demo cards; larger screens stay static.
+ * - swipe: a side-scrolling row of demo cards.
  * - more: phones get a short list that fades into a "Show more" button; larger screens stay static.
  */
 export const FEATURES_LAYOUTS = ["static", "expand", "focus", "swipe", "more"] as const;

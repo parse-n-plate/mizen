@@ -39,7 +39,7 @@ export default function HomepageLayoutDial({
         { value: "static", label: "Static" },
         { value: "expand", label: "A: Expand" },
         { value: "focus", label: "B: Focus" },
-        { value: "swipe", label: "C: Side scroll (phone)" },
+        { value: "swipe", label: "C: Side scroll" },
         { value: "more", label: "D: Show more (phone)" },
       ],
       default: HOMEPAGE_DRAFT_DEFAULTS.features,
