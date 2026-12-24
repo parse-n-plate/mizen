@@ -90,6 +90,60 @@ export const PRODUCT_COPY = {
   storageNoticeDetail: "Clearing site data deletes them.",
 } as const;
 
+/** Draft section: what Mizen is, who it is for, and why to use it. */
+export const HOME_COOKS_COPY = {
+  heading: "Made for people who cook at home",
+  body: "Mizen turns any recipe you find into a clean page you can cook from. No life story, no pop-ups, and nothing to sign up for.",
+  moments: [
+    {
+      title: "It\u2019s Tuesday and you\u2019re hungry",
+      body: "Paste the link and skip straight to what to buy and what to do.",
+      image: "/assets/brand-icons/skillet-eggs.png",
+    },
+    {
+      title: "Two more people are coming",
+      body: "Change the servings and every amount changes with it.",
+      image: "/assets/brand-icons/measuring-cup.png",
+    },
+    {
+      title: "It\u2019s on a card in the drawer",
+      body: "Take a photo of a handwritten recipe and keep it with the rest.",
+      image: "/assets/brand-icons/wooden-spoon.png",
+    },
+  ],
+} as const;
+
+/**
+ * Draft section for the MCP server, in terms of what it lets people do.
+ * The server can search, read, add, and edit recipes; promise nothing beyond that.
+ */
+export const ASSISTANT_COPY = {
+  heading: "Ask your recipes a question",
+  body: "Connect an AI assistant like Claude to your recipes. Ask what you can make tonight, have it save something new, or tell it what to change.",
+  requirement: "For now, this works with a copy of Mizen you host yourself.",
+  requirementLink: "How to host your own",
+  examples: [
+    {
+      label: "Find dinner",
+      ask: "I have chickpeas and a lemon. What can I make?",
+      reply: "Two of your saved recipes use both:",
+      lines: ["Lemon Chickpea Salad", "Smoky Chickpea Stew"],
+    },
+    {
+      label: "Save a recipe",
+      ask: "Save the garlic rice we just worked out.",
+      reply: "Done. It\u2019s in your recipes:",
+      lines: ["Garlic Rice", "4 ingredients, 3 steps"],
+    },
+    {
+      label: "Change one",
+      ask: "We used six cloves of garlic in the spaghetti. Update it.",
+      reply: "Updated Tomato Garlic Spaghetti:",
+      lines: ["Garlic: 4 cloves is now 6 cloves"],
+    },
+  ],
+} as const;
+
 export const ABOUT_NOTE: CopySegment[][] = [
   [
     "Mizen started to improve our frustrations with the online recipe experience, which has devolved into intentionally long reads to allow cooks to be bombarded with pop-up ads.",

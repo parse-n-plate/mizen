@@ -25,3 +25,28 @@ export const CLOSING_SECTION_DEFAULTS: ClosingSectionConfig = {
   pan: { size: 1, align: -0.3, gap: 0.04, rotate: -8 },
   tomato: { size: 1, align: -0.3, gap: 0.04, rotate: 10 },
 };
+
+/**
+ * Layouts for the nine-feature section.
+ * - static: plain grid.
+ * - expand: hover dims the rest, click opens a demo under that row.
+ * - focus: click fades the rest and the demo takes their space.
+ * - swipe: phones get a side-scrolling row of demo cards; larger screens stay static.
+ * - more: phones get a short list that fades into a "Show more" button; larger screens stay static.
+ */
+export const FEATURES_LAYOUTS = ["static", "expand", "focus", "swipe", "more"] as const;
+export type FeaturesLayout = (typeof FEATURES_LAYOUTS)[number];
+
+export type HomepageDraftConfig = {
+  features: FeaturesLayout;
+  /** Who Mizen is for and why to use it. */
+  homeCooks: boolean;
+  /** Using recipes with an AI assistant. Needs the MCP server, which has not shipped yet. */
+  assistant: boolean;
+};
+
+export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
+  features: "static",
+  homeCooks: false,
+  assistant: false,
+};

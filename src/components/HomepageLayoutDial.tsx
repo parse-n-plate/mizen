@@ -4,7 +4,10 @@ import { useEffect, useRef } from "react";
 import { useDialKit } from "dialkit";
 import {
   CLOSING_SECTION_DEFAULTS,
+  FEATURES_LAYOUTS,
+  HOMEPAGE_DRAFT_DEFAULTS,
   type ClosingSectionConfig,
+  type HomepageDraftConfig,
   type InlineStickerStyle,
 } from "@/lib/homepage-layout";
 
@@ -18,15 +21,33 @@ function stickerControls(defaults: InlineStickerStyle) {
 }
 
 /**
- * Compares layouts for the homepage's closing section. Loaded through the same
+ * Compares homepage layouts and draft sections. Loaded through the same
  * build-time-gated dynamic import as SunsetNoteMotionDial, so production
  * bundles never include it and always render the defaults.
  */
 export default function HomepageLayoutDial({
   onConfigChange,
+  onDraftChange,
 }: {
   onConfigChange: (config: ClosingSectionConfig) => void;
+  onDraftChange: (config: HomepageDraftConfig) => void;
 }) {
+  const { features, homeCooks, assistant } = useDialKit("Homepage drafts", {
+    features: {
+      type: "select",
+      options: [
+        { value: "static", label: "Static" },
+        { value: "expand", label: "A: Expand" },
+        { value: "focus", label: "B: Focus" },
+        { value: "swipe", label: "C: Side scroll (phone)" },
+        { value: "more", label: "D: Show more (phone)" },
+      ],
+      default: HOMEPAGE_DRAFT_DEFAULTS.features,
+    },
+    homeCooks: HOMEPAGE_DRAFT_DEFAULTS.homeCooks,
+    assistant: HOMEPAGE_DRAFT_DEFAULTS.assistant,
+  });
+
   const { stickers, pan, tomato } = useDialKit("Closing section", {
     stickers: {
       type: "select",
@@ -41,9 +62,19 @@ export default function HomepageLayoutDial({
   });
 
   const onChangeRef = useRef(onConfigChange);
+  const onDraftRef = useRef(onDraftChange);
   useEffect(() => {
     onChangeRef.current = onConfigChange;
+    onDraftRef.current = onDraftChange;
   });
+
+  useEffect(() => {
+    onDraftRef.current({
+      features: FEATURES_LAYOUTS.find((layout) => layout === features) ?? "static",
+      homeCooks,
+      assistant,
+    });
+  }, [features, homeCooks, assistant]);
 
   useEffect(() => {
     onChangeRef.current({

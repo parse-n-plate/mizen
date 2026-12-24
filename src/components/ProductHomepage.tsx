@@ -4,20 +4,19 @@ import { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "motion/react";
-import LinkRound from "@solar-icons/react/csr/text-formatting/LinkRound";
-import ChecklistMinimalistic from "@solar-icons/react/csr/list/ChecklistMinimalistic";
-import UsersGroupRounded from "@solar-icons/react/csr/users/UsersGroupRounded";
-import Ruler from "@solar-icons/react/csr/tools/Ruler";
-import NotesMinimalistic from "@solar-icons/react/csr/notes/NotesMinimalistic";
-import Gift from "@solar-icons/react/csr/ui/Gift";
-import Printer from "@solar-icons/react/csr/devices/Printer";
-import Heart from "@solar-icons/react/csr/like/Heart";
-import PenNewSquare from "@solar-icons/react/csr/messages/PenNewSquare";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
 import { PhoneImportMockup } from "@/components/PhoneImportMockup";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
-import { CLOSING_SECTION_DEFAULTS, type ClosingSectionConfig } from "@/lib/homepage-layout";
+import { AssistantSection } from "@/components/AssistantSection";
+import { FeatureExplorer } from "@/components/FeatureExplorer";
+import { HomeCooksSection } from "@/components/HomeCooksSection";
+import {
+  CLOSING_SECTION_DEFAULTS,
+  HOMEPAGE_DRAFT_DEFAULTS,
+  type ClosingSectionConfig,
+  type HomepageDraftConfig,
+} from "@/lib/homepage-layout";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
 import { accountsEnabled } from "@/lib/accounts";
 import { useAppAccess } from "@/hooks/useAppAccess";
@@ -29,9 +28,7 @@ import {
   ABOUT_SIGNATURE,
   NEGI_STUDIO_URL,
   PRODUCT_COPY,
-  PRODUCT_FEATURES,
   type CopySegment,
-  type ProductFeature,
 } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 import { developerFeedbackToolsEnabled } from "@/lib/features";
@@ -123,18 +120,6 @@ function ExampleRecipeCard() {
   );
 }
 
-const FEATURE_ICONS: Record<ProductFeature["id"], typeof LinkRound> = {
-  import: LinkRound,
-  servings: UsersGroupRounded,
-  units: Ruler,
-  "check-off": ChecklistMinimalistic,
-  "prep-notes": NotesMinimalistic,
-  free: Gift,
-  "copy-print": Printer,
-  favorites: Heart,
-  edit: PenNewSquare,
-};
-
 const PAGE_X =
   "pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]";
 
@@ -200,8 +185,13 @@ function NoteSegments({ segments }: { segments: CopySegment[] }) {
   );
 }
 
-export function ProductHomepage() {
+export function ProductHomepage({
+  initialDraft = HOMEPAGE_DRAFT_DEFAULTS,
+}: {
+  initialDraft?: HomepageDraftConfig;
+}) {
   const [authOpen, setAuthOpen] = useState(false);
+  const [draft, setDraft] = useState<HomepageDraftConfig>(initialDraft);
   const [closing, setClosing] = useState<ClosingSectionConfig>(CLOSING_SECTION_DEFAULTS);
   const noteRef = useRef<HTMLDivElement>(null);
   const noteConfigRef = useRef<NoteEntranceConfig>(NOTE_ENTRANCE_DEFAULTS);
@@ -274,6 +264,10 @@ export function ProductHomepage() {
           </p>
         </section>
 
+        {draft.homeCooks && (
+          <HomeCooksSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+        )}
+
         <section aria-labelledby="preview-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
           <h2 id="preview-heading" className={SECTION_HEADING}>
             <StickerHeading text={PRODUCT_COPY.previewHeading}>
@@ -321,23 +315,12 @@ export function ProductHomepage() {
               not the blog post
             </StickerHeading>
           </h2>
-          <ul className="mx-auto mt-14 grid max-w-[960px] gap-x-12 gap-y-10 sm:mt-20 sm:gap-y-14 md:grid-cols-3">
-            {PRODUCT_FEATURES.map((feature) => {
-              const Icon = FEATURE_ICONS[feature.id];
-              return (
-                <li key={feature.id}>
-                  <Icon size={28} aria-hidden className="text-stone-500 dark:text-stone-400" />
-                  <h3 className="mt-5 font-sans text-[17px] font-medium text-stone-950 dark:text-stone-50">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-1.5 font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
-                    {feature.body}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
+          <FeatureExplorer layout={draft.features} />
         </section>
+
+        {draft.assistant && (
+          <AssistantSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+        )}
 
         <section
           id={ABOUT_SECTION_ID}
@@ -431,7 +414,9 @@ export function ProductHomepage() {
         </motion.div>
       </div>
 
-      {HomepageLayoutDial && <HomepageLayoutDial onConfigChange={setClosing} />}
+      {HomepageLayoutDial && (
+        <HomepageLayoutDial onConfigChange={setClosing} onDraftChange={setDraft} />
+      )}
       {SunsetNoteMotionDial && (
         <SunsetNoteMotionDial onConfigChange={setNoteConfig} onReplay={replayNote} />
       )}
