@@ -117,8 +117,8 @@ type Food =
   | "taco"
   | "tomato";
 
-const foodSrc = (food: Food) =>
-  food === "tomato" ? BRAND_ICONS_BY_ID.tomato.src : `/assets/food/${food}.svg`;
+/** Plain shapes for now. Final artwork can replace these files under the same names. */
+const foodSrc = (food: Food) => `/assets/food/${food}.svg`;
 
 function FoodIcon({ food, className }: { food: Food; className?: string }) {
   return (
@@ -777,13 +777,10 @@ function EditShot({ className }: { className?: string }) {
       beats={EDIT_BEATS}
       className={className}
       front={() => (
-        <div className="absolute right-2 top-5 flex md:right-7 md:top-6">
-          <Sticker src={foodSrc("red-onion")} className="size-[60px] -rotate-6 md:size-[100px]" />
-          <Sticker
-            src={BRAND_ICONS_BY_ID.knife.src}
-            className="-ml-6 mt-3 size-[60px] md:-ml-9 md:size-[100px]"
-          />
-        </div>
+        <Sticker
+          src={foodSrc("red-onion")}
+          className="absolute right-5 top-5 size-[64px] md:right-9 md:top-6 md:size-[96px]"
+        />
       )}
     >
       {(step) => (
