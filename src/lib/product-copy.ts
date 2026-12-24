@@ -122,26 +122,19 @@ export const ASSISTANT_COPY = {
   body: "Connect an AI assistant like Claude to your recipes. Ask what you can make tonight, have it save something new, or tell it what to change.",
   requirement: "For now, this works with a copy of Mizen you host yourself.",
   requirementLink: "How to host your own",
-  examples: [
-    {
-      label: "Find dinner",
-      ask: "I have chickpeas and a lemon. What can I make?",
-      reply: "Two of your saved recipes use both:",
-      lines: ["Lemon Chickpea Salad", "Smoky Chickpea Stew"],
+  demo: {
+    saved: {
+      ask: "Save the garlic rice we just made up.",
+      reply: "Done. It\u2019s in your recipes.",
+      recipe: { title: "Garlic Rice", time: "25 min", food: "garlic" },
     },
-    {
-      label: "Save a recipe",
-      ask: "Save the garlic rice we just worked out.",
-      reply: "Done. It\u2019s in your recipes:",
-      lines: ["Garlic Rice", "4 ingredients, 3 steps"],
-    },
-    {
-      label: "Change one",
-      ask: "We used six cloves of garlic in the spaghetti. Update it.",
-      reply: "Updated Tomato Garlic Spaghetti:",
-      lines: ["Garlic: 4 cloves is now 6 cloves"],
-    },
-  ],
+    ask: "I have chickpeas and a lemon. What can I make?",
+    reply: "Two of your recipes use both. The salad is the quickest.",
+    results: [
+      { title: "Lemon Chickpea Salad", time: "15 min", food: "lemon" },
+      { title: "Smoky Chickpea Stew", time: "40 min", food: "stew" },
+    ],
+  },
 } as const;
 
 export const ABOUT_NOTE: CopySegment[][] = [

@@ -42,14 +42,17 @@ type ShotProps = {
   wide?: boolean;
 };
 
-function Shot({
+export function Shot({
   beats,
+  fade = true,
   className,
   front,
   children,
 }: {
   /** Milliseconds from the start at which each step happens. */
   beats: readonly number[];
+  /** Softens the bottom edge where the app is cut off. */
+  fade?: boolean;
   className?: string;
   /** The focal piece when it sits on top: drawn above the fade, so it stays sharp. */
   front?: (step: number) => ReactNode;
@@ -84,7 +87,10 @@ function Shot({
     >
       <div
         inert
-        className="absolute inset-0 select-none [mask-image:linear-gradient(#000_80%,transparent)]"
+        className={cn(
+          "absolute inset-0 select-none",
+          fade && "[mask-image:linear-gradient(#000_80%,transparent)]"
+        )}
       >
         {children(step)}
       </div>
@@ -97,7 +103,7 @@ function Shot({
   );
 }
 
-type Food =
+export type Food =
   | "chickpeas"
   | "cucumber"
   | "curry"
@@ -120,7 +126,7 @@ type Food =
 /** Plain shapes for now. Final artwork can replace these files under the same names. */
 const foodSrc = (food: Food) => `/assets/food/${food}.svg`;
 
-function FoodIcon({ food, className }: { food: Food; className?: string }) {
+export function FoodIcon({ food, className }: { food: Food; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -177,7 +183,7 @@ const LIBRARY: { title: string; site: string; food: Food }[] = [
 ];
 
 /** A piece of the app lifted onto the sky. */
-function Surface({ children, className }: { children: ReactNode; className?: string }) {
+export function Surface({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
@@ -760,7 +766,7 @@ function FavoritesShot({ className }: { className?: string }) {
 }
 
 /** Set inside the text it follows, so it sits right after the last letter on the same line. */
-function Caret() {
+export function Caret() {
   return (
     <span className="ml-px inline-block h-[1.2em] w-[1.5px] align-[-0.22em] bg-stone-900 motion-safe:animate-pulse dark:bg-stone-100" />
   );

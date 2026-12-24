@@ -1,7 +1,4 @@
-"use client";
-
-import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AssistantShot } from "@/components/AssistantShot";
 import { ASSISTANT_COPY, MIZEN_SELF_HOST_GUIDE_URL } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 
@@ -16,12 +13,9 @@ export function AssistantSection({
   className?: string;
   headingClassName?: string;
 }) {
-  const [active, setActive] = useState(0);
-  const reduceMotion = useReducedMotion();
-  const example = ASSISTANT_COPY.examples[active];
   return (
     <section aria-labelledby="assistant-heading" className={cn("py-20 sm:py-28", className)}>
-      <div className="mx-auto grid max-w-[960px] items-center gap-12 md:grid-cols-2 md:gap-16">
+      <div className="mx-auto grid max-w-[960px] items-center gap-12 md:grid-cols-[5fr_6fr] md:gap-14">
         <div className="text-center md:text-left">
           <span className="inline-flex rounded-full bg-[#dff1fe] px-2.5 py-0.5 font-sans text-sm font-medium text-[#0b5c91] dark:bg-[#0b3a5a] dark:text-[#b9e2fd]">
             New
@@ -43,51 +37,7 @@ export function AssistantSection({
           </p>
         </div>
 
-        <div className="rounded-2xl bg-stone-100 p-4 font-sans text-[15px] leading-6 sm:p-6 dark:bg-stone-900/60">
-          <div aria-live="polite" className="h-[272px]">
-            <motion.div
-              key={active}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: reduceMotion ? 0 : 0.2 }}
-              className="flex flex-col gap-3"
-            >
-              <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-stone-800 px-4 py-2.5 text-[#fafaf9] dark:bg-stone-700">
-                <span className="sr-only">You: </span>
-                {example.ask}
-              </p>
-              <div className="max-w-[92%] rounded-2xl rounded-bl-md bg-white px-4 py-3 text-stone-800 shadow-[0_0_0_1px_rgba(28,25,23,0.07)] dark:bg-stone-900 dark:text-stone-100 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.09)]">
-                <span className="sr-only">Assistant: </span>
-                <p>{example.reply}</p>
-                <ul className="mt-3 border-t border-stone-100 pt-2 dark:border-stone-800">
-                  {example.lines.map((line) => (
-                    <li key={line} className="py-0.5 text-stone-500 dark:text-stone-400">
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </motion.div>
-          </div>
-          <div role="group" aria-label="Things to ask" className="mt-4 flex flex-wrap gap-2">
-            {ASSISTANT_COPY.examples.map((item, index) => (
-              <button
-                key={item.label}
-                type="button"
-                aria-pressed={index === active}
-                onClick={() => setActive(index)}
-                className={cn(
-                  "min-h-10 rounded-full px-4 text-sm font-medium transition-none",
-                  index === active
-                    ? "bg-white text-stone-950 shadow-[0_0_0_1px_rgba(28,25,23,0.12)] dark:bg-stone-700 dark:text-stone-50"
-                    : "text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <AssistantShot className="h-[512px] rounded-2xl sm:h-[540px]" />
       </div>
     </section>
   );
