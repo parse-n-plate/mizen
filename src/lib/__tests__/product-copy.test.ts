@@ -35,7 +35,7 @@ describe("product copy", () => {
   });
 
   it("says plainly that recipes stay in this browser", () => {
-    expect(PRODUCT_COPY.storageNotice).toMatch(/this browser only/i);
+    expect(PRODUCT_COPY.storageNotice).toMatch(/only in this browser/i);
   });
 
   it("links Negi Studio, the code, and the license from the about note", () => {

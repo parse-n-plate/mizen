@@ -41,55 +41,15 @@ import { SUNSET_EXAMPLE_RECIPES } from "@/lib/sunset-example-recipe";
 import { sunsetPaletteStyle } from "@/lib/sunset-edge-colors";
 import { useSunsetEdgeColors } from "@/hooks/useSunsetEdgeColors";
 
-function HeroBook() {
-  const reduceMotion = useReducedMotion();
-  return (
-    <motion.img
-      src="/assets/hero-book.svg"
-      alt=""
-      aria-hidden
-      className="mx-[0.06em] inline-block h-[1.05em] w-auto align-[-0.14em]"
-      draggable={false}
-      whileHover={{
-        rotate: reduceMotion ? 0 : [0, -4, 4, -4, 0],
-        scale: 1.05,
-        transition: {
-          rotate: { duration: 0.6, ease: "easeInOut" },
-          scale: { duration: 0.2, ease: "easeOut" },
-        },
-      }}
-      whileTap={{ scale: 0.95 }}
-    />
-  );
-}
-
-function HeroPot() {
-  const reduceMotion = useReducedMotion();
-  return (
-    <motion.img
-      src="/assets/hero-pot.svg"
-      alt=""
-      aria-hidden
-      className="mx-[0.06em] inline-block h-[1.2em] w-auto align-[-0.24em]"
-      draggable={false}
-      whileHover={{
-        rotate: reduceMotion ? 0 : [0, -3, 3, -3, 2, -1, 0],
-        transition: { duration: 0.5, ease: "easeInOut" },
-      }}
-      whileTap={{ scale: 0.95 }}
-    />
-  );
-}
-
 function HeroHeadline() {
   // Each line stays whole so an illustration never drifts away from its word.
   return (
     <>
       <span className="block whitespace-nowrap">
-        Every <HeroBook /> recipe,
+        Every <InlineSticker icon="book" rotate={-6} size={1.05} align={-0.22} /> recipe,
       </span>
       <span className="block whitespace-nowrap">
-        same <HeroPot /> format.
+        same <InlineSticker icon="pot" rotate={6} size={1.2} align={-0.32} /> format.
       </span>
     </>
   );
@@ -292,7 +252,7 @@ export function ProductHomepage() {
             <Link href="/changelog" className={HEADER_LINK}>
               Changelog
             </Link>
-            <LandingAuthCta onSignIn={() => setAuthOpen(true)} className={HEADER_LINK} />
+            <LandingAuthCta onSignIn={() => setAuthOpen(true)} className="whitespace-nowrap" />
           </nav>
         </div>
       </header>
@@ -333,7 +293,7 @@ export function ProductHomepage() {
             <div className="text-center md:text-left">
               <h2 id="photo-heading" className={cn(SECTION_HEADING, "md:text-left")}>
                 <StickerHeading text={PRODUCT_COPY.photoHeading}>
-                  In a <InlineSticker icon="book" rotate={-8} /> cookbook?
+                  In a <InlineSticker icon="wooden-spoon" rotate={-8} /> cookbook?
                   <br />
                   Snap a photo.
                 </StickerHeading>
@@ -355,7 +315,7 @@ export function ProductHomepage() {
         >
           <h2 id="features-heading" className={SECTION_HEADING}>
             <StickerHeading text={PRODUCT_COPY.featuresHeading}>
-              Cook <InlineSticker icon="skillet-eggs" rotate={-6} /> from the{" "}
+              Cook <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} /> from the{" "}
               <InlineSticker icon="book" rotate={8} /> recipe,
               <br />
               not the blog post

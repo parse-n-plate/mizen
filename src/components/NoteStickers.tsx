@@ -232,7 +232,7 @@ export function InlineSticker({
       }}
       whileTap={{ scale: 0.95 }}
     >
-      {art && (
+      {art ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           alt=""
@@ -240,6 +240,16 @@ export function InlineSticker({
           draggable={false}
           className="h-full w-full max-w-none select-none"
           style={{ filter: "drop-shadow(0 3px 6px rgb(12 74 120 / 0.2))" }}
+        />
+      ) : (
+        // Plain artwork, in the same spot, until the outlined version is ready.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          alt=""
+          src={icon.src}
+          draggable={false}
+          className="h-full w-full max-w-none select-none"
+          style={{ padding: `${pad}em` }}
         />
       )}
     </motion.span>

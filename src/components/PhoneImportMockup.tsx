@@ -17,7 +17,8 @@ import { cn } from "@/lib/utils";
 type Stage = "camera" | "reading" | "recipe";
 
 const STAGES: { stage: Stage; ms: number }[] = [
-  { stage: "camera", ms: 2600 },
+  // Just long enough to register the card; the shutter and the scan start together.
+  { stage: "camera", ms: 900 },
   { stage: "reading", ms: 1800 },
   { stage: "recipe", ms: 3600 },
 ];
@@ -102,7 +103,11 @@ function CameraScreen({ reading, reduceMotion }: { reading: boolean; reduceMotio
             reading && "opacity-60"
           )}
         >
-          <span className="size-11 rounded-full bg-[#fff]" />
+          <motion.span
+            className="size-11 rounded-full bg-[#fff]"
+            animate={reading && !reduceMotion ? { scale: [1, 0.84, 1] } : { scale: 1 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+          />
         </span>
       </div>
     </div>

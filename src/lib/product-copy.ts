@@ -28,7 +28,7 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
   {
     id: "import",
     title: "Any link, text, or photo",
-    body: "Paste a recipe link or its text, or snap a photo of a cookbook page.",
+    body: "Paste a recipe link or its text, or snap a photo of a printed page.",
   },
   {
     id: "servings",
@@ -80,14 +80,14 @@ export const PRODUCT_COPY = {
   aboutHeading: "About Mizen",
   photoHeading: "In a cookbook?\nSnap a photo.",
   photoBody:
-    "Point your phone at a cookbook page or a handwritten recipe card. Mizen reads it and turns it into the same clean recipe.",
+    "Point your phone at a printed page or a handwritten recipe card. Mizen reads it and turns it into the same clean recipe.",
   ctaHeading: "Try Mizen now",
   ctaBody:
     "It\u2019s free, and there\u2019s nothing to sign up for. Recipes you add are saved in this browser.",
   ctaButton: "Try it now",
   madeBy: "Cooked with love by",
-  storageNotice: "Recipes are saved in this browser only.",
-  storageNoticeDetail: "Clearing site data removes them. Use Copy or Print to keep a recipe.",
+  storageNotice: "Recipes are saved only in this browser.",
+  storageNoticeDetail: "Clearing site data deletes them.",
 } as const;
 
 export const ABOUT_NOTE: CopySegment[][] = [
