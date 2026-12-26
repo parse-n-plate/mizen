@@ -32,7 +32,7 @@ export default function HomepageLayoutDial({
   onConfigChange: (config: ClosingSectionConfig) => void;
   onDraftChange: (config: HomepageDraftConfig) => void;
 }) {
-  const { features, homeCooks, assistant } = useDialKit("Homepage drafts", {
+  const { features, homeCooks, examples, assistant } = useDialKit("Homepage drafts", {
     features: {
       type: "select",
       options: [
@@ -46,6 +46,7 @@ export default function HomepageLayoutDial({
       default: HOMEPAGE_DRAFT_DEFAULTS.features,
     },
     homeCooks: HOMEPAGE_DRAFT_DEFAULTS.homeCooks,
+    examples: HOMEPAGE_DRAFT_DEFAULTS.examples,
     assistant: HOMEPAGE_DRAFT_DEFAULTS.assistant,
   });
 
@@ -74,9 +75,10 @@ export default function HomepageLayoutDial({
       features:
         FEATURES_LAYOUTS.find((layout) => layout === features) ?? HOMEPAGE_DRAFT_DEFAULTS.features,
       homeCooks,
+      examples,
       assistant,
     });
-  }, [features, homeCooks, assistant]);
+  }, [features, homeCooks, examples, assistant]);
 
   useEffect(() => {
     onChangeRef.current({

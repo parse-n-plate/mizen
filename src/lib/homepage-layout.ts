@@ -42,6 +42,8 @@ export type HomepageDraftConfig = {
   features: FeaturesLayout;
   /** Who Mizen is for and why to use it. */
   homeCooks: boolean;
+  /** A row of example recipes to swipe through. */
+  examples: boolean;
   /** Using recipes with an AI assistant. Needs the MCP server, which has not shipped yet. */
   assistant: boolean;
 };
@@ -49,5 +51,6 @@ export type HomepageDraftConfig = {
 export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
   features: "board",
   homeCooks: false,
+  examples: false,
   assistant: false,
 };

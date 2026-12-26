@@ -64,6 +64,7 @@ describe("FeatureExplorer", () => {
     expect(HOMEPAGE_DRAFT_DEFAULTS).toEqual({
       features: "board",
       homeCooks: false,
+      examples: false,
       assistant: false,
     });
     render(HOMEPAGE_DRAFT_DEFAULTS.features);

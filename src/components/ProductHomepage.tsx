@@ -9,6 +9,7 @@ import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
 import { PhoneImportMockup } from "@/components/PhoneImportMockup";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
 import { AssistantSection } from "@/components/AssistantSection";
+import { ExampleRecipesSection } from "@/components/ExampleRecipesSection";
 import { FeatureExplorer } from "@/components/FeatureExplorer";
 import { HomeCooksSection } from "@/components/HomeCooksSection";
 import {
@@ -283,6 +284,10 @@ export function ProductHomepage({
             <ExampleRecipeCard />
           </div>
         </section>
+
+        {draft.examples && (
+          <ExampleRecipesSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+        )}
 
         <section aria-labelledby="photo-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
           <div className="mx-auto grid max-w-[960px] items-center gap-12 md:grid-cols-2 md:gap-16">

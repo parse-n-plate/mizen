@@ -67,6 +67,11 @@ export const PRODUCT_COPY = {
 } as const;
 
 /** Draft section: what Mizen is, who it is for, and why to use it. */
+export const EXAMPLES_COPY = {
+  heading: "Weeknight dinners, Sunday baking",
+  body: "Whatever you\u2019re making, every recipe in Mizen is laid out the same way.",
+} as const;
+
 export const HOME_COOKS_COPY = {
   heading: "Made for people who cook at home",
   body: "Check off each ingredient as you set it out, then switch to Cook and follow the steps one at a time.",
