@@ -233,7 +233,8 @@ export function ProductHomepage({
         className={cn(
           "absolute inset-x-0 top-0 z-10",
           // Gray links are too faint on the blue.
-          draft.hero === "sky" && "[&_nav>a]:text-[#234d6e] dark:[&_nav>a]:text-[#bcd9ef]"
+          (draft.hero === "sky" || draft.hero === "cook") &&
+            "[&_nav>a]:text-[#234d6e] dark:[&_nav>a]:text-[#bcd9ef]"
         )}
       >
         <div

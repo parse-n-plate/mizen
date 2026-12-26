@@ -42,10 +42,11 @@ export type FeaturesLayout = (typeof FEATURES_LAYOUTS)[number];
  * Heroes to compare.
  * - current: the headline on its own.
  * - sky: the blue sky fading to white, with a recipe page dissolving into it.
+ * - cook: sky, with the recipe going from its Prep tab to its Cook tab, a picture per step.
  * - paste: the add bar, turning links into recipes.
  * - phones: three recipes in one layout, on the blue tile.
  */
-export const HERO_DIRECTIONS = ["current", "sky", "paste", "phones"] as const;
+export const HERO_DIRECTIONS = ["current", "sky", "cook", "paste", "phones"] as const;
 export type HeroDirection = (typeof HERO_DIRECTIONS)[number];
 
 export type HomepageDraftConfig = {

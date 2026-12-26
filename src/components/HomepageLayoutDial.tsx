@@ -39,6 +39,7 @@ export default function HomepageLayoutDial({
       options: [
         { value: "current", label: "Current" },
         { value: "sky", label: "1: Sky" },
+        { value: "cook", label: "1b: Sky, prep to cook" },
         { value: "paste", label: "2: Paste a link" },
         { value: "phones", label: "3: Three phones" },
       ],

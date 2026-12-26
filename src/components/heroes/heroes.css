@@ -145,6 +145,99 @@
   white-space: nowrap;
 }
 
+/* 1b. Sky, prep to cook. Each step is one fixed height, so the list scrolls a step at a time. */
+.hd-cook .ss-stage {
+  --hd-step: 178px;
+}
+.hd-cook .ss-stage[data-layout="compact"] {
+  --hd-step: 280px;
+}
+.hd-cook .hd-sky__mask {
+  mask-image: linear-gradient(#000 74%, transparent 99%);
+}
+.hd-cook .hd-sky__window {
+  height: 640px;
+}
+.hd-cook__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 26px 56px 0;
+  border-bottom: 1px solid #e7e5e4;
+}
+.hd-cook__head > :first-child {
+  padding-bottom: 20px;
+}
+.hd-cook__tabs {
+  display: flex;
+}
+.hd-stage .hd-cook__tab {
+  height: 54px;
+  padding: 0 26px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.hd-cook__tab img {
+  width: 28px;
+  height: 28px;
+}
+.hd-cook__view {
+  position: relative;
+  height: 460px;
+  overflow: hidden;
+}
+.hd-cook__panel {
+  position: absolute;
+  inset: 0;
+  padding: 8px 56px 0;
+  opacity: 0;
+}
+/* The old tab goes at once, so the two never overlap; the new one fades in. */
+.hd-cook__panel[data-open] {
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+.hd-cook__panel > .hd-row:first-child {
+  border-top: 0;
+}
+.hd-cook__steps {
+  transition: transform 0.9s cubic-bezier(0.4, 0, 0.1, 1);
+  will-change: transform;
+}
+.hd-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  height: var(--hd-step);
+  border-bottom: 1px solid var(--ss-line);
+}
+.hd-step__title {
+  color: var(--ss-text-strong);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hd-step__detail {
+  margin-top: 6px;
+  color: var(--ss-text);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.hd-step__art {
+  flex: none;
+  width: 240px;
+  height: 150px;
+  border-radius: 14px;
+}
+.hd-cook__rest {
+  position: absolute;
+  top: 150px;
+  left: 58%;
+  width: 1px;
+  height: 1px;
+}
+
 /* 2. Paste a link */
 .hd-bar {
   position: absolute;
@@ -359,6 +452,45 @@
   .hd-sky__rest {
     right: 100px;
   }
+  .hd-cook__head {
+    display: block;
+    padding: 20px 20px 0;
+  }
+  .hd-cook__head > :first-child {
+    padding-bottom: 12px;
+  }
+  .hd-cook__tab {
+    height: 46px;
+    padding: 0 20px;
+    font-size: 16px;
+  }
+  .hd-cook__tab img {
+    width: 24px;
+    height: 24px;
+  }
+  .hd-cook__panel {
+    padding: 6px 20px 0;
+  }
+  .hd-step {
+    display: block;
+    padding-top: 14px;
+  }
+  .hd-step__title {
+    font-size: 18px;
+  }
+  .hd-step__detail {
+    margin-top: 2px;
+    font-size: 16px;
+  }
+  .hd-step__art {
+    width: 100%;
+    height: 184px;
+    margin-top: 12px;
+  }
+  .hd-cook__rest {
+    top: 292px;
+    left: 80%;
+  }
   .hd-bar {
     right: 16px;
     left: 16px;
@@ -450,5 +582,11 @@
   color: #a8a29e;
 }
 .dark .hd-paste .hd-tick {
+  border-color: #57534e;
+}
+.dark .hd-cook__head {
+  border-color: rgb(255 255 255 / 0.12);
+}
+.dark .hd-cook .hd-tick:not([data-on]) {
   border-color: #57534e;
 }

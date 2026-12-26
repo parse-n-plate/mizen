@@ -5,6 +5,12 @@ import { ArrowUp, Minus, Plus } from "lucide-react";
 import { FoodIcon, Sticker, foodSrc, type Food } from "@/components/FeatureThumbnails";
 import { InlineSticker } from "@/components/NoteStickers";
 import { Phone, Roll, Spinner, Stage, Window, type Act } from "@/components/heroes/stageshow";
+import {
+  BoilPicture,
+  ServePicture,
+  SimmerPicture,
+  SlicePicture,
+} from "@/components/heroes/StepPictures";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
 import { EXAMPLE_RECIPES, formatMinutes, type ExampleRecipe } from "@/lib/example-recipes";
 import type { HeroDirection } from "@/lib/homepage-layout";
@@ -173,6 +179,173 @@ function SkyHero() {
                 <Sticker
                   src={BRAND_ICONS_BY_ID.whisk.src}
                   className="absolute left-[18px] top-[210px] h-[132px] -rotate-12"
+                />
+              )}
+            </>
+          )}
+        </Stage>
+      </div>
+    </section>
+  );
+}
+
+/* ── 1b. Sky, prep to cook: the same scene on the recipe's two tabs, with a picture per step ── */
+
+type CookState = { tab: "prep" | "cook"; checked: number; step: number };
+const COOK_STEPS: { title: string; detail: string; Picture: () => ReactNode }[] = [
+  {
+    title: "Slice the garlic",
+    detail: "Slice 4 cloves as thin as you can.",
+    Picture: SlicePicture,
+  },
+  {
+    title: "Boil the spaghetti",
+    detail: "Cook 12 oz in salted water for 9 minutes.",
+    Picture: BoilPicture,
+  },
+  {
+    title: "Simmer the tomatoes",
+    detail: "Add 4 cups and stir until they burst.",
+    Picture: SimmerPicture,
+  },
+  {
+    title: "Toss and serve",
+    detail: "Mix in the pasta and top with parsley.",
+    Picture: ServePicture,
+  },
+];
+
+async function cookScript(a: Act<CookState>) {
+  await a.wait(900);
+  for (const checked of [1, 2]) {
+    await a.click(`check-${checked - 1}`);
+    a.put({ checked });
+    await a.wait(350);
+  }
+  await a.click({ at: "cook", x: 0.6, y: 0.65 });
+  a.put({ tab: "cook" });
+  a.mark("cook");
+  await a.move("rest");
+  await a.wait(1700);
+  for (const step of [1, 2]) {
+    a.put({ step });
+    await a.wait(2000);
+  }
+  // Prep is out of sight here, so its checks clear unseen before the tab comes back.
+  a.put({ checked: 0 });
+  await a.click({ at: "prep", x: 0.6, y: 0.65 });
+  a.put({ tab: "prep" });
+  await a.wait(300);
+  a.put({ step: 0 });
+  await a.move("rest");
+  await a.wait(500);
+}
+
+function CookHero() {
+  return (
+    <section className="hd-sky relative overflow-hidden pb-8 pt-[132px] sm:pt-[148px]">
+      <Copy
+        label="All your recipes, ready to cook"
+        body="Save any recipe you find, for free. Prep the ingredients, then cook step by step."
+        bodyClassName="text-[#234d6e] dark:text-[#bcd9ef]"
+      >
+        All your <InlineSticker icon="book" rotate={-6} size={1.05} align={-0.22} /> recipes,
+        <br />
+        ready to <InlineSticker icon="pot" rotate={6} size={1.15} align={-0.3} /> cook
+      </Copy>
+      <div aria-hidden className="mx-auto mt-4 max-w-[1040px] sm:mt-3">
+        <Stage<CookState>
+          width={1040}
+          height={560}
+          compact={{ below: 700, width: 390, height: 560 }}
+          initial={{ tab: "prep", checked: 0, step: 0 }}
+          poster={{ tab: "cook", checked: 2, step: 0 }}
+          script={cookScript}
+          cursor={{ at: "rest" }}
+          accent="#18a1f7"
+          tokens={TOKENS}
+          className="hd-stage hd-cook"
+        >
+          {(s, _rect, layout) => (
+            <>
+              <div className="hd-sky__mask">
+                <Window lights="grey" className="hd-sky__window">
+                  <div className="hd-cook__head">
+                    <div>
+                      <div className="hd-title">Tomato Garlic Spaghetti</div>
+                      <div className="hd-meta">25 min, serves 4</div>
+                    </div>
+                    <div className="hd-cook__tabs">
+                      {(["prep", "cook"] as const).map((tab) => (
+                        <span
+                          key={tab}
+                          data-target={tab}
+                          data-state={s.tab === tab ? "active" : "inactive"}
+                          className="folder-tab-trigger hd-cook__tab"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            alt=""
+                            src={BRAND_ICONS_BY_ID[tab === "prep" ? "knife" : "pan"].src}
+                            draggable={false}
+                          />
+                          {tab === "prep" ? "Prep" : "Cook"}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="hd-cook__view">
+                    <div className="hd-cook__panel" data-open={s.tab === "prep" || undefined}>
+                      {SPAGHETTI.map(({ name, food, amount }, index) => (
+                        <div
+                          key={name}
+                          className="hd-row"
+                          data-done={index < s.checked || undefined}
+                        >
+                          <span data-target={`check-${index}`} className="flex">
+                            <Tick on={index < s.checked} size={22} />
+                          </span>
+                          <FoodIcon food={food} className="size-7" />
+                          <span className="hd-row__name">{name}</span>
+                          <span className="hd-row__amount">{amount(4)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="hd-cook__panel" data-open={s.tab === "cook" || undefined}>
+                      <div
+                        className="hd-cook__steps"
+                        style={{ transform: `translateY(calc(var(--hd-step) * ${-s.step}))` }}
+                      >
+                        {COOK_STEPS.map(({ title, detail, Picture }, index) => (
+                          <div key={title} className="hd-step">
+                            <div className="hd-step__copy">
+                              <div className="hd-step__title">
+                                {index + 1}. {title}
+                              </div>
+                              <div className="hd-step__detail">{detail}</div>
+                            </div>
+                            <Picture />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <span className="hd-cook__rest" data-target="rest" />
+                  </div>
+                </Window>
+              </div>
+              <Sticker
+                src={BRAND_ICONS_BY_ID.tomato.src}
+                className={cn(
+                  "absolute rotate-12",
+                  layout === "compact"
+                    ? "right-0 top-0 h-[76px]"
+                    : "right-[6px] top-[-6px] h-[112px]"
+                )}
+              />
+              {layout === "wide" && (
+                <Sticker
+                  src={BRAND_ICONS_BY_ID.whisk.src}
+                  className="absolute left-[6px] top-[230px] h-[132px] -rotate-12"
                 />
               )}
             </>
@@ -393,6 +566,7 @@ function PhonesHero() {
 
 const HEROES: Record<Exclude<HeroDirection, "current">, () => ReactNode> = {
   sky: SkyHero,
+  cook: CookHero,
   paste: PasteHero,
   phones: PhonesHero,
 };
