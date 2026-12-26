@@ -467,6 +467,150 @@
   border-color: rgb(255 255 255 / 0.1);
 }
 
+/* 1e and 1f. Three recipes. They rise in once, and one lifts under the pointer. */
+.hd-three {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 28px;
+}
+.hd-three__item {
+  flex: none;
+  transition: translate 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+  animation: hd-rise 0.7s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+.hd-three__item:nth-child(1) {
+  transform: translateY(30px) rotate(-4deg);
+  animation-delay: 0.12s;
+}
+.hd-three__item:nth-child(2) {
+  z-index: 1;
+}
+.hd-three__item:nth-child(3) {
+  transform: translateY(30px) rotate(4deg);
+  animation-delay: 0.2s;
+}
+@keyframes hd-rise {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+  }
+}
+@media (hover: hover) {
+  .hd-three__item:hover {
+    translate: 0 -10px;
+  }
+}
+.hd-three[data-as="cards"] {
+  gap: 36px;
+}
+.hd-three[data-as="books"] {
+  gap: 34px;
+}
+.hd-three .hd-rc {
+  box-shadow:
+    0 0 0 1px rgb(14 62 110 / 0.07),
+    0 30px 54px -22px rgb(14 62 110 / 0.5);
+}
+
+.hd-book {
+  position: relative;
+  width: 296px;
+  height: 404px;
+  filter: drop-shadow(0 26px 26px rgb(14 62 110 / 0.3));
+}
+/* The page block shows past the cover on the right and at the foot. */
+.hd-book__pages {
+  position: absolute;
+  inset: 8px -11px -11px 6px;
+  border-radius: 4px 10px 10px 8px;
+  background: repeating-linear-gradient(90deg, #fffaf0 0 2px, #e9dfcc 2px 3px);
+}
+.hd-book__cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 34px 26px 26px 50px;
+  border-radius: 5px 14px 14px 5px;
+}
+/* The spine: a darker strip, then the crease where the cover bends. */
+.hd-book__cover::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 26px;
+  background: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0.16) 0 22px,
+    rgb(0 0 0 / 0.26) 22px 24px,
+    rgb(255 255 255 / 0.22) 24px
+  );
+  content: "";
+}
+.hd-book__title {
+  font-family: var(--font-family-serif);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.hd-book__art {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+}
+.hd-book__art .hd-step__art {
+  width: 264px;
+  height: 165px;
+  margin: 0 -40px;
+  border-radius: 0;
+}
+.hd-book__dish {
+  width: 178px;
+  height: 178px;
+}
+@media (max-width: 639px) {
+  .hd-three[data-as="cards"] {
+    gap: 26px;
+  }
+  .hd-three[data-as="books"] {
+    gap: 26px;
+  }
+  .hd-three__item:nth-child(1),
+  .hd-three__item:nth-child(3) {
+    transform: translateY(18px) rotate(var(--hd-lean, -4deg));
+  }
+  .hd-three__item:nth-child(3) {
+    --hd-lean: 4deg;
+  }
+  .hd-book {
+    width: 232px;
+    height: 318px;
+  }
+  .hd-book__cover {
+    padding: 28px 18px 18px 42px;
+  }
+  .hd-book__title {
+    font-size: 27px;
+  }
+  .hd-book__art .hd-step__art {
+    width: 206px;
+    height: 129px;
+  }
+  .hd-book__dish {
+    width: 138px;
+    height: 138px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd-three__item {
+    transition: none;
+    animation: none;
+  }
+}
+
 /* 2. Paste a link */
 .hd-bar {
   position: absolute;

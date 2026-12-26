@@ -45,6 +45,8 @@ export type FeaturesLayout = (typeof FEATURES_LAYOUTS)[number];
  * - cook: sky, with the recipe going from its Prep tab to its Cook tab, a picture per step.
  * - rows: sky, with two rows of recipe cards moving in opposite directions.
  * - wall: sky, with recipe cards moving left, some as tall as both rows.
+ * - cards: sky, with three recipes as cards.
+ * - books: sky, with three recipes as cookbooks.
  * - paste: the add bar, turning links into recipes.
  * - phones: three recipes in one layout, on the blue tile.
  */
@@ -54,6 +56,8 @@ export const HERO_DIRECTIONS = [
   "cook",
   "rows",
   "wall",
+  "cards",
+  "books",
   "paste",
   "phones",
 ] as const;

@@ -106,46 +106,118 @@ type Prop = {
   turn: number;
 };
 
+/** The three recipes with a full scene. Positions and heights are percentages of the picture. */
+const SCENES = {
+  "Tomato Basil Pasta": {
+    ground: "#5fb6fb",
+    cover: "#f4502f",
+    ink: "#fff6e6",
+    plate: true,
+    props: [
+      { icon: "tomato", x: 84, y: 82, h: 40, turn: 12 },
+      { icon: "wooden-spoon", x: 14, y: 20, h: 52, turn: -20 },
+    ],
+  },
+  "Banana Bread": {
+    ground: "#ffcf45",
+    cover: "#ffcf45",
+    ink: "#3b2208",
+    plate: false,
+    props: [
+      { icon: "measuring-cup", x: 22, y: 28, h: 40, turn: -10 },
+      { icon: "egg", x: 82, y: 26, h: 36, turn: 12 },
+      { dish: "loaf", x: 50, y: 58, h: 66, turn: -5 },
+      { icon: "whisk", x: 84, y: 76, h: 44, turn: 14 },
+    ],
+  },
+  "Smoky Bean Stew": {
+    ground: "#7fcb8f",
+    cover: "#23804a",
+    ink: "#fff6e6",
+    plate: false,
+    props: [
+      { icon: "skillet-eggs", x: 47, y: 48, h: 76, turn: -4 },
+      { icon: "tomato", x: 84, y: 80, h: 38, turn: 10 },
+      { icon: "wooden-spoon", x: 15, y: 74, h: 46, turn: -14 },
+    ],
+  },
+} satisfies Record<
+  string,
+  { ground: string; cover: string; ink: string; plate: boolean; props: Prop[] }
+>;
+type SceneTitle = keyof typeof SCENES;
+
+function SceneProps({ items }: { items: Prop[] }) {
+  return items.map(({ icon, dish, x, y, h, turn }) => (
+    <span
+      key={icon ?? dish}
+      className="hd-rc__prop"
+      style={
+        { left: `${x}%`, top: `${y}%`, height: `${h}%`, "--turn": `${turn}deg` } as CSSProperties
+      }
+    >
+      <Sticker
+        src={icon ? BRAND_ICONS_BY_ID[icon].src : foodSrc(dish!)}
+        className="h-full w-auto"
+      />
+    </span>
+  ));
+}
+
 /** Two rows tall: a full scene, then the time, servings and ingredients. */
-function Tall({
-  title,
-  ground,
-  props,
-  back,
-}: {
-  title: string;
-  ground: string;
-  props: Prop[];
-  back?: ReactNode;
-}) {
+function Tall({ title }: { title: SceneTitle }) {
   const item = recipe(title);
+  const { ground, plate, props } = SCENES[title];
   return (
     <div className="hd-rc" data-kind="tall">
       <div className="hd-rc__art" style={{ background: ground }}>
-        {back}
-        {props.map(({ icon, dish, x, y, h, turn }) => (
-          <span
-            key={icon ?? dish}
-            className="hd-rc__prop"
-            style={
-              {
-                left: `${x}%`,
-                top: `${y}%`,
-                height: `${h}%`,
-                "--turn": `${turn}deg`,
-              } as CSSProperties
-            }
-          >
-            <Sticker
-              src={icon ? BRAND_ICONS_BY_ID[icon].src : foodSrc(dish!)}
-              className="h-full w-auto"
-            />
-          </span>
-        ))}
+        {plate && <ServePicture ground={ground} />}
+        <SceneProps items={props} />
       </div>
       <div className="hd-rc__title">{title}</div>
       <Meta item={item} />
       <Ingredients item={item} count={3} />
+    </div>
+  );
+}
+
+/** A plain cookbook: a color, a title and one dish. */
+function Book({ title }: { title: SceneTitle }) {
+  const { cover, ink, plate } = SCENES[title];
+  return (
+    <div className="hd-book">
+      <div className="hd-book__pages" />
+      <div className="hd-book__cover" style={{ background: cover, color: ink }}>
+        <div className="hd-book__title">{title}</div>
+        <div className="hd-book__art">
+          {plate ? (
+            <ServePicture ground="none" />
+          ) : (
+            <Sticker
+              src={
+                title === "Banana Bread" ? foodSrc("loaf") : BRAND_ICONS_BY_ID["skillet-eggs"].src
+              }
+              className="hd-book__dish -rotate-6"
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Left, middle, right. The middle one sits in front. */
+const THREE: SceneTitle[] = ["Tomato Basil Pasta", "Banana Bread", "Smoky Bean Stew"];
+
+/** Three recipes, held up as cards or as cookbooks. */
+export function ThreeRecipes({ as }: { as: "cards" | "books" }) {
+  return (
+    <div className="hd-three" data-as={as}>
+      {THREE.map((title) => (
+        <div key={title} className="hd-three__item">
+          {as === "cards" ? <Tall title={title} /> : <Book title={title} />}
+        </div>
+      ))}
     </div>
   );
 }
@@ -210,42 +282,17 @@ const Stack = ({ children }: { children: ReactNode }) => <div className="hd-stac
 export function MixedWall() {
   return (
     <Track seconds={58}>
-      <Tall
-        title="Tomato Basil Pasta"
-        ground="#5fb6fb"
-        back={<ServePicture ground="#5fb6fb" />}
-        props={[
-          { icon: "tomato", x: 84, y: 82, h: 40, turn: 12 },
-          { icon: "wooden-spoon", x: 14, y: 20, h: 52, turn: -20 },
-        ]}
-      />
+      <Tall title="Tomato Basil Pasta" />
       <Stack>
         <Standard title="Crispy Potato Tacos" />
         <List title="Chickpea Curry" />
       </Stack>
-      <Tall
-        title="Banana Bread"
-        ground="#ffcf45"
-        props={[
-          { icon: "measuring-cup", x: 22, y: 28, h: 40, turn: -10 },
-          { icon: "egg", x: 82, y: 26, h: 36, turn: 12 },
-          { dish: "loaf", x: 50, y: 58, h: 66, turn: -5 },
-          { icon: "whisk", x: 84, y: 76, h: 44, turn: 14 },
-        ]}
-      />
+      <Tall title="Banana Bread" />
       <Stack>
         <Wide title="Lemon Salmon" />
         <Wide title="Chicken Pot Pie" />
       </Stack>
-      <Tall
-        title="Smoky Bean Stew"
-        ground="#7fcb8f"
-        props={[
-          { icon: "skillet-eggs", x: 47, y: 48, h: 76, turn: -4 },
-          { icon: "tomato", x: 84, y: 80, h: 38, turn: 10 },
-          { icon: "wooden-spoon", x: 15, y: 74, h: 46, turn: -14 },
-        ]}
-      />
+      <Tall title="Smoky Bean Stew" />
       <Stack>
         <Slice />
         <Standard title="Lemon Orzo Soup" />

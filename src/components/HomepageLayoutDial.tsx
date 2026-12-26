@@ -42,6 +42,8 @@ export default function HomepageLayoutDial({
         { value: "cook", label: "1b: Sky, prep to cook" },
         { value: "rows", label: "1c: Sky, opposite rows" },
         { value: "wall", label: "1d: Sky, mixed wall" },
+        { value: "cards", label: "1e: Sky, three cards" },
+        { value: "books", label: "1f: Sky, three books" },
         { value: "paste", label: "2: Paste a link" },
         { value: "phones", label: "3: Three phones" },
       ],
