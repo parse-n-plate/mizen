@@ -1,10 +1,11 @@
 import { SettingsPage } from "@/components/SettingsModal";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { accountsEnabled } from "@/lib/accounts";
 import { redirect } from "next/navigation";
 
 export default async function ProfilePage() {
-  if (!isSupabaseConfigured) redirect("/");
+  // Without accounts, settings are browser preferences anyone can change.
+  if (!accountsEnabled) return <SettingsPage />;
 
   try {
     const supabase = await createClient();

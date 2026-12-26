@@ -6,8 +6,9 @@ import { motion, useReducedMotion } from "motion/react";
 import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta } from "@/components/LandingAuthCta";
+import { NoteStickers } from "@/components/NoteStickers";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
-import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { accountsEnabled } from "@/lib/accounts";
 import { PublicBrand, PublicFooterNav } from "@/components/PublicPage";
 import { WhoMadeIt } from "@/components/WhoMadeIt";
 import {
@@ -26,15 +27,16 @@ import { sunsetPaletteStyle } from "@/lib/sunset-edge-colors";
 import { useSunsetEdgeColors } from "@/hooks/useSunsetEdgeColors";
 
 function HeroBook() {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.img
       src="/assets/hero-book.svg"
       alt=""
       aria-hidden
-      className="h-[1.05em] w-auto shrink-0 cursor-pointer"
+      className="h-[1.05em] w-auto shrink-0"
       draggable={false}
       whileHover={{
-        rotate: [0, -4, 4, -4, 0],
+        rotate: reduceMotion ? 0 : [0, -4, 4, -4, 0],
         scale: 1.05,
         transition: {
           rotate: { duration: 0.6, ease: "easeInOut" },
@@ -47,15 +49,16 @@ function HeroBook() {
 }
 
 function HeroPot() {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.img
       src="/assets/hero-pot.svg"
       alt=""
       aria-hidden
-      className="h-[1.2em] w-auto shrink-0 cursor-pointer"
+      className="h-[1.2em] w-auto shrink-0"
       draggable={false}
       whileHover={{
-        rotate: [0, -3, 3, -3, 2, -1, 0],
+        rotate: reduceMotion ? 0 : [0, -3, 3, -3, 2, -1, 0],
         transition: { duration: 0.5, ease: "easeInOut" },
       }}
       whileTap={{ scale: 0.95 }}
@@ -231,13 +234,14 @@ export function SunsetHomepage() {
         <ScrollCue />
       </section>
 
-      <div className="relative">
+      <div className="relative overflow-x-clip">
         <div className="pb-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 sm:pb-16 sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))]">
           <section
             id={SUNSET_NOTE_ID}
             aria-labelledby="sunset-note-heading"
-            className="mx-auto w-full max-w-2xl scroll-mt-6"
+            className="relative mx-auto w-full max-w-2xl scroll-mt-6"
           >
+            <NoteStickers />
             {/* The card is the animated unit; the section (and its #note anchor) never moves. */}
             <div
               ref={noteRef}
@@ -289,7 +293,7 @@ export function SunsetHomepage() {
       {SunsetNoteMotionDial && (
         <SunsetNoteMotionDial onConfigChange={setNoteConfig} onReplay={replayNote} />
       )}
-      {isSupabaseConfigured && <BetaAuthModal open={authOpen} onOpenChange={setAuthOpen} />}
+      {accountsEnabled && <BetaAuthModal open={authOpen} onOpenChange={setAuthOpen} />}
     </div>
   );
 }

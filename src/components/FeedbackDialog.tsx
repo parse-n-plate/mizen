@@ -176,7 +176,7 @@ export function FeedbackDialog({
         <DialogTrigger asChild>
           <button
             type="button"
-            className={`fixed right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-[#18A1F7] text-white shadow-lg transition-transform duration-200 hover:scale-110 sm:right-6 ${
+            className={`fixed right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-[#18A1F7] text-white shadow-lg press-scale transition-transform duration-150 ease-out pointer-fine:hover:scale-[1.04] sm:right-6 ${
               isOnRecipePage
                 ? "bottom-[calc(env(safe-area-inset-bottom)+5rem)] sm:bottom-6"
                 : "bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:bottom-6"
@@ -275,10 +275,10 @@ export function FeedbackDialog({
                   onChange={(e) => setDescription(e.target.value.slice(0, 1000))}
                   rows={3}
                   autoFocus
-                  className="w-full resize-none rounded-t-md bg-transparent p-3 text-sm placeholder:text-muted-foreground outline-none"
+                  className="w-full resize-none rounded-t-md bg-transparent p-3 text-base pointer-fine:text-sm placeholder:text-muted-foreground outline-none"
                 />
                 <div className="flex items-center justify-between px-2 pb-2">
-                  <span className="text-xs text-stone-400 dark:text-stone-500 pl-1">
+                  <span className="text-xs tabular-nums text-stone-400 dark:text-stone-500 pl-1">
                     {description.length}/1000
                   </span>
                   <input
@@ -307,18 +307,18 @@ export function FeedbackDialog({
                   {previews.map((src, i) => (
                     <div
                       key={src}
-                      className="relative w-16 h-16 rounded-md overflow-hidden border border-stone-200 dark:border-stone-700"
+                      className="relative w-16 h-16 rounded-md border border-stone-200 dark:border-stone-700 animate-in fade-in zoom-in-95 duration-150"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={src}
                         alt={`Attachment ${i + 1}`}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full rounded-[5px] object-cover"
                       />
                       <button
                         type="button"
                         onClick={() => removeImage(i)}
-                        className="absolute -top-1 -right-1 bg-white dark:bg-stone-800 rounded-full shadow-sm"
+                        className="absolute -top-1 -right-1 bg-white dark:bg-stone-800 rounded-full shadow-sm after:absolute after:-inset-3 after:content-['']"
                         aria-label={`Remove image ${i + 1}`}
                       >
                         <CloseCircle size={18} className="text-stone-500" />
@@ -365,7 +365,7 @@ export function FeedbackDialog({
                   <button
                     type="button"
                     onClick={() => setIncludeRecipe(false)}
-                    className="flex items-center justify-center rounded-lg shrink-0 size-6 opacity-0 group-hover:opacity-100 hover:bg-stone-200 dark:hover:bg-stone-700 transition-opacity duration-200"
+                    className="flex items-center justify-center rounded-lg shrink-0 size-6 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 focus-visible:opacity-100 hover:bg-stone-200 dark:hover:bg-stone-700 transition-opacity duration-200"
                     aria-label="Remove recipe attachment"
                   >
                     <CloseSquare size={12} className="text-stone-500" />

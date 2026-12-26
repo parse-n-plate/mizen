@@ -75,9 +75,7 @@ function NavIconButton({
     return (
       <Link
         href={item.href}
-        role="tab"
         aria-label={item.label}
-        aria-selected={item.active}
         aria-current={item.active ? "page" : undefined}
         className={sharedClassName}
       >
@@ -90,9 +88,8 @@ function NavIconButton({
   return (
     <button
       type="button"
-      role="tab"
       aria-label={item.label}
-      aria-selected={item.active}
+      aria-current={item.active ? "true" : undefined}
       disabled={item.disabled}
       onClick={item.onClick}
       className={sharedClassName}
@@ -111,7 +108,7 @@ function MobileNavTabLayer({
   showLabels?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 items-center justify-center gap-1 rounded-full p-1" role="tablist">
+    <div className="flex min-w-0 items-center justify-center gap-1 rounded-full p-1">
       {items.map((item) => (
         <NavIconButton key={item.id} item={item} showLabel={showLabels} />
       ))}
@@ -121,7 +118,7 @@ function MobileNavTabLayer({
 
 function MobileNavPrimaryAction({ action }: { action: MobileNavAction }) {
   const className = cn(
-    "press-scale inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-light)]/80 bg-[var(--color-surface)] text-[var(--color-text-heading)] shadow-[0_12px_30px_rgba(0,0,0,0.08)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue)] disabled:pointer-events-none disabled:opacity-40 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100",
+    "press-scale inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-light)]/80 bg-[var(--color-surface)] text-[var(--color-text-heading)] shadow-[0_12px_30px_rgba(0,0,0,0.08)] transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue)] disabled:pointer-events-none disabled:opacity-40 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100",
     action.active && "bg-stone-100 text-[var(--color-blue)] dark:bg-stone-800"
   );
 

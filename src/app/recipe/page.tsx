@@ -15,6 +15,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useRecipe } from "@/context/RecipeContext";
 import type { ParsedRecipe, SavedRecipe } from "@/lib/types";
 import { useUser } from "@/hooks/useUser";
+import { useAppAccess } from "@/hooks/useAppAccess";
+import { accountsEnabled } from "@/lib/accounts";
+import {
+  deleteSavedRecipe,
+  getSavedRecipeBySlug,
+  saveRecipe,
+  setRecipeFavorite,
+  updateSavedRecipe,
+} from "@/lib/recipe-store";
 import { usePreference } from "@/hooks/usePreference";
 import { useIngredientDiff } from "@/hooks/useIngredientDiff";
 import { useTabScrollMemory } from "@/hooks/useTabScrollMemory";
@@ -104,6 +113,7 @@ function RecipePageContent() {
   const { recipe, setRecipe, savedMeta, setSavedMeta, removeFromHistory, updateRecipe } =
     useRecipe();
   const { user } = useUser();
+  const { inApp } = useAppAccess();
   const linkedRecipeSlug = searchParams.get("slug");
   const loadedLinkedRecipeSlug = useRef<string | null>(null);
   const [linkedRecipeLoadFinished, setLinkedRecipeLoadFinished] = useState(!linkedRecipeSlug);
@@ -134,11 +144,8 @@ function RecipePageContent() {
 
     const loadRecipe = async () => {
       try {
-        const response = await fetch(`/api/recipes?slug=${encodeURIComponent(linkedRecipeSlug)}`, {
-          cache: "no-store",
-        });
-        const savedRecipe = (await response.json()) as SavedRecipe | null;
-        if (!response.ok || !savedRecipe || cancelled) return;
+        const savedRecipe: SavedRecipe | null = await getSavedRecipeBySlug(linkedRecipeSlug);
+        if (!savedRecipe || cancelled) return;
 
         loadedLinkedRecipeSlug.current = linkedRecipeSlug;
         setRecipe(savedRecipe.recipe);
@@ -217,9 +224,12 @@ function RecipePageContent() {
     (stepNumber: number) => {
       selectTab("cook");
       requestAnimationFrame(() => {
-        document
-          .getElementById(`step-${stepNumber}`)
-          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        document.getElementById(`step-${stepNumber}`)?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+          block: "center",
+        });
       });
     },
     [selectTab]
@@ -302,34 +312,24 @@ function RecipePageContent() {
     [displayedInstructions]
   );
 
-  const shareUrl = savedMeta
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/r/${savedMeta.slug}`
-    : "";
+  // Browser-only recipes have no public page, so sharing falls back to the source link.
+  const shareUrl =
+    savedMeta && accountsEnabled
+      ? `${typeof window !== "undefined" ? window.location.origin : ""}/r/${savedMeta.slug}`
+      : "";
 
   const handleSave = async () => {
-    if (!recipe || !user || saving) return;
+    if (!recipe || !inApp || saving) return;
     setSaving(true);
     try {
       let currentMeta = savedMeta;
       if (!currentMeta) {
-        const response = await fetch("/api/recipes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ recipe }),
-        });
-        if (!response.ok) throw new Error("Failed to save recipe");
-        const saved = await response.json();
+        const saved = await saveRecipe(recipe);
         if (!saved?.id || !saved?.slug) throw new Error("Invalid saved recipe");
         currentMeta = { id: saved.id, slug: saved.slug, isFavorite: !!saved.is_favorite };
         setSavedMeta(currentMeta);
       }
-      const res = await fetch(`/api/recipes/${currentMeta.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isFavorite: true }),
-      });
-      if (!res.ok) throw new Error("Failed to favorite recipe");
-      const saved = await res.json();
+      const saved = await setRecipeFavorite(currentMeta.id, true);
       if (!saved?.id || !saved?.slug) throw new Error("Invalid favorite response");
       setSavedMeta({ id: saved.id, slug: saved.slug, isFavorite: true });
       toast.success("Added to favorites");
@@ -344,12 +344,7 @@ function RecipePageContent() {
     if (!savedMeta || unsaving) return;
     setUnsaving(true);
     try {
-      const res = await fetch(`/api/recipes/${savedMeta.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isFavorite: false }),
-      });
-      if (!res.ok) throw new Error("Failed to remove favorite");
+      await setRecipeFavorite(savedMeta.id, false);
       setSavedMeta({ ...savedMeta, isFavorite: false });
       toast.success("Removed from favorites");
     } catch {
@@ -420,11 +415,7 @@ function RecipePageContent() {
       if (!window.confirm("Delete this recipe? This can't be undone.")) return;
       try {
         if (savedMeta) {
-          const res = await fetch(`/api/recipes/${savedMeta.id}`, { method: "DELETE" });
-          if (!res.ok) {
-            toast.error("Failed to delete recipe");
-            return;
-          }
+          await deleteSavedRecipe(savedMeta.id);
         }
         removeFromHistory();
         toast.success("Recipe deleted");
@@ -440,17 +431,12 @@ function RecipePageContent() {
   ): Promise<{ ok: boolean; error?: string }> => {
     if (savedMeta) {
       try {
-        const res = await fetch(`/api/recipes/${savedMeta.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ recipe: updated }),
-        });
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          return { ok: false, error: data.error || "Failed to save changes. Please try again." };
-        }
-      } catch {
-        return { ok: false, error: "Failed to save changes. Please try again." };
+        await updateSavedRecipe(savedMeta.id, updated);
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : "Failed to save changes. Please try again.",
+        };
       }
     }
     updateRecipe(updated);
@@ -460,7 +446,7 @@ function RecipePageContent() {
 
   if (!recipe) {
     return (
-      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-6">
+      <div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center px-6">
         {linkedRecipeSlug && !linkedRecipeLoadFinished ? (
           <p role="status" className="text-sm text-stone-500">
             Loading recipe…
@@ -510,7 +496,7 @@ function RecipePageContent() {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] flex flex-col pb-6">
+    <div className="min-h-[calc(100dvh-3.5rem)] flex flex-col pb-6">
       {/* Header section with cream background */}
       <div className="pt-4 md:pt-6 pb-0">
         <div className="max-w-[800px] duration-[220ms] group-data-[sidebar-collapsed=true]/shell:max-w-[1040px] group-data-[sidebar-collapsed=true]/shell:duration-[180ms] transition-[max-width] ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-reduce:transition-none px-6 md:px-3 w-full pb-5 md:pb-8">
@@ -519,7 +505,7 @@ function RecipePageContent() {
             <Link
               href="/"
               aria-label="Back to Home"
-              className="shrink-0 inline-flex items-center text-[var(--color-text-muted)] active:text-[var(--color-text-body)]"
+              className="shrink-0 inline-flex h-11 w-11 -my-1 -ml-3.5 items-center justify-center text-[var(--color-text-muted)] active:text-[var(--color-text-body)]"
             >
               <AltArrowLeft className="size-4" />
             </Link>
@@ -531,7 +517,7 @@ function RecipePageContent() {
                   aria-expanded={mobileUnitsOpen}
                   aria-pressed={isConverted}
                   onClick={openMobileUnits}
-                  className={`press-scale inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                  className={`press-scale relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-100 after:absolute after:-inset-y-1 after:-inset-x-0.5 after:content-[''] ${
                     isConverted || mobileUnitsOpen
                       ? "bg-[var(--color-blue-light)] text-[var(--color-blue)]"
                       : "text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
@@ -547,7 +533,7 @@ function RecipePageContent() {
                       aria-label={isConverted ? "Change unit display" : `Convert units`}
                       aria-pressed={isConverted}
                       onClick={() => setMobileServingsOpen(false)}
-                      className={`press-scale inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                      className={`press-scale relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-100 after:absolute after:-inset-y-1 after:-inset-x-0.5 after:content-[''] ${
                         isConverted
                           ? "bg-[var(--color-blue-light)] text-[var(--color-blue)]"
                           : "text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
@@ -594,7 +580,7 @@ function RecipePageContent() {
                   onClick={handleToggleMobileServings}
                   aria-label="Adjust servings"
                   aria-expanded={mobileServingsOpen}
-                  className={`press-scale inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                  className={`press-scale relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-100 after:absolute after:-inset-y-1 after:-inset-x-0.5 after:content-[''] ${
                     mobileServingsOpen
                       ? "bg-[var(--color-blue-light)] text-[var(--color-blue)]"
                       : "text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
@@ -603,7 +589,7 @@ function RecipePageContent() {
                   <ServingsIcon className="h-[18px] w-[18px]" />
                 </button>
               )}
-              {user && (
+              {inApp && (
                 <HeartButton
                   isFavorite={!!savedMeta?.isFavorite}
                   saving={saving}
@@ -629,7 +615,7 @@ function RecipePageContent() {
             </div>
 
             {/* Save heart button */}
-            {user && (
+            {inApp && (
               <div className="hidden md:block">
                 <HeartButton
                   isFavorite={!!savedMeta?.isFavorite}
@@ -743,7 +729,7 @@ function RecipePageContent() {
                       <button
                         type="button"
                         onClick={() => setShowDiff((v) => !v)}
-                        className="ml-auto inline-flex items-center gap-1 font-sans text-xs font-medium text-[var(--color-blue)] hover:opacity-80 transition-opacity cursor-pointer"
+                        className="relative ml-auto inline-flex items-center gap-1 font-sans text-xs font-medium text-[var(--color-blue)] hover:opacity-80 transition-opacity cursor-pointer after:absolute after:-inset-y-3 after:-inset-x-1 after:content-['']"
                       >
                         {showDiff ? (
                           <EyeClosed size={14} aria-hidden="true" />
@@ -756,7 +742,7 @@ function RecipePageContent() {
                         type="button"
                         onClick={dismissBanner}
                         aria-label="Dismiss"
-                        className="text-[var(--color-blue)] hover:opacity-80 transition-opacity cursor-pointer p-0.5"
+                        className="relative text-[var(--color-blue)] hover:opacity-80 transition-opacity cursor-pointer p-0.5 after:absolute after:-inset-y-3 after:-left-1 after:-right-3 after:content-['']"
                       >
                         <svg
                           className="h-3.5 w-3.5"
@@ -955,7 +941,7 @@ function RecipePageContent() {
 
 function RecipePageLoading() {
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)] flex-col items-center justify-center px-6">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col items-center justify-center px-6">
       <p className="font-sans text-stone-500 dark:text-stone-400">Loading recipe…</p>
     </div>
   );

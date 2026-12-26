@@ -4,10 +4,10 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import { HomeLibrary } from "@/components/HomeLibrary";
 import { SunsetHomepage } from "@/components/SunsetHomepage";
-import { useUser } from "@/hooks/useUser";
+import { useAppAccess } from "@/hooks/useAppAccess";
 
 export default function HomePage() {
-  const { user, loading } = useUser();
+  const { inApp, loading } = useAppAccess();
 
   // Show toast for auth errors from /auth/callback redirects (query params)
   // or from Supabase error fragments (hash params, per Supabase docs).
@@ -27,7 +27,7 @@ export default function HomePage() {
     // Defer toast so Sonner's Toaster is ready
     requestAnimationFrame(() => {
       if (error === "not-approved" || error === "signup_disabled") {
-        toast.error("Your Google account isn\u2019t part of the beta yet.");
+        toast.error("Your Google account hasn\u2019t been added to this copy of Mizen.");
       } else if (error === "auth" || error.startsWith("4")) {
         toast.error("Sign-in failed. Please try again.");
       }
@@ -35,6 +35,6 @@ export default function HomePage() {
   }, []);
 
   if (loading) return null;
-  if (user) return <HomeLibrary />;
+  if (inApp) return <HomeLibrary />;
   return <SunsetHomepage />;
 }

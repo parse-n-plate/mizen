@@ -11,6 +11,9 @@ import { useRecipe } from "@/context/RecipeContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import type { SavedRecipe } from "@/lib/types";
+import { listSavedRecipes } from "@/lib/recipe-store";
+import { accountsEnabled } from "@/lib/accounts";
+import { PRODUCT_COPY } from "@/lib/product-copy";
 
 function HomeCollection() {
   const searchParams = useSearchParams();
@@ -26,12 +29,9 @@ function HomeCollection() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/recipes", { cache: "no-store", signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Unable to load recipes");
-        const data: SavedRecipe[] = await response.json();
-        if (!Array.isArray(data)) throw new Error("Invalid recipe list");
-        setRecipes(data);
+    listSavedRecipes(controller.signal)
+      .then((data: SavedRecipe[]) => {
+        if (!controller.signal.aborted) setRecipes(data);
       })
       .catch(() => {
         if (!controller.signal.aborted) setLoadError(true);
@@ -121,12 +121,18 @@ function HomeCollection() {
               href={filter.href}
               scroll={false}
               aria-current={filter.active ? "page" : undefined}
-              className={`-mb-px border-b-2 px-0 pb-3 pt-1 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue)] ${filter.active ? "border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100" : "border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-900 dark:text-stone-400 dark:hover:border-stone-600 dark:hover:text-stone-100"}`}
+              className={`-mb-px border-b-2 px-0 pb-3 pt-1 font-sans text-sm font-medium transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue)] ${filter.active ? "border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100" : "border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-900 dark:text-stone-400 dark:hover:border-stone-600 dark:hover:text-stone-100"}`}
             >
               {filter.label}
             </Link>
           ))}
         </nav>
+        {!accountsEnabled && (
+          // The desktop sidebar carries the same notice.
+          <p className="-mt-2 font-sans text-xs leading-5 text-stone-400 dark:text-stone-500 md:hidden">
+            {PRODUCT_COPY.storageNotice} {PRODUCT_COPY.storageNoticeDetail}
+          </p>
+        )}
         {loadError ? (
           <EmptyState
             variant="loadError"

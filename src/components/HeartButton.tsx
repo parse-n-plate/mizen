@@ -206,7 +206,7 @@ export function HeartButton({
           disabled={saving || unsaving}
           aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
           className={cn(
-            "press-scale flex-shrink-0 inline-flex items-center rounded-full transition disabled:opacity-50 relative h-9",
+            "press-scale flex-shrink-0 inline-flex items-center rounded-full transition-transform duration-100 disabled:opacity-50 relative h-9 after:absolute after:-inset-y-1 after:-inset-x-0.5 after:content-['']",
             iconAtEnd ? "min-w-9 justify-end pl-4 pr-0" : "w-9 justify-center",
             isFavorite
               ? "text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300"

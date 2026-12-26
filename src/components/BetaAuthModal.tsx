@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { resolveEmailAuthFeedback } from "@/lib/auth-feedback";
 import { safeReturnPath } from "@/lib/oauth-consent";
-import { SIGNUPS_CLOSED_MESSAGE, SUNSET_SHUTDOWN_DATE } from "@/lib/sunset";
+import { SIGNUPS_CLOSED_MESSAGE } from "@/lib/sunset";
 import Login from "@solar-icons/react/csr/arrows-action/Login";
 import Letter from "@solar-icons/react/csr/messages/Letter";
 import Restart from "@solar-icons/react/csr/arrows/Restart";
@@ -581,7 +581,7 @@ function AuthContent({
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors after:absolute after:-inset-3 after:content-['']"
                       aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                       {showPassword ? (
@@ -600,7 +600,7 @@ function AuthContent({
                   exit={{ opacity: 0, height: 0 }}
                   className="font-sans text-sm text-muted-foreground"
                 >
-                  {SIGNUPS_CLOSED_MESSAGE} Only existing beta accounts can sign in.
+                  {SIGNUPS_CLOSED_MESSAGE} Ask the person who runs it to add your email.
                 </motion.p>
               )}
               {error && (
@@ -688,8 +688,7 @@ function AuthContent({
 
       {view === "form" && emailStatus !== "approved" && (
         <p className="mt-4 font-sans text-center text-xs text-muted-foreground">
-          Mizen will shut down at {SUNSET_SHUTDOWN_DATE}. Beta users can sign in to save their
-          recipes until then.
+          Only people added to this copy of Mizen can sign in.
         </p>
       )}
     </div>

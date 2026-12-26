@@ -5,7 +5,12 @@ import Link from "next/link";
 import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
 import { Accordion } from "@base-ui/react/accordion";
 import styles from "./faq.module.css";
-import { SUNSET_NOTE_HREF, SUNSET_SHUTDOWN_DATE } from "@/lib/sunset";
+import {
+  MIZEN_LICENSE_URL,
+  MIZEN_REPO_URL,
+  MIZEN_SELF_HOST_GUIDE_URL,
+  SUNSET_NOTE_HREF,
+} from "@/lib/sunset";
 
 const answerLink =
   "underline underline-offset-4 hover:text-stone-900 dark:hover:text-stone-100 transition-none";
@@ -21,38 +26,64 @@ const questions = [
     ),
   },
   {
-    id: "sunset",
-    question: "Is Mizen shutting down?",
+    id: "hosting",
+    question: "Is Mizen still running?",
     answer: (
       <>
-        Yes, Mizen is sunsetting.{" "}
+        We no longer host Mizen, but its code is public, so you can run your own copy.{" "}
         <Link href={SUNSET_NOTE_HREF} className={answerLink}>
           Read the note
         </Link>{" "}
-        for the details.
+        for the background.
+      </>
+    ),
+  },
+  {
+    id: "self-host",
+    question: "How do I host my own copy?",
+    answer: (
+      <>
+        The code is on{" "}
+        <a href={MIZEN_REPO_URL} target="_blank" rel="noopener noreferrer" className={answerLink}>
+          GitHub
+        </a>
+        . Follow the{" "}
+        <a
+          href={MIZEN_SELF_HOST_GUIDE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={answerLink}
+        >
+          setup guide
+        </a>
+        . You need Node.js, a free Supabase project, and a Groq API key, and you can deploy it to
+        Vercel or run it on your own computer.
+      </>
+    ),
+  },
+  {
+    id: "license",
+    question: "What can I use it for?",
+    answer: (
+      <>
+        Mizen is licensed under the{" "}
+        <a
+          href={MIZEN_LICENSE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={answerLink}
+        >
+          PolyForm Noncommercial License 1.0.0
+        </a>
+        . You can use, change, and share it for personal and other noncommercial purposes. You can’t
+        use it to make money, including charging for a hosted copy.
       </>
     ),
   },
   {
     id: "signups",
-    question: "Can I still sign up or join the waitlist?",
-    answer: (
-      <>
-        No. Mizen is no longer accepting new signups or waitlist requests, and the waitlist is
-        closed.
-      </>
-    ),
-  },
-  {
-    id: "recipes",
-    question: "I\u2019m in the beta. Can I still get to my recipes?",
-    answer: (
-      <>
-        Yes, until Mizen shuts down at {SUNSET_SHUTDOWN_DATE}. Sign in with the email address on
-        your invite and save the recipes you want to keep using the Copy or Print button on each
-        recipe before then.
-      </>
-    ),
+    question: "Can I sign up on mizen.recipes?",
+    answer: <>No. There are no new accounts on mizen.recipes. Host your own copy instead.</>,
   },
 ];
 

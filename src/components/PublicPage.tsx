@@ -11,7 +11,7 @@ export const publicPageWidths = {
 
 export const publicPageContainer = "mx-auto w-full min-w-0 px-5 sm:px-8";
 const publicLink =
-  "rounded-md font-sans text-sm text-stone-500 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:text-stone-400 dark:hover:text-stone-100 transition-none";
+  "relative after:absolute after:content-[''] after:-inset-x-2 after:-inset-y-3 rounded-md font-sans text-sm text-stone-500 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:text-stone-400 dark:hover:text-stone-100 transition-none";
 export { PublicHeader, PublicBrand } from "@/components/PublicHeader";
 
 const PUBLIC_FOOTER_LINKS = [
