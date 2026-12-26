@@ -1,5 +1,5 @@
 /**
- * Colors for the logged-out sunset homepage, shared by the page's own
+ * Colors for the product homepage, shared by the page's own
  * backgrounds and by the mobile Safari edge-color system (the two fixed edge
  * strips, the html/body backgrounds, and the theme-color meta tag).
  *
@@ -19,7 +19,8 @@ export const SUNSET_PALETTE = {
   light: {
     base: "#ffffff",
     skyMid: "#b2e3fe",
-    skyEnd: "#7cc4f9",
+    // Deep enough at the bottom for the closing section's white text.
+    skyEnd: "#2f8fe8",
   },
   dark: {
     base: "#0c0a09", // stone-950; dark mode is a flat color
@@ -75,6 +76,8 @@ export type EdgeColorInput = {
   page: Box;
   /** The light-mode sky gradient layer. */
   sky?: Box | null;
+  /** The sky layer's current opacity (it fades in on scroll). Defaults to 1. */
+  skyOpacity?: number;
 };
 
 export type EdgeColors = { top: string; bottom: string };
@@ -91,7 +94,9 @@ function skyColorAt(y: number, sky: Box, base: Rgb): Rgb {
 function colorAt(y: number, input: EdgeColorInput): Rgb {
   if (input.theme === "dark") return hexToRgb(SUNSET_PALETTE.dark.base);
   const base = hexToRgb(SUNSET_PALETTE.light.base);
-  return input.sky ? skyColorAt(y, input.sky, base) : base;
+  if (!input.sky) return base;
+  const opacity = Math.min(1, Math.max(0, input.skyOpacity ?? 1));
+  return over(base, skyColorAt(y, input.sky, base), opacity);
 }
 
 /**
@@ -136,8 +141,9 @@ export const SUNSET_FIRST_PAINT_COLORS = {
 export const SUNSET_EDGES_ATTRIBUTE = "data-sunset-edges";
 
 /**
- * Inline <head> script. On `/` with no Supabase session cookie (signed out),
- * it turns the edge system on before first paint: edge strips visible,
+ * Inline <head> script. On `/` for visitors who see the product page (no
+ * Supabase session cookie, and this browser hasn't opened the app), it turns
+ * the edge system on before first paint: edge strips visible,
  * html/body backgrounds, theme-color and viewport-fit=cover. Original meta
  * values are kept in `data-original-content` so leaving the page can restore
  * them. Signed-in visitors are untouched; if the session turns out to be

@@ -172,3 +172,86 @@ export function NoteStickers({ className }: { className?: string }) {
     </div>
   );
 }
+
+/**
+ * One die-cut sticker set into a line of text, sized in `em` so it scales with
+ * the heading around it. It sits still and wiggles on hover, like the hero's
+ * book and pot.
+ */
+export function InlineSticker({
+  icon: iconId,
+  rotate = 0,
+  size = 1,
+  align = -0.3,
+  gap = 0.04,
+  className,
+}: {
+  icon: BrandIconId;
+  rotate?: number;
+  /** Artwork height in em. */
+  size?: number;
+  /** vertical-align in em; negative sits lower. */
+  align?: number;
+  /** Horizontal margin on each side, in em. */
+  gap?: number;
+  className?: string;
+}) {
+  const reduceMotion = useReducedMotion();
+  const icon = BRAND_ICONS_BY_ID[iconId];
+  const key = stickerArtKey(icon.src, STROKE_RATIO);
+  const art = useSyncExternalStore(
+    subscribeStickerArt,
+    () => peekStickerArt(key),
+    () => undefined
+  );
+  useEffect(() => {
+    requestStickerArt(icon.src, STROKE_RATIO);
+  }, [icon.src]);
+
+  // The baked outline adds the same share of padding at any size.
+  const pad = stickerArtPadding(STROKE_RATIO, size);
+
+  return (
+    <motion.span
+      aria-hidden
+      className={cn("inline-block", className)}
+      style={{
+        width: `${icon.aspect * size + pad * 2}em`,
+        height: `${size + pad * 2}em`,
+        verticalAlign: `${align}em`,
+        marginInline: `${gap}em`,
+        rotate,
+      }}
+      whileHover={{
+        rotate: reduceMotion ? rotate : [rotate, rotate - 4, rotate + 4, rotate - 4, rotate],
+        scale: 1.05,
+        transition: {
+          rotate: { duration: 0.6, ease: "easeInOut" },
+          scale: { duration: 0.2, ease: "easeOut" },
+        },
+      }}
+      whileTap={{ scale: 0.95 }}
+    >
+      {art ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          alt=""
+          src={art}
+          draggable={false}
+          className="h-full w-full max-w-none select-none"
+          style={{ filter: "drop-shadow(0 3px 6px rgb(12 74 120 / 0.2))" }}
+        />
+      ) : (
+        // Plain artwork, in the same spot, until the outlined version is ready.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          alt=""
+          src={icon.src}
+          draggable={false}
+          className="h-full w-full max-w-none select-none"
+          style={{ padding: `${pad}em` }}
+        />
+      )}
+    </motion.span>
+  );
+}

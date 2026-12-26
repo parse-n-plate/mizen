@@ -82,6 +82,9 @@ export function useSunsetEdgeColors(refs: SunsetEdgeRefs) {
         viewportHeight: visibleViewportHeight(),
         page,
         sky: box(refs.sky.current),
+        skyOpacity: refs.sky.current
+          ? Number.parseFloat(getComputedStyle(refs.sky.current).opacity) || 0
+          : 1,
       });
       if (last && last.top === next.top && last.bottom === next.bottom) return;
       last = next;
@@ -115,6 +118,12 @@ export function useSunsetEdgeColors(refs: SunsetEdgeRefs) {
     const themeObserver = new MutationObserver(schedule);
     themeObserver.observe(html, { attributes: true, attributeFilter: ["class"] });
 
+    // The sky fades in on scroll by changing its inline opacity.
+    const skyObserver = new MutationObserver(schedule);
+    if (refs.sky.current) {
+      skyObserver.observe(refs.sky.current, { attributes: true, attributeFilter: ["style"] });
+    }
+
     return () => {
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
@@ -126,6 +135,7 @@ export function useSunsetEdgeColors(refs: SunsetEdgeRefs) {
       vv?.removeEventListener("scroll", schedule);
       resizeObserver?.disconnect();
       themeObserver.disconnect();
+      skyObserver.disconnect();
 
       html.removeAttribute(SUNSET_EDGES_ATTRIBUTE);
       html.style.removeProperty("--edge-top-background");
