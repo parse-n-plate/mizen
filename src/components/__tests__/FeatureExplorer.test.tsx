@@ -65,7 +65,7 @@ describe("FeatureExplorer", () => {
       hero: "current",
       features: "board",
       homeCooks: false,
-      examples: false,
+      examples: "off",
       assistant: false,
     });
     render(HOMEPAGE_DRAFT_DEFAULTS.features);

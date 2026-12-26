@@ -70,6 +70,8 @@ export const PRODUCT_COPY = {
 export const EXAMPLES_COPY = {
   heading: "Weeknight dinners, Sunday baking",
   body: "Whatever you\u2019re making, every recipe in Mizen is laid out the same way.",
+  /** For the moving layouts, whose cards each show a different part of a recipe. */
+  movingBody: "Save what you like to cook. Mizen keeps the ingredients and the steps together.",
 } as const;
 
 export const HOME_COOKS_COPY = {

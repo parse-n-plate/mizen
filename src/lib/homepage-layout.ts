@@ -43,8 +43,6 @@ export type FeaturesLayout = (typeof FEATURES_LAYOUTS)[number];
  * - current: the headline on its own.
  * - sky: the blue sky fading to white, with a recipe page dissolving into it.
  * - cook: sky, with the recipe going from its Prep tab to its Cook tab, a picture per step.
- * - rows: sky, with two rows of recipe cards moving in opposite directions.
- * - wall: sky, with recipe cards moving left, some as tall as both rows.
  * - cards: sky, with three recipes as cards.
  * - books: sky, with three recipes as cookbooks.
  * - paste: the add bar, turning links into recipes.
@@ -54,8 +52,6 @@ export const HERO_DIRECTIONS = [
   "current",
   "sky",
   "cook",
-  "rows",
-  "wall",
   "cards",
   "books",
   "paste",
@@ -63,13 +59,24 @@ export const HERO_DIRECTIONS = [
 ] as const;
 export type HeroDirection = (typeof HERO_DIRECTIONS)[number];
 
+/**
+ * Layouts for the example recipes section.
+ * - off: no section.
+ * - carousel: a row to swipe through.
+ * - grid: two rows of matching cards drifting left.
+ * - rows: two rows of mixed cards moving in opposite directions.
+ * - wall: mixed cards drifting left, some as tall as both rows.
+ */
+export const EXAMPLES_LAYOUTS = ["off", "carousel", "grid", "rows", "wall"] as const;
+export type ExamplesLayout = (typeof EXAMPLES_LAYOUTS)[number];
+
 export type HomepageDraftConfig = {
   hero: HeroDirection;
   features: FeaturesLayout;
   /** Who Mizen is for and why to use it. */
   homeCooks: boolean;
-  /** A row of example recipes to swipe through. */
-  examples: boolean;
+  /** Example recipes, between the sample recipe and the photo section. */
+  examples: ExamplesLayout;
   /** Using recipes with an AI assistant. Needs the MCP server, which has not shipped yet. */
   assistant: boolean;
 };
@@ -78,6 +85,6 @@ export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
   hero: "current",
   features: "board",
   homeCooks: false,
-  examples: false,
+  examples: "off",
   assistant: false,
 };

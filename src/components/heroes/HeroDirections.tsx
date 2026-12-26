@@ -5,7 +5,7 @@ import { ArrowUp, Minus, Plus } from "lucide-react";
 import { FoodIcon, Sticker, foodSrc, type Food } from "@/components/FeatureThumbnails";
 import { InlineSticker } from "@/components/NoteStickers";
 import { Phone, Roll, Spinner, Stage, Window, type Act } from "@/components/heroes/stageshow";
-import { MixedWall, OppositeRows, ThreeRecipes } from "@/components/heroes/RecipeCards";
+import { ThreeRecipes } from "@/components/heroes/RecipeCards";
 import {
   BoilPicture,
   ServePicture,
@@ -357,7 +357,7 @@ function CookHero() {
   );
 }
 
-/* ── 1c and 1d. Sky, moving recipes: rows passing each other, or one wall with tall cards ── */
+/* ── 1c and 1d. Sky, three recipes: as cards, or as cookbooks ── */
 
 function RecipesHero({ children }: { children: ReactNode }) {
   return (
@@ -377,19 +377,6 @@ function RecipesHero({ children }: { children: ReactNode }) {
     </section>
   );
 }
-
-const RowsHero = () => (
-  <RecipesHero>
-    <OppositeRows />
-  </RecipesHero>
-);
-const WallHero = () => (
-  <RecipesHero>
-    <MixedWall />
-  </RecipesHero>
-);
-
-/* ── 1e and 1f. Sky, three recipes: as cards, or as cookbooks ── */
 
 const CardsHero = () => (
   <RecipesHero>
@@ -613,8 +600,6 @@ function PhonesHero() {
 const HEROES: Record<Exclude<HeroDirection, "current">, () => ReactNode> = {
   sky: SkyHero,
   cook: CookHero,
-  rows: RowsHero,
-  wall: WallHero,
   cards: CardsHero,
   books: BooksHero,
   paste: PasteHero,

@@ -6,21 +6,51 @@ import AltArrowLeft from "@solar-icons/react/csr/arrows/AltArrowLeft";
 import AltArrowRight from "@solar-icons/react/csr/arrows/AltArrowRight";
 import { Sticker, foodSrc } from "@/components/FeatureThumbnails";
 import { InlineSticker } from "@/components/NoteStickers";
+import { MovingRecipes } from "@/components/heroes/RecipeCards";
 import { EXAMPLE_RECIPES, formatMinutes, type ExampleRecipe } from "@/lib/example-recipes";
+import type { ExamplesLayout } from "@/lib/homepage-layout";
 import { EXAMPLES_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 
 const ROUND_BUTTON =
   "flex size-11 items-center justify-center rounded-full bg-stone-100 text-stone-700 transition-none hover:bg-stone-200 hover:text-stone-950 disabled:opacity-40 disabled:hover:bg-stone-100 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 dark:hover:text-stone-50 dark:disabled:hover:bg-stone-800";
 
-/** Draft: a row of example recipes to swipe through, all in Mizen's one format. */
+/** Draft: example recipes, as a row to swipe through or as cards drifting past. */
 export function ExampleRecipesSection({
+  layout,
   className,
   headingClassName,
 }: {
+  layout: Exclude<ExamplesLayout, "off">;
   className?: string;
   headingClassName?: string;
 }) {
+  return (
+    <section
+      aria-labelledby="examples-heading"
+      className={cn("overflow-x-clip py-16 sm:py-24", className)}
+    >
+      <h2 id="examples-heading" className={headingClassName}>
+        <span className="sr-only">{EXAMPLES_COPY.heading}</span>
+        <span aria-hidden>
+          Weeknight <InlineSticker icon="skillet-eggs" rotate={-8} size={1.1} /> dinners,
+          <br />
+          Sunday <InlineSticker icon="rolling-pin" rotate={8} size={1.1} /> baking
+        </span>
+      </h2>
+      <p className="mx-auto mt-5 max-w-[30rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
+        {layout === "carousel" ? EXAMPLES_COPY.body : EXAMPLES_COPY.movingBody}
+      </p>
+      {layout === "carousel" ? (
+        <Carousel />
+      ) : (
+        <MovingRecipes layout={layout} className="-mx-6 mt-12 sm:-mx-8 sm:mt-16" />
+      )}
+    </section>
+  );
+}
+
+function Carousel() {
   const scrollerRef = useRef<HTMLUListElement>(null);
   const reduceMotion = useReducedMotion();
   const [edge, setEdge] = useState<"start" | "middle" | "end">("start");
@@ -37,21 +67,7 @@ export function ExampleRecipesSection({
   };
 
   return (
-    <section
-      aria-labelledby="examples-heading"
-      className={cn("overflow-x-clip py-16 sm:py-24", className)}
-    >
-      <h2 id="examples-heading" className={headingClassName}>
-        <span className="sr-only">{EXAMPLES_COPY.heading}</span>
-        <span aria-hidden>
-          Weeknight <InlineSticker icon="skillet-eggs" rotate={-8} size={1.1} /> dinners,
-          <br />
-          Sunday <InlineSticker icon="rolling-pin" rotate={8} size={1.1} /> baking
-        </span>
-      </h2>
-      <p className="mx-auto mt-5 max-w-[30rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
-        {EXAMPLES_COPY.body}
-      </p>
+    <>
       {/* Runs to both edges of the screen, starting in line with the page's 960px column. */}
       <ul
         ref={scrollerRef}
@@ -93,7 +109,7 @@ export function ExampleRecipesSection({
           <AltArrowRight size={20} aria-hidden />
         </button>
       </div>
-    </section>
+    </>
   );
 }
 

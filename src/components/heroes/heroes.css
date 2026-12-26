@@ -238,14 +238,14 @@
   height: 1px;
 }
 
-/* 1c and 1d. Moving recipes. Every card carries its own gap, so one set is exactly a third. */
+/* Moving recipes, for the example recipes section. Every card carries its own gap, so one set is exactly a third. */
 .hd-moving {
   --hd-row: 242px;
   --hd-gap: 20px;
   --hd-art: 152px;
   --hd-dish: 96px;
 }
-.hd-rows-hero {
+.hd-lanes {
   display: grid;
   gap: var(--hd-gap);
 }
@@ -467,7 +467,7 @@
   border-color: rgb(255 255 255 / 0.1);
 }
 
-/* 1e and 1f. Three recipes. They rise in once, and one lifts under the pointer. */
+/* 1c and 1d. Three recipes. They rise in once, and one lifts under the pointer. */
 .hd-three {
   display: flex;
   justify-content: center;

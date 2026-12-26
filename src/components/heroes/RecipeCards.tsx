@@ -1,3 +1,4 @@
+import "./heroes.css";
 import type { CSSProperties, ReactNode } from "react";
 import { Sticker, foodSrc } from "@/components/FeatureThumbnails";
 import { BoilPicture, ServePicture, SlicePicture } from "@/components/heroes/StepPictures";
@@ -5,7 +6,7 @@ import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
 import { EXAMPLE_RECIPES, formatMinutes, type ExampleRecipe } from "@/lib/example-recipes";
 import { cn } from "@/lib/utils";
 
-/** Recipe cards for the moving heroes. Each shape shows a different part of a recipe. */
+/** Recipe cards for the heroes and the example recipes section. Each shape shows a different part of a recipe. */
 
 const recipe = (title: string) => EXAMPLE_RECIPES.find((item) => item.title === title)!;
 
@@ -254,10 +255,28 @@ function Track({
   );
 }
 
-/** Two rows passing each other: the top one moves left, the bottom one right. */
-export function OppositeRows() {
+/** Two rows of matching cards, both moving left. */
+function DriftingGrid() {
+  const half = EXAMPLE_RECIPES.length / 2;
+  // The second row starts halfway through the list, so a recipe never sits above itself.
+  const second = [...EXAMPLE_RECIPES.slice(half), ...EXAMPLE_RECIPES.slice(0, half)];
   return (
-    <div className="hd-rows-hero">
+    <div className="hd-lanes">
+      {[EXAMPLE_RECIPES, second].map((row, index) => (
+        <Track key={index} seconds={64}>
+          {row.map(({ title }) => (
+            <Standard key={title} title={title} />
+          ))}
+        </Track>
+      ))}
+    </div>
+  );
+}
+
+/** Two rows passing each other: the top one moves left, the bottom one right. */
+function OppositeRows() {
+  return (
+    <div className="hd-lanes">
       <Track seconds={44}>
         <Standard title="Crispy Potato Tacos" />
         <Wide title="Lemon Salmon" />
@@ -279,7 +298,7 @@ export function OppositeRows() {
 const Stack = ({ children }: { children: ReactNode }) => <div className="hd-stack">{children}</div>;
 
 /** One wall moving left, where some recipes are as tall as both rows. */
-export function MixedWall() {
+function MixedWall() {
   return (
     <Track seconds={58}>
       <Tall title="Tomato Basil Pasta" />
@@ -298,5 +317,18 @@ export function MixedWall() {
         <Standard title="Lemon Orzo Soup" />
       </Stack>
     </Track>
+  );
+}
+
+const MOVING = { grid: DriftingGrid, rows: OppositeRows, wall: MixedWall };
+export type MovingLayout = keyof typeof MOVING;
+
+/** Recipes drifting past, edge to edge. Decorative: the section's text says what they are. */
+export function MovingRecipes({ layout, className }: { layout: MovingLayout; className?: string }) {
+  const Layout = MOVING[layout];
+  return (
+    <div aria-hidden className={cn("hd-moving", className)}>
+      <Layout />
+    </div>
   );
 }

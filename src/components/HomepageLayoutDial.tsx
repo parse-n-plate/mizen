@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useDialKit } from "dialkit";
 import {
   CLOSING_SECTION_DEFAULTS,
+  EXAMPLES_LAYOUTS,
   FEATURES_LAYOUTS,
   HERO_DIRECTIONS,
   HOMEPAGE_DRAFT_DEFAULTS,
@@ -40,10 +41,8 @@ export default function HomepageLayoutDial({
         { value: "current", label: "Current" },
         { value: "sky", label: "1: Sky" },
         { value: "cook", label: "1b: Sky, prep to cook" },
-        { value: "rows", label: "1c: Sky, opposite rows" },
-        { value: "wall", label: "1d: Sky, mixed wall" },
-        { value: "cards", label: "1e: Sky, three cards" },
-        { value: "books", label: "1f: Sky, three books" },
+        { value: "cards", label: "1c: Sky, three cards" },
+        { value: "books", label: "1d: Sky, three books" },
         { value: "paste", label: "2: Paste a link" },
         { value: "phones", label: "3: Three phones" },
       ],
@@ -62,7 +61,17 @@ export default function HomepageLayoutDial({
       default: HOMEPAGE_DRAFT_DEFAULTS.features,
     },
     homeCooks: HOMEPAGE_DRAFT_DEFAULTS.homeCooks,
-    examples: HOMEPAGE_DRAFT_DEFAULTS.examples,
+    examples: {
+      type: "select",
+      options: [
+        { value: "off", label: "Off" },
+        { value: "carousel", label: "Carousel" },
+        { value: "grid", label: "A: Drifting grid" },
+        { value: "rows", label: "B: Opposite rows" },
+        { value: "wall", label: "C: Tall cards" },
+      ],
+      default: HOMEPAGE_DRAFT_DEFAULTS.examples,
+    },
     assistant: HOMEPAGE_DRAFT_DEFAULTS.assistant,
   });
 
@@ -92,7 +101,8 @@ export default function HomepageLayoutDial({
       features:
         FEATURES_LAYOUTS.find((layout) => layout === features) ?? HOMEPAGE_DRAFT_DEFAULTS.features,
       homeCooks,
-      examples,
+      examples:
+        EXAMPLES_LAYOUTS.find((layout) => layout === examples) ?? HOMEPAGE_DRAFT_DEFAULTS.examples,
       assistant,
     });
   }, [hero, features, homeCooks, examples, assistant]);
