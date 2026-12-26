@@ -356,6 +356,53 @@ function CookHero() {
   );
 }
 
+/* ── 1c. Sky, recipe grid: two rows of recipes drifting right to left ── */
+
+/** The second row starts halfway through the list, so a recipe never sits above itself. */
+const GRID = EXAMPLE_RECIPES.map((item, index) => [
+  item,
+  EXAMPLE_RECIPES[(index + EXAMPLE_RECIPES.length / 2) % EXAMPLE_RECIPES.length],
+]);
+/** Moving by one copy loops without a seam; the others keep very wide screens full. */
+const GRID_COPIES = [0, 1, 2];
+
+function GridHero() {
+  return (
+    <section className="hd-sky relative overflow-hidden pb-16 pt-[132px] sm:pb-20 sm:pt-[148px]">
+      <Copy
+        label="All your recipes, ready to cook"
+        body="Save any recipe you find, for free. Mizen keeps the ingredients and the steps."
+        bodyClassName="text-[#234d6e] dark:text-[#bcd9ef]"
+      >
+        All your <InlineSticker icon="book" rotate={-6} size={1.05} align={-0.22} /> recipes,
+        <br />
+        ready to <InlineSticker icon="pot" rotate={6} size={1.15} align={-0.3} /> cook
+      </Copy>
+      <div aria-hidden className="hd-grid mt-12 sm:mt-14">
+        <div className="hd-grid__track">
+          {GRID_COPIES.map((copy) =>
+            GRID.map((pair) => (
+              <div key={`${copy}-${pair[0].title}`} className="hd-grid__column">
+                {pair.map((item) => (
+                  <div key={item.title} className="hd-grid__card">
+                    <div className={cn("hd-grid__art", item.color)}>
+                      <Sticker src={foodSrc(item.food)} className="hd-grid__dish -rotate-6" />
+                    </div>
+                    <div className="hd-grid__title">{item.title}</div>
+                    <div className="hd-grid__meta">
+                      {formatMinutes(item.minutes)}, serves {item.servings}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ── 2. Paste a link: the add bar is the hero, and each link lands as a recipe under it ── */
 
 const recipe = (title: string) => EXAMPLE_RECIPES.find((item) => item.title === title)!;
@@ -567,6 +614,7 @@ function PhonesHero() {
 const HEROES: Record<Exclude<HeroDirection, "current">, () => ReactNode> = {
   sky: SkyHero,
   cook: CookHero,
+  grid: GridHero,
   paste: PasteHero,
   phones: PhonesHero,
 };

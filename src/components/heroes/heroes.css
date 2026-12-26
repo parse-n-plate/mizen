@@ -238,6 +238,107 @@
   height: 1px;
 }
 
+/* 1c. Sky, recipe grid. Columns carry their own gap, so one copy is exactly a third of the track. */
+.hd-grid {
+  --hd-card: 264px;
+  --hd-gap: 20px;
+}
+.hd-grid__track {
+  display: flex;
+  width: max-content;
+  animation: hd-drift 64s linear infinite;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .hd-grid:hover .hd-grid__track {
+    animation-play-state: paused;
+  }
+}
+@keyframes hd-drift {
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+.hd-grid__column {
+  display: grid;
+  gap: var(--hd-gap);
+  width: calc(var(--hd-card) + var(--hd-gap));
+  padding-right: var(--hd-gap);
+}
+.hd-grid__card {
+  padding: 8px 8px 18px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(14 62 110 / 0.07),
+    0 18px 32px -18px rgb(14 62 110 / 0.4);
+}
+.hd-grid__art {
+  display: grid;
+  place-items: center;
+  height: 152px;
+  border-radius: 15px;
+}
+.hd-grid__dish {
+  width: 96px;
+  height: 96px;
+}
+.hd-grid__title {
+  overflow: hidden;
+  margin-top: 14px;
+  padding: 0 10px;
+  color: #1c1917;
+  font-family: var(--font-family-serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hd-grid__meta {
+  margin-top: 3px;
+  padding: 0 10px;
+  color: #78716c;
+  font-family: var(--font-family-sans);
+  font-size: 15px;
+  line-height: 1.4;
+}
+@media (max-width: 639px) {
+  .hd-grid {
+    --hd-card: 204px;
+    --hd-gap: 14px;
+  }
+  .hd-grid__art {
+    height: 120px;
+  }
+  .hd-grid__dish {
+    width: 78px;
+    height: 78px;
+  }
+  .hd-grid__title {
+    font-size: 17px;
+  }
+  .hd-grid__meta {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd-grid__track {
+    animation: none;
+  }
+}
+.dark .hd-grid__card {
+  background: #1c1b1a;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.dark .hd-grid__title {
+  color: #f5f5f4;
+}
+.dark .hd-grid__meta {
+  color: #a8a29e;
+}
+
 /* 2. Paste a link */
 .hd-bar {
   position: absolute;
