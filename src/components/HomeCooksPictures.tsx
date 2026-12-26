@@ -14,7 +14,6 @@ import {
   type Food,
 } from "@/components/FeatureThumbnails";
 import { IngredientList } from "@/components/IngredientList";
-import { StepList } from "@/components/StepList";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
 import type { HomeCooksMoment } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
@@ -132,48 +131,78 @@ function PrepPicture() {
   );
 }
 
-/* ── Then cook: the same page flips to the Cook tab ── */
+/* ── Then cook: a phone at the stove, open on the Cook tab, following each step ── */
 
-const COOK_BEATS = [900] as const;
+const COOK_BEATS = [900, 1900, 2900] as const;
 const SALMON_STEPS = [
   { title: "Season", detail: "Rub the salmon with the garlic and a pinch of salt." },
   { title: "Roast", detail: "Bake at 400\u00b0F for 12 minutes, until it flakes." },
   { title: "Finish", detail: "Squeeze over the lemon and scatter the parsley." },
 ];
+const PHONE_TABS = [
+  { id: "prep", label: "Prep", icon: BRAND_ICONS_BY_ID.knife.src },
+  { id: "cook", label: "Cook", icon: "/assets/icon-cook.svg" },
+];
 
+/** Drawn as the phone layout, unlike Prep's desktop page, so the two tiles don't mirror each other. */
 function CookPicture() {
+  // Taller than Prep on phones, where the bar would otherwise cover the last step.
   return (
-    <Shot beats={COOK_BEATS} fade={false} className={cn(ON_TILE, PAGE_HEIGHT)}>
+    <Shot beats={COOK_BEATS} fade={false} className={cn(ON_TILE, "h-[430px] md:h-[400px]")}>
       {(step) => (
-        <RecipePage
-          tab={step > 0 ? "cook" : "prep"}
-          sticker={
-            <Sticker
-              src={foodSrc("salmon")}
-              className="absolute -right-3 -top-4 size-[76px] rotate-6 md:-right-5 md:size-[96px]"
-            />
-          }
-        >
-          {step > 0 ? (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: EASE }}
-              className="px-6 pt-1.5 md:px-3 [&>div>div:first-child]:hidden"
-            >
-              <StepList steps={SALMON_STEPS} />
-            </motion.div>
-          ) : (
-            <div className="px-6 pt-1.5 md:px-3 [&>div>div:first-child]:hidden [&_.ingredient-group-accordion>div:first-child]:hidden">
-              <IngredientList
-                groups={SALMON}
-                checkedItems={new Set(["Main-0", "Main-1", "Main-2", "Main-3"])}
-                onCheckedItemsChange={noop}
-                renderIcon={ingredientIcon}
-              />
+        <div className="absolute -bottom-10 left-1/2 top-7 w-[236px] -translate-x-1/2 rotate-[3deg] rounded-[38px] bg-[#171412] p-2 shadow-[0_28px_50px_-18px_rgba(14,62,110,0.65)]">
+          <div className="relative h-full overflow-hidden rounded-[30px] bg-white px-4 pt-10 font-sans text-stone-900 dark:bg-[#1c1918] dark:text-stone-50">
+            <span className="absolute left-1/2 top-2.5 h-5 w-16 -translate-x-1/2 rounded-full bg-[#000]" />
+            <p className="font-serif text-[19px] font-bold leading-tight tracking-tight">
+              {RECIPE_TITLE}
+            </p>
+            <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              Directions
+            </p>
+            <ol className="-mx-2 mt-1">
+              {SALMON_STEPS.map(({ title, detail }, index) => (
+                <li
+                  key={title}
+                  className={cn(
+                    "rounded-lg px-2 py-1.5 transition-colors duration-300",
+                    index === step - 1 && "bg-stone-100 dark:bg-stone-800"
+                  )}
+                >
+                  <p className="text-[12px] font-medium">
+                    <span className="tabular-nums">{index + 1}.</span> {title}
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-4 text-stone-600 dark:text-stone-300">
+                    {detail}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            {/* The floating Prep and Cook bar from the phone layout. */}
+            <div className="absolute inset-x-0 bottom-14 flex justify-center">
+              <div className="flex gap-0.5 rounded-full border border-stone-200/80 bg-white p-1 shadow-[0_10px_24px_rgba(0,0,0,0.1)] dark:border-stone-700 dark:bg-stone-900">
+                {PHONE_TABS.map(({ id, label, icon }) => (
+                  <span
+                    key={id}
+                    className={cn(
+                      "inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-semibold",
+                      id === "cook"
+                        ? "bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-stone-50"
+                        : "text-stone-400 dark:text-stone-500"
+                    )}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img alt="" src={icon} draggable={false} className="size-4" />
+                    {label}
+                  </span>
+                ))}
+              </div>
             </div>
-          )}
-        </RecipePage>
+          </div>
+          <Sticker
+            src={foodSrc("salmon")}
+            className="absolute -right-9 -top-3 size-[72px] rotate-12 md:size-[84px]"
+          />
+        </div>
       )}
     </Shot>
   );

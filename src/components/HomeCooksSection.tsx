@@ -39,7 +39,7 @@ export function HomeCooksSection({
         {HOME_COOKS_COPY.body}
       </p>
       {/* Prep and Cook side by side, then the library across the bottom. */}
-      <ol className="mx-auto mt-12 grid max-w-[1080px] gap-4 sm:mt-16 md:grid-cols-2">
+      <ol className="mx-auto mt-12 grid max-w-[1080px] gap-4 sm:mt-16 md:grid-cols-[3fr_2fr]">
         {HOME_COOKS_COPY.moments.map((moment) => (
           <li
             key={moment.id}

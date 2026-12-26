@@ -103,7 +103,7 @@ export const HOME_COOKS_COPY = {
     {
       id: "cook",
       title: "Then cook",
-      body: "Switch to the Cook tab and follow the steps from first to last.",
+      body: "Take your phone to the stove and follow the Cook tab, one step at a time.",
     },
     {
       id: "keep",
