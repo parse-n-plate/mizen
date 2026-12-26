@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { EmptyState } from "@/components/EmptyState";
 import { Search } from "@/components/Search";
 import { CookbookList } from "@/components/CookbookList";
+import { LibrarySkeleton } from "@/components/LibrarySkeleton";
 import { MOBILE_NAV_CONTENT_BOTTOM_PAD } from "@/components/MobileBottomNav";
 import { useRecipe } from "@/context/RecipeContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -143,9 +144,7 @@ function HomeCollection() {
             }}
           />
         ) : recipes === null ? (
-          <p role="status" className="py-8 text-sm text-stone-500">
-            Loading your recipes...
-          </p>
+          <LibrarySkeleton />
         ) : (
           <CookbookList initialRecipes={recipes} onlyFavorites={onlyFavorites} />
         )}
@@ -158,9 +157,9 @@ export function HomeLibrary() {
   return (
     <Suspense
       fallback={
-        <p role="status" className="p-6 text-sm text-stone-500">
-          Loading your recipes...
-        </p>
+        <div className="mx-auto w-full max-w-3xl px-6 pt-8">
+          <LibrarySkeleton />
+        </div>
       }
     >
       <HomeCollection />

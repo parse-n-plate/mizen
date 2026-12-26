@@ -23,6 +23,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent } from "@/components/ui/popover";
+import { Spinner } from "@/components/ui/spinner";
 import { createClient } from "@/lib/supabase/client";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 import HomeSmile from "@solar-icons/react/csr/ui/HomeSmile";
@@ -30,7 +32,11 @@ import Settings from "@solar-icons/react/csr/settings/Settings";
 import ChatRoundDots from "@solar-icons/react/csr/messages/ChatRoundDots";
 import Magnifer from "@solar-icons/react/csr/search/Magnifer";
 import SidebarMinimalistic from "@solar-icons/react/csr/it/SidebarMinimalistic";
-import { LogOut } from "lucide-react";
+import AddCircle from "@solar-icons/react/csr/ui/AddCircle";
+import LinkIcon from "@solar-icons/react/csr/text-formatting/Link";
+import Gallery from "@solar-icons/react/csr/video/Gallery";
+import ArrowRight from "@solar-icons/react/csr/arrows/ArrowRight";
+import Logout from "@solar-icons/react/csr/arrows-action/Logout";
 
 interface SidebarProps {
   collapsed: boolean;
@@ -60,19 +66,25 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
   const [authOpen, setAuthOpen] = useState(false);
   const [recipeCount, setRecipeCount] = useState<number | null>(null);
 
-  // Quick-add state
-  const [quickAddOpen, setQuickAddOpen] = useState(false);
-  const [quickAddMode, setQuickAddMode] = useState<"menu" | "link">("menu");
+  // Quick-add state. The menu of ways to add is a dropdown menu; "Paste a link"
+  // swaps it for a popover on the same button, since a menu cannot hold a text field.
+  const [quickAddMenuOpen, setQuickAddMenuOpen] = useState(false);
+  const [quickAddLinkOpen, setQuickAddLinkOpen] = useState(false);
   const [quickAddUrl, setQuickAddUrl] = useState("");
   const [quickAddLoading, setQuickAddLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const quickAddTriggerRef = useRef<HTMLButtonElement>(null);
+  const quickAddUrlInputRef = useRef<HTMLInputElement>(null);
+  // Set while the menu hands over to the link popover, so the closing menu
+  // does not pull focus back to the button and away from the link field.
+  const quickAddHandoffRef = useRef(false);
 
   const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
   const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
 
   const closeQuickAdd = () => {
-    setQuickAddOpen(false);
-    setQuickAddMode("menu");
+    setQuickAddMenuOpen(false);
+    setQuickAddLinkOpen(false);
     setQuickAddUrl("");
   };
 
@@ -288,159 +300,106 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
           {/* Quick-add recipe */}
           {inApp && (
             <div className="relative">
-              <button
-                onClick={() => {
-                  setQuickAddMode("menu");
-                  setQuickAddOpen(!quickAddOpen);
-                }}
-                className="flex w-full h-8 items-center justify-center gap-1.5 rounded-lg px-3 bg-stone-900 text-stone-50 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200 transition-none"
-                aria-label="Add recipe"
-              >
-                {quickAddLoading ? (
-                  <svg
-                    className="h-[18px] w-[18px] animate-spin"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
+              <DropdownMenu open={quickAddMenuOpen} onOpenChange={setQuickAddMenuOpen}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    ref={quickAddTriggerRef}
+                    type="button"
+                    // While the link popover is open the button closes it, as before,
+                    // instead of opening the menu on top.
+                    onPointerDown={(e) => {
+                      if (quickAddLinkOpen) e.preventDefault();
+                    }}
+                    onKeyDown={(e) => {
+                      if (quickAddLinkOpen) e.preventDefault();
+                    }}
+                    className="flex w-full h-8 items-center justify-center gap-1.5 rounded-lg px-3 bg-stone-900 text-stone-50 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200 transition-none"
+                    aria-label="Add recipe"
                   >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                    />
-                  </svg>
-                ) : (
-                  <>
-                    <svg
-                      className="h-[18px] w-[18px]"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M12 5v14" />
-                      <path d="M5 12h14" />
-                    </svg>
-                    <span className="font-sans text-sm font-medium">Add Recipe</span>
-                  </>
-                )}
-              </button>
-
-              {quickAddOpen && (
-                <>
-                  <div className="fixed inset-0 z-30" onClick={closeQuickAdd} />
-                  <div className="popover-animate [transform-origin:top_left] absolute left-0 top-full z-40 mt-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-lg overflow-hidden">
-                    {quickAddMode === "menu" ? (
-                      <div className="py-1 w-44">
-                        <p className="px-3 py-1.5 font-sans text-xs font-medium text-stone-400 dark:text-stone-500">
-                          Add recipe
-                        </p>
-                        <button
-                          onClick={() => setQuickAddMode("link")}
-                          className="flex w-full items-center gap-2.5 px-3 py-2 font-sans text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 transition-none"
-                        >
-                          <svg
-                            className="h-4 w-4 flex-shrink-0 text-stone-400 dark:text-stone-500"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.75"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                          </svg>
-                          Paste a link
-                        </button>
-                        <button
-                          onClick={() => {
-                            closeQuickAdd();
-                            fileInputRef.current?.click();
-                          }}
-                          className="flex w-full items-center gap-2.5 px-3 py-2 font-sans text-sm text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 transition-none"
-                        >
-                          <svg
-                            className="h-4 w-4 flex-shrink-0 text-stone-400 dark:text-stone-500"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.75"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                            <circle cx="9" cy="9" r="2" />
-                            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                          </svg>
-                          Upload an image
-                        </button>
-                      </div>
+                    {quickAddLoading ? (
+                      <Spinner className="h-[18px] w-[18px]" />
                     ) : (
-                      <div className="p-2 w-72">
-                        <div className="flex items-center gap-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800/50 px-2.5 py-1.5 focus-within:border-stone-400 dark:focus-within:border-stone-500 transition-colors">
-                          <svg
-                            className="h-3.5 w-3.5 flex-shrink-0 text-stone-400 dark:text-stone-500"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.75"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                          </svg>
-                          <input
-                            autoFocus
-                            type="url"
-                            value={quickAddUrl}
-                            onChange={(e) => setQuickAddUrl(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && handleQuickAddUrl()}
-                            placeholder="https://..."
-                            className="flex-1 bg-transparent font-sans text-base pointer-fine:text-sm text-stone-700 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-500 outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={handleQuickAddUrl}
-                            disabled={!quickAddUrl.trim() || quickAddLoading}
-                            aria-label="Add recipe from link"
-                            className="relative after:absolute after:content-[''] after:-inset-2 flex h-5 w-5 items-center justify-center rounded text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300 disabled:opacity-30 transition-colors"
-                          >
-                            <svg
-                              className="h-3.5 w-3.5"
-                              xmlns="http://www.w3.org/2000/svg"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="M5 12h14" />
-                              <path d="m12 5 7 7-7 7" />
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
+                      <>
+                        <AddCircle size={18} className="shrink-0" />
+                        <span className="font-sans text-sm font-medium">Add Recipe</span>
+                      </>
                     )}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  sideOffset={8}
+                  onCloseAutoFocus={(e) => {
+                    if (quickAddHandoffRef.current) {
+                      quickAddHandoffRef.current = false;
+                      e.preventDefault();
+                    }
+                  }}
+                  className="w-44 rounded-xl border-stone-200 bg-white px-0 py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900"
+                >
+                  <DropdownMenuLabel className="px-3 py-1.5 font-sans text-xs font-medium text-stone-400 dark:text-stone-500">
+                    Add recipe
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      quickAddHandoffRef.current = true;
+                      setQuickAddLinkOpen(true);
+                    }}
+                    className="gap-2.5 rounded-none px-3 py-2 font-sans text-sm text-stone-600 transition-none focus:bg-stone-50 focus:text-stone-600 dark:text-stone-300 dark:focus:bg-stone-800 dark:focus:text-stone-300"
+                  >
+                    <LinkIcon size={16} className="shrink-0 text-stone-400 dark:text-stone-500" />
+                    Paste a link
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => fileInputRef.current?.click()}
+                    className="gap-2.5 rounded-none px-3 py-2 font-sans text-sm text-stone-600 transition-none focus:bg-stone-50 focus:text-stone-600 dark:text-stone-300 dark:focus:bg-stone-800 dark:focus:text-stone-300"
+                  >
+                    <Gallery size={16} className="shrink-0 text-stone-400 dark:text-stone-500" />
+                    Upload an image
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <Popover
+                open={quickAddLinkOpen}
+                onOpenChange={(open) => {
+                  setQuickAddLinkOpen(open);
+                  if (!open) setQuickAddUrl("");
+                }}
+              >
+                <PopoverContent
+                  anchor={quickAddTriggerRef}
+                  align="start"
+                  sideOffset={8}
+                  initialFocus={quickAddUrlInputRef}
+                  finalFocus={quickAddTriggerRef}
+                  aria-label="Add recipe from a link"
+                  className="w-72 rounded-xl border-stone-200 bg-white p-2 shadow-lg dark:border-stone-700 dark:bg-stone-900"
+                >
+                  <div className="flex items-center gap-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800/50 px-2.5 py-1.5 focus-within:border-stone-400 dark:focus-within:border-stone-500 transition-colors">
+                    <LinkIcon size={14} className="shrink-0 text-stone-400 dark:text-stone-500" />
+                    <input
+                      ref={quickAddUrlInputRef}
+                      type="url"
+                      aria-label="Recipe link"
+                      value={quickAddUrl}
+                      onChange={(e) => setQuickAddUrl(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleQuickAddUrl()}
+                      placeholder="https://..."
+                      className="flex-1 bg-transparent font-sans text-base pointer-fine:text-sm text-stone-700 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-500 outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleQuickAddUrl}
+                      disabled={!quickAddUrl.trim() || quickAddLoading}
+                      aria-label="Add recipe from link"
+                      className="relative after:absolute after:content-[''] after:-inset-2 flex h-5 w-5 items-center justify-center rounded text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300 disabled:opacity-30 transition-colors"
+                    >
+                      <ArrowRight size={14} />
+                    </button>
                   </div>
-                </>
-              )}
+                </PopoverContent>
+              </Popover>
 
               <input
                 ref={fileInputRef}
@@ -552,7 +511,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                   >
                     <button type="submit" className="flex w-full items-center gap-2 text-left">
                       Sign out
-                      <LogOut className="ml-auto size-4" />
+                      <Logout className="ml-auto size-4" />
                     </button>
                   </DropdownMenuItem>
                 </form>

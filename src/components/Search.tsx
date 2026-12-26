@@ -1,6 +1,10 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
+import Paperclip from "@solar-icons/react/csr/messages/Paperclip";
+import { CloseIcon } from "@/components/ui/close-icon";
+import DangerCircle from "@solar-icons/react/csr/ui/DangerCircle";
+import Gallery from "@solar-icons/react/csr/video/Gallery";
 import { useRouter } from "next/navigation";
 import { ImageLightbox } from "@/components/ImageLightbox";
 import { useRecipe } from "@/context/RecipeContext";
@@ -80,24 +84,6 @@ function extractDishName(urlStr: string): string | null {
 
 // ── Icon components ──────────────────────────────────────────────────────
 
-function ImageIcon({ size = 20, stroke = "#A8A29E" }: { size?: number; stroke?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke={stroke}
-      strokeWidth="1.5"
-      aria-hidden="true"
-    >
-      <rect x="3" y="3" width="18" height="18" rx="3" />
-      <circle cx="8.5" cy="8.5" r="1.5" />
-      <path d="M3 16l5-5 4 4 3-3 6 6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 function UpArrowIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -136,7 +122,7 @@ function SpinnerIcon() {
   );
 }
 
-function CloseIcon({ size = 6 }: { size?: number }) {
+function PillCloseIcon({ size = 6 }: { size?: number }) {
   return (
     <svg
       width={size + 2}
@@ -165,23 +151,6 @@ function LinkPillIcon() {
     >
       <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
       <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
-    </svg>
-  );
-}
-
-function PaperclipIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#A8A29E"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
     </svg>
   );
 }
@@ -229,8 +198,20 @@ function UrlChip({ url, onRemove }: { url: string; onRemove: () => void }) {
         className="flex items-center justify-center rounded-lg shrink-0 size-6 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 focus-visible:opacity-100 hover:bg-stone-200 dark:hover:bg-stone-700 transition-opacity"
         aria-label="Remove URL"
       >
-        <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
-          <path d="M4 4l8 8M12 4l-8 8" stroke="#78716C" strokeWidth="1.5" strokeLinecap="round" />
+        <svg
+          width="10"
+          height="10"
+          viewBox="0 0 16 16"
+          fill="none"
+          className="text-stone-500 dark:text-stone-400"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 4l8 8M12 4l-8 8"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
         </svg>
       </button>
     </div>
@@ -276,7 +257,7 @@ function ThumbnailClose({ onClick }: { onClick: () => void }) {
       className="absolute -top-1.5 -right-1.5 flex items-center justify-center rounded-full bg-[#8A8A8A] hover:bg-[#7A7A7A] size-6 opacity-0 group-hover/thumb:opacity-100 pointer-coarse:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 ease-out z-10"
       aria-label="Remove"
     >
-      <CloseIcon size={10} />
+      <PillCloseIcon size={10} />
     </button>
   );
 }
@@ -818,14 +799,11 @@ export function Search({
                     className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-none"
                     aria-label="Clear"
                   >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path
-                        d="M4 4l8 8M12 4l-8 8"
-                        stroke="#78716C"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    <CloseIcon
+                      size={16}
+                      className="text-stone-500 dark:text-stone-400"
+                      aria-hidden="true"
+                    />
                   </button>
                 )}
 
@@ -839,7 +817,7 @@ export function Search({
                       className="flex items-center justify-center rounded-[10px] shrink-0 size-9 hover:bg-stone-100 dark:hover:bg-stone-800 transition-none disabled:opacity-50"
                       aria-label="Upload image"
                     >
-                      <ImageIcon />
+                      <Gallery size={20} className="text-stone-400" aria-hidden="true" />
                     </button>
                     {showPill && (
                       <button
@@ -848,7 +826,7 @@ export function Search({
                         className="flex items-center justify-center rounded-[10px] shrink-0 size-9 hover:bg-stone-100 dark:hover:bg-stone-800 transition-none"
                         aria-label="Attach file"
                       >
-                        <PaperclipIcon />
+                        <Paperclip size={18} className="text-stone-400" aria-hidden="true" />
                       </button>
                     )}
                   </>
@@ -882,14 +860,11 @@ export function Search({
                     className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-none"
                     aria-label="Clear"
                   >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path
-                        d="M4 4l8 8M12 4l-8 8"
-                        stroke="#78716C"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    <CloseIcon
+                      size={16}
+                      className="text-stone-500 dark:text-stone-400"
+                      aria-hidden="true"
+                    />
                   </button>
                 )}
                 <button
@@ -919,14 +894,11 @@ export function Search({
                       className="flex items-center justify-center rounded-[10px] bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 shrink-0 size-10 transition-none"
                       aria-label="Clear"
                     >
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <path
-                          d="M4 4l8 8M12 4l-8 8"
-                          stroke="#78716C"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                        />
-                      </svg>
+                      <CloseIcon
+                        size={16}
+                        className="text-stone-500 dark:text-stone-400"
+                        aria-hidden="true"
+                      />
                     </button>
                   )}
                   <button
@@ -952,18 +924,7 @@ export function Search({
         {/* ── Inline error ── */}
         {inlineError && !isLoading && (
           <div className="flex items-center gap-1.5 mt-2 px-2">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              className="shrink-0"
-              aria-hidden="true"
-            >
-              <circle cx="8" cy="8" r="6.5" stroke="#EF4444" strokeWidth="1.2" />
-              <path d="M8 5v3.5" stroke="#EF4444" strokeWidth="1.3" strokeLinecap="round" />
-              <circle cx="8" cy="11" r="0.75" fill="#EF4444" />
-            </svg>
+            <DangerCircle size={14} className="shrink-0 text-red-500" aria-hidden="true" />
             <span className="text-[13px] font-medium text-red-500">{inlineError}</span>
           </div>
         )}
@@ -1006,9 +967,11 @@ export function Search({
               height="10"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#78716C"
+              stroke="currentColor"
               strokeWidth="2.5"
               strokeLinecap="round"
+              className="text-stone-500 dark:text-stone-400"
+              aria-hidden="true"
             >
               <path d="M18 6 6 18" />
               <path d="m6 6 12 12" />

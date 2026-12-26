@@ -36,23 +36,23 @@ type ReleaseNoticeProps = {
 
 const defaultContactEmail = "hello@mizen.recipes";
 const defaultDescription =
-  "This early access includes custom recipe imports and the mobile cooking view. Bugs are to be expected, and your feedback helps us make Mizen a better experience for home cooks.";
+  "This is a self-hosted copy of Mizen. It turns recipes from links, photos and pasted text into one clean format for cooking. The code is free for personal, noncommercial use.";
 
 export function ReleaseNotice({
   badgeLabel = appVersion,
-  bodyTitle = "Thanks for helping test Mizen!",
+  bodyTitle = "One place for every recipe you find online.",
   compact = false,
   className,
   contactEmail = defaultContactEmail,
-  contactSubject = "Mizen beta feedback",
+  contactSubject = "Mizen feedback",
   description = defaultDescription,
   feedbackLabel = "Share feedback",
-  isNew = true,
+  isNew = false,
   modalAnimated = true,
-  title = "Mizen Early Access",
+  title = "About Mizen",
   triggerStyle = "button",
   triggerBadgeLabel = "New",
-  triggerLabel = "Welcome to Beta",
+  triggerLabel = "About Mizen",
 }: ReleaseNoticeProps) {
   const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent(
     contactSubject

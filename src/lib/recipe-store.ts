@@ -88,12 +88,16 @@ export function setRecipeFavorite(id: string, isFavorite: boolean): Promise<Save
   return patchRecipe(id, { isFavorite }, "Failed to update favorite");
 }
 
-export async function deleteSavedRecipe(id: string): Promise<void> {
+/** `keepalive` lets the request finish after the page has closed. */
+export async function deleteSavedRecipe(
+  id: string,
+  { keepalive = false }: { keepalive?: boolean } = {}
+): Promise<void> {
   if (!accountsEnabled) {
     deleteLocalRecipe(localStorage, id);
     notifyChanged();
     return;
   }
-  const response = await fetch(`/api/recipes/${id}`, { method: "DELETE" });
+  const response = await fetch(`/api/recipes/${id}`, { method: "DELETE", keepalive });
   if (!response.ok) throw new Error("Failed to delete recipe");
 }
