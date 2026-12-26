@@ -264,7 +264,6 @@ export function ProductHomepage({
           <p className="mt-6 max-w-[30rem] text-balance font-sans text-lg leading-8 text-stone-500 dark:text-stone-400">
             {PRODUCT_COPY.homepageSub}
           </p>
-          <PrimaryCta className="mt-8" />
         </section>
 
         {draft.homeCooks && (
