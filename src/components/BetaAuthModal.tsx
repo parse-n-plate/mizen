@@ -32,7 +32,11 @@ import EyeClosed from "@solar-icons/react/csr/security/EyeClosed";
 import { Spinner } from "@/components/ui/spinner";
 
 type EmailStatus = "idle" | "checking" | "approved" | "not-found";
-type View = "form" | "link-sent";
+type View = "form" | "code";
+
+// Supabase sends 6 digits unless the project is set to a longer code (up to 10).
+const MIN_CODE_LENGTH = 6;
+const MAX_CODE_LENGTH = 10;
 
 interface BetaAuthModalProps {
   open: boolean;
@@ -41,7 +45,7 @@ interface BetaAuthModalProps {
   returnTo?: string;
 }
 
-// Where the emailed sign-in link lands. /auth/confirm follows `next` once the link is verified.
+// The email carries a code and a link. This is where the link lands; /auth/confirm follows `next` once the link is verified.
 function emailSignInLinkTarget(returnTo: string | undefined) {
   const next = safeReturnPath(returnTo);
   const base = `${window.location.origin}/auth/confirm`;
@@ -94,8 +98,10 @@ function AuthContent({
   const [emailStatus, setEmailStatus] = useState<EmailStatus>("idle");
   const [view, setView] = useState<View>("form");
   const [loading, setLoading] = useState(false);
+  const [code, setCode] = useState("");
   const [devSignInEnabled, setDevSignInEnabled] = useState(false);
   const allowSubmit = useSubmitGuard();
+  const codeInputRef = useRef<HTMLInputElement>(null);
   const openRef = useRef(open);
   const closeResetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checkTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -147,6 +153,7 @@ function AuthContent({
         setEmailStatus("idle");
         setView("form");
         setLoading(false);
+        setCode("");
       }, 200);
       closeResetTimeoutRef.current = timeout;
     }
@@ -237,7 +244,7 @@ function AuthContent({
     }
   };
 
-  const handleSendLink = async (e: React.FormEvent) => {
+  const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!allowSubmit()) return;
     setLoading(true);
@@ -265,7 +272,37 @@ function AuthContent({
         setError(error.message);
       }
     } else {
-      setView("link-sent");
+      setCode("");
+      setView("code");
+    }
+
+    setLoading(false);
+  };
+
+  const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    // No resubmit throttle here: a code pasted right after it is sent must not be dropped, and
+    // the button is disabled while a check is running.
+    if (code.length < MIN_CODE_LENGTH || loading) return;
+    setLoading(true);
+    setError(null);
+    setMessage(null);
+
+    const supabase = createClient();
+    if (!supabase) {
+      setError("Authentication is unavailable right now. Please try again.");
+      setLoading(false);
+      return;
+    }
+
+    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+
+    if (error) {
+      setError("That code is wrong or has expired. Check it, or send a new one.");
+      setCode("");
+      codeInputRef.current?.focus();
+    } else {
+      onOpenChange(false);
     }
 
     setLoading(false);
@@ -334,6 +371,7 @@ function AuthContent({
     if (!allowSubmit()) return;
     setLoading(true);
     setError(null);
+    setMessage(null);
 
     const supabase = createClient();
     if (!supabase) {
@@ -352,6 +390,9 @@ function AuthContent({
 
     if (error) {
       setError(error.message);
+    } else {
+      setCode("");
+      setMessage("We sent a new code.");
     }
 
     setLoading(false);
@@ -362,7 +403,7 @@ function AuthContent({
       ? (e: React.FormEvent) => e.preventDefault()
       : usePassword && emailStatus === "approved"
         ? handlePasswordSignIn
-        : handleSendLink;
+        : handleSendCode;
 
   const buttonKey = loading
     ? "loading"
@@ -374,11 +415,11 @@ function AuthContent({
           ? "closed"
           : "default";
 
-  const title = view === "link-sent" ? "Check your email" : "Sign in to Mizen";
+  const title = view === "code" ? "Check your email" : "Sign in to Mizen";
 
   const description =
-    view === "link-sent"
-      ? "We sent a sign-in link to your email"
+    view === "code"
+      ? `Enter the code we sent to ${email}`
       : "Enter the email you were invited with";
 
   const Header = isMobile ? DrawerHeader : DialogHeader;
@@ -403,31 +444,51 @@ function AuthContent({
       </Header>
 
       <AnimatePresence mode="wait" initial={false}>
-        {view === "link-sent" ? (
-          <motion.div
-            key="link-sent"
+        {view === "code" ? (
+          <motion.form
+            key="code"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={t}
+            onSubmit={handleVerifyCode}
             className="space-y-4"
           >
-            <div className="flex items-start gap-3 rounded-lg bg-green-50 dark:bg-green-950/30 p-3">
-              <Letter className="h-5 w-5 mt-0.5 shrink-0 text-green-600 dark:text-green-400" />
-              <div>
-                <p className="font-sans text-sm text-green-800 dark:text-green-300">
-                  Sign-in link sent to <span className="font-medium">{email}</span>
-                </p>
-                <p className="font-sans text-xs text-green-600/80 dark:text-green-400/70 mt-1">
-                  Click the link in the email to sign in. Check your spam folder if you don&apos;t
-                  see it.
-                </p>
-              </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="beta-auth-code"
+                className="font-sans text-sm font-medium text-foreground"
+              >
+                Code
+              </label>
+              <Input
+                id="beta-auth-code"
+                ref={codeInputRef}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="one-time-code"
+                autoFocus
+                required
+                maxLength={MAX_CODE_LENGTH}
+                placeholder="000000"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value.replace(/\D/g, "").slice(0, MAX_CODE_LENGTH));
+                  setError(null);
+                }}
+                aria-describedby="beta-auth-code-help"
+                className="h-12 text-center font-mono text-xl tracking-[0.4em] tabular-nums"
+              />
+              <p id="beta-auth-code-help" className="font-sans text-xs text-muted-foreground">
+                The link in the same email also signs you in. Check spam if nothing arrives.
+              </p>
             </div>
 
             <AnimatePresence>
               {error && (
                 <motion.p
+                  role="alert"
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
@@ -436,7 +497,28 @@ function AuthContent({
                   {error}
                 </motion.p>
               )}
+              {message && (
+                <motion.p
+                  role="status"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="font-sans text-sm text-green-600 dark:text-green-400"
+                >
+                  {message}
+                </motion.p>
+              )}
             </AnimatePresence>
+
+            <Button
+              type="submit"
+              disabled={loading || code.length < MIN_CODE_LENGTH}
+              className="w-full bg-mizen-blue hover:bg-mizen-blue/90 focus-visible:ring-mizen-blue/50 transition-none"
+              size="lg"
+              style={{ color: "white" }}
+            >
+              {loading ? <Spinner /> : "Verify code"}
+            </Button>
 
             <p className="font-sans text-center text-sm text-muted-foreground">
               Didn&apos;t get it?{" "}
@@ -458,13 +540,15 @@ function AuthContent({
                   setView("form");
                   setEmailStatus("idle");
                   setError(null);
+                  setMessage(null);
+                  setCode("");
                 }}
                 className="font-semibold text-foreground hover:underline underline-offset-2"
               >
                 Use a different email
               </button>
             </p>
-          </motion.div>
+          </motion.form>
         ) : (
           <motion.form
             key="form"
@@ -681,7 +765,7 @@ function AuthContent({
             }}
             className="font-semibold text-foreground hover:underline underline-offset-2"
           >
-            {usePassword ? "Use magic link instead" : "Use password instead"}
+            {usePassword ? "Use an email code instead" : "Use password instead"}
           </button>
         </p>
       )}

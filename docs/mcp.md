@@ -5,6 +5,7 @@ Mizen includes an MCP server. It lets an AI agent such as Claude Code find, read
 ## What you need
 
 - A working copy of Mizen that you host yourself. See [Host your own copy](../README.md#host-your-own-copy).
+- Accounts turned on in that copy (`NEXT_PUBLIC_MIZEN_ACCOUNTS=true` with your Supabase keys). Without accounts, Mizen keeps recipes in the browser, where an agent cannot reach them.
 - Node.js 20.12 or later. This is a little newer than the app itself needs.
 - `npm install` run once in the Mizen folder.
 
@@ -129,8 +130,9 @@ In your Supabase project:
 2. Set the **Authorization Path** to `/oauth/consent`.
 3. Allow dynamic client registration, so assistants can register themselves.
 4. Under **Authentication → URL Configuration**, check that **Site URL** is the address of your Mizen.
-5. On the same page, add `https://recipes.example.com/auth/confirm**` to the redirect URLs (with your own address), so signing in by email link returns you to the approval page. If you changed the sign-in email template, keep `{{ .ConfirmationURL }}` or `{{ .RedirectTo }}` in its link.
-6. Switch the project to asymmetric JWT signing keys (**Project Settings → JWT Keys**). Without this it still works, but Mizen has to ask Supabase about every request.
+5. Under **Authentication → Emails → Magic Link**, add the code to the email, for example `Your code is {{ .Token }}`. Mizen asks for this code on the page where you sign in, which works on a phone where an emailed link would open in a different browser.
+6. On the URL Configuration page, add `https://recipes.example.com/auth/confirm**` to the redirect URLs (with your own address), so the link in the same email also returns you to the approval page. Keep `{{ .ConfirmationURL }}` or `{{ .RedirectTo }}` in the template's link.
+7. Switch the project to asymmetric JWT signing keys (**Project Settings → JWT Keys**). Without this it still works, but Mizen has to ask Supabase about every request.
 
 Where Mizen is hosted, add these and redeploy:
 
