@@ -120,7 +120,7 @@ export const EXAMPLE_RECIPES: ExampleRecipe[] = [
     minutes: 25,
     servings: 4,
     ingredients: [
-      { name: "Rigatoni", amount: "1 lb" },
+      { name: "Spaghetti", amount: "1 lb" },
       { name: "Cherry tomatoes", amount: "4 cups" },
       { name: "Garlic", amount: "4 cloves" },
       { name: "Fresh basil", amount: "1 cup" },

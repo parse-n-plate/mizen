@@ -5,6 +5,7 @@ import { ArrowUp, Minus, Plus } from "lucide-react";
 import { FoodIcon, Sticker, foodSrc, type Food } from "@/components/FeatureThumbnails";
 import { InlineSticker } from "@/components/NoteStickers";
 import { Phone, Roll, Spinner, Stage, Window, type Act } from "@/components/heroes/stageshow";
+import { MixedWall, OppositeRows } from "@/components/heroes/RecipeCards";
 import {
   BoilPicture,
   ServePicture,
@@ -211,7 +212,7 @@ const COOK_STEPS: { title: string; detail: string; Picture: () => ReactNode }[] 
   {
     title: "Toss and serve",
     detail: "Mix in the pasta and top with parsley.",
-    Picture: ServePicture,
+    Picture: () => <ServePicture />,
   },
 ];
 
@@ -356,17 +357,9 @@ function CookHero() {
   );
 }
 
-/* ── 1c. Sky, recipe grid: two rows of recipes drifting right to left ── */
+/* ── 1c and 1d. Sky, moving recipes: rows passing each other, or one wall with tall cards ── */
 
-/** The second row starts halfway through the list, so a recipe never sits above itself. */
-const GRID = EXAMPLE_RECIPES.map((item, index) => [
-  item,
-  EXAMPLE_RECIPES[(index + EXAMPLE_RECIPES.length / 2) % EXAMPLE_RECIPES.length],
-]);
-/** Moving by one copy loops without a seam; the others keep very wide screens full. */
-const GRID_COPIES = [0, 1, 2];
-
-function GridHero() {
+function MovingHero({ children }: { children: ReactNode }) {
   return (
     <section className="hd-sky relative overflow-hidden pb-16 pt-[132px] sm:pb-20 sm:pt-[148px]">
       <Copy
@@ -378,30 +371,23 @@ function GridHero() {
         <br />
         ready to <InlineSticker icon="pot" rotate={6} size={1.15} align={-0.3} /> cook
       </Copy>
-      <div aria-hidden className="hd-grid mt-12 sm:mt-14">
-        <div className="hd-grid__track">
-          {GRID_COPIES.map((copy) =>
-            GRID.map((pair) => (
-              <div key={`${copy}-${pair[0].title}`} className="hd-grid__column">
-                {pair.map((item) => (
-                  <div key={item.title} className="hd-grid__card">
-                    <div className={cn("hd-grid__art", item.color)}>
-                      <Sticker src={foodSrc(item.food)} className="hd-grid__dish -rotate-6" />
-                    </div>
-                    <div className="hd-grid__title">{item.title}</div>
-                    <div className="hd-grid__meta">
-                      {formatMinutes(item.minutes)}, serves {item.servings}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ))
-          )}
-        </div>
+      <div aria-hidden className="hd-moving mt-12 sm:mt-14">
+        {children}
       </div>
     </section>
   );
 }
+
+const RowsHero = () => (
+  <MovingHero>
+    <OppositeRows />
+  </MovingHero>
+);
+const WallHero = () => (
+  <MovingHero>
+    <MixedWall />
+  </MovingHero>
+);
 
 /* ── 2. Paste a link: the add bar is the hero, and each link lands as a recipe under it ── */
 
@@ -614,7 +600,8 @@ function PhonesHero() {
 const HEROES: Record<Exclude<HeroDirection, "current">, () => ReactNode> = {
   sky: SkyHero,
   cook: CookHero,
-  grid: GridHero,
+  rows: RowsHero,
+  wall: WallHero,
   paste: PasteHero,
   phones: PhonesHero,
 };
