@@ -38,7 +38,18 @@ export const CLOSING_SECTION_DEFAULTS: ClosingSectionConfig = {
 export const FEATURES_LAYOUTS = ["board", "static", "expand", "focus", "swipe", "more"] as const;
 export type FeaturesLayout = (typeof FEATURES_LAYOUTS)[number];
 
+/**
+ * Heroes to compare.
+ * - current: the headline on its own.
+ * - sky: the blue sky fading to white, with a recipe page dissolving into it.
+ * - paste: the add bar, turning links into recipes.
+ * - phones: three recipes in one layout, on the blue tile.
+ */
+export const HERO_DIRECTIONS = ["current", "sky", "paste", "phones"] as const;
+export type HeroDirection = (typeof HERO_DIRECTIONS)[number];
+
 export type HomepageDraftConfig = {
+  hero: HeroDirection;
   features: FeaturesLayout;
   /** Who Mizen is for and why to use it. */
   homeCooks: boolean;
@@ -49,6 +60,7 @@ export type HomepageDraftConfig = {
 };
 
 export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
+  hero: "current",
   features: "board",
   homeCooks: false,
   examples: false,

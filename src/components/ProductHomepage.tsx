@@ -11,6 +11,7 @@ import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
 import { AssistantSection } from "@/components/AssistantSection";
 import { ExampleRecipesSection } from "@/components/ExampleRecipesSection";
 import { FeatureExplorer } from "@/components/FeatureExplorer";
+import { HeroDirections } from "@/components/heroes/HeroDirections";
 import { HomeCooksSection } from "@/components/HomeCooksSection";
 import {
   CLOSING_SECTION_DEFAULTS,
@@ -228,7 +229,13 @@ export function ProductHomepage({
         style={{ opacity: reduceMotion ? 1 : skyOpacity }}
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[1380px] bg-[image:var(--sunset-sky)] will-change-[opacity] dark:hidden"
       />
-      <header className="absolute inset-x-0 top-0 z-10">
+      <header
+        className={cn(
+          "absolute inset-x-0 top-0 z-10",
+          // Gray links are too faint on the blue.
+          draft.hero === "sky" && "[&_nav>a]:text-[#234d6e] dark:[&_nav>a]:text-[#bcd9ef]"
+        )}
+      >
         <div
           className={cn(
             "mx-auto flex w-full max-w-[1200px] items-center justify-between gap-6 pt-[max(1.5rem,env(safe-area-inset-top))]",
@@ -250,22 +257,28 @@ export function ProductHomepage({
 
       {/* Content sits above the sky layer. */}
       <div className="relative flex flex-1 flex-col">
-        {/* Fills the screen. The top padding is the header's 56px more than the bottom, so the
+        {draft.hero !== "current" ? (
+          <HeroDirections direction={draft.hero} />
+        ) : (
+          <>
+            {/* Fills the screen. The top padding is the header's 56px more than the bottom, so the
             content centers in the space under the header. */}
-        <section
-          className={cn(
-            "flex min-h-svh flex-col items-center justify-center pb-14 pt-28 text-center",
-            PAGE_X
-          )}
-        >
-          <h1 className="max-w-[760px] text-balance font-serif text-[clamp(34px,6.2vw,56px)] font-semibold leading-[1.32] tracking-[-0.02em] text-stone-950 dark:text-stone-50">
-            <HeroHeadline />
-          </h1>
+            <section
+              className={cn(
+                "flex min-h-svh flex-col items-center justify-center pb-14 pt-28 text-center",
+                PAGE_X
+              )}
+            >
+              <h1 className="max-w-[760px] text-balance font-serif text-[clamp(34px,6.2vw,56px)] font-semibold leading-[1.32] tracking-[-0.02em] text-stone-950 dark:text-stone-50">
+                <HeroHeadline />
+              </h1>
 
-          <p className="mt-6 max-w-[30rem] text-balance font-sans text-lg leading-8 text-stone-500 dark:text-stone-400">
-            {PRODUCT_COPY.homepageSub}
-          </p>
-        </section>
+              <p className="mt-6 max-w-[30rem] text-balance font-sans text-lg leading-8 text-stone-500 dark:text-stone-400">
+                {PRODUCT_COPY.homepageSub}
+              </p>
+            </section>
+          </>
+        )}
 
         {draft.homeCooks && (
           <HomeCooksSection className={PAGE_X} headingClassName={SECTION_HEADING} />

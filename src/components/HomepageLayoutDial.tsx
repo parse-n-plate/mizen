@@ -5,6 +5,7 @@ import { useDialKit } from "dialkit";
 import {
   CLOSING_SECTION_DEFAULTS,
   FEATURES_LAYOUTS,
+  HERO_DIRECTIONS,
   HOMEPAGE_DRAFT_DEFAULTS,
   type ClosingSectionConfig,
   type HomepageDraftConfig,
@@ -32,7 +33,17 @@ export default function HomepageLayoutDial({
   onConfigChange: (config: ClosingSectionConfig) => void;
   onDraftChange: (config: HomepageDraftConfig) => void;
 }) {
-  const { features, homeCooks, examples, assistant } = useDialKit("Homepage drafts", {
+  const { hero, features, homeCooks, examples, assistant } = useDialKit("Homepage drafts", {
+    hero: {
+      type: "select",
+      options: [
+        { value: "current", label: "Current" },
+        { value: "sky", label: "1: Sky" },
+        { value: "paste", label: "2: Paste a link" },
+        { value: "phones", label: "3: Three phones" },
+      ],
+      default: HOMEPAGE_DRAFT_DEFAULTS.hero,
+    },
     features: {
       type: "select",
       options: [
@@ -72,13 +83,14 @@ export default function HomepageLayoutDial({
 
   useEffect(() => {
     onDraftRef.current({
+      hero: HERO_DIRECTIONS.find((direction) => direction === hero) ?? HOMEPAGE_DRAFT_DEFAULTS.hero,
       features:
         FEATURES_LAYOUTS.find((layout) => layout === features) ?? HOMEPAGE_DRAFT_DEFAULTS.features,
       homeCooks,
       examples,
       assistant,
     });
-  }, [features, homeCooks, examples, assistant]);
+  }, [hero, features, homeCooks, examples, assistant]);
 
   useEffect(() => {
     onChangeRef.current({

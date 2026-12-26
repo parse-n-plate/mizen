@@ -1,0 +1,454 @@
+/* Draft heroes. Every rule sits under hd- so nothing here reaches the rest of the page. */
+
+.hd-sky {
+  background: linear-gradient(#6dbbf8 0%, #a3d5fb 30%, #d3edff 62%, #fff 94%);
+}
+.dark .hd-sky {
+  background: linear-gradient(#1d5c92 0%, #143454 40%, transparent 94%);
+}
+
+.hd-stage .hd-title {
+  color: var(--ss-text-strong);
+  font-family: var(--font-family-serif);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.hd-stage .hd-meta {
+  margin-top: 6px;
+  color: var(--ss-text);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.hd-stage .hd-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 58px;
+  border-top: 1px solid var(--ss-line);
+  color: var(--ss-text-strong);
+  font-size: 18px;
+  line-height: 1.3;
+}
+.hd-stage .hd-row__name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+.hd-stage .hd-row__amount {
+  flex: none;
+  color: var(--ss-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hd-stage .hd-row[data-done] .hd-row__name {
+  color: #a8a29e;
+}
+
+.hd-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 1.5px solid #d6d3d1;
+  border-radius: 6px;
+  color: #fff;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+.hd-tick svg {
+  width: 72%;
+}
+.hd-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.hd-tick[data-on] {
+  border-color: #18a1f7;
+  background: #18a1f7;
+}
+.hd-tick[data-on] path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.25s ease 0.06s;
+}
+
+/* 1. Sky. The mask sits on a wrapper with room, so the window keeps its shadow. */
+.hd-sky__mask {
+  position: absolute;
+  inset: 0;
+  padding: 44px 80px 0;
+  mask-image: linear-gradient(#000 62%, transparent 98%);
+}
+.hd-sky__window {
+  width: 100%;
+  height: 620px;
+  box-shadow:
+    0 0 0 1px rgb(14 62 110 / 0.08),
+    0 36px 70px -24px rgb(14 62 110 / 0.5);
+}
+.hd-sky__window .ss-window__body {
+  background: #fff;
+}
+.hd-sky__page {
+  position: relative;
+  padding: 34px 56px 0;
+}
+.hd-sky__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.hd-sky .hd-rows {
+  margin-top: 26px;
+}
+.hd-sky__rest {
+  position: absolute;
+  top: 128px;
+  right: 300px;
+  width: 1px;
+  height: 1px;
+}
+.hd-stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: #e8f5fe;
+  color: #0b5c91;
+}
+.hd-stepper__button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: #fff;
+  transition: background-color 0.15s ease;
+}
+.hd-stepper__button[data-pressed] {
+  background: #cfe9fc;
+}
+.hd-stepper__value {
+  display: flex;
+  justify-content: center;
+  width: 104px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* 2. Paste a link */
+.hd-bar {
+  position: absolute;
+  top: 12px;
+  right: 40px;
+  left: 40px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 76px;
+  padding: 0 12px 0 28px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(28 25 23 / 0.08),
+    0 22px 44px -18px rgb(14 62 110 / 0.35);
+  transition: box-shadow 0.2s ease;
+}
+.hd-bar[data-active] {
+  box-shadow:
+    0 0 0 2px #18a1f7,
+    0 22px 44px -18px rgb(14 62 110 / 0.35);
+}
+.hd-bar__text {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: #1c1917;
+  font-size: 22px;
+  white-space: nowrap;
+}
+.hd-bar__placeholder {
+  color: #78716c;
+}
+.hd-bar__caret {
+  flex: none;
+  width: 2px;
+  height: 28px;
+  margin-left: 2px;
+  background: #18a1f7;
+}
+.hd-bar__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #e7e5e4;
+  color: #78716c;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease;
+}
+.hd-bar__button[data-ready] {
+  background: #18a1f7;
+  color: #fff;
+}
+.hd-bar__button[data-pressed] {
+  transform: scale(0.94);
+}
+.hd-bar__button > * {
+  animation: hd-swap 0.18s ease;
+}
+@keyframes hd-swap {
+  from {
+    opacity: 0;
+  }
+}
+.hd-paste__mask {
+  position: absolute;
+  inset: 50px 0 0;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 66%, transparent 99%);
+}
+.hd-card {
+  position: absolute;
+  top: 0;
+  right: 90px;
+  left: 90px;
+  overflow: hidden;
+  padding: 10px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(28 25 23 / 0.08),
+    0 30px 60px -30px rgb(14 62 110 / 0.4);
+  transition:
+    transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.35s ease;
+}
+.hd-card[data-place="above"] {
+  z-index: 0;
+  transform: translateY(-420px);
+}
+.hd-card[data-place="here"] {
+  z-index: 1;
+}
+.hd-card[data-place="below"] {
+  z-index: 0;
+  transform: translateY(460px);
+}
+.hd-card__art {
+  display: grid;
+  place-items: center;
+  height: 208px;
+  padding-top: 26px;
+  border-radius: 20px;
+}
+.hd-stage .hd-card__dish {
+  width: 132px;
+  height: 132px;
+}
+.hd-card__body {
+  padding: 22px 22px 0;
+}
+.hd-stage .hd-title--card {
+  font-size: 28px;
+}
+.hd-rows--card {
+  margin-top: 18px;
+}
+.hd-rows--card .hd-row {
+  height: 52px;
+}
+
+/* 3. Three phones */
+.hd-phones .ss-stage {
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(#d3edff, #8fcbf9);
+}
+.dark .hd-phones .ss-stage {
+  background: linear-gradient(#1d4a73, #143454);
+}
+.hd-phones .ss-phone {
+  position: absolute;
+}
+.hd-phones__center {
+  top: 44px;
+  left: 398px;
+  z-index: 1;
+}
+.hd-phones__left {
+  top: 120px;
+  left: 44px;
+}
+.hd-phones__right {
+  top: 120px;
+  left: 782px;
+}
+.hd-phones .ss-phone__content[data-status] {
+  padding-top: 0;
+}
+.hd-phones .ss-phone__screen {
+  font-family: var(--ss-font);
+  letter-spacing: 0;
+}
+.hd-phone__art {
+  display: grid;
+  place-items: center;
+  height: 286px;
+  padding-top: 48px;
+}
+.hd-stage .hd-phone__dish {
+  width: 168px;
+  height: 168px;
+}
+.hd-phone__body {
+  padding: 24px 24px 0;
+}
+.hd-stage .hd-title--phone {
+  font-size: 32px;
+}
+.hd-stage .hd-meta--phone {
+  font-size: 18px;
+}
+.hd-rows--phone {
+  margin-top: 18px;
+}
+.hd-rows--phone .hd-row {
+  height: 60px;
+  font-size: 19px;
+}
+
+/* Phone-width designs: closer crops, not the wide scenes shrunk */
+.hd-stage .ss-stage[data-layout="compact"] {
+  .hd-title {
+    font-size: 24px;
+  }
+  .hd-sky__mask {
+    padding: 34px 16px 0;
+  }
+  .hd-sky__page {
+    padding: 22px 20px 0;
+  }
+  .hd-sky__head {
+    display: grid;
+    gap: 14px;
+  }
+  .hd-stepper {
+    justify-self: start;
+  }
+  .hd-row {
+    height: 52px;
+    font-size: 17px;
+  }
+  .hd-sky__rest {
+    right: 100px;
+  }
+  .hd-bar {
+    right: 16px;
+    left: 16px;
+    height: 64px;
+    padding: 0 9px 0 18px;
+    border-radius: 20px;
+  }
+  .hd-bar__text {
+    font-size: 16px;
+  }
+  .hd-bar__caret {
+    height: 20px;
+  }
+  .hd-bar__button {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+  .hd-card {
+    right: 32px;
+    left: 32px;
+    box-shadow:
+      0 0 0 1px rgb(28 25 23 / 0.08),
+      0 18px 24px -20px rgb(14 62 110 / 0.4);
+  }
+  .hd-card__art {
+    height: 176px;
+  }
+  .hd-card__dish {
+    width: 108px;
+    height: 108px;
+  }
+  .hd-card__body {
+    padding: 18px 12px 0;
+  }
+  .hd-phones__center {
+    top: 32px;
+    left: 29px;
+  }
+  .hd-title--phone {
+    font-size: 32px;
+  }
+  .hd-rows--phone .hd-row {
+    height: 60px;
+    font-size: 19px;
+  }
+}
+
+/* Dark: the window and cards go dark too, so they fade into the page instead of graying out */
+.dark .hd-sky .ss-stage,
+.dark .hd-paste .ss-stage {
+  --ss-text-strong: #f5f5f4 !important;
+  --ss-text: #a8a29e !important;
+  --ss-line: rgb(255 255 255 / 0.08) !important;
+  --ss-surface: #1c1b1a !important;
+}
+.dark .hd-sky__window,
+.dark .hd-sky__window .ss-window__body,
+.dark .hd-sky__window .ss-window__bar,
+.dark .hd-card,
+.dark .hd-bar {
+  background: #1c1b1a;
+}
+.dark .hd-sky__window,
+.dark .hd-card,
+.dark .hd-bar:not([data-active]) {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 30px 60px -30px rgb(0 0 0 / 0.8);
+}
+.dark .hd-stepper {
+  background: rgb(24 161 247 / 0.16);
+  color: #bfe3fc;
+}
+.dark .hd-stepper__button {
+  background: rgb(255 255 255 / 0.1);
+}
+.dark .hd-stepper__button[data-pressed] {
+  background: rgb(255 255 255 / 0.22);
+}
+.dark .hd-bar__text {
+  color: #f5f5f4;
+}
+.dark .hd-bar__placeholder {
+  color: #a8a29e;
+}
+.dark .hd-bar__button:not([data-ready]) {
+  background: #33302e;
+  color: #a8a29e;
+}
+.dark .hd-paste .hd-tick {
+  border-color: #57534e;
+}
