@@ -48,7 +48,9 @@ function SessionAppShell({ children }: { children: ReactNode }) {
   const isHomePage = pathname === "/";
   const isDesignSystemPage =
     pathname === "/design-system" || pathname.startsWith("/design-system/");
-  const isPublicStandalonePage = isDesignSystemPage;
+  // The assistant approval page needs the session but not the app sidebar or splash.
+  const isOAuthPage = pathname.startsWith("/oauth/");
+  const isPublicStandalonePage = isDesignSystemPage || isOAuthPage;
   // Tall, document-scrolling landing pages must NOT be locked to viewport height. A fixed-height
   // (lg:h-screen) wrapper whose taller content overflows visibly relies on <html> scrolling that
   // overflow — but when a dialog opens, react-remove-scroll sets body{overflow:hidden}, which
