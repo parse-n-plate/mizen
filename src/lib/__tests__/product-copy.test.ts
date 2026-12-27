@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  ABOUT_LETTER,
   ABOUT_NOTE,
+  ABOUT_NOTE_SHORT,
   ABOUT_SIGNATURE,
   MIZEN_LICENSE_URL,
   MIZEN_REPO_URL,
@@ -18,8 +18,7 @@ const allCopy = [
   ...Object.values(PRODUCT_COPY),
   ...PRODUCT_FEATURES.flatMap((feature) => [feature.title, feature.body]),
   ...ABOUT_NOTE.map(text),
-  ABOUT_LETTER.lead,
-  ...[...ABOUT_LETTER.body, ABOUT_LETTER.finePrint].map(text),
+  ...ABOUT_NOTE_SHORT.map(text),
 ].join(" ");
 
 describe("product copy", () => {
@@ -43,13 +42,12 @@ describe("product copy", () => {
   });
 
   it("links Negi Studio, the code, and the license from the about note", () => {
-    const letter = [...ABOUT_LETTER.body, ABOUT_LETTER.finePrint];
     const links = (note: CopySegment[][]) =>
       note
         .flat()
         .filter((s) => typeof s !== "string")
         .map(({ href }) => href);
-    for (const note of [ABOUT_NOTE, letter]) {
+    for (const note of [ABOUT_NOTE, ABOUT_NOTE_SHORT]) {
       expect(links(note)).toEqual(
         expect.arrayContaining([NEGI_STUDIO_URL, MIZEN_REPO_URL, MIZEN_LICENSE_URL])
       );

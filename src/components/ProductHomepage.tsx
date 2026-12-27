@@ -27,8 +27,8 @@ import { useAppAccess } from "@/hooks/useAppAccess";
 import { PublicBrand, PublicFooterNav } from "@/components/PublicPage";
 import { WhoMadeIt } from "@/components/WhoMadeIt";
 import {
-  ABOUT_LETTER,
   ABOUT_NOTE,
+  ABOUT_NOTE_SHORT,
   ABOUT_SECTION_ID,
   ABOUT_SIGNATURE,
   NEGI_STUDIO_URL,
@@ -204,33 +204,24 @@ function NoteSegments({
 const QUIET_LINK =
   "rounded-sm underline decoration-stone-900/30 decoration-1 underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring dark:decoration-stone-100/40";
 
-/** The about note as a short letter: an opening line, the story, a signature, then the license. */
+/**
+ * The about note as a letter on a sheet of paper. One text style, with a full
+ * line between paragraphs. Drawn signatures go under the names.
+ */
 function AboutLetter() {
   return (
-    <>
-      <h2 id="about-heading" className={cn(SECTION_HEADING, "text-left")}>
+    <div className="rounded-[4px] bg-white px-7 py-10 shadow-[0_0_0_1px_rgba(28,25,23,0.07),0_1px_2px_rgba(28,25,23,0.05),0_18px_36px_-18px_rgba(14,62,110,0.22)] sm:p-16 dark:bg-stone-900 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
+      <h2 id="about-heading" className="sr-only">
         {PRODUCT_COPY.aboutHeading}
       </h2>
-      <p className="mt-6 text-pretty font-serif text-[22px] font-medium leading-[1.45] tracking-[-0.01em] text-stone-950 sm:mt-8 sm:text-[26px] dark:text-stone-50">
-        {ABOUT_LETTER.lead}
-      </p>
-      <div className="mt-6 space-y-6 text-pretty font-sans text-[17px] leading-7 text-stone-700 dark:text-stone-300">
-        {ABOUT_LETTER.body.map((paragraph, i) => (
+      <div className="space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900 dark:text-stone-100">
+        {[...ABOUT_NOTE_SHORT, ABOUT_SIGNATURE].map((paragraph, i) => (
           <p key={i}>
             <NoteSegments segments={paragraph} linkClassName={QUIET_LINK} />
           </p>
         ))}
       </div>
-      <p className="mt-10 font-serif text-xl font-medium text-stone-950 dark:text-stone-50">
-        <NoteSegments
-          segments={ABOUT_SIGNATURE}
-          linkClassName={cn(QUIET_LINK, "no-underline hover:underline")}
-        />
-      </p>
-      <p className="mt-10 text-pretty font-sans text-sm leading-6 text-stone-600 dark:text-stone-400">
-        <NoteSegments segments={ABOUT_LETTER.finePrint} linkClassName={QUIET_LINK} />
-      </p>
-    </>
+    </div>
   );
 }
 
@@ -390,7 +381,7 @@ export function ProductHomepage({
           {/* The block is the animated unit; the section (and its #about anchor) never moves. */}
           <div
             ref={noteRef}
-            className={cn("mx-auto", draft.about === "letter" ? "max-w-[540px]" : "max-w-[620px]")}
+            className={cn("mx-auto", draft.about === "letter" ? "max-w-[672px]" : "max-w-[620px]")}
           >
             {draft.about === "letter" ? (
               <AboutLetter />

@@ -92,7 +92,7 @@ export const FLOW_HEROES: Record<Exclude<HomepageFlow, "current">, HeroDirection
 /**
  * About notes to compare.
  * - current: a centered heading over three even paragraphs.
- * - letter: one left edge, a serif opening line, a signature, then the license as fine print.
+ * - letter: shorter copy in one text style on a sheet of paper, signed at the end.
  */
 export const ABOUT_LAYOUTS = ["current", "letter"] as const;
 export type AboutLayout = (typeof ABOUT_LAYOUTS)[number];
