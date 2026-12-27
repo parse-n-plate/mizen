@@ -93,7 +93,7 @@ export default function HomepageLayoutDial({
         type: "select",
         options: [
           { value: "current", label: "Current" },
-          { value: "letter", label: "A: Letter" },
+          { value: "simple", label: "A: Simple" },
         ],
         default: HOMEPAGE_DRAFT_DEFAULTS.about,
       },

@@ -28,7 +28,6 @@ import { PublicBrand, PublicFooterNav } from "@/components/PublicPage";
 import { WhoMadeIt } from "@/components/WhoMadeIt";
 import {
   ABOUT_NOTE,
-  ABOUT_NOTE_SHORT,
   ABOUT_SECTION_ID,
   ABOUT_SIGNATURE,
   NEGI_STUDIO_URL,
@@ -204,24 +203,21 @@ function NoteSegments({
 const QUIET_LINK =
   "rounded-sm underline decoration-stone-900/30 decoration-1 underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring dark:decoration-stone-100/40";
 
-/**
- * The about note as a letter on a sheet of paper. One text style, with a full
- * line between paragraphs. Drawn signatures go under the names.
- */
-function AboutLetter() {
+/** The about note in two styles, the heading and the text, on one left edge. */
+function AboutSimple() {
   return (
-    <div className="rounded-[4px] bg-white px-7 py-10 shadow-[0_0_0_1px_rgba(28,25,23,0.07),0_1px_2px_rgba(28,25,23,0.05),0_18px_36px_-18px_rgba(14,62,110,0.22)] sm:p-16 dark:bg-stone-900 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
-      <h2 id="about-heading" className="sr-only">
+    <>
+      <h2 id="about-heading" className={cn(SECTION_HEADING, "text-left")}>
         {PRODUCT_COPY.aboutHeading}
       </h2>
-      <div className="space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900 dark:text-stone-100">
-        {[...ABOUT_NOTE_SHORT, ABOUT_SIGNATURE].map((paragraph, i) => (
+      <div className="mt-8 space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900 dark:text-stone-100">
+        {[...ABOUT_NOTE, ABOUT_SIGNATURE].map((paragraph, i) => (
           <p key={i}>
             <NoteSegments segments={paragraph} linkClassName={QUIET_LINK} />
           </p>
         ))}
       </div>
-    </div>
+    </>
   );
 }
 
@@ -381,10 +377,10 @@ export function ProductHomepage({
           {/* The block is the animated unit; the section (and its #about anchor) never moves. */}
           <div
             ref={noteRef}
-            className={cn("mx-auto", draft.about === "letter" ? "max-w-[672px]" : "max-w-[620px]")}
+            className={cn("mx-auto", draft.about === "simple" ? "max-w-[544px]" : "max-w-[620px]")}
           >
-            {draft.about === "letter" ? (
-              <AboutLetter />
+            {draft.about === "simple" ? (
+              <AboutSimple />
             ) : (
               <>
                 <h2 id="about-heading" className={SECTION_HEADING}>
