@@ -9,7 +9,7 @@ export const MIZEN_SELF_HOST_GUIDE_URL = `${MIZEN_REPO_URL}#host-your-own-copy`;
 export const MIZEN_LICENSE_URL = `${MIZEN_REPO_URL}/blob/main/LICENSE.md`;
 
 export type ProductFeature = {
-  id: "import" | "servings" | "units" | "prep-notes" | "edit" | "link";
+  id: "photo" | "servings" | "units" | "prep-notes" | "edit" | "link";
   title: string;
   body: string;
 };
@@ -17,9 +17,9 @@ export type ProductFeature = {
 /** Shown three to a row on the product page, strongest first. */
 export const PRODUCT_FEATURES: ProductFeature[] = [
   {
-    id: "import",
-    title: "Any link, text, or photo",
-    body: "Paste a recipe link or its text, or snap a photo of a printed page.",
+    id: "photo",
+    title: "In a cookbook? Snap a photo.",
+    body: "Point your phone at a printed page or a handwritten card. Mizen turns it into the same clean recipe.",
   },
   {
     id: "servings",
@@ -54,9 +54,9 @@ export const PRODUCT_COPY = {
   previewHeading: "Ingredients and steps,\nnothing else.",
   featuresHeading: "Cook from the recipe,\nnot the blog post",
   aboutHeading: "About Mizen",
-  photoHeading: "In a cookbook?\nSnap a photo.",
-  photoBody:
-    "Point your phone at a printed page or a handwritten recipe card. Mizen reads it and turns it into the same clean recipe.",
+  importHeading: "Any link, text,\nor photo",
+  importBody:
+    "Paste a recipe link or text, or add a photo. Mizen pulls out the ingredients and the steps.",
   ctaHeading: "Try Mizen now",
   ctaBody:
     "It\u2019s free, and there\u2019s nothing to sign up for. Recipes you add are saved in this browser.",

@@ -6,7 +6,7 @@ import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
 import AltArrowLeft from "@solar-icons/react/csr/arrows/AltArrowLeft";
 import AltArrowRight from "@solar-icons/react/csr/arrows/AltArrowRight";
 import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
-import LinkRound from "@solar-icons/react/csr/text-formatting/LinkRound";
+import Camera from "@solar-icons/react/csr/video/Camera";
 import NotesMinimalistic from "@solar-icons/react/csr/notes/NotesMinimalistic";
 import PenNewSquare from "@solar-icons/react/csr/messages/PenNewSquare";
 import Share from "@solar-icons/react/csr/ui/Share";
@@ -21,8 +21,8 @@ import { cn } from "@/lib/utils";
 
 type FeatureId = ProductFeature["id"];
 
-const FEATURE_ICONS: Record<FeatureId, typeof LinkRound> = {
-  import: LinkRound,
+const FEATURE_ICONS: Record<FeatureId, typeof Camera> = {
+  photo: Camera,
   servings: UsersGroupRounded,
   units: Ruler,
   "prep-notes": NotesMinimalistic,
