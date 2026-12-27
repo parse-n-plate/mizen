@@ -43,6 +43,7 @@ export type FeaturesLayout = (typeof FEATURES_LAYOUTS)[number];
  * - current: the headline on its own.
  * - sky: the blue sky fading to white, with a recipe page dissolving into it.
  * - cook: sky, with the recipe going from its Prep tab to its Cook tab, a picture per step.
+ * - devices: sky, with the recipe's prep list in a window and its steps on a phone.
  * - cards: sky, with three recipes as cards.
  * - books: sky, with three recipes as cookbooks.
  * - paste: the add bar, turning links into recipes.
@@ -52,6 +53,7 @@ export const HERO_DIRECTIONS = [
   "current",
   "sky",
   "cook",
+  "devices",
   "cards",
   "books",
   "paste",

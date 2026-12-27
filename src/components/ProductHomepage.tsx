@@ -220,7 +220,7 @@ export function ProductHomepage({
   });
   const skyOpacity = useTransform(bottomProgress, [0, 1], [0, 1]);
   useSunsetEdgeColors({ page: pageRef, sky: skyRef });
-  const onSky = ["sky", "cook", "cards", "books"].includes(draft.hero);
+  const onSky = ["sky", "cook", "devices", "cards", "books"].includes(draft.hero);
 
   return (
     <div
