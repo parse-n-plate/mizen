@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "motion/react";
+import { AboutSignoff } from "@/components/AboutSignoff";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
@@ -19,6 +20,7 @@ import {
   FLOW_HEROES,
   HOMEPAGE_DRAFT_DEFAULTS,
   type ClosingSectionConfig,
+  type AboutSignoffStyle,
   type HomepageDraftConfig,
 } from "@/lib/homepage-layout";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
@@ -203,19 +205,20 @@ function NoteSegments({
 const QUIET_LINK =
   "rounded-sm underline decoration-stone-900/30 decoration-1 underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring dark:decoration-stone-100/40";
 
-/** The about note in two styles, the heading and the text, on one left edge. */
-function AboutSimple() {
+/** The about note in one text style. Its heading is only for screen readers. */
+function AboutSimple({ signoff }: { signoff: AboutSignoffStyle }) {
   return (
     <>
-      <h2 id="about-heading" className={cn(SECTION_HEADING, "text-left")}>
+      <h2 id="about-heading" className="sr-only">
         {PRODUCT_COPY.aboutHeading}
       </h2>
-      <div className="mt-8 space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900 dark:text-stone-100">
-        {[...ABOUT_NOTE, ABOUT_SIGNATURE].map((paragraph, i) => (
+      <div className="space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900 dark:text-stone-100">
+        {ABOUT_NOTE.map((paragraph, i) => (
           <p key={i}>
             <NoteSegments segments={paragraph} linkClassName={QUIET_LINK} />
           </p>
         ))}
+        <AboutSignoff type={signoff} />
       </div>
     </>
   );
@@ -380,7 +383,7 @@ export function ProductHomepage({
             className={cn("mx-auto", draft.about === "simple" ? "max-w-[544px]" : "max-w-[620px]")}
           >
             {draft.about === "simple" ? (
-              <AboutSimple />
+              <AboutSimple signoff={draft.signoff} />
             ) : (
               <>
                 <h2 id="about-heading" className={SECTION_HEADING}>
