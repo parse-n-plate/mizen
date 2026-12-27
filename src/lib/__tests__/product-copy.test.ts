@@ -40,12 +40,14 @@ describe("product copy", () => {
   });
 
   it("links Negi Studio, the code, and the license from the about note", () => {
-    const links = ABOUT_NOTE.flat()
-      .filter((s) => typeof s !== "string")
-      .map(({ href }) => href);
+    const links = ABOUT_NOTE.flat().flatMap((s) => (typeof s === "string" ? [] : (s.href ?? [])));
     expect(links).toEqual(
       expect.arrayContaining([NEGI_STUDIO_URL, MIZEN_REPO_URL, MIZEN_LICENSE_URL])
     );
+  });
+
+  it("explains the license in plain language", () => {
+    expect(allCopy).not.toMatch(/polyform|noncommercial/i);
   });
 
   it("signs as Gage and Michelle", () => {

@@ -1,7 +1,10 @@
+import type { BrandIconId } from "@/lib/brand-icons";
+
 export const ABOUT_SECTION_ID = "about";
 export const ABOUT_HREF = `/about#${ABOUT_SECTION_ID}`;
 
-export type CopySegment = string | { text: string; href: string };
+/** Plain text, or a phrase that links out, has a sticker in front of it, or both. */
+export type CopySegment = string | { text: string; href?: string; sticker?: BrandIconId };
 
 export const NEGI_STUDIO_URL = "https://negi.studio/";
 export const MIZEN_REPO_URL = "https://github.com/parse-n-plate/mizen";
@@ -140,22 +143,28 @@ export const FLOW_COPY = {
 
 export const ABOUT_NOTE: CopySegment[][] = [
   [
-    "Mizen started to improve our frustrations with the online recipe experience, which has devolved into intentionally long reads to allow cooks to be bombarded with pop-up ads.",
+    "Mizen started to improve our frustrations with the online recipe experience, which has devolved into intentionally long reads to allow cooks to be bombarded with ",
+    { text: "pop-up ads", sticker: "pop-up-ad" },
+    ".",
   ],
   [
     "We set out to create a better cooking experience for home cooks. The name comes from ",
-    { text: "mise en place", href: "https://en.wikipedia.org/wiki/Mise_en_place" },
+    {
+      text: "mise en place",
+      href: "https://en.wikipedia.org/wiki/Mise_en_place",
+      sticker: "knife",
+    },
     " and ",
     { text: "zen", href: "https://en.wikipedia.org/wiki/Zen" },
     ", which pretty much sums up how we wanted cooking at home to feel.",
   ],
   [
     "Mizen is ",
-    { text: "Negi Studio", href: NEGI_STUDIO_URL },
+    { text: "Negi Studio", href: NEGI_STUDIO_URL, sticker: "negi-studio" },
     "\u2019s first project, built with help from friends and family who tested it along the way. It\u2019s free to use, and the code is ",
     { text: "public", href: MIZEN_REPO_URL },
-    ", so you can also host your own copy for noncommercial use under the ",
-    { text: "PolyForm Noncommercial License", href: MIZEN_LICENSE_URL },
+    ", so you can also host your own copy, as long as you ",
+    { text: "don\u2019t use it to make money", href: MIZEN_LICENSE_URL },
     ".",
   ],
 ];

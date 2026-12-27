@@ -24,7 +24,9 @@ export type BrandIconId =
   | "skillet-eggs"
   | "tomato"
   | "whisk"
-  | "wooden-spoon";
+  | "wooden-spoon"
+  | "negi-studio"
+  | "pop-up-ad";
 
 export type BrandIcon = {
   id: BrandIconId;
@@ -155,6 +157,20 @@ export const BRAND_ICONS: readonly BrandIcon[] = [
     src: "/assets/brand-icons/wooden-spoon.png",
     aspect: 259 / 271,
     usage: "Splash screen set",
+  },
+  {
+    id: "negi-studio",
+    name: "Negi Studio",
+    src: "/assets/icons/negi-studio.svg",
+    aspect: 1,
+    usage: "About note",
+  },
+  {
+    id: "pop-up-ad",
+    name: "Pop-up ad",
+    src: "/assets/icons/pop-up-ad.svg",
+    aspect: 248 / 204,
+    usage: "About note",
   },
 ];
 

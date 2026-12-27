@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { Fragment, useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "motion/react";
@@ -176,22 +176,34 @@ function PrimaryCta({ className }: { className?: string }) {
   );
 }
 
+/** Small enough to sit in a line of the note without pushing the lines apart. */
+const NOTE_STICKER = { size: 1.2, align: -0.36 };
+
 function NoteSegments({ segments }: { segments: CopySegment[] }) {
-  return segments.map((segment, i) =>
-    typeof segment === "string" ? (
-      segment
-    ) : (
-      <a
-        key={i}
-        href={segment.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={NOTE_LINK}
-      >
-        {segment.text}
+  return segments.map((segment, i) => {
+    if (typeof segment === "string") return segment;
+    const { text, href, sticker } = segment;
+    const phrase = href ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={NOTE_LINK}>
+        {text}
       </a>
-    )
-  );
+    ) : (
+      text
+    );
+    if (!sticker) return <Fragment key={i}>{phrase}</Fragment>;
+    return (
+      <span key={i} className="whitespace-nowrap">
+        <InlineSticker
+          icon={sticker}
+          rotate={-6}
+          {...NOTE_STICKER}
+          // The knife and the Negi mark have empty space at the sides of their artwork.
+          gap={sticker === "pop-up-ad" ? 0.04 : -0.12}
+        />{" "}
+        {phrase}
+      </span>
+    );
+  });
 }
 
 export function ProductHomepage({
