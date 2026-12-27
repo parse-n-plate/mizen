@@ -6,11 +6,11 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "motion/react";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
-import { PhoneImportMockup } from "@/components/PhoneImportMockup";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
 import { AssistantSection } from "@/components/AssistantSection";
 import { ExampleRecipesSection } from "@/components/ExampleRecipesSection";
 import { FeatureExplorer } from "@/components/FeatureExplorer";
+import { ImportShot } from "@/components/FeatureThumbnails";
 import { HomeCooksSection } from "@/components/HomeCooksSection";
 import {
   CLOSING_SECTION_DEFAULTS,
@@ -289,23 +289,21 @@ export function ProductHomepage({
           <ExampleRecipesSection className={PAGE_X} headingClassName={SECTION_HEADING} />
         )}
 
-        <section aria-labelledby="photo-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
+        <section aria-labelledby="import-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
           <div className="mx-auto grid max-w-[960px] items-center gap-12 md:grid-cols-2 md:gap-16">
             <div className="text-center md:text-left">
-              <h2 id="photo-heading" className={cn(SECTION_HEADING, "md:text-left")}>
-                <StickerHeading text={PRODUCT_COPY.photoHeading}>
-                  In a <InlineSticker icon="wooden-spoon" rotate={-8} /> cookbook?
+              <h2 id="import-heading" className={cn(SECTION_HEADING, "md:text-left")}>
+                <StickerHeading text={PRODUCT_COPY.importHeading}>
+                  Any <InlineSticker icon="wooden-spoon" rotate={-8} /> link, text,
                   <br />
-                  Snap a photo.
+                  or photo
                 </StickerHeading>
               </h2>
               <p className="mx-auto mt-5 max-w-[26rem] text-balance font-sans text-[17px] leading-7 text-stone-500 md:mx-0 dark:text-stone-400">
-                {PRODUCT_COPY.photoBody}
+                {PRODUCT_COPY.importBody}
               </p>
             </div>
-            <div className="flex justify-center">
-              <PhoneImportMockup />
-            </div>
+            <ImportShot className="h-[380px] rounded-[20px] md:h-[480px]" />
           </div>
         </section>
 

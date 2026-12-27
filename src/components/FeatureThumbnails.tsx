@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { motion, useInView, useReducedMotion } from "motion/react";
 import Alarm from "@solar-icons/react/csr/time/Alarm";
 import { IngredientList } from "@/components/IngredientList";
+import { PhoneImportMockup } from "@/components/PhoneImportMockup";
 import { ServingsAdjuster } from "@/components/ServingsAdjuster";
 import { RecipeSection } from "@/components/shared/recipe-section";
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
@@ -34,7 +35,7 @@ const EASE = [0.23, 1, 0.32, 1] as const;
 
 type ShotProps = {
   className?: string;
-  /** Room for more of the app. Only the import picture uses it. */
+  /** Room for more of the app. Only the photo picture uses it. */
   wide?: boolean;
 };
 
@@ -218,7 +219,7 @@ const BREAD = group("Dough", [
   ["2", "tbsp", "shortening"],
 ]);
 
-/* ── Any link, text, or photo: the add-recipe bar on Home ── */
+/* ── The add-recipe bar on Home, for the homepage's "Any link, text, or photo" section ── */
 
 /** Two beats per input: it lands in the bar and Mizen reads it, then its recipe opens. */
 const IMPORT_BEATS = [600, 1500, 3700, 4600, 6800, 7700] as const;
@@ -231,18 +232,6 @@ const IMPORTS: {
   food: Food;
   groups: IngredientGroup[];
 }[] = [
-  {
-    id: "link",
-    input: (
-      <>
-        <FoodIcon food="pasta" />
-        <InputLabel title="Garlic Spaghetti" note="thenoodlepot.com" />
-      </>
-    ),
-    title: "Garlic Spaghetti",
-    food: "pasta",
-    groups: PASTA,
-  },
   {
     id: "text",
     input: (
@@ -273,6 +262,18 @@ const IMPORTS: {
     food: "loaf",
     groups: BREAD,
   },
+  {
+    id: "link",
+    input: (
+      <>
+        <FoodIcon food="pasta" />
+        <InputLabel title="Garlic Spaghetti" note="thenoodlepot.com" />
+      </>
+    ),
+    title: "Garlic Spaghetti",
+    food: "pasta",
+    groups: PASTA,
+  },
 ];
 
 function InputLabel({ title, note }: { title: string; note: string }) {
@@ -288,7 +289,7 @@ function InputLabel({ title, note }: { title: string; note: string }) {
   );
 }
 
-function ImportShot({ className, wide }: ShotProps) {
+export function ImportShot({ className }: { className?: string }) {
   return (
     <Shot beats={IMPORT_BEATS} className={className}>
       {(step) => {
@@ -296,12 +297,7 @@ function ImportShot({ className, wide }: ShotProps) {
         const reading = step % 2 === 1;
         return (
           <div className="absolute inset-0 md:[zoom:1.2]">
-            <Surface
-              className={cn(
-                "inset-x-5 top-7 flex h-[60px] items-center gap-2 pl-2 pr-1.5",
-                wide && "md:inset-x-[21%]"
-              )}
-            >
+            <Surface className="inset-x-5 top-7 flex h-[60px] items-center gap-2 pl-2 pr-1.5">
               {current ? (
                 <motion.span
                   key={current.id}
@@ -346,15 +342,12 @@ function ImportShot({ className, wide }: ShotProps) {
                   initial={false}
                   animate={{ y: open ? 0 : 320 }}
                   transition={{ duration: step === 0 ? 0 : open ? 0.65 : 0.4, ease: EASE }}
-                  className={cn("absolute inset-x-5 top-[112px]", wide && "md:inset-x-[17%]")}
+                  className="absolute inset-x-5 top-[112px]"
                 >
                   <Surface className="inset-x-0 h-[400px] pt-5 md:pt-6">
                     <Sticker
                       src={foodSrc(food)}
-                      className={cn(
-                        "absolute -right-2 -top-3 size-[68px] rotate-6",
-                        wide && "md:-right-7 md:-top-4 md:size-[112px]"
-                      )}
+                      className="absolute -right-2 -top-3 size-[68px] rotate-6"
                     />
                     <p className="px-6 font-serif text-[23px] font-bold leading-[1.15] tracking-tight md:text-[28px]">
                       {title}
@@ -370,6 +363,37 @@ function ImportShot({ className, wide }: ShotProps) {
           </div>
         );
       }}
+    </Shot>
+  );
+}
+
+/* ── Snap a photo: a handwritten card on the table, and the phone reading it ── */
+
+const NO_BEATS: readonly number[] = [];
+
+function PhotoShot({ className, wide }: ShotProps) {
+  return (
+    <Shot beats={NO_BEATS} className={className}>
+      {() => (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            alt=""
+            src="/assets/homemade-white-bread-recipe.jpg"
+            draggable={false}
+            className={cn(
+              "absolute left-1/2 top-[56px] w-[330px] max-w-none -translate-x-1/2 -rotate-6 rounded-md shadow-[0_0_0_1px_rgba(14,62,110,0.08),0_24px_44px_-16px_rgba(14,62,110,0.45)]",
+              wide && "md:left-[8%] md:top-[84px] md:w-[500px] md:translate-x-0"
+            )}
+          />
+          <PhoneImportMockup
+            className={cn(
+              "absolute left-1/2 top-8 w-[210px] -translate-x-1/2",
+              wide && "md:left-auto md:right-[12%] md:top-10 md:w-[290px] md:translate-x-0"
+            )}
+          />
+        </>
+      )}
     </Shot>
   );
 }
@@ -732,7 +756,7 @@ export function Caret() {
 }
 
 const SHOTS: Record<ProductFeature["id"], (props: ShotProps) => ReactNode> = {
-  import: ImportShot,
+  photo: PhotoShot,
   servings: ServingsShot,
   units: UnitsShot,
   "prep-notes": PrepNotesShot,
