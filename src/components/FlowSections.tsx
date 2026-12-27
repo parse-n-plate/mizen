@@ -68,7 +68,8 @@ function RecipeCard({
     <Surface
       className={cn(
         "inset-x-5 top-7 h-[560px] overflow-hidden pt-5 md:inset-x-6 md:top-8",
-        wide && "md:inset-x-[17%] md:top-10 md:[zoom:1.15]"
+        wide &&
+          "md:inset-x-[17%] md:top-10 md:[zoom:1.15] min-[1120px]:inset-x-[14%] min-[1120px]:[zoom:1.42]"
       )}
     >
       <p className="px-6 font-serif text-[23px] font-bold leading-[1.15] tracking-tight md:text-[28px]">
@@ -94,7 +95,7 @@ function PrepShot({ className, wide }: PictureProps) {
           ? () => (
               <Sticker
                 src={BRAND_ICONS_BY_ID["cutting-board"].src}
-                className="absolute right-3 top-3 h-[84px] rotate-12 md:right-[11%] md:top-5 md:h-[136px]"
+                className="absolute right-3 top-3 h-[84px] rotate-12 md:right-[11%] md:top-5 md:h-[136px] min-[1120px]:right-[8%] min-[1120px]:h-[172px]"
               />
             )
           : undefined
@@ -138,7 +139,7 @@ function CookShot({ className, wide }: PictureProps) {
           ? () => (
               <Sticker
                 src={BRAND_ICONS_BY_ID.pot.src}
-                className="absolute right-1 top-3 h-[76px] rotate-6 md:right-[11%] md:top-5 md:h-[128px]"
+                className="absolute right-1 top-3 h-[76px] rotate-6 md:right-[11%] md:top-5 md:h-[128px] min-[1120px]:right-[8%] min-[1120px]:h-[162px]"
               />
             )
           : undefined
@@ -271,7 +272,7 @@ function ThreeCards({ className, headingClassName }: SectionProps) {
 }
 
 /** One verb, one line and one broad picture. Each has its own ground, so the three don't blur together. */
-const WIDE = "h-[400px] rounded-[20px] md:h-[480px]";
+const WIDE = "h-[400px] rounded-[20px] md:h-[480px] min-[1120px]:h-[620px]";
 const STEP_SECTIONS = [
   {
     id: "save-heading",
@@ -331,7 +332,7 @@ function StepSections({ className, headingClassName }: SectionProps) {
       <p className="mx-auto mt-4 max-w-[28rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
         {copy.body}
       </p>
-      <div className="mx-auto mt-10 max-w-[960px] sm:mt-12">{picture}</div>
+      <div className="mx-auto mt-10 max-w-[1120px] sm:mt-12">{picture}</div>
     </section>
   ));
 }

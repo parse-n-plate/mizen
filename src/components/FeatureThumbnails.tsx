@@ -311,11 +311,17 @@ export function ImportShot({ className, small, wide }: ShotProps & { small?: boo
         const current = IMPORTS[Math.ceil(step / 2) - 1];
         const reading = step % 2 === 1;
         return (
-          <div className={cn("absolute inset-0", !small && "md:[zoom:1.2]")}>
+          <div
+            className={cn(
+              "absolute inset-0",
+              !small && "md:[zoom:1.2]",
+              wide && "min-[1120px]:[zoom:1.45]"
+            )}
+          >
             <Surface
               className={cn(
                 "inset-x-5 top-7 flex h-[60px] items-center gap-2 pl-2 pr-1.5",
-                wide && "md:inset-x-[21%]"
+                wide && "md:inset-x-[21%] min-[1120px]:inset-x-[18%]"
               )}
             >
               {current ? (
@@ -360,9 +366,12 @@ export function ImportShot({ className, small, wide }: ShotProps & { small?: boo
                 <motion.div
                   key={id}
                   initial={false}
-                  animate={{ y: open ? 0 : 320 }}
+                  animate={{ y: open ? 0 : 345 }}
                   transition={{ duration: step === 0 ? 0 : open ? 0.65 : 0.4, ease: EASE }}
-                  className={cn("absolute inset-x-5 top-[112px]", wide && "md:inset-x-[17%]")}
+                  className={cn(
+                    "absolute inset-x-5 top-[112px]",
+                    wide && "md:inset-x-[17%] min-[1120px]:inset-x-[14%]"
+                  )}
                 >
                   <Surface className="inset-x-0 h-[400px] pt-5 md:pt-6">
                     <Sticker
