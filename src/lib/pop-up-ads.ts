@@ -1,22 +1,31 @@
-import type { BrandIconId } from "@/lib/brand-icons";
+import ChefHat from "@solar-icons/react/csr/food/ChefHat";
+import DonutBitten from "@solar-icons/react/csr/food/DonutBitten";
+import Ladle from "@solar-icons/react/csr/food/Ladle";
+import Whisk from "@solar-icons/react/csr/food/Whisk";
+import Letter from "@solar-icons/react/csr/messages/Letter";
+import Sale from "@solar-icons/react/csr/money/Sale";
+import Fire from "@solar-icons/react/csr/nature/Fire";
+import DocumentText from "@solar-icons/react/csr/notes/DocumentText";
+import Book from "@solar-icons/react/csr/school/Book";
+import Alarm from "@solar-icons/react/csr/time/Alarm";
+import DangerTriangle from "@solar-icons/react/csr/ui/DangerTriangle";
+import Gift from "@solar-icons/react/csr/ui/Gift";
 
 /** Easter egg: ads for the sticker in the About note. One for each spot on a wide screen, so none repeat. */
-const ADS: { text: string; icon: BrandIconId; color: string }[] = [
-  { text: "Wait! Don\u2019t go!", icon: "egg", color: "#ffc42e" },
-  { text: "Hot pans near you", icon: "pan", color: "#ffb3d1" },
-  { text: "You won a whisk!", icon: "whisk", color: "#a5e3ff" },
-  { text: "My life story, part 9", icon: "book", color: "#c5ec8e" },
-  { text: "Chefs hate this trick", icon: "knife", color: "#ffc42e" },
-  { text: "Free tomato inside", icon: "tomato", color: "#a5e3ff" },
-  { text: "Join 47 newsletters", icon: "pot", color: "#ffb3d1" },
-  { text: "This fish is on sale", icon: "fish", color: "#c5ec8e" },
-  { text: "Accept all cookies?", icon: "rolling-pin", color: "#ffb3d1" },
-  { text: "Only 3 forks left!", icon: "plate", color: "#ffc42e" },
-  { text: "Recipe in 9,000 words", icon: "ruler", color: "#a5e3ff" },
-  { text: "Spin to win a spoon", icon: "wooden-spoon", color: "#c5ec8e" },
+const ADS = [
+  { text: "Wait! Don\u2019t go!", Icon: DangerTriangle },
+  { text: "Hot pans near you", Icon: Fire },
+  { text: "You won a whisk!", Icon: Whisk },
+  { text: "My life story, part 9", Icon: Book },
+  { text: "Chefs hate this trick", Icon: ChefHat },
+  { text: "Free tomato inside", Icon: Gift },
+  { text: "Join 47 newsletters", Icon: Letter },
+  { text: "This fish is on sale", Icon: Sale },
+  { text: "Accept all cookies?", Icon: DonutBitten },
+  { text: "Only 3 forks left!", Icon: Alarm },
+  { text: "Recipe in 9,000 words", Icon: DocumentText },
+  { text: "Spin to win a ladle", Icon: Ladle },
 ];
-
-export const AD_ICONS = ADS.map((ad) => ad.icon);
 
 /** Gap between one ad popping up and the next, in seconds. */
 export const AD_STAGGER = 0.06;

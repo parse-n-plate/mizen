@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { InlineSticker } from "@/components/NoteStickers";
-import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
-import { AD_ICONS, ADS_VISIBLE_MS, AD_STAGGER, placeAds, type PlacedAd } from "@/lib/pop-up-ads";
-
-const AD_IMAGES = AD_ICONS.map((icon) => BRAND_ICONS_BY_ID[icon].src);
+import { ADS_VISIBLE_MS, AD_STAGGER, placeAds, type PlacedAd } from "@/lib/pop-up-ads";
 
 type OpenAd = PlacedAd & { id: string; order: number };
 
@@ -16,17 +13,6 @@ export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>,
   const reduceMotion = useReducedMotion();
   const [burst, setBurst] = useState(0);
   const [ads, setAds] = useState<OpenAd[]>([]);
-
-  // Load the pictures once the note is near, so the first click doesn't stall on them.
-  const markRef = useRef<HTMLSpanElement>(null);
-  const near = useInView(markRef, { once: true, margin: "400px 0px" });
-  useEffect(() => {
-    if (!near) return;
-    for (const src of AD_IMAGES) {
-      const image = new Image();
-      image.src = src;
-    }
-  }, [near]);
 
   // Each click starts the clock again.
   useEffect(() => {
@@ -37,7 +23,6 @@ export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>,
 
   return (
     <>
-      <span ref={markRef} aria-hidden />
       <InlineSticker
         {...props}
         icon="pop-up-ad"
@@ -65,13 +50,12 @@ export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>,
               {ads.map((ad) => (
                 <motion.div
                   key={ad.id}
-                  className="pointer-events-auto absolute cursor-pointer overflow-hidden rounded-2xl border-[3px] border-[#fff] text-stone-900 shadow-[0_10px_28px_rgb(12_74_120/0.28)] select-none"
+                  className="pointer-events-auto absolute cursor-pointer overflow-hidden rounded-2xl border-[3px] border-[#fff] bg-[#fff] text-stone-900 shadow-[0_0_0_1px_rgb(28_25_23/0.08),0_10px_28px_rgb(12_74_120/0.28)] select-none"
                   style={{
                     left: ad.left,
                     top: ad.top,
                     width: ad.width,
                     rotate: ad.rotate,
-                    backgroundColor: ad.color,
                   }}
                   initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.6 }}
                   animate={{
@@ -114,14 +98,8 @@ export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>,
                       />
                     </svg>
                   </div>
-                  <div className="flex items-center gap-2 p-2.5 sm:gap-2.5 sm:p-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      alt=""
-                      src={BRAND_ICONS_BY_ID[ad.icon].src}
-                      draggable={false}
-                      className="size-9 shrink-0 sm:size-11 object-contain"
-                    />
+                  <div className="flex items-center gap-2.5 p-3 sm:p-3.5">
+                    <ad.Icon weight="Bold" className="size-7 shrink-0" />
                     <p className="text-sm leading-[1.2] font-semibold text-balance sm:text-[15px]">
                       {ad.text}
                     </p>

@@ -7,11 +7,6 @@ import { PopUpAdSticker } from "@/components/PopUpAdSticker";
 import { ADS_VISIBLE_MS, placeAds } from "@/lib/pop-up-ads";
 
 vi.hoisted(() => {
-  globalThis.IntersectionObserver = class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as unknown as typeof IntersectionObserver;
   window.matchMedia = ((query: string) => ({
     matches: false,
     media: query,
