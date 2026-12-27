@@ -6,6 +6,7 @@ import {
   useSyncExternalStore,
   type CSSProperties,
   type MouseEventHandler,
+  type Ref,
 } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
@@ -194,6 +195,7 @@ export function InlineSticker({
   className,
   label,
   onClick,
+  artRef,
 }: {
   icon: BrandIconId;
   rotate?: number;
@@ -209,6 +211,8 @@ export function InlineSticker({
   /** What a click does, for screen readers. Set with `onClick`. */
   label?: string;
   onClick?: MouseEventHandler<HTMLButtonElement>;
+  /** The artwork alone, to move it without moving the button. */
+  artRef?: Ref<HTMLImageElement>;
 }) {
   const reduceMotion = useReducedMotion();
   const icon = BRAND_ICONS_BY_ID[iconId];
@@ -229,8 +233,8 @@ export function InlineSticker({
   return (
     <motion.span
       aria-hidden={onClick ? undefined : true}
-      // The button inside takes focus instead.
-      tabIndex={onClick ? -1 : undefined}
+      // Never a tab stop itself. A clickable one has a button inside.
+      tabIndex={-1}
       className={cn("inline-block", onClick && "relative", className)}
       style={{
         width: `${icon.aspect * size + pad * 2}em`,
@@ -252,6 +256,7 @@ export function InlineSticker({
       {art ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={artRef}
           alt=""
           src={art}
           draggable={false}
@@ -262,6 +267,7 @@ export function InlineSticker({
         // Plain artwork, in the same spot, until the outlined version is ready.
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={artRef}
           alt=""
           src={icon.src}
           draggable={false}

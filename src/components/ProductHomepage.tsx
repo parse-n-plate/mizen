@@ -25,6 +25,8 @@ import {
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
 import { accountsEnabled } from "@/lib/accounts";
 import { useAppAccess } from "@/hooks/useAppAccess";
+import { KnifeSticker } from "@/components/KnifeSticker";
+import { NegiSticker } from "@/components/NegiSticker";
 import { PopUpAdSticker } from "@/components/PopUpAdSticker";
 import { PublicBrand, PublicFooterNav } from "@/components/PublicPage";
 import { WhoMadeIt } from "@/components/WhoMadeIt";
@@ -207,10 +209,20 @@ function NoteSegments({ segments }: { segments: CopySegment[] }) {
       className: "-my-[0.3em]",
       ...NOTE_STICKERS[sticker],
     };
+    // These three each have an easter egg. The knife draws its own words, to chop them.
+    if (sticker === "knife") {
+      return (
+        <span key={i} className="whitespace-nowrap">
+          <KnifeSticker {...stickerProps} text={text} href={href} linkClassName={NOTE_LINK} />
+        </span>
+      );
+    }
+    const Sticker =
+      sticker === "pop-up-ad" ? PopUpAdSticker : sticker === "negi-studio" ? NegiSticker : null;
     return (
       <span key={i} className="whitespace-nowrap">
-        {sticker === "pop-up-ad" ? (
-          <PopUpAdSticker {...stickerProps} />
+        {Sticker ? (
+          <Sticker {...stickerProps} />
         ) : (
           <InlineSticker icon={sticker} {...stickerProps} />
         )}{" "}

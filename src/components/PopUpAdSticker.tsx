@@ -1,25 +1,16 @@
 "use client";
 
-import { useEffect, useState, type ComponentProps } from "react";
+import { type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { InlineSticker } from "@/components/NoteStickers";
+import { useBurst } from "@/hooks/useBurst";
 import { ADS_VISIBLE_MS, AD_STAGGER, placeAds, type PlacedAd } from "@/lib/pop-up-ads";
-
-type OpenAd = PlacedAd & { id: string; order: number };
 
 /** Easter egg: the ad sticker, which fills the screen with ads for a moment when clicked. */
 export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>, "icon">) {
   const reduceMotion = useReducedMotion();
-  const [burst, setBurst] = useState(0);
-  const [ads, setAds] = useState<OpenAd[]>([]);
-
-  // Each click starts the clock again.
-  useEffect(() => {
-    if (!burst) return;
-    const timer = setTimeout(() => setAds([]), ADS_VISIBLE_MS);
-    return () => clearTimeout(timer);
-  }, [burst]);
+  const { started, items: ads, start, remove } = useBurst<PlacedAd>(ADS_VISIBLE_MS);
 
   return (
     <>
@@ -29,16 +20,10 @@ export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>,
         label="Show some pop-up ads"
         onClick={(event) => {
           const { top } = event.currentTarget.getBoundingClientRect();
-          const next = burst + 1;
-          setBurst(next);
-          setAds(
-            placeAds({ width: window.innerWidth, height: window.innerHeight }, top).map(
-              (ad, order) => ({ ...ad, order, id: `${next}-${order}` })
-            )
-          );
+          start(placeAds({ width: window.innerWidth, height: window.innerHeight }, top));
         }}
       />
-      {burst > 0 &&
+      {started &&
         createPortal(
           <div
             aria-hidden
@@ -86,7 +71,7 @@ export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>,
                       },
                     }),
                   }}
-                  onClick={() => setAds((open) => open.filter(({ id }) => id !== ad.id))}
+                  onClick={() => remove(ad.id)}
                 >
                   <div className="flex h-7 items-center justify-end bg-[#ff3d0a] px-2.5">
                     <svg viewBox="0 0 12 12" className="size-3" fill="none">

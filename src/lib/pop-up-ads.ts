@@ -43,6 +43,12 @@ export type PlacedAd = (typeof ADS)[number] & {
 const adHeight = (width: number) => width * 0.85;
 const between = (min: number, max: number, random: () => number) => min + (max - min) * random();
 
+/** The part of the window to fill. In very tall windows, a normal screen's height around the click. */
+export function screenBand(windowHeight: number, clickY: number) {
+  const height = Math.min(windowHeight, 900);
+  return { height, top: Math.min(Math.max(clickY - height / 2, 0), windowHeight - height) };
+}
+
 function shuffle<T>(items: T[], random: () => number): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
@@ -54,7 +60,6 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 
 /**
  * Scatters ads over the screen, one per cell of a loose grid so they cover it evenly.
- * On very tall windows they stay within a screen's height of the click.
  */
 export function placeAds(
   viewport: { width: number; height: number },
@@ -63,8 +68,7 @@ export function placeAds(
 ): PlacedAd[] {
   const small = viewport.width < 640;
   const [columns, rows] = small ? [2, 4] : [4, 3];
-  const height = Math.min(viewport.height, 900);
-  const startY = Math.min(Math.max(clickY - height / 2, 0), viewport.height - height);
+  const { top: startY, height } = screenBand(viewport.height, clickY);
   const edge = 8;
 
   const texts = shuffle(ADS, random);
