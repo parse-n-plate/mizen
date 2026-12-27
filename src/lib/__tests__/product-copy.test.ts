@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ABOUT_NOTE,
-  ABOUT_SIGNATURE,
+  ABOUT_SIGNERS,
   MIZEN_LICENSE_URL,
   MIZEN_REPO_URL,
   NEGI_STUDIO_URL,
@@ -48,7 +48,7 @@ describe("product copy", () => {
     );
   });
 
-  it("signs as Gage & Michelle", () => {
-    expect(text(ABOUT_SIGNATURE)).toBe("Gage & Michelle");
+  it("signs as Gage and Michelle", () => {
+    expect(ABOUT_SIGNERS.map((signer) => signer.text)).toEqual(["Gage", "Michelle"]);
   });
 });

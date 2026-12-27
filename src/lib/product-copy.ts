@@ -164,6 +164,5 @@ export const ABOUT_SIGNERS = [
   { text: "Gage", href: "https://gageminamoto.com/" },
   { text: "Michelle", href: "https://www.michellesunnyside.com/" },
 ] as const;
-export const ABOUT_SIGNATURE: CopySegment[] = [ABOUT_SIGNERS[0], " & ", ABOUT_SIGNERS[1]];
 
 export const SIGNUPS_CLOSED_MESSAGE = "This copy of Mizen doesn\u2019t accept new signups.";

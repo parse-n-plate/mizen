@@ -89,23 +89,6 @@ export const FLOW_HEROES: Record<Exclude<HomepageFlow, "current">, HeroDirection
   steps: "cook",
 };
 
-/**
- * About notes to compare.
- * - current: a centered heading over three even paragraphs.
- * - simple: no visible heading, in a narrower column with a full line between paragraphs.
- */
-export const ABOUT_LAYOUTS = ["current", "simple"] as const;
-export type AboutLayout = (typeof ABOUT_LAYOUTS)[number];
-
-/**
- * Handwritten sign-offs for the simple about note, until the drawn signatures are in.
- * - pen: two people's everyday handwriting.
- * - formal: two looping signatures.
- * - note: both names in one casual hand.
- */
-export const ABOUT_SIGNOFFS = ["pen", "formal", "note"] as const;
-export type AboutSignoffStyle = (typeof ABOUT_SIGNOFFS)[number];
-
 export type HomepageDraftConfig = {
   flow: HomepageFlow;
   hero: HeroDirection;
@@ -118,8 +101,6 @@ export type HomepageDraftConfig = {
   assistant: boolean;
   /** The colored ground behind the app pictures. Off sets them straight on the page. */
   pictureBackgrounds: boolean;
-  about: AboutLayout;
-  signoff: AboutSignoffStyle;
 };
 
 export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
@@ -130,6 +111,4 @@ export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
   examples: "off",
   assistant: false,
   pictureBackgrounds: true,
-  about: "current",
-  signoff: "pen",
 };

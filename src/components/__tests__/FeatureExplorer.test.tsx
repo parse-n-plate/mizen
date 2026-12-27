@@ -69,8 +69,6 @@ describe("FeatureExplorer", () => {
       examples: "off",
       assistant: false,
       pictureBackgrounds: true,
-      about: "current",
-      signoff: "pen",
     });
     render(HOMEPAGE_DRAFT_DEFAULTS.features);
     const titles = [...host.querySelectorAll("h3")]

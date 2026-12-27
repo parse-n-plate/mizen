@@ -20,7 +20,6 @@ import {
   FLOW_HEROES,
   HOMEPAGE_DRAFT_DEFAULTS,
   type ClosingSectionConfig,
-  type AboutSignoffStyle,
   type HomepageDraftConfig,
 } from "@/lib/homepage-layout";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
@@ -31,7 +30,6 @@ import { WhoMadeIt } from "@/components/WhoMadeIt";
 import {
   ABOUT_NOTE,
   ABOUT_SECTION_ID,
-  ABOUT_SIGNATURE,
   NEGI_STUDIO_URL,
   PRODUCT_COPY,
   type CopySegment,
@@ -97,8 +95,9 @@ function StickerHeading({ text, children }: { text: string; children: React.Reac
   );
 }
 
+/** Same weight and color as the text around it, marked only by its underline. */
 const NOTE_LINK =
-  "rounded-sm font-medium text-stone-900 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue dark:text-stone-100 dark:decoration-stone-600 dark:hover:decoration-stone-100 transition-none";
+  "rounded-sm underline decoration-stone-900/30 decoration-1 underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring dark:decoration-stone-100/40";
 
 function ExampleRecipeCard() {
   const [index] = useState(() => (Math.random() < 0.5 ? 0 : 1));
@@ -177,13 +176,7 @@ function PrimaryCta({ className }: { className?: string }) {
   );
 }
 
-function NoteSegments({
-  segments,
-  linkClassName = NOTE_LINK,
-}: {
-  segments: CopySegment[];
-  linkClassName?: string;
-}) {
+function NoteSegments({ segments }: { segments: CopySegment[] }) {
   return segments.map((segment, i) =>
     typeof segment === "string" ? (
       segment
@@ -193,34 +186,11 @@ function NoteSegments({
         href={segment.href}
         target="_blank"
         rel="noopener noreferrer"
-        className={linkClassName}
+        className={NOTE_LINK}
       >
         {segment.text}
       </a>
     )
-  );
-}
-
-/** Same weight and color as the text around it, marked only by its underline. */
-const QUIET_LINK =
-  "rounded-sm underline decoration-stone-900/30 decoration-1 underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring dark:decoration-stone-100/40";
-
-/** The about note in one text style. Its heading is only for screen readers. */
-function AboutSimple({ signoff }: { signoff: AboutSignoffStyle }) {
-  return (
-    <>
-      <h2 id="about-heading" className="sr-only">
-        {PRODUCT_COPY.aboutHeading}
-      </h2>
-      <div className="space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900 dark:text-stone-100">
-        {ABOUT_NOTE.map((paragraph, i) => (
-          <p key={i}>
-            <NoteSegments segments={paragraph} linkClassName={QUIET_LINK} />
-          </p>
-        ))}
-        <AboutSignoff type={signoff} />
-      </div>
-    </>
   );
 }
 
@@ -378,29 +348,18 @@ export function ProductHomepage({
           className={cn("scroll-mt-6 py-20 sm:py-28", PAGE_X)}
         >
           {/* The block is the animated unit; the section (and its #about anchor) never moves. */}
-          <div
-            ref={noteRef}
-            className={cn("mx-auto", draft.about === "simple" ? "max-w-[544px]" : "max-w-[620px]")}
-          >
-            {draft.about === "simple" ? (
-              <AboutSimple signoff={draft.signoff} />
-            ) : (
-              <>
-                <h2 id="about-heading" className={SECTION_HEADING}>
-                  {PRODUCT_COPY.aboutHeading}
-                </h2>
-                <div className="mt-10 space-y-5 font-sans text-[17px] leading-8 text-stone-700 dark:text-stone-300">
-                  {ABOUT_NOTE.map((paragraph, i) => (
-                    <p key={i}>
-                      <NoteSegments segments={paragraph} />
-                    </p>
-                  ))}
-                  <p>
-                    <NoteSegments segments={ABOUT_SIGNATURE} />
-                  </p>
-                </div>
-              </>
-            )}
+          <div ref={noteRef} className="mx-auto max-w-[544px]">
+            <h2 id="about-heading" className="sr-only">
+              {PRODUCT_COPY.aboutHeading}
+            </h2>
+            <div className="space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900 dark:text-stone-100">
+              {ABOUT_NOTE.map((paragraph, i) => (
+                <p key={i}>
+                  <NoteSegments segments={paragraph} />
+                </p>
+              ))}
+              <AboutSignoff />
+            </div>
           </div>
         </section>
 
