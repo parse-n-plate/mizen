@@ -1,10 +1,11 @@
 "use client";
 
-import { type ComponentProps } from "react";
+import { type ComponentProps, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { InlineSticker } from "@/components/NoteStickers";
 import { useBurst } from "@/hooks/useBurst";
+import { cn } from "@/lib/utils";
 import { ADS_VISIBLE_MS, AD_STAGGER, placeAds, type PlacedAd } from "@/lib/pop-up-ads";
 
 /** Easter egg: the ad sticker, which fills the screen with ads for a moment when clicked. */
@@ -84,7 +85,15 @@ export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>,
                     </svg>
                   </div>
                   <div className="flex items-center gap-2.5 p-3 sm:p-3.5">
-                    <ad.Icon weight="Bold" className="size-7 shrink-0" />
+                    <ad.Icon
+                      weight={ad.inner ? "BoldDuotone" : "Bold"}
+                      color={ad.color}
+                      className={cn(
+                        "size-7 shrink-0",
+                        ad.inner && "[&>path]:opacity-100 [&>path:last-child]:fill-(--inner)"
+                      )}
+                      style={{ "--inner": ad.inner } as CSSProperties}
+                    />
                     <p className="text-sm text-stone-500 leading-[1.2] font-semibold text-balance sm:text-[15px]">
                       {ad.text}
                     </p>

@@ -12,19 +12,25 @@ import DangerTriangle from "@solar-icons/react/csr/ui/DangerTriangle";
 import Gift from "@solar-icons/react/csr/ui/Gift";
 
 /** Easter egg: ads for the sticker in the About note. One for each spot on a wide screen, so none repeat. */
-const ADS = [
-  { text: "Wait! Don\u2019t go!", Icon: DangerTriangle },
-  { text: "Hot pans near you", Icon: Fire },
-  { text: "You won a whisk!", Icon: Whisk },
-  { text: "My life story, part 9", Icon: Book },
-  { text: "Chefs hate this trick", Icon: ChefHat },
-  { text: "Free tomato inside", Icon: Gift },
-  { text: "Join 47 newsletters", Icon: Letter },
-  { text: "This fish is on sale", Icon: Sale },
-  { text: "Accept all cookies?", Icon: DonutBitten },
-  { text: "Only 3 forks left!", Icon: Alarm },
-  { text: "Recipe in 9,000 words", Icon: DocumentText },
-  { text: "Spin to win a ladle", Icon: Ladle },
+const ADS: {
+  text: string;
+  Icon: typeof Fire;
+  color: string;
+  /** Second color, for icons with a part inside. */
+  inner?: string;
+}[] = [
+  { text: "Wait! Don\u2019t go!", Icon: DangerTriangle, color: "#f5a300" },
+  { text: "Hot pans near you", Icon: Fire, color: "#ff4d1c", inner: "#ffc21a" },
+  { text: "You won a whisk!", Icon: Whisk, color: "#3b8ff3" },
+  { text: "My life story, part 9", Icon: Book, color: "#8b5cf6" },
+  { text: "Chefs hate this trick", Icon: ChefHat, color: "#0fa3a3" },
+  { text: "Free tomato inside", Icon: Gift, color: "#e8352b" },
+  { text: "Join 47 newsletters", Icon: Letter, color: "#2f7df6" },
+  { text: "This fish is on sale", Icon: Sale, color: "#ec4899" },
+  { text: "Accept all cookies?", Icon: DonutBitten, color: "#b8713a" },
+  { text: "Only 3 forks left!", Icon: Alarm, color: "#e8352b" },
+  { text: "Recipe in 9,000 words", Icon: DocumentText, color: "#6366f1" },
+  { text: "Spin to win a ladle", Icon: Ladle, color: "#4f9a0c" },
 ];
 
 /** Gap between one ad popping up and the next, in seconds. */
