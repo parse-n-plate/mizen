@@ -81,6 +81,7 @@ export default function HomepageLayoutDial({
         options: [
           { value: "off", label: "Off" },
           { value: "carousel", label: "Carousel" },
+          { value: "deck", label: "D: Overlapping cards" },
           { value: "grid", label: "A: Drifting grid" },
           { value: "rows", label: "B: Opposite rows" },
           { value: "wall", label: "C: Tall cards" },

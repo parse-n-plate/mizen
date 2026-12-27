@@ -65,11 +65,12 @@ export type HeroDirection = (typeof HERO_DIRECTIONS)[number];
  * Layouts for the example recipes section.
  * - off: no section.
  * - carousel: a row to swipe through.
+ * - deck: a row to swipe through, each card tucked under the next on its own patterned color.
  * - grid: two rows of matching cards drifting left.
  * - rows: two rows of mixed cards moving in opposite directions.
  * - wall: mixed cards drifting left, some as tall as both rows.
  */
-export const EXAMPLES_LAYOUTS = ["off", "carousel", "grid", "rows", "wall"] as const;
+export const EXAMPLES_LAYOUTS = ["off", "carousel", "deck", "grid", "rows", "wall"] as const;
 export type ExamplesLayout = (typeof EXAMPLES_LAYOUTS)[number];
 
 /**
