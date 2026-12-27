@@ -160,6 +160,32 @@ export const ABOUT_NOTE: CopySegment[][] = [
   ],
 ];
 
+/** Draft about note: opens on what Mizen is, and keeps the license out of the story. */
+export const ABOUT_LETTER: { lead: string; body: CopySegment[][]; finePrint: CopySegment[] } = {
+  lead: "Mizen is a place to keep the recipes you like and cook from them.",
+  body: [
+    [
+      "The name comes from ",
+      { text: "mise en place", href: "https://en.wikipedia.org/wiki/Mise_en_place" },
+      " and ",
+      { text: "zen", href: "https://en.wikipedia.org/wiki/Zen" },
+      ": everything set out before you start, and a calmer time in the kitchen.",
+    ],
+    [
+      "It\u2019s ",
+      { text: "Negi Studio", href: NEGI_STUDIO_URL },
+      "\u2019s first project, built with help from friends and family who tested it along the way.",
+    ],
+  ],
+  finePrint: [
+    "Free to use. The code is ",
+    { text: "public", href: MIZEN_REPO_URL },
+    ", and you can host your own copy for noncommercial use under the ",
+    { text: "PolyForm Noncommercial License", href: MIZEN_LICENSE_URL },
+    ".",
+  ],
+};
+
 export const ABOUT_SIGNATURE: CopySegment[] = [
   { text: "Gage", href: "https://gageminamoto.com/" },
   " & ",

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useDialKit } from "dialkit";
 import {
+  ABOUT_LAYOUTS,
   CLOSING_SECTION_DEFAULTS,
   EXAMPLES_LAYOUTS,
   FEATURES_LAYOUTS,
@@ -35,9 +36,8 @@ export default function HomepageLayoutDial({
   onConfigChange: (config: ClosingSectionConfig) => void;
   onDraftChange: (config: HomepageDraftConfig) => void;
 }) {
-  const { flow, hero, features, homeCooks, examples, assistant, pictureBackgrounds } = useDialKit(
-    "Homepage drafts",
-    {
+  const { flow, hero, features, homeCooks, examples, assistant, pictureBackgrounds, about } =
+    useDialKit("Homepage drafts", {
       flow: {
         type: "select",
         options: [
@@ -89,8 +89,15 @@ export default function HomepageLayoutDial({
       },
       assistant: HOMEPAGE_DRAFT_DEFAULTS.assistant,
       pictureBackgrounds: HOMEPAGE_DRAFT_DEFAULTS.pictureBackgrounds,
-    }
-  );
+      about: {
+        type: "select",
+        options: [
+          { value: "current", label: "Current" },
+          { value: "letter", label: "A: Letter" },
+        ],
+        default: HOMEPAGE_DRAFT_DEFAULTS.about,
+      },
+    });
 
   const { stickers, pan, tomato } = useDialKit("Closing section", {
     stickers: {
@@ -123,8 +130,9 @@ export default function HomepageLayoutDial({
         EXAMPLES_LAYOUTS.find((layout) => layout === examples) ?? HOMEPAGE_DRAFT_DEFAULTS.examples,
       assistant,
       pictureBackgrounds,
+      about: ABOUT_LAYOUTS.find((layout) => layout === about) ?? HOMEPAGE_DRAFT_DEFAULTS.about,
     });
-  }, [flow, hero, features, homeCooks, examples, assistant, pictureBackgrounds]);
+  }, [flow, hero, features, homeCooks, examples, assistant, pictureBackgrounds, about]);
 
   useEffect(() => {
     onChangeRef.current({

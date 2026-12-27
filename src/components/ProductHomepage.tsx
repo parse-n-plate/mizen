@@ -27,6 +27,7 @@ import { useAppAccess } from "@/hooks/useAppAccess";
 import { PublicBrand, PublicFooterNav } from "@/components/PublicPage";
 import { WhoMadeIt } from "@/components/WhoMadeIt";
 import {
+  ABOUT_LETTER,
   ABOUT_NOTE,
   ABOUT_SECTION_ID,
   ABOUT_SIGNATURE,
@@ -175,7 +176,13 @@ function PrimaryCta({ className }: { className?: string }) {
   );
 }
 
-function NoteSegments({ segments }: { segments: CopySegment[] }) {
+function NoteSegments({
+  segments,
+  linkClassName = NOTE_LINK,
+}: {
+  segments: CopySegment[];
+  linkClassName?: string;
+}) {
   return segments.map((segment, i) =>
     typeof segment === "string" ? (
       segment
@@ -185,11 +192,45 @@ function NoteSegments({ segments }: { segments: CopySegment[] }) {
         href={segment.href}
         target="_blank"
         rel="noopener noreferrer"
-        className={NOTE_LINK}
+        className={linkClassName}
       >
         {segment.text}
       </a>
     )
+  );
+}
+
+/** Same weight and color as the text around it, marked only by its underline. */
+const QUIET_LINK =
+  "rounded-sm underline decoration-stone-900/30 decoration-1 underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring dark:decoration-stone-100/40";
+
+/** The about note as a short letter: an opening line, the story, a signature, then the license. */
+function AboutLetter() {
+  return (
+    <>
+      <h2 id="about-heading" className={cn(SECTION_HEADING, "text-left")}>
+        {PRODUCT_COPY.aboutHeading}
+      </h2>
+      <p className="mt-6 text-pretty font-serif text-[22px] font-medium leading-[1.45] tracking-[-0.01em] text-stone-950 sm:mt-8 sm:text-[26px] dark:text-stone-50">
+        {ABOUT_LETTER.lead}
+      </p>
+      <div className="mt-6 space-y-6 text-pretty font-sans text-[17px] leading-7 text-stone-700 dark:text-stone-300">
+        {ABOUT_LETTER.body.map((paragraph, i) => (
+          <p key={i}>
+            <NoteSegments segments={paragraph} linkClassName={QUIET_LINK} />
+          </p>
+        ))}
+      </div>
+      <p className="mt-10 font-serif text-xl font-medium text-stone-950 dark:text-stone-50">
+        <NoteSegments
+          segments={ABOUT_SIGNATURE}
+          linkClassName={cn(QUIET_LINK, "no-underline hover:underline")}
+        />
+      </p>
+      <p className="mt-10 text-pretty font-sans text-sm leading-6 text-stone-600 dark:text-stone-400">
+        <NoteSegments segments={ABOUT_LETTER.finePrint} linkClassName={QUIET_LINK} />
+      </p>
+    </>
   );
 }
 
@@ -347,20 +388,29 @@ export function ProductHomepage({
           className={cn("scroll-mt-6 py-20 sm:py-28", PAGE_X)}
         >
           {/* The block is the animated unit; the section (and its #about anchor) never moves. */}
-          <div ref={noteRef} className="mx-auto max-w-[620px]">
-            <h2 id="about-heading" className={SECTION_HEADING}>
-              {PRODUCT_COPY.aboutHeading}
-            </h2>
-            <div className="mt-10 space-y-5 font-sans text-[17px] leading-8 text-stone-700 dark:text-stone-300">
-              {ABOUT_NOTE.map((paragraph, i) => (
-                <p key={i}>
-                  <NoteSegments segments={paragraph} />
-                </p>
-              ))}
-              <p>
-                <NoteSegments segments={ABOUT_SIGNATURE} />
-              </p>
-            </div>
+          <div
+            ref={noteRef}
+            className={cn("mx-auto", draft.about === "letter" ? "max-w-[540px]" : "max-w-[620px]")}
+          >
+            {draft.about === "letter" ? (
+              <AboutLetter />
+            ) : (
+              <>
+                <h2 id="about-heading" className={SECTION_HEADING}>
+                  {PRODUCT_COPY.aboutHeading}
+                </h2>
+                <div className="mt-10 space-y-5 font-sans text-[17px] leading-8 text-stone-700 dark:text-stone-300">
+                  {ABOUT_NOTE.map((paragraph, i) => (
+                    <p key={i}>
+                      <NoteSegments segments={paragraph} />
+                    </p>
+                  ))}
+                  <p>
+                    <NoteSegments segments={ABOUT_SIGNATURE} />
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         </section>
 

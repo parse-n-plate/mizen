@@ -89,6 +89,14 @@ export const FLOW_HEROES: Record<Exclude<HomepageFlow, "current">, HeroDirection
   steps: "cook",
 };
 
+/**
+ * About notes to compare.
+ * - current: a centered heading over three even paragraphs.
+ * - letter: one left edge, a serif opening line, a signature, then the license as fine print.
+ */
+export const ABOUT_LAYOUTS = ["current", "letter"] as const;
+export type AboutLayout = (typeof ABOUT_LAYOUTS)[number];
+
 export type HomepageDraftConfig = {
   flow: HomepageFlow;
   hero: HeroDirection;
@@ -101,6 +109,7 @@ export type HomepageDraftConfig = {
   assistant: boolean;
   /** The colored ground behind the app pictures. Off sets them straight on the page. */
   pictureBackgrounds: boolean;
+  about: AboutLayout;
 };
 
 export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
@@ -111,4 +120,5 @@ export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
   examples: "off",
   assistant: false,
   pictureBackgrounds: true,
+  about: "current",
 };
