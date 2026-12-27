@@ -74,7 +74,12 @@ export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>,
                   }}
                   onClick={() => remove(ad.id)}
                 >
-                  <div className="flex h-7 items-center justify-end bg-[#ff3d0a] px-2.5">
+                  <div
+                    className={cn(
+                      "flex h-7 items-center justify-end px-2.5",
+                      ad.blue ? "bg-[#1a86ff]" : "bg-[#ff3d0a]"
+                    )}
+                  >
                     <svg viewBox="0 0 12 12" className="size-3" fill="none">
                       <path
                         d="M1.500 1.500l9 9m0-9l-9 9"

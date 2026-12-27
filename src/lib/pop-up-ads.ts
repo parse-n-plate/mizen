@@ -18,17 +18,19 @@ const ADS: {
   color: string;
   /** Second color, for icons with a part inside. */
   inner?: string;
+  /** Blue header instead of red. On the warm icons, so the two contrast. */
+  blue?: boolean;
 }[] = [
-  { text: "Wait! Don\u2019t go!", Icon: DangerTriangle, color: "#f5a300" },
+  { text: "Wait! Don\u2019t go!", Icon: DangerTriangle, color: "#f5a300", blue: true },
   { text: "Hot pans near you", Icon: Fire, color: "#ff4d1c", inner: "#ffc21a" },
   { text: "You won a whisk!", Icon: Whisk, color: "#3b8ff3" },
   { text: "My life story, part 9", Icon: Book, color: "#8b5cf6" },
   { text: "Chefs hate this trick", Icon: ChefHat, color: "#0fa3a3" },
-  { text: "Free tomato inside", Icon: Gift, color: "#e8352b" },
+  { text: "Free tomato inside", Icon: Gift, color: "#e8352b", blue: true },
   { text: "Join 47 newsletters", Icon: Letter, color: "#2f7df6" },
-  { text: "This fish is on sale", Icon: Sale, color: "#ec4899" },
-  { text: "Accept all cookies?", Icon: DonutBitten, color: "#b8713a" },
-  { text: "Only 3 forks left!", Icon: Alarm, color: "#e8352b" },
+  { text: "This fish is on sale", Icon: Sale, color: "#ec4899", blue: true },
+  { text: "Accept all cookies?", Icon: DonutBitten, color: "#b8713a", blue: true },
+  { text: "Only 3 forks left!", Icon: Alarm, color: "#e8352b", blue: true },
   { text: "Recipe in 9,000 words", Icon: DocumentText, color: "#6366f1" },
   { text: "Spin to win a ladle", Icon: Ladle, color: "#4f9a0c" },
 ];
