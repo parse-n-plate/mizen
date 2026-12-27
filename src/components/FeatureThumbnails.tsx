@@ -35,7 +35,7 @@ const EASE = [0.23, 1, 0.32, 1] as const;
 
 type ShotProps = {
   className?: string;
-  /** Room for more of the app. Only the photo picture uses it. */
+  /** Room for more of the app. Only some pictures use it. */
   wide?: boolean;
 };
 
@@ -289,8 +289,8 @@ function InputLabel({ title, note }: { title: string; note: string }) {
   );
 }
 
-/** `small` keeps the phone sizes on desktop, for a narrow card. */
-export function ImportShot({ className, small }: { className?: string; small?: boolean }) {
+/** On desktop, `small` keeps the phone sizes for a narrow card and `wide` centers the app in a broad one. */
+export function ImportShot({ className, small, wide }: ShotProps & { small?: boolean }) {
   return (
     <Shot beats={IMPORT_BEATS} className={className}>
       {(step) => {
@@ -298,7 +298,12 @@ export function ImportShot({ className, small }: { className?: string; small?: b
         const reading = step % 2 === 1;
         return (
           <div className={cn("absolute inset-0", !small && "md:[zoom:1.2]")}>
-            <Surface className="inset-x-5 top-7 flex h-[60px] items-center gap-2 pl-2 pr-1.5">
+            <Surface
+              className={cn(
+                "inset-x-5 top-7 flex h-[60px] items-center gap-2 pl-2 pr-1.5",
+                wide && "md:inset-x-[21%]"
+              )}
+            >
               {current ? (
                 <motion.span
                   key={current.id}
@@ -343,12 +348,15 @@ export function ImportShot({ className, small }: { className?: string; small?: b
                   initial={false}
                   animate={{ y: open ? 0 : 320 }}
                   transition={{ duration: step === 0 ? 0 : open ? 0.65 : 0.4, ease: EASE }}
-                  className="absolute inset-x-5 top-[112px]"
+                  className={cn("absolute inset-x-5 top-[112px]", wide && "md:inset-x-[17%]")}
                 >
                   <Surface className="inset-x-0 h-[400px] pt-5 md:pt-6">
                     <Sticker
                       src={foodSrc(food)}
-                      className="absolute -right-2 -top-3 size-[68px] rotate-6"
+                      className={cn(
+                        "absolute -right-2 -top-3 size-[68px] rotate-6",
+                        wide && "md:-right-7 md:-top-4 md:size-[112px]"
+                      )}
                     />
                     <p className="px-6 font-serif text-[23px] font-bold leading-[1.15] tracking-tight md:text-[28px]">
                       {title}

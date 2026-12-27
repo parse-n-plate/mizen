@@ -116,6 +116,20 @@ export const FLOW_COPY = {
     body: "When you\u2019re ready, switch to Cook and follow the steps in order.",
   },
   yourWay: { heading: "Cook it your way" },
+  steps: {
+    save: {
+      heading: "Save it",
+      body: "Found it in a link, a message, or a cookbook? Paste it in or snap a photo.",
+    },
+    prep: {
+      heading: "Prep it",
+      body: "See every ingredient and how much you need. Check each one off as you set it out.",
+    },
+    cook: {
+      heading: "Cook it",
+      body: "Switch to Cook when you\u2019re ready, and follow the steps one at a time.",
+    },
+  },
   three: {
     heading: "From saved to served",
     save: { title: "Save it", body: "Paste a link or text, or snap a photo." },

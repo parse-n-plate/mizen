@@ -43,6 +43,7 @@ export default function HomepageLayoutDial({
         { value: "recipe", label: "A: Follow one recipe" },
         { value: "keep", label: "B: Save, keep, cook" },
         { value: "short", label: "D: Short" },
+        { value: "steps", label: "D2: Short, three sections" },
       ],
       default: HOMEPAGE_DRAFT_DEFAULTS.flow,
     },

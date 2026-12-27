@@ -41,6 +41,7 @@ describe("FlowSections", () => {
     ["recipe", ["import-heading", "prep-heading", "cook-heading", "features-heading"]],
     ["keep", ["import-heading", "examples-heading", "features-heading"]],
     ["short", ["three-heading", "examples-heading"]],
+    ["steps", ["save-heading", "prep-heading", "cook-heading", "examples-heading"]],
   ] as const)("tells the %s flow in order", (flow, headings) => {
     act(() =>
       root.render(

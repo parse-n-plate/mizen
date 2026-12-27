@@ -78,13 +78,15 @@ export type ExamplesLayout = (typeof EXAMPLES_LAYOUTS)[number];
  * - recipe: follows one recipe: save it, prep it, cook it, adjust it.
  * - keep: save recipes, keep them, cook them your way.
  * - short: three cards for saving, prepping and cooking, then the recipes.
+ * - steps: short, with a section each for saving, prepping and cooking.
  */
-export const HOMEPAGE_FLOWS = ["current", "recipe", "keep", "short"] as const;
+export const HOMEPAGE_FLOWS = ["current", "recipe", "keep", "short", "steps"] as const;
 export type HomepageFlow = (typeof HOMEPAGE_FLOWS)[number];
 export const FLOW_HEROES: Record<Exclude<HomepageFlow, "current">, HeroDirection> = {
   recipe: "cards",
   keep: "cook",
   short: "cook",
+  steps: "cook",
 };
 
 export type HomepageDraftConfig = {
