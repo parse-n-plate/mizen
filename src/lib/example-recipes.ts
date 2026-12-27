@@ -436,7 +436,7 @@ export function toParsedRecipe(recipe: ExampleRecipe): ParsedRecipe {
     totalTimeMinutes: recipe.minutes,
     ingredients: [
       {
-        groupName: "Ingredients",
+        groupName: "Main",
         ingredients: [...recipe.ingredients, ...recipe.rest].map(({ name, amount }) => {
           const [, number, units] = amount.match(/^([\d\s/]+?)\s*([a-z].*)?$/i) ?? ["", amount, ""];
           return { amount: number, units: units ?? "", ingredient: name };

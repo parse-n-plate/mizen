@@ -1,14 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Tabs } from "radix-ui";
-import ArrowRightUp from "@solar-icons/react/csr/arrows/ArrowRightUp";
+import { ExampleRecipeDrawer } from "@/components/ExampleRecipeDrawer";
 import { RECIPE_TABS, Sticker, foodSrc } from "@/components/FeatureThumbnails";
 import { RecipePills } from "@/components/RecipePills";
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useRecipe } from "@/context/RecipeContext";
-import { toParsedRecipe, type ExampleRecipe } from "@/lib/example-recipes";
+import type { ExampleRecipe } from "@/lib/example-recipes";
 import { RECIPE_PATTERNS, patternBackground } from "@/lib/recipe-patterns";
 
 const noop = () => {};
@@ -39,23 +36,21 @@ export function RecipeDeckCard({ recipe }: { recipe: ExampleRecipe }) {
             className="absolute -inset-1/2"
           />
         </span>
-        <div className="flex h-[116px] w-[290px] items-center gap-3.5 pl-6 pr-3">
-          <Sticker src={foodSrc(food)} className="size-[60px] shrink-0 -rotate-6" />
+        <div className="flex h-[116px] w-[290px] items-center gap-3 pl-6 pr-5">
+          <Sticker src={foodSrc(food)} className="size-14 shrink-0 -rotate-6" />
           <h3 className="text-balance font-serif text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-[#fff]">
             {title}
           </h3>
+          <ExampleRecipeDrawer recipe={recipe} />
         </div>
         <Tabs.Root
           defaultValue="prep"
-          className="absolute bottom-0 left-6 right-0 top-[116px] rounded-tl-2xl bg-white pt-4 font-sans text-stone-900 dark:bg-stone-900 dark:text-stone-50"
+          className="absolute bottom-0 left-6 right-0 top-[116px] rounded-tl-2xl bg-white pt-5 font-sans text-stone-900 dark:bg-stone-900 dark:text-stone-50"
         >
-          <div className="flex w-[266px] items-center justify-between pl-5 pr-4">
-            <RecipePills recipe={recipe} />
-            <OpenRecipe recipe={recipe} />
-          </div>
+          <RecipePills recipe={recipe} className="px-5" />
           <Tabs.List
             aria-label={title}
-            className="mt-3 flex items-end border-b border-[var(--color-border-light)] px-2 dark:border-stone-700"
+            className="mt-4 flex items-end border-b border-[var(--color-border-light)] px-2 dark:border-stone-700"
           >
             {RECIPE_TABS.map(({ id, label, icon }) => (
               <Tabs.Trigger
@@ -119,29 +114,5 @@ export function RecipeDeckCard({ recipe }: { recipe: ExampleRecipe }) {
         </Tabs.Root>
       </div>
     </li>
-  );
-}
-
-/** Saves the recipe to this browser's cookbook, like any other, and opens its page. */
-function OpenRecipe({ recipe }: { recipe: ExampleRecipe }) {
-  const router = useRouter();
-  const { setRecipe } = useRecipe();
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={`Open ${recipe.title} in Mizen`}
-          onClick={() => {
-            setRecipe(toParsedRecipe(recipe));
-            router.push("/recipe");
-          }}
-          className="relative flex size-8 items-center justify-center rounded-full bg-stone-100 text-stone-700 outline-none transition-none after:absolute after:-inset-1.5 hover:bg-stone-200 hover:text-stone-950 focus-visible:ring-2 focus-visible:ring-[var(--color-blue)] dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 dark:hover:text-stone-50"
-        >
-          <ArrowRightUp size={18} aria-hidden />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent>Open in Mizen</TooltipContent>
-    </Tooltip>
   );
 }

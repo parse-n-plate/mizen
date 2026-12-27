@@ -10,6 +10,7 @@ import { scaleIngredients } from "@/utils/ingredientScaler";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { cn } from "@/lib/utils";
 
 type SourceType = "url" | "photo" | "text";
 
@@ -256,6 +257,8 @@ interface WaitlistRecipePreviewProps {
   pastedText?: string;
   disableScroll?: boolean;
   showSourceAttachment?: boolean;
+  /** Shows only this many steps, fading out the last, and leaves servings fixed. */
+  teaserSteps?: number;
 }
 
 export function WaitlistRecipePreview({
@@ -264,6 +267,7 @@ export function WaitlistRecipePreview({
   pastedText,
   disableScroll = false,
   showSourceAttachment = true,
+  teaserSteps,
 }: WaitlistRecipePreviewProps) {
   const isDesktop = useMediaQuery("(min-width: 640px)");
   const originalServings = recipe.servings ?? 1;
@@ -290,7 +294,7 @@ export function WaitlistRecipePreview({
             recipe={recipe}
             servings={servings}
             originalServings={originalServings}
-            onServingsChange={setServings}
+            onServingsChange={teaserSteps ? undefined : setServings}
             pillMeta
           />
         </div>
@@ -402,7 +406,13 @@ export function WaitlistRecipePreview({
             </div>
           ) : (
             <div key="cook" className="tab-content-animate">
-              <StepList steps={recipe.instructions} />
+              <div
+                className={cn(
+                  teaserSteps && "[mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
+                )}
+              >
+                <StepList steps={recipe.instructions.slice(0, teaserSteps)} />
+              </div>
             </div>
           )}
         </div>

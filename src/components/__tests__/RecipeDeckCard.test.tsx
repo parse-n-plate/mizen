@@ -3,7 +3,6 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { RecipeDeckCard } from "@/components/RecipeDeckCard";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { EXAMPLE_RECIPES, toParsedRecipe } from "@/lib/example-recipes";
 
 const push = vi.fn();
@@ -12,6 +11,14 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/context/RecipeContext", () => ({ useRecipe: () => ({ setRecipe }) }));
 
 const [tacos] = EXAMPLE_RECIPES;
+vi.hoisted(() => {
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as unknown as typeof window.matchMedia;
+});
 let host: HTMLDivElement;
 let root: Root;
 
@@ -19,13 +26,7 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
-  act(() =>
-    root.render(
-      <TooltipProvider>
-        <RecipeDeckCard recipe={tacos} />
-      </TooltipProvider>
-    )
-  );
+  act(() => root.render(<RecipeDeckCard recipe={tacos} />));
 });
 
 afterEach(() => {
@@ -44,11 +45,19 @@ it("switches from ingredients to steps", () => {
   expect(host.textContent).not.toContain(tacos.ingredients[0].name);
 });
 
-it("opens the whole recipe in the app", () => {
-  const open = host.querySelector<HTMLButtonElement>(
-    `[aria-label="Open ${tacos.title} in Mizen"]`
-  )!;
-  act(() => open.click());
+it("previews the recipe in a drawer, then opens it in the app", () => {
+  act(() => host.querySelector<HTMLButtonElement>(`[aria-label="View ${tacos.title}"]`)!.click());
+  const drawer = document.querySelector("[role=dialog]")!;
+  expect(drawer.textContent).toContain(tacos.rest[0].name);
+  expect(push).not.toHaveBeenCalled();
+
+  const button = (label: string) =>
+    [...drawer.querySelectorAll("button")].find((item) => item.textContent?.startsWith(label))!;
+  act(() => button("Cook").click());
+  expect(drawer.textContent).toContain(tacos.steps.at(-2)!.title);
+  expect(drawer.textContent).not.toContain(tacos.steps.at(-1)!.title);
+
+  act(() => button("Open full recipe").click());
   expect(setRecipe).toHaveBeenCalledWith(toParsedRecipe(tacos));
   expect(push).toHaveBeenCalledWith("/recipe");
 });
