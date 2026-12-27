@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useRef, useState, type ComponentProps } from "react";
+import { Fragment, useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "motion/react";
@@ -177,13 +177,14 @@ function PrimaryCta({ className }: { className?: string }) {
   );
 }
 
-/** Sized to sit in a line of the note without pushing the lines apart. */
-const NOTE_STICKERS: Partial<Record<BrandIconId, Partial<ComponentProps<typeof InlineSticker>>>> = {
-  "pop-up-ad": { size: 1.2, align: -0.36, gap: 0.04 },
-  // Its artwork has empty space at the sides.
-  knife: { size: 1.2, align: -0.36, gap: -0.12 },
-  // Taller, so its face reads. It reaches up into the space above the paragraph.
-  "negi-studio": { size: 1.65, align: -0.42, gap: 0.04, className: "-mt-3" },
+/**
+ * Each sticker's artwork is about 1.45em on its longest side, centered on the text, with
+ * the same outline. The files differ in shape and empty space, so their sizes do too.
+ */
+const NOTE_STICKERS: Partial<Record<BrandIconId, { size: number; align: number; gap: number }>> = {
+  "pop-up-ad": { size: 1.2, align: -0.06, gap: 0.04 },
+  knife: { size: 1.7, align: -0.31, gap: -0.16 },
+  "negi-studio": { size: 1.5, align: -0.21, gap: 0.04 },
 };
 
 function NoteSegments({ segments }: { segments: CopySegment[] }) {
@@ -200,7 +201,15 @@ function NoteSegments({ segments }: { segments: CopySegment[] }) {
     if (!sticker) return <Fragment key={i}>{phrase}</Fragment>;
     return (
       <span key={i} className="whitespace-nowrap">
-        <InlineSticker icon={sticker} rotate={-6} {...NOTE_STICKERS[sticker]} /> {phrase}
+        <InlineSticker
+          icon={sticker}
+          rotate={-6}
+          outline={0.1}
+          // Keeps the taller ones from pushing the lines apart.
+          className="-my-[0.3em]"
+          {...NOTE_STICKERS[sticker]}
+        />{" "}
+        {phrase}
       </span>
     );
   });

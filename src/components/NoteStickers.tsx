@@ -184,6 +184,7 @@ export function InlineSticker({
   size = 1,
   align = -0.3,
   gap = 0.04,
+  outline = STROKE_RATIO * size,
   className,
 }: {
   icon: BrandIconId;
@@ -194,22 +195,25 @@ export function InlineSticker({
   align?: number;
   /** Horizontal margin on each side, in em. */
   gap?: number;
+  /** White outline's width in em. Grows with the artwork unless set. */
+  outline?: number;
   className?: string;
 }) {
   const reduceMotion = useReducedMotion();
   const icon = BRAND_ICONS_BY_ID[iconId];
-  const key = stickerArtKey(icon.src, STROKE_RATIO);
+  const strokeRatio = outline / size;
+  const key = stickerArtKey(icon.src, strokeRatio);
   const art = useSyncExternalStore(
     subscribeStickerArt,
     () => peekStickerArt(key),
     () => undefined
   );
   useEffect(() => {
-    requestStickerArt(icon.src, STROKE_RATIO);
-  }, [icon.src]);
+    requestStickerArt(icon.src, strokeRatio);
+  }, [icon.src, strokeRatio]);
 
   // The baked outline adds the same share of padding at any size.
-  const pad = stickerArtPadding(STROKE_RATIO, size);
+  const pad = stickerArtPadding(strokeRatio, size);
 
   return (
     <motion.span
