@@ -4,9 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { MotionGlobalConfig } from "motion/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { KnifeSticker } from "@/components/KnifeSticker";
-import { NegiSticker } from "@/components/NegiSticker";
+import { NEGI_VISIBLE_MS, NegiSticker } from "@/components/NegiSticker";
 import { PopUpAdSticker } from "@/components/PopUpAdSticker";
-import { SPROUTS_VISIBLE_MS, growSprouts } from "@/lib/negi-sprouts";
 import { ADS_VISIBLE_MS, placeAds } from "@/lib/pop-up-ads";
 
 vi.hoisted(() => {
@@ -63,23 +62,33 @@ it("closes one ad when it is clicked", async () => {
   expect(ads()).toHaveLength(11);
 });
 
-it("grows Negis on click, then clears them", async () => {
+it("pops up one big Negi, even when clicked twice", async () => {
   act(() => root.render(<NegiSticker />));
-  const sprouts = () => document.querySelectorAll("[data-negi-sprouts] > *");
-  click(host.querySelector("button")!);
-  expect(sprouts().length).toBeGreaterThan(3);
-  await wait(SPROUTS_VISIBLE_MS + 1000);
-  expect(sprouts()).toHaveLength(0);
+  const negis = () => document.querySelectorAll("[data-big-negi] > *");
+  const button = host.querySelector("button")!;
+  click(button);
+  expect(negis()).toHaveLength(1);
+  await wait(NEGI_VISIBLE_MS - 200);
+  click(button);
+  await wait(NEGI_VISIBLE_MS - 200);
+  expect(negis()).toHaveLength(1);
+  await wait(1200);
+  expect(negis()).toHaveLength(0);
 });
 
-it("chops the words, then puts the link back", async () => {
+it("chops the phrase into words, then puts the link back", async () => {
   act(() =>
     root.render(<KnifeSticker text="mise en place" href="https://example.com" linkClassName="" />)
   );
   const slices = () => host.querySelectorAll("[data-slice]");
   const link = host.querySelector("a")!;
   click(host.querySelector("button")!);
-  expect(slices()).toHaveLength(5);
+  expect([...slices()].map((slice) => slice.getAttribute("data-slice"))).toEqual([
+    "mise",
+    "en",
+    "place",
+  ]);
+  expect(link.textContent).toBe("mise en place");
   // Screen readers and clicks still get one whole link.
   expect(host.querySelectorAll("a")).toHaveLength(1);
   expect([...slices()].every((slice) => slice.getAttribute("aria-hidden") === "true")).toBe(true);
@@ -87,13 +96,6 @@ it("chops the words, then puts the link back", async () => {
   expect(slices()).toHaveLength(0);
   expect(host.querySelector("a")).toBe(link);
   expect(link.parentElement!.className).toBe("");
-});
-
-it.each([320, 390, 1280, 2560])("spreads Negis across a %i px screen", (width) => {
-  const sprouts = growSprouts(width);
-  expect(sprouts[0].x).toBeLessThan(width * 0.25);
-  expect(sprouts.at(-1)!.x).toBeGreaterThan(width * 0.75);
-  expect(sprouts.at(-1)!.x).toBeLessThan(width);
 });
 
 it.each([
