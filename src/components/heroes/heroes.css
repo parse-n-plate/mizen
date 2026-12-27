@@ -242,7 +242,7 @@
 .hd-moving {
   --hd-row: 242px;
   --hd-gap: 20px;
-  --hd-art: 152px;
+  --hd-art: 142px;
   --hd-dish: 96px;
 }
 .hd-lanes {
@@ -315,7 +315,7 @@
 }
 .hd-rc[data-kind="tall"] {
   --hd-w: 344px;
-  --hd-art: 268px;
+  --hd-art: 260px;
   height: calc(var(--hd-row) * 2 + var(--hd-gap));
 }
 .hd-rc__art {
@@ -376,6 +376,10 @@
   font-size: 15px;
   line-height: 1.4;
 }
+.hd-rc__pills {
+  margin-top: 8px;
+  padding: 0 10px;
+}
 .hd-rc__list {
   margin-top: 12px;
   padding: 0 10px;
@@ -404,7 +408,7 @@
   .hd-moving {
     --hd-row: 206px;
     --hd-gap: 14px;
-    --hd-art: 120px;
+    --hd-art: 110px;
     --hd-dish: 78px;
   }
   .hd-rc {

@@ -7,7 +7,8 @@ import AltArrowRight from "@solar-icons/react/csr/arrows/AltArrowRight";
 import { Sticker, foodSrc } from "@/components/FeatureThumbnails";
 import { InlineSticker } from "@/components/NoteStickers";
 import { MovingRecipes } from "@/components/heroes/RecipeCards";
-import { EXAMPLE_RECIPES, formatMinutes, type ExampleRecipe } from "@/lib/example-recipes";
+import { RecipePills } from "@/components/RecipePills";
+import { EXAMPLE_RECIPES, type ExampleRecipe } from "@/lib/example-recipes";
 import type { ExamplesLayout } from "@/lib/homepage-layout";
 import { EXAMPLES_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
@@ -114,7 +115,7 @@ function Carousel() {
 }
 
 function ExampleCard({ recipe }: { recipe: ExampleRecipe }) {
-  const { title, food, color, minutes, servings, ingredients, more } = recipe;
+  const { title, food, color, ingredients, more } = recipe;
   return (
     <li className="flex w-[78%] max-w-[300px] shrink-0 snap-start flex-col rounded-[20px] border border-stone-200 bg-white p-2 md:w-[300px] dark:border-stone-800 dark:bg-stone-900">
       <div className={cn("flex h-[190px] items-center justify-center rounded-xl", color)}>
@@ -124,9 +125,7 @@ function ExampleCard({ recipe }: { recipe: ExampleRecipe }) {
         <h3 className="font-serif text-[21px] font-semibold leading-tight tracking-[-0.01em] text-stone-950 dark:text-stone-50">
           {title}
         </h3>
-        <p className="mt-1.5 text-[15px] text-stone-500 dark:text-stone-400">
-          {formatMinutes(minutes)}, serves {servings}
-        </p>
+        <RecipePills recipe={recipe} className="mt-2.5" />
         <ul className="mt-4 border-t border-stone-100 text-[15px] dark:border-stone-800">
           {ingredients.map(({ name, amount }) => (
             <li

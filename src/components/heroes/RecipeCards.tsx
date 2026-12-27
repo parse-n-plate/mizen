@@ -2,8 +2,9 @@ import "./heroes.css";
 import type { CSSProperties, ReactNode } from "react";
 import { Sticker, foodSrc } from "@/components/FeatureThumbnails";
 import { BoilPicture, ServePicture, SlicePicture } from "@/components/heroes/StepPictures";
+import { RecipePills } from "@/components/RecipePills";
 import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
-import { EXAMPLE_RECIPES, formatMinutes, type ExampleRecipe } from "@/lib/example-recipes";
+import { EXAMPLE_RECIPES, type ExampleRecipe } from "@/lib/example-recipes";
 import { cn } from "@/lib/utils";
 
 /** Recipe cards for the heroes and the example recipes section. Each shape shows a different part of a recipe. */
@@ -14,14 +15,6 @@ function Dish({ item }: { item: ExampleRecipe }) {
   return (
     <div className={cn("hd-rc__art", item.color)}>
       <Sticker src={foodSrc(item.food)} className="hd-rc__dish -rotate-6" />
-    </div>
-  );
-}
-
-function Meta({ item }: { item: ExampleRecipe }) {
-  return (
-    <div className="hd-rc__meta">
-      {formatMinutes(item.minutes)}, serves {item.servings}
     </div>
   );
 }
@@ -46,7 +39,7 @@ function Standard({ title }: { title: string }) {
     <div className="hd-rc" data-kind="standard">
       <Dish item={item} />
       <div className="hd-rc__title">{title}</div>
-      <Meta item={item} />
+      <RecipePills recipe={item} className="hd-rc__pills" />
     </div>
   );
 }
@@ -69,7 +62,7 @@ function Wide({ title }: { title: string }) {
       <Dish item={item} />
       <div className="hd-rc__side">
         <div className="hd-rc__title">{title}</div>
-        <Meta item={item} />
+        <RecipePills recipe={item} className="hd-rc__pills" />
         <Ingredients item={item} count={3} />
       </div>
     </div>
@@ -176,7 +169,7 @@ function Tall({ title }: { title: SceneTitle }) {
         <SceneProps items={props} />
       </div>
       <div className="hd-rc__title">{title}</div>
-      <Meta item={item} />
+      <RecipePills recipe={item} className="hd-rc__pills" />
       <Ingredients item={item} count={3} />
     </div>
   );
