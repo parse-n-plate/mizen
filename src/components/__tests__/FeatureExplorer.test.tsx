@@ -62,6 +62,7 @@ afterEach(() => {
 describe("FeatureExplorer", () => {
   it("shows the board by default and keeps the draft sections off", () => {
     expect(HOMEPAGE_DRAFT_DEFAULTS).toEqual({
+      flow: "current",
       hero: "current",
       features: "board",
       homeCooks: false,

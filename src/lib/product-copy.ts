@@ -103,6 +103,27 @@ export const ASSISTANT_COPY = {
   },
 } as const;
 
+/** Draft page flows: only the lines the sections above don't already have. */
+export const FLOW_COPY = {
+  scattered:
+    "Recipes end up in links, messages, and cookbooks. Paste one in or snap a photo, and Mizen keeps them all together.",
+  prep: {
+    heading: "Everything set out before you start",
+    body: "See every ingredient and how much you need. Check each one off as you set it out.",
+  },
+  cook: {
+    heading: "One step at a time",
+    body: "When you\u2019re ready, switch to Cook and follow the steps in order.",
+  },
+  yourWay: { heading: "Cook it your way" },
+  three: {
+    heading: "From saved to served",
+    save: { title: "Save it", body: "Paste a link or text, or snap a photo." },
+    prep: { title: "Prep it", body: "Check off each ingredient as you set it out." },
+    cook: { title: "Cook it", body: "Follow the steps one at a time." },
+  },
+} as const;
+
 export const ABOUT_NOTE: CopySegment[][] = [
   [
     "Mizen started to improve our frustrations with the online recipe experience, which has devolved into intentionally long reads to allow cooks to be bombarded with pop-up ads.",

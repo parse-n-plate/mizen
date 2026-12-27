@@ -72,7 +72,23 @@ export type HeroDirection = (typeof HERO_DIRECTIONS)[number];
 export const EXAMPLES_LAYOUTS = ["off", "carousel", "grid", "rows", "wall"] as const;
 export type ExamplesLayout = (typeof EXAMPLES_LAYOUTS)[number];
 
+/**
+ * Page flows to compare. Every one but "current" sets its own hero and sections.
+ * - current: the page as the other options set it.
+ * - recipe: follows one recipe: save it, prep it, cook it, adjust it.
+ * - keep: save recipes, keep them, cook them your way.
+ * - short: three cards for saving, prepping and cooking, then the recipes.
+ */
+export const HOMEPAGE_FLOWS = ["current", "recipe", "keep", "short"] as const;
+export type HomepageFlow = (typeof HOMEPAGE_FLOWS)[number];
+export const FLOW_HEROES: Record<Exclude<HomepageFlow, "current">, HeroDirection> = {
+  recipe: "cards",
+  keep: "cook",
+  short: "cook",
+};
+
 export type HomepageDraftConfig = {
+  flow: HomepageFlow;
   hero: HeroDirection;
   features: FeaturesLayout;
   /** Who Mizen is for and why to use it. */
@@ -84,6 +100,7 @@ export type HomepageDraftConfig = {
 };
 
 export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
+  flow: "current",
   hero: "current",
   features: "board",
   homeCooks: false,

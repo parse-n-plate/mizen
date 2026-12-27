@@ -8,6 +8,7 @@ import {
   FEATURES_LAYOUTS,
   HERO_DIRECTIONS,
   HOMEPAGE_DRAFT_DEFAULTS,
+  HOMEPAGE_FLOWS,
   type ClosingSectionConfig,
   type HomepageDraftConfig,
   type InlineStickerStyle,
@@ -34,7 +35,17 @@ export default function HomepageLayoutDial({
   onConfigChange: (config: ClosingSectionConfig) => void;
   onDraftChange: (config: HomepageDraftConfig) => void;
 }) {
-  const { hero, features, homeCooks, examples, assistant } = useDialKit("Homepage drafts", {
+  const { flow, hero, features, homeCooks, examples, assistant } = useDialKit("Homepage drafts", {
+    flow: {
+      type: "select",
+      options: [
+        { value: "current", label: "Current" },
+        { value: "recipe", label: "A: Follow one recipe" },
+        { value: "keep", label: "B: Save, keep, cook" },
+        { value: "short", label: "D: Short" },
+      ],
+      default: HOMEPAGE_DRAFT_DEFAULTS.flow,
+    },
     hero: {
       type: "select",
       options: [
@@ -98,6 +109,7 @@ export default function HomepageLayoutDial({
 
   useEffect(() => {
     onDraftRef.current({
+      flow: HOMEPAGE_FLOWS.find((option) => option === flow) ?? HOMEPAGE_DRAFT_DEFAULTS.flow,
       hero: HERO_DIRECTIONS.find((direction) => direction === hero) ?? HOMEPAGE_DRAFT_DEFAULTS.hero,
       features:
         FEATURES_LAYOUTS.find((layout) => layout === features) ?? HOMEPAGE_DRAFT_DEFAULTS.features,
@@ -106,7 +118,7 @@ export default function HomepageLayoutDial({
         EXAMPLES_LAYOUTS.find((layout) => layout === examples) ?? HOMEPAGE_DRAFT_DEFAULTS.examples,
       assistant,
     });
-  }, [hero, features, homeCooks, examples, assistant]);
+  }, [flow, hero, features, homeCooks, examples, assistant]);
 
   useEffect(() => {
     onChangeRef.current({

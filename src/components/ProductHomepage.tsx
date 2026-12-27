@@ -11,10 +11,12 @@ import { AssistantSection } from "@/components/AssistantSection";
 import { ExampleRecipesSection } from "@/components/ExampleRecipesSection";
 import { FeatureExplorer } from "@/components/FeatureExplorer";
 import { HeroDirections } from "@/components/heroes/HeroDirections";
-import { ImportShot } from "@/components/FeatureThumbnails";
+import { FlowSections } from "@/components/FlowSections";
+import { ImportSection } from "@/components/ImportSection";
 import { HomeCooksSection } from "@/components/HomeCooksSection";
 import {
   CLOSING_SECTION_DEFAULTS,
+  FLOW_HEROES,
   HOMEPAGE_DRAFT_DEFAULTS,
   type ClosingSectionConfig,
   type HomepageDraftConfig,
@@ -220,7 +222,8 @@ export function ProductHomepage({
   });
   const skyOpacity = useTransform(bottomProgress, [0, 1], [0, 1]);
   useSunsetEdgeColors({ page: pageRef, sky: skyRef });
-  const onSky = ["sky", "cook", "devices", "cards", "books"].includes(draft.hero);
+  const hero = draft.flow === "current" ? draft.hero : FLOW_HEROES[draft.flow];
+  const onSky = ["sky", "cook", "devices", "cards", "books"].includes(hero);
 
   return (
     <div
@@ -259,8 +262,8 @@ export function ProductHomepage({
 
       {/* Content sits above the sky layer. */}
       <div className="relative flex flex-1 flex-col">
-        {draft.hero !== "current" ? (
-          <HeroDirections direction={draft.hero} />
+        {hero !== "current" ? (
+          <HeroDirections direction={hero} />
         ) : (
           <>
             {/* Fills the screen. The top padding is the header's 56px more than the bottom, so the
@@ -282,68 +285,59 @@ export function ProductHomepage({
           </>
         )}
 
-        {draft.homeCooks && (
-          <HomeCooksSection className={PAGE_X} headingClassName={SECTION_HEADING} />
-        )}
+        {draft.flow !== "current" ? (
+          <FlowSections flow={draft.flow} className={PAGE_X} headingClassName={SECTION_HEADING} />
+        ) : (
+          <>
+            {draft.homeCooks && (
+              <HomeCooksSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+            )}
 
-        <section aria-labelledby="preview-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
-          <h2 id="preview-heading" className={SECTION_HEADING}>
-            <StickerHeading text={PRODUCT_COPY.previewHeading}>
-              Ingredients <InlineSticker icon="tomato" rotate={-8} /> and steps{" "}
-              <InlineSticker icon="whisk" rotate={12} />,
-              <br />
-              nothing else.
-            </StickerHeading>
-          </h2>
-          <div className="mt-12 sm:mt-16">
-            <ExampleRecipeCard />
-          </div>
-        </section>
-
-        {draft.examples !== "off" && (
-          <ExampleRecipesSection
-            layout={draft.examples}
-            className={PAGE_X}
-            headingClassName={SECTION_HEADING}
-          />
-        )}
-
-        <section aria-labelledby="import-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
-          <div className="mx-auto grid max-w-[960px] items-center gap-12 md:grid-cols-2 md:gap-16">
-            <div className="text-center md:text-left">
-              <h2 id="import-heading" className={cn(SECTION_HEADING, "md:text-left")}>
-                <StickerHeading text={PRODUCT_COPY.importHeading}>
-                  Any <InlineSticker icon="wooden-spoon" rotate={-8} /> link, text,
+            <section aria-labelledby="preview-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
+              <h2 id="preview-heading" className={SECTION_HEADING}>
+                <StickerHeading text={PRODUCT_COPY.previewHeading}>
+                  Ingredients <InlineSticker icon="tomato" rotate={-8} /> and steps{" "}
+                  <InlineSticker icon="whisk" rotate={12} />,
                   <br />
-                  or photo
+                  nothing else.
                 </StickerHeading>
               </h2>
-              <p className="mx-auto mt-5 max-w-[26rem] text-balance font-sans text-[17px] leading-7 text-stone-500 md:mx-0 dark:text-stone-400">
-                {PRODUCT_COPY.importBody}
-              </p>
-            </div>
-            <ImportShot className="h-[380px] rounded-[20px] md:h-[480px]" />
-          </div>
-        </section>
+              <div className="mt-12 sm:mt-16">
+                <ExampleRecipeCard />
+              </div>
+            </section>
 
-        <section
-          id="features"
-          aria-labelledby="features-heading"
-          className={cn("scroll-mt-6 py-20 sm:py-32", PAGE_X)}
-        >
-          <h2 id="features-heading" className={SECTION_HEADING}>
-            <StickerHeading text={PRODUCT_COPY.featuresHeading}>
-              Cook <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} gap={-0.14} />{" "}
-              from the <InlineSticker icon="book" rotate={8} gap={-0.04} /> recipe,
-              <br />
-              not the blog post
-            </StickerHeading>
-          </h2>
-          <FeatureExplorer layout={draft.features} />
-        </section>
+            {draft.examples !== "off" && (
+              <ExampleRecipesSection
+                layout={draft.examples}
+                className={PAGE_X}
+                headingClassName={SECTION_HEADING}
+              />
+            )}
 
-        {draft.assistant && (
-          <AssistantSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+            <ImportSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+
+            <section
+              id="features"
+              aria-labelledby="features-heading"
+              className={cn("scroll-mt-6 py-20 sm:py-32", PAGE_X)}
+            >
+              <h2 id="features-heading" className={SECTION_HEADING}>
+                <StickerHeading text={PRODUCT_COPY.featuresHeading}>
+                  Cook{" "}
+                  <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} gap={-0.14} />{" "}
+                  from the <InlineSticker icon="book" rotate={8} gap={-0.04} /> recipe,
+                  <br />
+                  not the blog post
+                </StickerHeading>
+              </h2>
+              <FeatureExplorer layout={draft.features} />
+            </section>
+
+            {draft.assistant && (
+              <AssistantSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+            )}
+          </>
         )}
 
         <section

@@ -289,14 +289,15 @@ function InputLabel({ title, note }: { title: string; note: string }) {
   );
 }
 
-export function ImportShot({ className }: { className?: string }) {
+/** `small` keeps the phone sizes on desktop, for a narrow card. */
+export function ImportShot({ className, small }: { className?: string; small?: boolean }) {
   return (
     <Shot beats={IMPORT_BEATS} className={className}>
       {(step) => {
         const current = IMPORTS[Math.ceil(step / 2) - 1];
         const reading = step % 2 === 1;
         return (
-          <div className="absolute inset-0 md:[zoom:1.2]">
+          <div className={cn("absolute inset-0", !small && "md:[zoom:1.2]")}>
             <Surface className="inset-x-5 top-7 flex h-[60px] items-center gap-2 pl-2 pr-1.5">
               {current ? (
                 <motion.span

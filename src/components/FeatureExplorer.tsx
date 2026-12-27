@@ -590,49 +590,78 @@ function ShowMoreList() {
 const [LEAD, ...SUPPORTING] = PRODUCT_FEATURES;
 const HAIRLINE = "border-stone-200 dark:border-stone-800";
 
-/**
- * One bordered board: a leading feature across the top, the rest in pairs below it, with an
- * odd last one across the full width. On phones the rest become a row to swipe inside the same border, so the page stays short.
- */
-function BoardLayout() {
+const BOARD =
+  "mx-auto max-w-[960px] overflow-hidden rounded-[20px] border bg-white dark:bg-stone-950";
+
+function LeadFeature({ feature }: { feature: ProductFeature }) {
+  return (
+    <div className="p-2.5">
+      <FeatureThumbnail id={feature.id} wide className="h-[330px] rounded-[10px] md:h-[480px]" />
+      <BoardCaption feature={feature} />
+    </div>
+  );
+}
+
+/** Features in pairs, with an odd last one across the full width. On phones, a row to swipe. */
+function FeaturePairs({ features, className }: { features: ProductFeature[]; className?: string }) {
   const desktop = useMediaQuery(DESKTOP);
   return (
-    <div
+    <ul
+      aria-label="More features"
+      // The row scrolls sideways only on phones, so only there does it take keyboard focus.
+      tabIndex={desktop ? undefined : 0}
       className={cn(
-        "mx-auto mt-12 max-w-[960px] overflow-hidden rounded-[20px] border bg-white sm:mt-20 dark:bg-stone-950",
-        HAIRLINE
+        "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] md:grid md:grid-cols-2 md:overflow-visible [&::-webkit-scrollbar]:hidden",
+        HAIRLINE,
+        className
       )}
     >
-      <div className="p-2.5">
-        <FeatureThumbnail id={LEAD.id} wide className="h-[330px] rounded-[10px] md:h-[480px]" />
-        <BoardCaption feature={LEAD} />
-      </div>
-      <ul
-        aria-label="More features"
-        // The row scrolls sideways only on phones, so only there does it take keyboard focus.
-        tabIndex={desktop ? undefined : 0}
-        className={cn(
-          "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain border-t [scrollbar-width:none] md:grid md:grid-cols-2 md:overflow-visible [&::-webkit-scrollbar]:hidden",
-          HAIRLINE
-        )}
-      >
-        {SUPPORTING.map((feature, index) => (
-          <li
-            key={feature.id}
-            className={cn(
-              "w-[86%] shrink-0 snap-start border-r p-2.5 last:border-r-0 md:w-auto md:even:border-r-0 md:[&:nth-child(n+3)]:border-t md:last:odd:col-span-2",
-              HAIRLINE
-            )}
-          >
-            <FeatureThumbnail
-              id={feature.id}
-              wide={desktop && index === SUPPORTING.length - 1 && index % 2 === 0}
-              className="h-[330px] rounded-[10px] md:h-[360px]"
-            />
-            <BoardCaption feature={feature} />
-          </li>
-        ))}
-      </ul>
+      {features.map((feature, index) => (
+        <li
+          key={feature.id}
+          className={cn(
+            "w-[86%] shrink-0 snap-start border-r p-2.5 last:border-r-0 md:w-auto md:even:border-r-0 md:[&:nth-child(n+3)]:border-t md:last:odd:col-span-2",
+            HAIRLINE
+          )}
+        >
+          <FeatureThumbnail
+            id={feature.id}
+            wide={desktop && index === features.length - 1 && index % 2 === 0}
+            className="h-[330px] rounded-[10px] md:h-[360px]"
+          />
+          <BoardCaption feature={feature} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One bordered board: a leading feature across the top, the rest below it. */
+function BoardLayout() {
+  return (
+    <div className={cn(BOARD, "mt-12 sm:mt-20", HAIRLINE)}>
+      <LeadFeature feature={LEAD} />
+      <FeaturePairs features={SUPPORTING} className="border-t" />
+    </div>
+  );
+}
+
+const featureById = (id: FeatureId) => PRODUCT_FEATURES.find((feature) => feature.id === id)!;
+
+/** The board without a leading feature, for the draft page flows. */
+export function FeatureBoard({ ids }: { ids: FeatureId[] }) {
+  return (
+    <div className={cn(BOARD, "mt-12 sm:mt-16", HAIRLINE)}>
+      <FeaturePairs features={ids.map(featureById)} />
+    </div>
+  );
+}
+
+/** One feature on its own in the board's frame. */
+export function FeatureCard({ id, className }: { id: FeatureId; className?: string }) {
+  return (
+    <div className={cn(BOARD, HAIRLINE, className)}>
+      <LeadFeature feature={featureById(id)} />
     </div>
   );
 }
