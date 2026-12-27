@@ -146,6 +146,10 @@ const FOOTER_LINK_HOVER =
 
 const HEADER_LINK =
   "whitespace-nowrap rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-transparent dark:text-stone-500 dark:hover:bg-transparent dark:hover:text-stone-100 transition-none";
+// The blue heroes: gray links are too faint on them, and the gray button looks dull.
+const SKY_LINK = "text-[#234d6e] hover:text-stone-950 dark:text-[#bcd9ef] dark:hover:text-stone-50";
+const SKY_CTA =
+  "bg-stone-950 text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-stone-300";
 
 /**
  * Without accounts, the page invites people straight into the app. With accounts,
@@ -216,6 +220,7 @@ export function ProductHomepage({
   });
   const skyOpacity = useTransform(bottomProgress, [0, 1], [0, 1]);
   useSunsetEdgeColors({ page: pageRef, sky: skyRef });
+  const onSky = ["sky", "cook", "cards", "books"].includes(draft.hero);
 
   return (
     <div
@@ -229,14 +234,7 @@ export function ProductHomepage({
         style={{ opacity: reduceMotion ? 1 : skyOpacity }}
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[1380px] bg-[image:var(--sunset-sky)] will-change-[opacity] dark:hidden"
       />
-      <header
-        className={cn(
-          "absolute inset-x-0 top-0 z-10",
-          // Gray links are too faint on the blue.
-          ["sky", "cook", "cards", "books"].includes(draft.hero) &&
-            "[&_nav>a]:text-[#234d6e] dark:[&_nav>a]:text-[#bcd9ef]"
-        )}
-      >
+      <header className="absolute inset-x-0 top-0 z-10">
         <div
           className={cn(
             "mx-auto flex w-full max-w-[1200px] items-center justify-between gap-6 pt-[max(1.5rem,env(safe-area-inset-top))]",
@@ -245,13 +243,16 @@ export function ProductHomepage({
         >
           <PublicBrand />
           <nav aria-label="Site" className="flex items-center gap-4 sm:gap-8">
-            <Link href="/faq" className={HEADER_LINK}>
+            <Link href="/faq" className={cn(HEADER_LINK, onSky && SKY_LINK)}>
               FAQ
             </Link>
-            <Link href="/changelog" className={HEADER_LINK}>
+            <Link href="/changelog" className={cn(HEADER_LINK, onSky && SKY_LINK)}>
               Changelog
             </Link>
-            <LandingAuthCta onSignIn={() => setAuthOpen(true)} className="whitespace-nowrap" />
+            <LandingAuthCta
+              onSignIn={() => setAuthOpen(true)}
+              className={cn("whitespace-nowrap", onSky && SKY_CTA)}
+            />
           </nav>
         </div>
       </header>
