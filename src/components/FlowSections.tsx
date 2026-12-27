@@ -87,13 +87,14 @@ function PrepShot({ className, wide }: PictureProps) {
   return (
     <Shot
       beats={PREP_BEATS}
+      loopTo={0}
       className={className}
       front={
         wide
           ? () => (
               <Sticker
                 src={BRAND_ICONS_BY_ID["cutting-board"].src}
-                className="absolute right-1 top-3 h-[84px] rotate-12 md:right-[11%] md:top-5 md:h-[136px]"
+                className="absolute right-3 top-3 h-[84px] rotate-12 md:right-[11%] md:top-5 md:h-[136px]"
               />
             )
           : undefined
@@ -130,6 +131,7 @@ function CookShot({ className, wide }: PictureProps) {
   return (
     <Shot
       beats={COOK_BEATS}
+      loopTo={0}
       className={className}
       front={
         wide
@@ -157,7 +159,7 @@ function CookShot({ className, wide }: PictureProps) {
                 className={cn(
                   "h-[var(--step)] border-b border-stone-100 pt-4 dark:border-stone-800 [&_svg]:!mt-3 [&_svg]:!h-[196px] [&_svg]:!w-full",
                   wide &&
-                    "md:flex md:items-center md:justify-between md:pt-0 md:[&_svg]:!mt-0 md:[&_svg]:!h-[208px] md:[&_svg]:!w-[300px]"
+                    "md:flex md:items-center md:justify-between md:gap-6 md:pt-0 md:[&_svg]:!mt-0 md:[&_svg]:!h-[208px] md:[&_svg]:!w-[300px]"
                 )}
               >
                 <div>

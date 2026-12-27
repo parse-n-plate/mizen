@@ -228,6 +228,7 @@ export function ProductHomepage({
   return (
     <div
       ref={pageRef}
+      data-pictures={draft.pictureBackgrounds ? undefined : "plain"}
       style={sunsetPaletteStyle}
       className="landing-scroll relative flex min-h-screen flex-1 flex-col bg-[var(--sunset-base-light)] text-stone-900 dark:bg-[var(--sunset-base-dark)] dark:text-stone-100"
     >

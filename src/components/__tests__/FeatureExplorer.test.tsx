@@ -68,6 +68,7 @@ describe("FeatureExplorer", () => {
       homeCooks: false,
       examples: "off",
       assistant: false,
+      pictureBackgrounds: true,
     });
     render(HOMEPAGE_DRAFT_DEFAULTS.features);
     const titles = [...host.querySelectorAll("h3")]

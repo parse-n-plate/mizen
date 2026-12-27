@@ -99,6 +99,8 @@ export type HomepageDraftConfig = {
   examples: ExamplesLayout;
   /** Using recipes with an AI assistant. Needs the MCP server, which has not shipped yet. */
   assistant: boolean;
+  /** The colored ground behind the app pictures. Off sets them straight on the page. */
+  pictureBackgrounds: boolean;
 };
 
 export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
@@ -108,4 +110,5 @@ export const HOMEPAGE_DRAFT_DEFAULTS: HomepageDraftConfig = {
   homeCooks: false,
   examples: "off",
   assistant: false,
+  pictureBackgrounds: true,
 };

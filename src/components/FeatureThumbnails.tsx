@@ -27,11 +27,14 @@ import { scaleIngredients } from "@/utils/ingredientScaler";
  * Close-up pictures of the app, one per feature. Each is built from the app's
  * own components (or, where those need live data, their exact classes), cropped
  * tight over the homepage's blue sky. One small motion plays when the picture
- * scrolls into view and again on hover; reduced motion shows the end state.
+ * scrolls into view and again on hover, or repeats while on screen if it loops;
+ * reduced motion shows the end state.
  */
 
 const STICKER_STROKE = 0.07;
 const EASE = [0.23, 1, 0.32, 1] as const;
+/** How long a looping picture rests on its last step. */
+const LOOP_HOLD = 2600;
 
 type ShotProps = {
   className?: string;
@@ -41,6 +44,7 @@ type ShotProps = {
 
 export function Shot({
   beats,
+  loopTo,
   fade = true,
   className,
   front,
@@ -48,6 +52,8 @@ export function Shot({
 }: {
   /** Milliseconds from the start at which each step happens. */
   beats: readonly number[];
+  /** Repeats while on screen, going back to this step each time. */
+  loopTo?: number;
   /** Softens the bottom edge where the app is cut off. */
   fade?: boolean;
   className?: string;
@@ -56,29 +62,32 @@ export function Shot({
   children: (step: number) => ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const inView = useInView(ref, { once: loopTo === undefined, amount: 0.6 });
   const reduceMotion = useReducedMotion();
-  const [run, setRun] = useState(0);
   const [played, setPlayed] = useState(0);
   const step = reduceMotion ? beats.length : played;
 
   useEffect(() => {
     if (!inView || reduceMotion) return;
-    const timers = beats.map((ms, index) => window.setTimeout(() => setPlayed(index + 1), ms));
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [beats, inView, reduceMotion, run]);
+    const done = played >= beats.length;
+    if (done && loopTo === undefined) return;
+    const timer = window.setTimeout(
+      () => setPlayed(done ? (loopTo ?? 0) : played + 1),
+      done ? LOOP_HOLD : beats[played] - (beats[played - 1] ?? 0)
+    );
+    return () => window.clearTimeout(timer);
+  }, [beats, inView, loopTo, played, reduceMotion]);
 
   return (
     <div
       ref={ref}
       aria-hidden
       onPointerEnter={(event) => {
-        if (event.pointerType !== "mouse" || played < beats.length) return;
+        if (event.pointerType !== "mouse" || loopTo !== undefined || played < beats.length) return;
         setPlayed(0);
-        setRun((value) => value + 1);
       }}
       className={cn(
-        "relative w-full overflow-hidden bg-[linear-gradient(#d3edff,#a3d5fb)] text-left dark:bg-[linear-gradient(#1d4a73,#143454)]",
+        "relative w-full overflow-hidden bg-[linear-gradient(#d3edff,#a3d5fb)] text-left dark:bg-[linear-gradient(#1d4a73,#143454)] in-data-[pictures=plain]:bg-none!",
         className
       )}
     >
@@ -181,6 +190,8 @@ export function Surface({ children, className }: { children: ReactNode; classNam
     <div
       className={cn(
         "absolute rounded-2xl bg-white font-sans text-stone-900 shadow-[0_0_0_1px_rgba(14,62,110,0.08),0_28px_50px_-18px_rgba(14,62,110,0.45)] dark:bg-stone-900 dark:text-stone-50 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_28px_50px_-18px_rgba(0,0,0,0.6)]",
+        // Tighter without the background, so the shadow isn't cut off at the picture's sides.
+        "in-data-[pictures=plain]:shadow-[0_0_0_1px_rgba(28,25,23,0.08),0_16px_28px_-14px_rgba(28,25,23,0.22)] dark:in-data-[pictures=plain]:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]",
         className
       )}
     >
@@ -289,10 +300,13 @@ function InputLabel({ title, note }: { title: string; note: string }) {
   );
 }
 
-/** On desktop, `small` keeps the phone sizes for a narrow card and `wide` centers the app in a broad one. */
+/**
+ * Loops to the first input, so the bar never empties between recipes.
+ * On desktop, `small` keeps the phone sizes for a narrow card and `wide` centers the app in a broad one.
+ */
 export function ImportShot({ className, small, wide }: ShotProps & { small?: boolean }) {
   return (
-    <Shot beats={IMPORT_BEATS} className={className}>
+    <Shot beats={IMPORT_BEATS} loopTo={1} className={className}>
       {(step) => {
         const current = IMPORTS[Math.ceil(step / 2) - 1];
         const reading = step % 2 === 1;
