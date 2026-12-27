@@ -100,7 +100,7 @@ export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>,
                   </div>
                   <div className="flex items-center gap-2.5 p-3 sm:p-3.5">
                     <ad.Icon weight="Bold" className="size-7 shrink-0" />
-                    <p className="text-sm leading-[1.2] font-semibold text-balance sm:text-[15px]">
+                    <p className="text-sm text-stone-500 leading-[1.2] font-semibold text-balance sm:text-[15px]">
                       {ad.text}
                     </p>
                   </div>
