@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+  type MouseEventHandler,
+} from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
 import {
@@ -186,6 +192,8 @@ export function InlineSticker({
   gap = 0.04,
   outline = STROKE_RATIO * size,
   className,
+  label,
+  onClick,
 }: {
   icon: BrandIconId;
   rotate?: number;
@@ -198,6 +206,9 @@ export function InlineSticker({
   /** White outline's width in em. Grows with the artwork unless set. */
   outline?: number;
   className?: string;
+  /** What a click does, for screen readers. Set with `onClick`. */
+  label?: string;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
 }) {
   const reduceMotion = useReducedMotion();
   const icon = BRAND_ICONS_BY_ID[iconId];
@@ -217,8 +228,10 @@ export function InlineSticker({
 
   return (
     <motion.span
-      aria-hidden
-      className={cn("inline-block", className)}
+      aria-hidden={onClick ? undefined : true}
+      // The button inside takes focus instead.
+      tabIndex={onClick ? -1 : undefined}
+      className={cn("inline-block", onClick && "relative", className)}
       style={{
         width: `${icon.aspect * size + pad * 2}em`,
         height: `${size + pad * 2}em`,
@@ -254,6 +267,15 @@ export function InlineSticker({
           draggable={false}
           className="h-full w-full max-w-none select-none"
           style={{ padding: `${pad}em` }}
+        />
+      )}
+      {onClick && (
+        // Laid over the artwork, so a clickable sticker sits in the line like any other.
+        <button
+          type="button"
+          aria-label={label}
+          onClick={onClick}
+          className="absolute -inset-1.5 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-current"
         />
       )}
     </motion.span>

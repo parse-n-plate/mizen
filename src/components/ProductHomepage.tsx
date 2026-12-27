@@ -25,6 +25,7 @@ import {
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
 import { accountsEnabled } from "@/lib/accounts";
 import { useAppAccess } from "@/hooks/useAppAccess";
+import { PopUpAdSticker } from "@/components/PopUpAdSticker";
 import { PublicBrand, PublicFooterNav } from "@/components/PublicPage";
 import { WhoMadeIt } from "@/components/WhoMadeIt";
 import {
@@ -199,16 +200,20 @@ function NoteSegments({ segments }: { segments: CopySegment[] }) {
       text
     );
     if (!sticker) return <Fragment key={i}>{phrase}</Fragment>;
+    const stickerProps = {
+      rotate: -6,
+      outline: 0.1,
+      // Keeps the taller ones from pushing the lines apart.
+      className: "-my-[0.3em]",
+      ...NOTE_STICKERS[sticker],
+    };
     return (
       <span key={i} className="whitespace-nowrap">
-        <InlineSticker
-          icon={sticker}
-          rotate={-6}
-          outline={0.1}
-          // Keeps the taller ones from pushing the lines apart.
-          className="-my-[0.3em]"
-          {...NOTE_STICKERS[sticker]}
-        />{" "}
+        {sticker === "pop-up-ad" ? (
+          <PopUpAdSticker {...stickerProps} />
+        ) : (
+          <InlineSticker icon={sticker} {...stickerProps} />
+        )}{" "}
         {phrase}
       </span>
     );
