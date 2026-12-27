@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useRef, useState } from "react";
+import { Fragment, useCallback, useRef, useState, type ComponentProps } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "motion/react";
@@ -34,6 +34,7 @@ import {
   PRODUCT_COPY,
   type CopySegment,
 } from "@/lib/product-copy";
+import type { BrandIconId } from "@/lib/brand-icons";
 import { cn } from "@/lib/utils";
 import { developerFeedbackToolsEnabled } from "@/lib/features";
 import { useNoteEntrance } from "@/hooks/useNoteEntrance";
@@ -176,8 +177,14 @@ function PrimaryCta({ className }: { className?: string }) {
   );
 }
 
-/** Small enough to sit in a line of the note without pushing the lines apart. */
-const NOTE_STICKER = { size: 1.2, align: -0.36 };
+/** Sized to sit in a line of the note without pushing the lines apart. */
+const NOTE_STICKERS: Partial<Record<BrandIconId, Partial<ComponentProps<typeof InlineSticker>>>> = {
+  "pop-up-ad": { size: 1.2, align: -0.36, gap: 0.04 },
+  // Its artwork has empty space at the sides.
+  knife: { size: 1.2, align: -0.36, gap: -0.12 },
+  // Taller, so its face reads. It reaches up into the space above the paragraph.
+  "negi-studio": { size: 1.65, align: -0.42, gap: 0.04, className: "-mt-3" },
+};
 
 function NoteSegments({ segments }: { segments: CopySegment[] }) {
   return segments.map((segment, i) => {
@@ -193,14 +200,7 @@ function NoteSegments({ segments }: { segments: CopySegment[] }) {
     if (!sticker) return <Fragment key={i}>{phrase}</Fragment>;
     return (
       <span key={i} className="whitespace-nowrap">
-        <InlineSticker
-          icon={sticker}
-          rotate={-6}
-          {...NOTE_STICKER}
-          // The knife and the Negi mark have empty space at the sides of their artwork.
-          gap={sticker === "pop-up-ad" ? 0.04 : -0.12}
-        />{" "}
-        {phrase}
+        <InlineSticker icon={sticker} rotate={-6} {...NOTE_STICKERS[sticker]} /> {phrase}
       </span>
     );
   });

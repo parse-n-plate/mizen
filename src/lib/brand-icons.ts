@@ -161,8 +161,8 @@ export const BRAND_ICONS: readonly BrandIcon[] = [
   {
     id: "negi-studio",
     name: "Negi Studio",
-    src: "/assets/icons/negi-studio.svg",
-    aspect: 1,
+    src: "/assets/icons/negi-character.svg",
+    aspect: 78 / 157,
     usage: "About note",
   },
   {
