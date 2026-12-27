@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Maximize from "@solar-icons/react/csr/arrows-action/Maximize";
 import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
+import { ExpandIcon } from "@/components/ExpandIcon";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,7 +49,7 @@ export function ExampleRecipeDrawer({ recipe }: { recipe: ExampleRecipe }) {
           aria-label={`View ${recipe.title}`}
           className="relative ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-[#fff]/20 text-[#fff] outline-none transition-none after:absolute after:-inset-1.5 hover:bg-[#fff]/35 focus-visible:ring-2 focus-visible:ring-[#fff]"
         >
-          <Maximize size={16} aria-hidden />
+          <ExpandIcon size={16} />
         </DrawerTrigger>
         <DrawerContent
           aria-describedby={undefined}
