@@ -90,7 +90,7 @@ function Carousel({ deck }: { deck: boolean }) {
         className={cn(
           "-mx-6 flex snap-x snap-mandatory scroll-px-6 overflow-x-auto overscroll-x-contain px-6 [scrollbar-width:none] sm:-mx-8 [&::-webkit-scrollbar]:hidden",
           deck
-            ? "mt-8 py-4 sm:mt-12 sm:scroll-px-[max(2rem,calc(50%-560px))] sm:px-[max(2rem,calc(50%-528px))]"
+            ? "recipe-deck mt-5 py-7 sm:mt-9 sm:scroll-px-[max(2rem,calc(50%-560px))] sm:px-[max(2rem,calc(50%-528px))]"
             : "mt-12 gap-3 sm:mt-16 sm:scroll-px-[max(2rem,calc(50%-480px))] sm:px-[max(2rem,calc(50%-448px))] md:gap-5"
         )}
       >
@@ -100,8 +100,8 @@ function Carousel({ deck }: { deck: boolean }) {
       </ul>
       <div
         className={cn(
-          "mx-auto mt-6 flex justify-center gap-2 md:mt-8 md:justify-end",
-          deck ? "max-w-[1120px]" : "max-w-[960px]"
+          "mx-auto flex justify-center gap-2 md:justify-end",
+          deck ? "mt-3 max-w-[1120px] md:mt-5" : "mt-6 max-w-[960px] md:mt-8"
         )}
       >
         <button
@@ -128,7 +128,7 @@ function Carousel({ deck }: { deck: boolean }) {
 }
 
 function ExampleCard({ recipe }: { recipe: ExampleRecipe }) {
-  const { title, food, color, ingredients, more } = recipe;
+  const { title, food, color, ingredients, rest } = recipe;
   return (
     <li className="flex w-[78%] max-w-[300px] shrink-0 snap-start flex-col rounded-[20px] border border-stone-200 bg-white p-2 md:w-[300px] dark:border-stone-800 dark:bg-stone-900">
       <div className={cn("flex h-[190px] items-center justify-center rounded-xl", color)}>
@@ -150,7 +150,9 @@ function ExampleCard({ recipe }: { recipe: ExampleRecipe }) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[15px] text-stone-500 dark:text-stone-400">and {more} more</p>
+        <p className="mt-3 text-[15px] text-stone-500 dark:text-stone-400">
+          and {rest.length} more
+        </p>
       </div>
     </li>
   );

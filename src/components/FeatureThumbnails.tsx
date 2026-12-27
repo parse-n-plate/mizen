@@ -430,7 +430,12 @@ function PhotoShot({ className, wide }: ShotProps) {
   );
 }
 
-/** The recipe page's Prep and Cook tabs. */
+export const RECIPE_TABS = [
+  { id: "prep", label: "Prep", icon: BRAND_ICONS_BY_ID.knife.src },
+  { id: "cook", label: "Cook", icon: "/assets/icon-cook.svg" },
+];
+
+/** A picture of the recipe page's Prep and Cook tabs. */
 export function RecipeTabsBar({
   active,
   className,
@@ -438,10 +443,6 @@ export function RecipeTabsBar({
   active: "prep" | "cook";
   className?: string;
 }) {
-  const tabs = [
-    { id: "prep", label: "Prep", icon: BRAND_ICONS_BY_ID.knife.src },
-    { id: "cook", label: "Cook", icon: "/assets/icon-cook.svg" },
-  ];
   return (
     <div
       className={cn(
@@ -449,7 +450,7 @@ export function RecipeTabsBar({
         className
       )}
     >
-      {tabs.map(({ id, label, icon }) => (
+      {RECIPE_TABS.map(({ id, label, icon }) => (
         <span
           key={id}
           data-state={id === active ? "active" : "inactive"}
