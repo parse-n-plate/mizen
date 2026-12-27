@@ -9,16 +9,7 @@ export const MIZEN_SELF_HOST_GUIDE_URL = `${MIZEN_REPO_URL}#host-your-own-copy`;
 export const MIZEN_LICENSE_URL = `${MIZEN_REPO_URL}/blob/main/LICENSE.md`;
 
 export type ProductFeature = {
-  id:
-    | "import"
-    | "servings"
-    | "units"
-    | "check-off"
-    | "prep-notes"
-    | "free"
-    | "copy-print"
-    | "favorites"
-    | "edit";
+  id: "photo" | "servings" | "units" | "prep-notes" | "edit" | "link";
   title: string;
   body: string;
 };
@@ -26,9 +17,9 @@ export type ProductFeature = {
 /** Shown three to a row on the product page, strongest first. */
 export const PRODUCT_FEATURES: ProductFeature[] = [
   {
-    id: "import",
-    title: "Any link, text, or photo",
-    body: "Paste a recipe link or its text, or snap a photo of a printed page.",
+    id: "photo",
+    title: "In a cookbook? Snap a photo.",
+    body: "Point your phone at a printed page or a handwritten card. Mizen turns it into the same clean recipe.",
   },
   {
     id: "servings",
@@ -37,13 +28,8 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
   },
   {
     id: "units",
-    title: "Your units",
+    title: "Measure your way",
     body: "Switch between metric and imperial, and between \u00b0F and \u00b0C.",
-  },
-  {
-    id: "check-off",
-    title: "Check off as you go",
-    body: "Tick off ingredients and prep steps so you never lose your place.",
   },
   {
     id: "prep-notes",
@@ -51,36 +37,26 @@ export const PRODUCT_FEATURES: ProductFeature[] = [
     body: "See what to chop, soak, or preheat before you start cooking.",
   },
   {
-    id: "free",
-    title: "Free, no account",
-    body: "Nothing to sign up for. Your recipes stay in this browser.",
-  },
-  {
-    id: "copy-print",
-    title: "Copy or print",
-    body: "Take any recipe with you as plain text or on paper.",
-  },
-  {
-    id: "favorites",
-    title: "Favorites and search",
-    body: "Heart the keepers and find any saved recipe with \u2318K.",
-  },
-  {
     id: "edit",
-    title: "Edit as plain text",
-    body: "Fix an amount or add a note in a simple text editor.",
+    title: "Make it your own",
+    body: "Swap an ingredient, fix an amount, or add a note for next time.",
+  },
+  {
+    id: "link",
+    title: "Send a Mizen link",
+    body: "One tap opens the whole recipe, ready to cook.",
   },
 ];
 
 export const PRODUCT_COPY = {
-  homepageSub: "One place for every recipe you find online. Clean ingredients, clear steps.",
+  homepageSub: "A free home for every recipe you find online. Clean ingredients, clear steps.",
   // "\n" marks a deliberate line break; headings render with whitespace-pre-line.
   previewHeading: "Ingredients and steps,\nnothing else.",
   featuresHeading: "Cook from the recipe,\nnot the blog post",
   aboutHeading: "About Mizen",
-  photoHeading: "In a cookbook?\nSnap a photo.",
-  photoBody:
-    "Point your phone at a printed page or a handwritten recipe card. Mizen reads it and turns it into the same clean recipe.",
+  importHeading: "Any link, text,\nor photo",
+  importBody:
+    "Paste a recipe link or text, or add a photo. Mizen pulls out the ingredients and the steps.",
   ctaHeading: "Try Mizen now",
   ctaBody:
     "It\u2019s free, and there\u2019s nothing to sign up for. Recipes you add are saved in this browser.",
@@ -88,6 +64,41 @@ export const PRODUCT_COPY = {
   madeBy: "Cooked with love by",
   storageNotice: "Recipes are saved only in this browser.",
   storageNoticeDetail: "Clearing site data deletes them.",
+} as const;
+
+/** Draft section: what Mizen is, who it is for, and why to use it. */
+export const EXAMPLES_COPY = {
+  heading: "Weeknight dinners, Sunday baking",
+  body: "Whatever you\u2019re making, every recipe in Mizen is laid out the same way.",
+} as const;
+
+export const HOME_COOKS_COPY = {
+  heading: "Made for people who cook at home",
+  body: "Check off each ingredient as you set it out, then switch to Cook and follow the steps one at a time.",
+} as const;
+
+/**
+ * Draft section for the MCP server, in terms of what it lets people do.
+ * The server can search, read, add, and edit recipes; promise nothing beyond that.
+ */
+export const ASSISTANT_COPY = {
+  heading: "Ask your recipes a question",
+  body: "Connect Mizen to your AI chat, then type @mizen to bring your recipes into the conversation.",
+  demo: {
+    earlier: {
+      ask: "Can I make the orzo soup ahead?",
+      reply: "Yes. Keep the orzo separate until you reheat it, so it stays firm.",
+    },
+    ask: "I have dill but no parsley. Can you change the Lemon Salmon?",
+    reply: "Dill is great with salmon. I swapped it in and saved your recipe.",
+    result: {
+      title: "Lemon Salmon",
+      food: "salmon",
+      amount: "1 handful",
+      before: "parsley",
+      after: "dill",
+    },
+  },
 } as const;
 
 export const ABOUT_NOTE: CopySegment[][] = [

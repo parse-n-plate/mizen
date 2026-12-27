@@ -4,20 +4,20 @@ import { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "motion/react";
-import LinkRound from "@solar-icons/react/csr/text-formatting/LinkRound";
-import ChecklistMinimalistic from "@solar-icons/react/csr/list/ChecklistMinimalistic";
-import UsersGroupRounded from "@solar-icons/react/csr/users/UsersGroupRounded";
-import Ruler from "@solar-icons/react/csr/tools/Ruler";
-import NotesMinimalistic from "@solar-icons/react/csr/notes/NotesMinimalistic";
-import Gift from "@solar-icons/react/csr/ui/Gift";
-import Printer from "@solar-icons/react/csr/devices/Printer";
-import Heart from "@solar-icons/react/csr/like/Heart";
-import PenNewSquare from "@solar-icons/react/csr/messages/PenNewSquare";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
-import { PhoneImportMockup } from "@/components/PhoneImportMockup";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
-import { CLOSING_SECTION_DEFAULTS, type ClosingSectionConfig } from "@/lib/homepage-layout";
+import { AssistantSection } from "@/components/AssistantSection";
+import { ExampleRecipesSection } from "@/components/ExampleRecipesSection";
+import { FeatureExplorer } from "@/components/FeatureExplorer";
+import { ImportShot } from "@/components/FeatureThumbnails";
+import { HomeCooksSection } from "@/components/HomeCooksSection";
+import {
+  CLOSING_SECTION_DEFAULTS,
+  HOMEPAGE_DRAFT_DEFAULTS,
+  type ClosingSectionConfig,
+  type HomepageDraftConfig,
+} from "@/lib/homepage-layout";
 import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
 import { accountsEnabled } from "@/lib/accounts";
 import { useAppAccess } from "@/hooks/useAppAccess";
@@ -29,9 +29,7 @@ import {
   ABOUT_SIGNATURE,
   NEGI_STUDIO_URL,
   PRODUCT_COPY,
-  PRODUCT_FEATURES,
   type CopySegment,
-  type ProductFeature,
 } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 import { developerFeedbackToolsEnabled } from "@/lib/features";
@@ -123,18 +121,6 @@ function ExampleRecipeCard() {
   );
 }
 
-const FEATURE_ICONS: Record<ProductFeature["id"], typeof LinkRound> = {
-  import: LinkRound,
-  servings: UsersGroupRounded,
-  units: Ruler,
-  "check-off": ChecklistMinimalistic,
-  "prep-notes": NotesMinimalistic,
-  free: Gift,
-  "copy-print": Printer,
-  favorites: Heart,
-  edit: PenNewSquare,
-};
-
 const PAGE_X =
   "pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]";
 
@@ -200,8 +186,13 @@ function NoteSegments({ segments }: { segments: CopySegment[] }) {
   );
 }
 
-export function ProductHomepage() {
+export function ProductHomepage({
+  initialDraft = HOMEPAGE_DRAFT_DEFAULTS,
+}: {
+  initialDraft?: HomepageDraftConfig;
+}) {
   const [authOpen, setAuthOpen] = useState(false);
+  const [draft, setDraft] = useState<HomepageDraftConfig>(initialDraft);
   const [closing, setClosing] = useState<ClosingSectionConfig>(CLOSING_SECTION_DEFAULTS);
   const noteRef = useRef<HTMLDivElement>(null);
   const noteConfigRef = useRef<NoteEntranceConfig>(NOTE_ENTRANCE_DEFAULTS);
@@ -259,9 +250,11 @@ export function ProductHomepage() {
 
       {/* Content sits above the sky layer. */}
       <div className="relative flex flex-1 flex-col">
+        {/* Fills the screen. The top padding is the header's 56px more than the bottom, so the
+            content centers in the space under the header. */}
         <section
           className={cn(
-            "flex min-h-[92svh] flex-col items-center justify-center pb-16 pt-28 text-center",
+            "flex min-h-svh flex-col items-center justify-center pb-14 pt-28 text-center",
             PAGE_X
           )}
         >
@@ -273,6 +266,10 @@ export function ProductHomepage() {
             {PRODUCT_COPY.homepageSub}
           </p>
         </section>
+
+        {draft.homeCooks && (
+          <HomeCooksSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+        )}
 
         <section aria-labelledby="preview-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
           <h2 id="preview-heading" className={SECTION_HEADING}>
@@ -288,23 +285,25 @@ export function ProductHomepage() {
           </div>
         </section>
 
-        <section aria-labelledby="photo-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
+        {draft.examples && (
+          <ExampleRecipesSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+        )}
+
+        <section aria-labelledby="import-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
           <div className="mx-auto grid max-w-[960px] items-center gap-12 md:grid-cols-2 md:gap-16">
             <div className="text-center md:text-left">
-              <h2 id="photo-heading" className={cn(SECTION_HEADING, "md:text-left")}>
-                <StickerHeading text={PRODUCT_COPY.photoHeading}>
-                  In a <InlineSticker icon="wooden-spoon" rotate={-8} /> cookbook?
+              <h2 id="import-heading" className={cn(SECTION_HEADING, "md:text-left")}>
+                <StickerHeading text={PRODUCT_COPY.importHeading}>
+                  Any <InlineSticker icon="wooden-spoon" rotate={-8} /> link, text,
                   <br />
-                  Snap a photo.
+                  or photo
                 </StickerHeading>
               </h2>
               <p className="mx-auto mt-5 max-w-[26rem] text-balance font-sans text-[17px] leading-7 text-stone-500 md:mx-0 dark:text-stone-400">
-                {PRODUCT_COPY.photoBody}
+                {PRODUCT_COPY.importBody}
               </p>
             </div>
-            <div className="flex justify-center">
-              <PhoneImportMockup />
-            </div>
+            <ImportShot className="h-[380px] rounded-[20px] md:h-[480px]" />
           </div>
         </section>
 
@@ -315,29 +314,18 @@ export function ProductHomepage() {
         >
           <h2 id="features-heading" className={SECTION_HEADING}>
             <StickerHeading text={PRODUCT_COPY.featuresHeading}>
-              Cook <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} /> from the{" "}
-              <InlineSticker icon="book" rotate={8} /> recipe,
+              Cook <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} gap={-0.14} />{" "}
+              from the <InlineSticker icon="book" rotate={8} gap={-0.04} /> recipe,
               <br />
               not the blog post
             </StickerHeading>
           </h2>
-          <ul className="mx-auto mt-14 grid max-w-[960px] gap-x-12 gap-y-10 sm:mt-20 sm:gap-y-14 md:grid-cols-3">
-            {PRODUCT_FEATURES.map((feature) => {
-              const Icon = FEATURE_ICONS[feature.id];
-              return (
-                <li key={feature.id}>
-                  <Icon size={28} aria-hidden className="text-stone-500 dark:text-stone-400" />
-                  <h3 className="mt-5 font-sans text-[17px] font-medium text-stone-950 dark:text-stone-50">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-1.5 font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
-                    {feature.body}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
+          <FeatureExplorer layout={draft.features} />
         </section>
+
+        {draft.assistant && (
+          <AssistantSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+        )}
 
         <section
           id={ABOUT_SECTION_ID}
@@ -431,7 +419,9 @@ export function ProductHomepage() {
         </motion.div>
       </div>
 
-      {HomepageLayoutDial && <HomepageLayoutDial onConfigChange={setClosing} />}
+      {HomepageLayoutDial && (
+        <HomepageLayoutDial onConfigChange={setClosing} onDraftChange={setDraft} />
+      )}
       {SunsetNoteMotionDial && (
         <SunsetNoteMotionDial onConfigChange={setNoteConfig} onReplay={replayNote} />
       )}

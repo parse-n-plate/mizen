@@ -23,6 +23,7 @@ describe("product copy", () => {
   it("presents Mizen as a free tool people can use now", () => {
     expect(allCopy).not.toMatch(/shut down|sunsetting|no longer host|stopped hosting|beta/i);
     expect(PRODUCT_COPY.ctaBody).toMatch(/free/i);
+    expect(PRODUCT_COPY.homepageSub).toMatch(/free/i);
     expect(PRODUCT_COPY.ctaButton).toBe("Try it now");
   });
 
