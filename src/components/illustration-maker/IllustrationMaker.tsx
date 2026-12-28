@@ -72,7 +72,6 @@ export default function IllustrationMaker() {
   });
   const { kind, data } = draft;
   const [gallery, setGallery] = useState(galleryFromUrl);
-  const [tuning, setTuning] = useState(false);
   const [annotating, setAnnotating] = useState(false);
   const [marks, setMarks] = useState(readMarks);
   const [chosenPart, setPart] = useState<Part | null>(null);
@@ -173,8 +172,6 @@ export default function IllustrationMaker() {
       parts={parts}
       part={part}
       onPart={setPart}
-      tuning={tuning}
-      onTuning={setTuning}
       annotated={marksKey(draft) in marks}
       onAnnotate={() => setAnnotating(true)}
       notes={kind === "dish" ? review(data as Dish) : []}
@@ -190,7 +187,6 @@ export default function IllustrationMaker() {
           key={session}
           start={draft.data}
           part={part}
-          tuning={tuning}
           onPart={setPart}
           onChange={(dish) => update((current) => ({ ...current, data: dish }) as Draft)}
         />
@@ -201,7 +197,6 @@ export default function IllustrationMaker() {
           spec={draft.data}
           base={(originalOf(draft.from)?.data ?? draft.data) as Spec}
           part={part}
-          tuning={tuning}
           onChange={(change) =>
             update((current) => ({ ...current, data: change(current.data as Spec) }) as Draft)
           }

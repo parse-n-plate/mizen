@@ -1,5 +1,11 @@
+import type { ReactNode } from "react";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+
+/** Exact measurements, under the pictures they refine. */
+export const Sliders = ({ children }: { children: ReactNode }) => (
+  <div className="mt-4 empty:hidden">{children}</div>
+);
 
 type Range = readonly [min: number, max: number, step: number];
 

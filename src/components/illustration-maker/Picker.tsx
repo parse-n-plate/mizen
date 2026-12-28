@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { memo, type CSSProperties, type ReactNode } from "react";
 import { TONES, swatch, toLabel } from "@/lib/illustration-maker";
 import { cn } from "@/lib/utils";
 import { ColorTip } from "./ColorTip";
@@ -28,6 +28,22 @@ export const Drawing = ({
     dangerouslySetInnerHTML={{ __html: svg }}
   />
 );
+
+/** Your drawing with one change. */
+export type Preview = {
+  draw: () => string;
+  /** What it is drawn from. It is only drawn again when this is a different object. */
+  of: object;
+};
+
+/** Each preview is its own component, so drawing many of them never holds up a drag. */
+const LiveDrawing = memo(
+  ({ draw, className }: Preview & { className: string }) => (
+    <Drawing svg={draw()} className={className} />
+  ),
+  (before, after) => before.of === after.of
+);
+LiveDrawing.displayName = "LiveDrawing";
 
 /** One heading in the picker, with its swatches or tiles. */
 export function Section({
@@ -97,10 +113,11 @@ export function Tile({
   label: string;
   /** Read aloud instead of the label when it needs more context. */
   name?: string;
-  svg: string;
+  svg: string | Preview;
   selected?: boolean;
   onPick: () => void;
 }) {
+  const art = "aspect-square w-full max-w-24";
   return (
     <button
       type="button"
@@ -109,7 +126,11 @@ export function Tile({
       onClick={onPick}
       className={cn("flex min-w-0 flex-col items-center rounded-xl p-2", choice(!!selected))}
     >
-      <Drawing svg={svg} className="aspect-square w-full max-w-24" />
+      {typeof svg === "string" ? (
+        <Drawing svg={svg} className={art} />
+      ) : (
+        <LiveDrawing {...svg} className={art} />
+      )}
       <span
         className={cn(
           "mt-1 w-full truncate text-center text-xs font-medium",
