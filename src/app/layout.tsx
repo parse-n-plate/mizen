@@ -30,7 +30,10 @@ const albertSans = Albert_Sans({
 
 export const metadata: Metadata = {
   title: "Mizen",
-  description: "Clean recipes, calm cooking.",
+  description: "Save any recipe you find, for free. Prep the ingredients, then cook step by step.",
+  // Links use each page's own title and description, with opengraph-image.png beside this file.
+  openGraph: { siteName: "Mizen", type: "website" },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: [
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
