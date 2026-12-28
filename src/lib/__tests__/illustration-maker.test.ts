@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildDish } from "../../../illustrations/dish.mjs";
 import { buildDrawing } from "../../../illustrations/drawings.mjs";
-import { variants } from "../../../illustrations/catalog.mjs";
 import {
   STARTERS,
   TOPPINGS,
@@ -13,7 +12,7 @@ import {
   specDials,
   specHandles,
   specSvg,
-  tilesFor,
+  partsOf,
   toDials,
   toDish,
   toId,
@@ -180,13 +179,12 @@ it("keeps a leaned drawing on the canvas", () => {
   }
 });
 
-it("reaches every illustration from a tile or its variants", () => {
-  const sets = Object.values(variants).map((ids) => Object.keys(ids));
-  const reached = (["dish", "food", "kitchen"] as const).flatMap((tab) =>
-    tilesFor(tab).flatMap(
-      ({ starter }) => sets.find(([first]) => first === starter.from) ?? [starter.from]
-    )
-  );
-  expect(reached.sort()).toEqual(STARTERS.map(({ from }) => from).sort());
+it("draws every saved icon", () => {
   for (const starter of STARTERS) expect(drawDraft("x", starter)).toContain("<svg");
+});
+
+it("offers variants only for icons that have them", () => {
+  const withVariants = STARTERS.filter(({ kind, from }) => partsOf(kind, from)[0] === "variant");
+  expect(withVariants.length).toBeGreaterThan(0);
+  expect(withVariants.every(({ variant }) => variant)).toBe(true);
 });
