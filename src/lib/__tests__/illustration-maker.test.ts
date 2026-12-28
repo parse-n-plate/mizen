@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildDrawing } from "../../../illustrations/drawings.mjs";
 import {
   STARTERS,
   review,
@@ -45,7 +46,7 @@ describe("illustration maker", () => {
   });
 });
 
-describe.each(["tool", "ingredient"] as const)("%s maker", (kind) => {
+describe.each(["tool", "ingredient", "drawing"] as const)("%s maker", (kind) => {
   const starters = specStarters(kind);
 
   it.each(starters.map((item) => [item.id, item] as const))(
@@ -89,4 +90,15 @@ it("moves only the dragged part of an outline", () => {
     expect(x - before[i][0]).toBeCloseTo(i === 3 ? -10 : 0);
     expect(y - before[i][1]).toBeCloseTo(i === 3 ? 4 : 0);
   });
+});
+
+it("keeps a leaned drawing on the canvas", () => {
+  for (const { id, spec } of specStarters("drawing")) {
+    for (const lean of [-45, 1, 30, 45]) {
+      const layers = buildDrawing({ ...spec, lean } as never) as { shape: number[][] }[];
+      const values = layers.flatMap(({ shape }) => shape.flat());
+      expect(Math.min(...values), `${id} at ${lean}`).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...values), `${id} at ${lean}`).toBeLessThanOrEqual(128);
+    }
+  }
 });

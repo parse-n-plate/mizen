@@ -9,6 +9,7 @@ const MODES = [
   { id: "dish", label: "Dish" },
   { id: "tool", label: "Tool" },
   { id: "ingredient", label: "Ingredient" },
+  { id: "drawing", label: "Drawings" },
 ] as const;
 type Mode = (typeof MODES)[number]["id"];
 

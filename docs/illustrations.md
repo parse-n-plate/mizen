@@ -6,7 +6,7 @@ Interface icons are separate and come from Solar.
 
 ## Add an illustration
 
-1. Open `/illustration-maker` in the app. Choose **Dish**, **Tool** or **Ingredient**, start from an existing one, and turn the dials. Toppings and ingredient outlines can be dragged. The drawing is shown at 24, 48 and 96px, and the page lists any composition rule it breaks.
+1. Open `/illustration-maker` in the app. Choose **Dish**, **Tool**, **Ingredient** or **Drawings**, start from an existing one, and turn the dials. Toppings and ingredient outlines can be dragged. The drawing is shown at 24, 48 and 96px, and the page lists any composition rule it breaks.
 2. Press **Copy catalog entry** and paste it into `illustrations/catalog.mjs`.
 3. Run `npm run illustrations`.
 4. Look at the result at 24px and at full size, on light and dark.
@@ -75,7 +75,11 @@ A **shallow bowl** takes the same food as a bowl and shows more of it. A **steam
 
 The **Wobble** dial makes a round or halved food less even. Use it on anything that looks like a perfect ellipse.
 
-Foods with their own outline are drawn one at a time in `illustrations/foods.mjs`: steak, drumstick, fish, crab, shrimp, noodle nest, salt shaker, taco, croissant and nigiri, plus the pairs of eggs and potatoes. They have no dials. These, and several of the dishes, follow two reference sheets in the Mizen Designs Figma file, marked `figma` in the catalog. Other packaged foods, such as milk and cans, have no builder yet.
+## Drawings
+
+Foods with their own outline are drawn one at a time in `illustrations/drawings.mjs`: eggs, steak, drumstick, fish, noodle nest, crab, potatoes, shrimp, salt shaker, taco, croissant, nigiri and mushroom. Their shapes are fixed, but the **Drawings** tab can change the color of each material, the size, the lean and the edge. An entry lists only what differs, such as `drawing: { food: "fish", back: "green" }`.
+
+All but the mushroom, and several of the dishes, follow two reference sheets in the Mizen Designs Figma file. They are marked `figma` in the catalog. Other packaged foods, such as milk and cans, have no builder yet.
 
 ## Rebuilt originals
 

@@ -1,11 +1,9 @@
 import { illustrate } from "./illustrate.mjs";
-import { foods } from "./foods.mjs";
 import { color } from "./palette.mjs";
-import { custom } from "./parts.mjs";
 
 /**
  * Every approved illustration. `original` marks a rebuild of existing artwork.
- * Dishes, tools and ingredients can be made at /illustration-maker and pasted in.
+ * Dishes, tools, ingredients and drawings can be made at /illustration-maker and pasted in.
  */
 const entries = [
   // Rebuilds of the original artwork, used to check that the parts match it.
@@ -420,7 +418,7 @@ const entries = [
       ],
     },
   },
-  { id: "taco", name: "Taco", group: "dish", figma: "1607:1958", layers: foods.taco() },
+  { id: "taco", name: "Taco", group: "dish", figma: "1607:1958", drawing: { food: "taco" } },
   {
     id: "greek-salad",
     name: "Greek salad",
@@ -443,7 +441,7 @@ const entries = [
     name: "Croissant",
     group: "ingredient",
     figma: "1607:1958",
-    layers: foods.croissant(),
+    drawing: { food: "croissant" },
   },
   {
     id: "potato-soup",
@@ -481,7 +479,7 @@ const entries = [
     name: "Salmon nigiri",
     group: "dish",
     figma: "1607:1958",
-    layers: foods.nigiri(),
+    drawing: { food: "nigiri" },
   },
   {
     id: "bibimbap",
@@ -537,42 +535,53 @@ const entries = [
   },
 
   // Redrawn from the reference sheets in Figma, frame 1607:1960 (ingredients).
-  { id: "eggs", name: "Eggs", group: "ingredient", figma: "1607:1960", layers: foods.eggs() },
-  { id: "steak", name: "Steak", group: "ingredient", figma: "1607:1960", layers: foods.steak() },
+  { id: "eggs", name: "Eggs", group: "ingredient", figma: "1607:1960", drawing: { food: "eggs" } },
+  {
+    id: "steak",
+    name: "Steak",
+    group: "ingredient",
+    figma: "1607:1960",
+    drawing: { food: "steak" },
+  },
   {
     id: "drumstick",
     name: "Drumstick",
     group: "ingredient",
     figma: "1607:1960",
-    layers: foods.drumstick(),
+    drawing: { food: "drumstick" },
   },
-  { id: "fish", name: "Fish", group: "ingredient", figma: "1607:1960", layers: foods.fish() },
+  { id: "fish", name: "Fish", group: "ingredient", figma: "1607:1960", drawing: { food: "fish" } },
   {
     id: "noodle-nest",
     name: "Noodle nest",
     group: "ingredient",
     figma: "1607:1960",
-    layers: foods.noodleNest(),
+    drawing: { food: "noodleNest" },
   },
-  { id: "crab", name: "Crab", group: "ingredient", figma: "1607:1960", layers: foods.crab() },
+  { id: "crab", name: "Crab", group: "ingredient", figma: "1607:1960", drawing: { food: "crab" } },
   {
     id: "potatoes",
     name: "Potatoes",
     group: "ingredient",
     figma: "1607:1960",
-    layers: foods.potatoes(),
+    drawing: { food: "potatoes" },
   },
-  { id: "shrimp", name: "Shrimp", group: "ingredient", figma: "1607:1960", layers: foods.shrimp() },
+  {
+    id: "shrimp",
+    name: "Shrimp",
+    group: "ingredient",
+    figma: "1607:1960",
+    drawing: { food: "shrimp" },
+  },
   {
     id: "salt-shaker",
     name: "Salt shaker",
     group: "ingredient",
     figma: "1607:1960",
-    layers: foods.saltShaker(),
+    drawing: { food: "saltShaker" },
   },
 
-  // Custom drawings.
-  { id: "mushroom", name: "Mushroom", group: "ingredient", layers: custom.mushroom() },
+  { id: "mushroom", name: "Mushroom", group: "ingredient", drawing: { food: "mushroom" } },
 ];
 
 export const catalog = entries.map(illustrate);

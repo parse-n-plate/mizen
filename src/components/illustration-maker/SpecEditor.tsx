@@ -25,7 +25,13 @@ let sessions = 0;
 const tenths = (value: number) => Math.round(value * 10) / 10;
 const clamp = (value: number) => Math.min(126, Math.max(2, value));
 
-/** Edits a tool, or an ingredient whose outline can also be dragged. */
+const HINTS: Record<SpecKind, string> = {
+  tool: "Turn the dials to change the handle and the head.",
+  ingredient: "Drag the points to reshape the outline. The dials set everything else.",
+  drawing: "The shape is fixed. Turn the dials to change its colors, size and lean.",
+};
+
+/** Edits a tool, a drawing, or an ingredient whose outline can also be dragged. */
 export function SpecEditor({ kind, tabs }: { kind: SpecKind; tabs: ReactNode }) {
   const draftKey = `mizen-illustration-draft-${kind}`;
   const starters = useMemo(
@@ -99,11 +105,7 @@ export function SpecEditor({ kind, tabs }: { kind: SpecKind; tabs: ReactNode }) 
       ))}
     >
       <div className="mt-3 flex min-h-8 flex-wrap items-center gap-3">
-        <p className="text-sm text-stone-500 dark:text-stone-400">
-          {kind === "ingredient"
-            ? "Drag the points to reshape the outline. The dials set everything else."
-            : "Turn the dials to change the handle and the head."}
-        </p>
+        <p className="text-sm text-stone-500 dark:text-stone-400">{HINTS[kind]}</p>
         {reshaped && (
           <Button
             size="sm"

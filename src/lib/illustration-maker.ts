@@ -7,6 +7,13 @@ import {
   toolPlacements,
   vesselTones,
 } from "../../illustrations/dish.mjs";
+import {
+  buildDrawing,
+  drawingFoods,
+  drawingGroups,
+  drawingRanges,
+  drawingTemplates,
+} from "../../illustrations/drawings.mjs";
 import { accent, accents } from "../../illustrations/parts.mjs";
 import { color } from "../../illustrations/palette.mjs";
 import {
@@ -67,7 +74,14 @@ const HEIGHTS: Record<string, number> = { liquid: 14, noodles: 14, rice: 18, sal
 const defaultTones: Record<string, string> = { ...vesselTones, ...foodTones };
 const placements = toolPlacements as unknown as Record<string, Tool>;
 
-type Entry = { id: string; name: string; dish?: Dish; tool?: Spec; ingredient?: Spec };
+type Entry = {
+  id: string;
+  name: string;
+  dish?: Dish;
+  tool?: Spec;
+  ingredient?: Spec;
+  drawing?: Spec;
+};
 const entries = catalog as unknown as Entry[];
 
 /** Approved dishes that can be opened in the maker. */
@@ -168,7 +182,7 @@ export function toCatalogEntry(name: string, dish: Dish): string {
   return entryText(name, "dish", dish);
 }
 
-function entryText(name: string, kind: string, data: object): string {
+function entryText(name: string, kind: string, data: object, group = kind): string {
   const inline = (value: unknown): string =>
     Array.isArray(value) ? `[${value.map(inline).join(", ")}]` : JSON.stringify(value);
   const lines = Object.entries(data).map(([key, value]) =>
@@ -176,16 +190,16 @@ function entryText(name: string, kind: string, data: object): string {
       ? `    accents: [\n${(value as unknown[]).map((item) => `      ${inline(item)},`).join("\n")}\n    ],`
       : `    ${key}: ${inline(value)},`
   );
-  return `{\n  id: ${JSON.stringify(toId(name))},\n  name: ${JSON.stringify(name.trim() || "Untitled")},\n  group: ${JSON.stringify(kind)},\n  ${kind}: {\n${lines.join("\n")}\n  },\n},\n`;
+  return `{\n  id: ${JSON.stringify(toId(name))},\n  name: ${JSON.stringify(name.trim() || "Untitled")},\n  group: ${JSON.stringify(group)},\n  ${kind}: {\n${lines.join("\n")}\n  },\n},\n`;
 }
 
-/* ------------------------------------------- tools and ingredients ------- */
+/* ------------------------------------------- tools, ingredients, drawings */
 
 type SpecValue = string | number | boolean;
 export type Point = [x: number, y: number];
-/** A tool or ingredient: its type, plus whatever differs from that type's template. */
+/** A tool, ingredient or drawing: its type, plus whatever differs from that type's template. */
 export type Spec = { [key: string]: SpecValue | Point[] | undefined; nudges?: Point[] };
-export type SpecKind = "tool" | "ingredient";
+export type SpecKind = "tool" | "ingredient" | "drawing";
 
 type Range = [min: number, max: number, step: number];
 export type SpecDial =
@@ -207,6 +221,13 @@ const KINDS = {
     templates: ingredientTemplates as Record<string, Record<string, SpecValue>>,
     ranges: ingredientRanges as unknown as Record<string, Range>,
     build: buildIngredient,
+  },
+  drawing: {
+    type: "food",
+    types: drawingFoods,
+    templates: drawingTemplates as unknown as Record<string, Record<string, SpecValue>>,
+    ranges: drawingRanges as unknown as Record<string, Range>,
+    build: buildDrawing,
   },
 };
 
@@ -266,13 +287,16 @@ export const specStarters = (kind: SpecKind) =>
     spec ? [{ id, name, spec, group: kind === "ingredient" ? typeOf(kind, spec) : "" }] : []
   );
 
-/** Every dial that does something for this type of tool or ingredient. */
+/** Every dial that does something for this type of tool, ingredient or drawing. */
 export function specDials(kind: SpecKind, spec: Spec): SpecDial[] {
   const detail = (toolDetails as unknown as Record<string, [string, ...Range] | null>)[
     typeOf(kind, spec)
   ];
   return Object.entries(templateOf(kind, spec)).flatMap(([key, fallback]): SpecDial[] => {
     const value = (spec[key] ?? fallback) as SpecValue;
+    if (kind === "drawing" && typeof value === "string") {
+      return [{ key, label: key, group: "color", options: TONES, value }];
+    }
     const base = {
       key,
       label: LABELS[key] ?? key,
@@ -310,5 +334,6 @@ export function specEntry(kind: SpecKind, name: string, spec: Spec): string {
         : value !== undefined && value !== template[key]
     )
   );
-  return entryText(name, kind, data);
+  const groups: Record<string, string> = drawingGroups;
+  return entryText(name, kind, data, kind === "drawing" ? groups[typeOf(kind, spec)] : kind);
 }

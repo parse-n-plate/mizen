@@ -248,19 +248,23 @@ export const foods = {
 /* ----------------------------------------------------------- accents ----- */
 
 /** One mushroom for dishes and for the whole ingredient, which adds shade. */
-const mushroom = (at, shaded = false) => [
+export const mushroom = (
+  at,
+  { cap, stem, gills } = { cap: color.brown, stem: color.cream, gills: color.butter },
+  shaded = false
+) => [
   fill(
     at(
       path(
         "M-3.500 0C-3.500 4 -4 6 -3.600 8.500C-2 10.800 2 10.800 3.600 8.500C4 6 3.500 4 3.500 0Z"
       )
     ),
-    color.cream.light,
-    shaded ? [fill(at(path("M1.200 0C2 4 2 8 0.500 12L6 12L6 0Z")), color.cream.shade)] : []
+    stem.light,
+    shaded ? [fill(at(path("M1.200 0C2 4 2 8 0.500 12L6 12L6 0Z")), stem.shade)] : []
   ),
-  fill(at(path("M-11 2C-11 -7 -5 -10 0 -10C5 -10 11 -7 11 2C6 4 -6 4 -11 2Z")), color.brown.light, [
-    ...(shaded ? [fill(at(path("M5 -11C9 -6 9 -1 6 5L13 5L13 -11Z")), color.brown.main)] : []),
-    fill(at(path("M-7 1.500C-5 -4 5 -4 7 1.500C3 3 -3 3 -7 1.500Z")), color.butter.light),
+  fill(at(path("M-11 2C-11 -7 -5 -10 0 -10C5 -10 11 -7 11 2C6 4 -6 4 -11 2Z")), cap.light, [
+    ...(shaded ? [fill(at(path("M5 -11C9 -6 9 -1 6 5L13 5L13 -11Z")), cap.main)] : []),
+    fill(at(path("M-7 1.500C-5 -4 5 -4 7 1.500C3 3 -3 3 -7 1.500Z")), gills.light),
   ]),
 ];
 
@@ -443,11 +447,4 @@ export const accents = Object.keys(accentShapes);
 export const accent = (s, [name, u, v, size = 1, turn = 0]) => {
   if (!accentShapes[name]) throw new Error(`Unknown accent "${name}"`);
   return accentShapes[name]((shape) => place(shape, ...on(s, u, v), size, turn));
-};
-
-/* ------------------------------------------------------- custom art ------ */
-
-/** Drawings that do not fit the dish, tool or ingredient builders. */
-export const custom = {
-  mushroom: () => mushroom((shape) => place(shape, 64, 63.5, 5.5), true),
 };

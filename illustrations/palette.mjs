@@ -19,6 +19,10 @@ export const color = {
   forest: { light: "#3f9a48", main: "#15801f", shade: "#0f6318", deep: "#0a4a11", dark: "#0a4a11" },
   cream: { light: "#fbfaf6", main: "#f2eee4", shade: "#e0dac8", deep: "#cfc7b0", dark: "#cfc7b0" },
   shell: { light: "#fef6e2", main: "#fdeecb", shade: "#f6cf98", deep: "#e6b173", dark: "#e6b173" },
+  coral: { light: "#ff7a4d", main: "#ff5226", shade: "#d92402", deep: "#b81d02", dark: "#b81d02" },
+  prawn: { light: "#ff8f4a", main: "#ff5f10", shade: "#fb3e01", deep: "#d92402", dark: "#d92402" },
+  salmon: { light: "#fdb93a", main: "#fb7a14", shade: "#e85801", deep: "#c94a00", dark: "#c94a00" },
+  peach: { light: "#fee3cb", main: "#fdcfa8", shade: "#f4b583", deep: "#dd9460", dark: "#dd9460" },
   charcoal: {
     light: "#655a70",
     main: "#3b3d5a",

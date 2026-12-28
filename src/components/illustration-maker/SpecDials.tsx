@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDialKit, type DialConfig } from "dialkit";
 import { toLabel, type Spec, type SpecDial } from "@/lib/illustration-maker";
 
-/** Dials for one tool or ingredient. Remount it with a new key to open another one. */
+/** Dials for one tool, ingredient or drawing. Remount it with a new key to open another one. */
 export function SpecDials({
   title,
   panelId,
