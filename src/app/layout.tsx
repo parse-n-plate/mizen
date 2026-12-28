@@ -129,7 +129,8 @@ export default function RootLayout({
           developerFeedbackToolsEnabled && (
             // Gated above; productionEnabled keeps the panel on preview builds,
             // where NODE_ENV is "production" and DialKit 3 would hide it.
-            <DialRoot position="bottom-right" productionEnabled />
+            // Bottom left, because Agentation's button sits in the bottom right.
+            <DialRoot position="bottom-left" productionEnabled />
           )}
       </body>
     </html>
