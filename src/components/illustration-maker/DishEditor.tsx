@@ -1,18 +1,17 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { useDialKitController } from "dialkit";
 import { Button } from "@/components/ui/button";
 import {
   FOODS,
   foodDefaults,
   HANDLES,
   NONE,
-  TONES,
   TOOLS,
   TOPPING_CHOICES,
   TOPPING_WIDTHS,
   VESSELS,
+  splitTopping,
   surfaceOf,
   toDials,
   toDish,
@@ -31,9 +30,8 @@ import { Section, Swatches, Tile, Tiles } from "./Picker";
 import { OnStage } from "./Stage";
 import { StageHandle } from "./StageHandle";
 import { ToppingActions } from "./ToppingActions";
-import { ToppingDials } from "./ToppingDials";
+import { TuneSlider } from "./Tune";
 
-const options = (values: string[]) => values.map((value) => ({ value, label: toLabel(value) }));
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const hundredths = (value: number) => Math.round(value * 100) / 100;
 const patchesOf = (dish: Dish) => (dish.food?.[0] === "liquid" ? dish.food[2] : undefined);
@@ -60,57 +58,25 @@ const PROPORTIONS = [
 /** Edits a vessel and what is in it. Remount it with a new key to open another one. */
 export function DishEditor({
   start,
-  session,
   part,
+  tuning,
   onPart,
   onChange,
 }: {
   start: Dish;
-  session: number;
   part: Part;
+  /** Shows exact measurements instead of the pictures. */
+  tuning: boolean;
   onPart: (part: Part) => void;
   onChange: (dish: Dish) => void;
 }) {
   const [toppings, setToppings] = useState(() => toToppings(start));
   const [patches] = useState(() => patchesOf(start));
   const [selected, setSelected] = useState<number | null>(null);
-  // The dials of a topping hold their own values, so changes made elsewhere start them afresh.
-  const [revision, setRevision] = useState(0);
-  // Keys are never reused, so a new topping cannot pick up an old one's dials.
+  // Keys are never reused, so a new topping cannot be mistaken for an old one.
   const nextKey = useRef(toppings.length);
 
-  const [initial] = useState(() => toDials(start));
-  const dials = useDialKitController(
-    "Dish",
-    {
-      vessel: {
-        shape: { type: "select", options: options(VESSELS), default: initial.vessel.shape },
-        color: { type: "select", options: options(TONES), default: initial.vessel.color },
-        width: [initial.vessel.width, 0.7, 1.15, 0.01],
-        depth: [initial.vessel.depth, 0.6, 1.15, 0.01],
-        handles: { type: "select", options: options(HANDLES), default: initial.vessel.handles },
-        lid: initial.vessel.lid,
-        fire: initial.vessel.fire,
-      },
-      food: {
-        kind: { type: "select", options: options([NONE, ...FOODS]), default: initial.food.kind },
-        color: { type: "select", options: options(TONES), default: initial.food.color },
-        height: [initial.food.height, 0, 32, 1],
-      },
-      tool: {
-        kind: { type: "select", options: options([NONE, ...TOOLS]), default: initial.tool.kind },
-        across: [initial.tool.across, 70, 130, 1],
-        down: [initial.tool.down, 50, 90, 1],
-        size: [initial.tool.size, 0.35, 0.75, 0.01],
-        turn: [initial.tool.turn, -30, 30, 1],
-        _collapsed: initial.tool.kind === NONE,
-      },
-      edge: { roughness: [initial.edge.roughness, 0, 1.2, 0.02] },
-    },
-    { id: `illustration-dish-${session}` }
-  );
-
-  const { values } = dials;
+  const [values, setValues] = useState(() => toDials(start));
   const dish = useMemo(() => toDish(values, toppings, patches), [values, toppings, patches]);
   const surface = surfaceOf(dish);
 
@@ -120,21 +86,11 @@ export function DishEditor({
   });
   useEffect(() => latest.current(dish), [dish]);
 
-  // The shape can also be changed on its dial.
-  const { shape } = values.vessel;
-  const lastShape = useRef(shape);
-  const { setValues } = dials;
-  useEffect(() => {
-    if (lastShape.current === shape) return;
-    lastShape.current = shape;
-    setValues({ vessel: reshapeTo(shape) });
-  }, [shape, setValues]);
-
   // Tiles show the open dish with one thing changed. They may lag a little behind a drag.
   const shown = useDeferredValue(useMemo(() => ({ values, toppings }), [values, toppings]));
   const preview = (id: string, change: Changes) =>
     toSvg(`tile-${id}`, toDish(merge(shown.values, change), shown.toppings, patches));
-  const pick = (change: Changes) => setValues(change);
+  const pick = (change: Changes) => setValues((current) => merge(current, change));
 
   const active = toppings.find(({ key }) => key === selected);
 
@@ -166,7 +122,11 @@ export function DishEditor({
       return next;
     });
 
-  const { vessel, food, tool } = values;
+  const { vessel, food, tool, edge } = values;
+  const kindOf = (name: string) => splitTopping(name)[0];
+  const versions = active
+    ? TOPPING_CHOICES.filter(({ name }) => kindOf(name) === kindOf(active.name))
+    : [];
   const round = vessel.shape !== "plate";
   /** A new food brings its own height, and its own color unless this one was recolored. */
   const foodTo = (kind: string) => {
@@ -176,38 +136,155 @@ export function DishEditor({
       ? { kind, color, height }
       : { kind, height };
   };
-  const adjust = (update: Partial<Topping>) => {
-    if (!active) return;
-    change(active.key, update);
-    setRevision((count) => count + 1);
-  };
+  const adjust = (update: Partial<Topping>) => active && change(active.key, update);
   const resize = (by: number) =>
     active && adjust({ size: hundredths(clamp(active.size + by, 0.5, 2)) });
 
+  const stage = (
+    <OnStage onDeselect={() => setSelected(null)}>
+      {surface &&
+        toppings.map((topping) => (
+          <StageHandle
+            key={topping.key}
+            label={toppingLabel(topping.name)}
+            x={surface.cx + topping.across * surface.rx}
+            y={surface.cy + topping.back * surface.ry}
+            size={Math.max(12, TOPPING_WIDTHS[topping.name] * topping.size * 0.8)}
+            selected={part === "toppings" && topping.key === selected}
+            onSelect={() => {
+              setSelected(topping.key);
+              onPart("toppings");
+            }}
+            onMove={(x, y) =>
+              move(topping.key, (x - surface.cx) / surface.rx, (y - surface.cy) / surface.ry)
+            }
+            onRemove={() => remove(topping.key)}
+          />
+        ))}
+    </OnStage>
+  );
+
+  if (tuning) {
+    return (
+      <>
+        {stage}
+        <Section title="Vessel">
+          <TuneSlider
+            label="Width"
+            value={vessel.width}
+            range={[0.7, 1.15, 0.01]}
+            onChange={(width) => pick({ vessel: { width } })}
+          />
+          <TuneSlider
+            label="Depth"
+            value={vessel.depth}
+            range={[0.6, 1.15, 0.01]}
+            onChange={(depth) => pick({ vessel: { depth } })}
+          />
+        </Section>
+        {/* A liquid always fills to the same level. */}
+        {food.kind !== NONE && food.kind !== "liquid" && (
+          <Section title="Food">
+            <TuneSlider
+              label="Height"
+              value={food.height}
+              range={[0, 32, 1]}
+              onChange={(height) => pick({ food: { height } })}
+            />
+          </Section>
+        )}
+        {active ? (
+          <Section title={toppingLabel(active.name)}>
+            {versions.length > 1 && (
+              <div className="mb-4">
+                <Tiles>
+                  {versions.map(({ name, label, svg }) => (
+                    <Tile
+                      key={name}
+                      label={label}
+                      svg={svg}
+                      selected={active.name === name}
+                      onPick={() =>
+                        // A new version takes its own color, unless the old one had been recolored.
+                        adjust(
+                          active.tone === toppingTone(active.name)
+                            ? { name, tone: toppingTone(name) }
+                            : { name }
+                        )
+                      }
+                    />
+                  ))}
+                </Tiles>
+              </div>
+            )}
+            <TuneSlider
+              label="Size"
+              value={active.size}
+              range={[0.5, 2, 0.05]}
+              onChange={(size) => adjust({ size })}
+            />
+            <TuneSlider
+              label="Turn"
+              value={active.turn}
+              range={[-180, 180, 1]}
+              unit="°"
+              onChange={(turn) => adjust({ turn })}
+            />
+          </Section>
+        ) : (
+          surface &&
+          toppings.length > 0 && (
+            <Section title="Toppings">
+              <p className="text-sm text-stone-500 dark:text-stone-400">
+                Tap a topping on the drawing to adjust it.
+              </p>
+            </Section>
+          )
+        )}
+        {tool.kind !== NONE && (
+          <Section title={toLabel(tool.kind)}>
+            <TuneSlider
+              label="Left to right"
+              value={tool.across}
+              range={[70, 130, 1]}
+              onChange={(across) => pick({ tool: { across } })}
+            />
+            <TuneSlider
+              label="Up and down"
+              value={tool.down}
+              range={[50, 90, 1]}
+              onChange={(down) => pick({ tool: { down } })}
+            />
+            <TuneSlider
+              label="Size"
+              value={tool.size}
+              range={[0.35, 0.75, 0.01]}
+              onChange={(size) => pick({ tool: { size } })}
+            />
+            <TuneSlider
+              label="Turn"
+              value={tool.turn}
+              range={[-30, 30, 1]}
+              unit="°"
+              onChange={(turn) => pick({ tool: { turn } })}
+            />
+          </Section>
+        )}
+        <Section title="Edge">
+          <TuneSlider
+            label="Roughness"
+            value={edge.roughness}
+            range={[0, 1.2, 0.02]}
+            onChange={(roughness) => pick({ edge: { roughness } })}
+          />
+        </Section>
+      </>
+    );
+  }
+
   return (
     <>
-      <OnStage onDeselect={() => setSelected(null)}>
-        {surface &&
-          toppings.map((topping) => (
-            <StageHandle
-              key={topping.key}
-              label={toppingLabel(topping.name)}
-              x={surface.cx + topping.across * surface.rx}
-              y={surface.cy + topping.back * surface.ry}
-              size={Math.max(12, TOPPING_WIDTHS[topping.name] * topping.size * 0.8)}
-              selected={part === "toppings" && topping.key === selected}
-              onSelect={() => {
-                setSelected(topping.key);
-                onPart("toppings");
-              }}
-              onMove={(x, y) =>
-                move(topping.key, (x - surface.cx) / surface.rx, (y - surface.cy) / surface.ry)
-              }
-              onRemove={() => remove(topping.key)}
-            />
-          ))}
-      </OnStage>
-
+      {stage}
       {part === "vessel" && (
         <>
           <Section title="Color">
@@ -369,15 +446,6 @@ export function DishEditor({
             ))}
           </Tiles>
         </Section>
-      )}
-
-      {active && (
-        <ToppingDials
-          key={`${active.key}-${revision}`}
-          panelId={`illustration-topping-${session}-${active.key}-${revision}`}
-          topping={active}
-          onChange={(update) => change(active.key, update)}
-        />
       )}
     </>
   );

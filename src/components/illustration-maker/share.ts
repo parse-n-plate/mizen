@@ -1,0 +1,28 @@
+import { toast } from "sonner";
+import { marksImage, type Marks } from "./marks";
+
+export const saveFile = (blob: Blob, name: string) => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+/** Copies a picture of the annotations, or downloads it where pictures cannot be copied. */
+export async function shareMarks(all: Marks[]) {
+  const picture = marksImage(all);
+  try {
+    // Given as a promise, since Safari only allows copying right after the press.
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": picture })]);
+    toast.success("Image copied. Paste it into the chat.");
+  } catch {
+    try {
+      saveFile(await picture, "illustration-notes.png");
+      toast.success("Image downloaded. Attach it in the chat.");
+    } catch {
+      toast.error("Couldn't make the image. Try again.");
+    }
+  }
+}

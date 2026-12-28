@@ -21,6 +21,7 @@ import { randomDraft, randomPart } from "@/lib/illustration-random";
 import { DishEditor } from "./DishEditor";
 import { readDraft, writeDraft } from "./draft";
 import { Gallery } from "./Gallery";
+import { readMarks } from "./marks";
 import { SpecEditor } from "./SpecEditor";
 import { useUndo } from "./useUndo";
 import { Workbench } from "./Workbench";
@@ -55,7 +56,7 @@ const edited = (draft: Draft) => {
   );
 };
 
-// Counts across tabs, so a panel never picks up values from an earlier one.
+// Counts across tabs, so an editor never picks up values from an earlier one.
 let sessions = 0;
 const opened = (tab: Tab, { from, name, kind, data }: Draft) => ({
   tab,
@@ -70,6 +71,9 @@ export default function IllustrationMaker() {
   });
   const { kind, data } = draft;
   const [gallery, setGallery] = useState(galleryFromUrl);
+  const [tuning, setTuning] = useState(false);
+  const [annotating, setAnnotating] = useState(false);
+  const [marks, setMarks] = useState(readMarks);
   const [chosenPart, setPart] = useState<Part | null>(null);
   const parts = partsOf(kind, draft.from);
   const part = chosenPart && parts.includes(chosenPart) ? chosenPart : parts[0];
@@ -79,6 +83,7 @@ export default function IllustrationMaker() {
   useEffect(() => {
     const follow = () => {
       setGallery(galleryFromUrl());
+      setAnnotating(false);
       if (galleryFromUrl()) return;
       const next = tabFromUrl();
       setOpen(opened(next, loadDraft(next)));
@@ -87,8 +92,11 @@ export default function IllustrationMaker() {
     return () => removeEventListener("popstate", follow);
   }, []);
 
-  const { undo, canUndo } = useUndo(draft, `${tab}-${gallery}`, (earlier) =>
-    setOpen(opened(tab, earlier))
+  const { undo, canUndo } = useUndo(
+    draft,
+    `${tab}-${gallery}`,
+    (earlier) => setOpen(opened(tab, earlier)),
+    annotating
   );
 
   /** Shows a draft in the editor. Back returns to the icons. */
@@ -96,6 +104,7 @@ export default function IllustrationMaker() {
     setOpen(opened(next, nextDraft));
     history[gallery ? "pushState" : "replaceState"](null, "", `?make=${next}`);
     setGallery(false);
+    setAnnotating(false);
   };
 
   const openIcon = (icon: Starter) => {
@@ -144,17 +153,22 @@ export default function IllustrationMaker() {
           setPart(null);
         },
       }));
-    return <Gallery drafts={drafts} onOpen={openIcon} />;
+    return <Gallery drafts={drafts} marks={marks} onMarks={setMarks} onOpen={openIcon} />;
   }
 
   return (
     <Workbench
       onClose={close}
+      draft={draft}
       parts={parts}
       part={part}
       onPart={setPart}
-      from={draft.from}
-      name={draft.name}
+      tuning={tuning}
+      onTuning={setTuning}
+      annotating={annotating}
+      onAnnotating={setAnnotating}
+      marks={marks}
+      onMarks={setMarks}
       notes={kind === "dish" ? review(data as Dish) : []}
       onName={(name) => update((current) => ({ ...current, name }))}
       draw={draw}
@@ -166,21 +180,20 @@ export default function IllustrationMaker() {
       {draft.kind === "dish" ? (
         <DishEditor
           key={session}
-          session={session}
           start={draft.data}
           part={part}
+          tuning={tuning}
           onPart={setPart}
           onChange={(dish) => update((current) => ({ ...current, data: dish }) as Draft)}
         />
       ) : (
         <SpecEditor
           key={session}
-          session={session}
           kind={draft.kind}
-          title={draft.name}
           spec={draft.data}
           base={(originalOf(draft.from)?.data ?? draft.data) as Spec}
           part={part}
+          tuning={tuning}
           onChange={(change) =>
             update((current) => ({ ...current, data: change(current.data as Spec) }) as Draft)
           }

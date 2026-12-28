@@ -29,9 +29,12 @@ const ARROWS: Record<string, Cell> = {
 /** The icons repeated in every direction. Drag, scroll or use the arrow keys to move around. */
 export function InfiniteGrid({
   icons,
+  marked,
   onOpen,
 }: {
   icons: Starter[];
+  /** The ids of the icons with annotations. */
+  marked: Set<string>;
   onOpen: (icon: Starter) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -198,6 +201,7 @@ export function InfiniteGrid({
               <IconTile
                 ref={reached ? target : undefined}
                 icon={icon}
+                marked={marked.has(icon.from)}
                 tabIndex={reached ? 0 : -1}
                 onOpen={() => onOpen(icon)}
               />

@@ -401,7 +401,7 @@ const steps = (labels: string[], values: SpecValue[]): Choice[] =>
   labels.map((label, i) => ({ label, value: values[i] }));
 
 /**
- * The few changes worth offering as pictures. Everything finer is on the dials.
+ * The few changes worth offering as pictures. Everything finer is under Fine-tune.
  * Sizes are relative to `base`, the approved illustration this one started as.
  */
 export function specChoices(kind: SpecKind, spec: Spec, base: Spec): SpecChoices[] {

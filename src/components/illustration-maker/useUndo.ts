@@ -12,7 +12,13 @@ const same = (a: Draft, b: Draft) =>
   a.name === b.name && drawDraft("draft", a) === drawDraft("draft", b);
 
 /** Remembers earlier versions of a draft. `scope` starts a new history when it changes. */
-export function useUndo(draft: Draft, scope: string, restore: (draft: Draft) => void) {
+export function useUndo(
+  draft: Draft,
+  scope: string,
+  restore: (draft: Draft) => void,
+  /** Leaves the shortcut to something else on the page. */
+  paused: boolean
+) {
   const [log, setLog] = useState<{ scope: string; past: Draft[] }>({ scope, past: [] });
   const past = log.scope === scope ? log.past : [];
   const settled = useRef(draft);
@@ -58,15 +64,15 @@ export function useUndo(draft: Draft, scope: string, restore: (draft: Draft) => 
     restore(target);
   };
 
-  const pressed = useRef(undo);
+  const pressed = useRef<(() => void) | null>(undo);
   useEffect(() => {
-    pressed.current = undo;
+    pressed.current = paused ? null : undo;
   });
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (event.key !== "z" || !(event.metaKey || event.ctrlKey) || event.shiftKey) return;
       // Text fields have an undo of their own.
-      if ((event.target as HTMLElement).closest?.("input, textarea")) return;
+      if (!pressed.current || (event.target as HTMLElement).closest?.("input, textarea")) return;
       event.preventDefault();
       pressed.current();
     };

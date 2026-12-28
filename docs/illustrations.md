@@ -6,9 +6,10 @@ Interface icons are separate and come from Solar.
 
 ## Add an illustration
 
-1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. It opens on every saved icon. **Random** mixes their order, and **Infinite grid** repeats them in every direction. Pick one to start from, or carry on with a changed one under **Continue**.
+1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. It opens on every saved icon, and shows a name when you point at one. **Random** mixes their order, and **Infinite grid** repeats them in every direction. Pick one to start from, or carry on with a changed one under **Continue**.
    - Go through its parts, such as Vessel, Food and Toppings, and tap the colors and pictures. Each picture shows your drawing with that change. Drag toppings and outline points on the drawing itself.
-   - **Randomize** in the top bar makes a new illustration. The one under a part, such as **Randomize vessel**, changes only that part. **Fine-tune** has the dials.
+   - **Randomize** in the top bar makes a new illustration. The one under a part, such as **Randomize vessel**, changes only that part. **Fine-tune** swaps the pictures for sliders with exact measurements.
+   - **Annotate** puts pens over the drawing for marking what to fix. **Copy image** copies the drawing with its marks. Marks are saved in your browser, icons that have them get a blue dot, and the **annotated** menu on the first page copies them all as one image or clears them.
    - **Undo** takes back one change at a time.
    - The drawing is also shown at 24 and 48px, with a note on it for any composition rule it breaks.
 2. Choose **Export**, then **Copy catalog entry**, which is only there when you run the app locally, and paste it into `illustrations/catalog.mjs`.
@@ -31,8 +32,6 @@ Interface icons are separate and come from Solar.
 Changing a shared part updates every illustration that uses it. Check `git diff --stat public/assets/illustrations` to see which ones moved.
 
 A tool or ingredient entry lists only what differs from its template, so `tool: { head: "whisk", length: 34 }` is a whisk with a shorter handle. Changing a template updates every entry built on it.
-
-Dials that do not apply have no effect, such as the food height of a liquid. DialKit versions store the dials but not the toppings or dragged points.
 
 ## Shared parts
 
@@ -88,13 +87,13 @@ A **shallow bowl** takes the same food as a bowl and shows more of it. A **steam
 - **Long:** carrot, cucumber, chili.
 - **Cut in half:** egg, avocado, orange.
 
-The **Wobble** dial makes a round or halved food less even. Use it on anything that looks like a perfect ellipse.
+The **Wobble** slider makes a round or halved food less even. Use it on anything that looks like a perfect ellipse.
 
 ## Drawings
 
 Things with their own outline are drawn one at a time in `illustrations/drawings.mjs`, such as the ruler, recipe book, fish and croissant.
 
-Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a dial for the number of marks. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
+Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a slider for the number of marks. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
 
 Some foods and dishes follow two reference sheets in the Mizen Designs Figma file. They are marked `figma` in the catalog. Other packaged foods, such as milk and cans, have no builder yet.
 
