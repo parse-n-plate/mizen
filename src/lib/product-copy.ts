@@ -12,8 +12,8 @@ export const MIZEN_SELF_HOST_GUIDE_URL = `${MIZEN_REPO_URL}#host-your-own-copy`;
 export const MIZEN_LICENSE_URL = `${MIZEN_REPO_URL}/blob/main/LICENSE.md`;
 
 export const PRODUCT_COPY = {
-  heroHeading: "All your recipes, ready to cook",
-  heroBody: "Save any recipe you find, for free. Prep the ingredients, then cook step by step.",
+  /** Stands alone, with no line under it, so it has to say what Mizen is. */
+  heroHeading: "The free recipe app made for cooking",
   aboutHeading: "About Mizen",
   ctaHeading: "Try Mizen now",
   ctaBody:
