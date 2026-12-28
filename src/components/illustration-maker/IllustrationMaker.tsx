@@ -17,7 +17,7 @@ import {
   type Starter,
   type Tab,
 } from "@/lib/illustration-maker";
-import { randomDraft, randomPart } from "@/lib/illustration-random";
+import { randomPart } from "@/lib/illustration-random";
 import { Annotator } from "./Annotator";
 import { DishEditor } from "./DishEditor";
 import { readDraft, writeDraft } from "./draft";
@@ -132,12 +132,6 @@ export default function IllustrationMaker() {
 
   const draw = useCallback((id: string) => drawDraft(id, { kind, data } as Draft), [kind, data]);
 
-  /** Changes one part, or makes a whole new illustration when none is given. */
-  const randomize = (only?: Part) =>
-    setOpen(
-      opened(tab, only ? randomPart(draft, only, tab) : randomDraft(tab, Math.random, draft.from))
-    );
-
   const close = () => {
     history.pushState(null, "", location.pathname);
     setGallery(true);
@@ -187,7 +181,7 @@ export default function IllustrationMaker() {
       onName={(name) => update((current) => ({ ...current, name }))}
       draw={draw}
       entry={() => draftEntry(draft, tab)}
-      onRandomize={randomize}
+      onRandomize={(only) => setOpen(opened(tab, randomPart(draft, only, tab)))}
       onUndo={canUndo ? undo : undefined}
       onOpen={(starter) => setOpen(opened(tab, starter))}
     >

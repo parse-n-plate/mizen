@@ -1,34 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  STARTERS,
-  TABS,
-  drawDraft,
-  partsOf,
-  review,
-  type Dish,
-  type Spec,
-} from "../illustration-maker";
-import { randomDraft, randomPart } from "../illustration-random";
+import { STARTERS, drawDraft, partsOf, review, type Dish, type Spec } from "../illustration-maker";
+import { randomPart } from "../illustration-random";
 
 /** The same numbers every run, so a failure can be repeated. */
 const seeded = (seed: number) => () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296;
   return seed / 4294967296;
 };
-
-describe.each(TABS)("random $label", ({ id: tab }) => {
-  it("always draws, follows the rules, and varies", () => {
-    const random = seeded(7);
-    const drawings = Array.from({ length: 60 }, () => {
-      const draft = randomDraft(tab, random);
-      if (draft.kind === "dish") expect(review(draft.data as Dish)).toEqual([]);
-      const svg = drawDraft("random", draft);
-      expect(svg).not.toMatch(/NaN|undefined/);
-      return svg;
-    });
-    expect(new Set(drawings).size).toBeGreaterThan(40);
-  });
-});
 
 describe("random part", () => {
   const random = seeded(11);
