@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
+  PARTS,
   STARTERS,
   TABS,
   drawDraft,
@@ -15,6 +17,7 @@ import {
   type Spec,
   type Tab,
 } from "@/lib/illustration-maker";
+import { randomDraft, randomPart } from "@/lib/illustration-random";
 import { cn } from "@/lib/utils";
 import { DishEditor } from "./DishEditor";
 import { readDraft, writeDraft } from "./draft";
@@ -64,6 +67,24 @@ export default function IllustrationMaker() {
 
   const draw = useCallback((id: string) => drawDraft(id, { kind, data } as Draft), [kind, data]);
 
+  /** Changes one part, or makes a whole new illustration when none is given. */
+  const randomize = (only?: Part) => {
+    setOpen(
+      opened(tab, only ? randomPart(draft, only, tab) : randomDraft(tab, Math.random, draft.from))
+    );
+    // One message is reused, so repeated presses do not pile up. Undo goes back one step.
+    toast(only ? `${PARTS[only].label} randomized` : "Randomized", {
+      id: "randomized",
+      action: {
+        label: "Undo",
+        onClick: () => {
+          setOpen(opened(tab, draft));
+          history.replaceState(null, "", `?make=${tab}`);
+        },
+      },
+    });
+  };
+
   const tabs = (
     <div
       role="group"
@@ -107,6 +128,7 @@ export default function IllustrationMaker() {
       onName={(name) => update((current) => ({ ...current, name }))}
       draw={draw}
       entry={() => draftEntry(draft, tab)}
+      onRandomize={randomize}
       onOpen={(starter) => setOpen(opened(tab, starter))}
     >
       {draft.kind === "dish" ? (
