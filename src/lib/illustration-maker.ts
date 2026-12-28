@@ -9,7 +9,7 @@ import {
 } from "../../illustrations/dish.mjs";
 import {
   buildDrawing,
-  drawingFoods,
+  drawingShapes,
   drawingGroups,
   drawingRanges,
   drawingTemplates,
@@ -223,8 +223,8 @@ const KINDS = {
     build: buildIngredient,
   },
   drawing: {
-    type: "food",
-    types: drawingFoods,
+    type: "shape",
+    types: drawingShapes,
     templates: drawingTemplates as unknown as Record<string, Record<string, SpecValue>>,
     ranges: drawingRanges as unknown as Record<string, Range>,
     build: buildDrawing,
@@ -246,6 +246,8 @@ const GROUPS: Record<string, string> = {
   cutEnd: "details",
   topper: "details",
   root: "details",
+  count: "details",
+  fire: "details",
   rim: "center",
   center: "center",
   centerSize: "center",
@@ -267,12 +269,15 @@ const LABELS: Record<string, string> = {
   center: "kind",
   centerSize: "size",
   centerDown: "position",
+  count: "markCount",
 };
 
 export const FAMILY_LABELS: Record<string, string> = {
   round: "Round",
   long: "Long",
   half: "Cut in half",
+  kitchen: "Kitchen",
+  food: "Food",
 };
 
 const typeOf = (kind: SpecKind, spec: Spec) => String(spec[KINDS[kind].type]);
@@ -282,9 +287,19 @@ const templateOf = (kind: SpecKind, spec: Spec): Record<string, SpecValue> => ({
   edge: EDGE,
 });
 
+const drawingGroup = (spec: Spec) =>
+  (drawingGroups as Record<string, string>)[typeOf("drawing", spec)];
+
+/** The heading a starter sits under in the maker. */
+const starterGroup = (kind: SpecKind, spec: Spec) => {
+  if (kind === "ingredient") return typeOf(kind, spec);
+  if (kind === "drawing") return drawingGroup(spec) === "tool" ? "kitchen" : "food";
+  return "";
+};
+
 export const specStarters = (kind: SpecKind) =>
   entries.flatMap(({ id, name, [kind]: spec }) =>
-    spec ? [{ id, name, spec, group: kind === "ingredient" ? typeOf(kind, spec) : "" }] : []
+    spec ? [{ id, name, spec, group: starterGroup(kind, spec) }] : []
   );
 
 /** Every dial that does something for this type of tool, ingredient or drawing. */
@@ -334,6 +349,5 @@ export function specEntry(kind: SpecKind, name: string, spec: Spec): string {
         : value !== undefined && value !== template[key]
     )
   );
-  const groups: Record<string, string> = drawingGroups;
-  return entryText(name, kind, data, kind === "drawing" ? groups[typeOf(kind, spec)] : kind);
+  return entryText(name, kind, data, kind === "drawing" ? drawingGroup(spec) : kind);
 }

@@ -28,7 +28,7 @@ const clamp = (value: number) => Math.min(126, Math.max(2, value));
 const HINTS: Record<SpecKind, string> = {
   tool: "Turn the dials to change the handle and the head.",
   ingredient: "Drag the points to reshape the outline. The dials set everything else.",
-  drawing: "The shape is fixed. Turn the dials to change its colors, size and lean.",
+  drawing: "The outline is fixed. Turn the dials to change everything else.",
 };
 
 /** Edits a tool, a drawing, or an ingredient whose outline can also be dragged. */

@@ -64,7 +64,51 @@ const entries = [
     tool: { head: "rollingPin" },
   },
 
+  {
+    id: "ruler",
+    name: "Ruler",
+    group: "tool",
+    original: "brand-icons/ruler.png",
+    drawing: { shape: "ruler" },
+  },
+  {
+    id: "measuring-cup",
+    name: "Measuring cup",
+    group: "tool",
+    original: "brand-icons/measuring-cup.png",
+    drawing: { shape: "measuringCup" },
+  },
+  {
+    id: "egg-timer",
+    name: "Egg timer",
+    group: "tool",
+    original: "brand-icons/egg-timer.png",
+    drawing: { shape: "eggTimer" },
+  },
+  {
+    id: "recipe-book",
+    name: "Recipe book",
+    group: "tool",
+    original: "hero-book.svg",
+    drawing: { shape: "recipeBook" },
+  },
+  {
+    id: "pot-on-the-fire",
+    name: "Pot on the fire",
+    group: "tool",
+    original: "hero-pot.svg",
+    drawing: { shape: "pot" },
+  },
+  {
+    id: "cutting-board",
+    name: "Cutting board",
+    group: "tool",
+    original: "brand-icons/cutting-board.png",
+    drawing: { shape: "cuttingBoard" },
+  },
+
   // Tools.
+  { id: "pot", name: "Pot", group: "tool", drawing: { shape: "pot", fire: false } },
   { id: "spatula", name: "Spatula", group: "tool", tool: { head: "spatula" } },
   { id: "fork", name: "Fork", group: "tool", tool: { head: "fork" } },
 
@@ -418,7 +462,7 @@ const entries = [
       ],
     },
   },
-  { id: "taco", name: "Taco", group: "dish", figma: "1607:1958", drawing: { food: "taco" } },
+  { id: "taco", name: "Taco", group: "dish", figma: "1607:1958", drawing: { shape: "taco" } },
   {
     id: "greek-salad",
     name: "Greek salad",
@@ -441,7 +485,7 @@ const entries = [
     name: "Croissant",
     group: "ingredient",
     figma: "1607:1958",
-    drawing: { food: "croissant" },
+    drawing: { shape: "croissant" },
   },
   {
     id: "potato-soup",
@@ -479,7 +523,7 @@ const entries = [
     name: "Salmon nigiri",
     group: "dish",
     figma: "1607:1958",
-    drawing: { food: "nigiri" },
+    drawing: { shape: "nigiri" },
   },
   {
     id: "bibimbap",
@@ -535,53 +579,53 @@ const entries = [
   },
 
   // Redrawn from the reference sheets in Figma, frame 1607:1960 (ingredients).
-  { id: "eggs", name: "Eggs", group: "ingredient", figma: "1607:1960", drawing: { food: "eggs" } },
+  { id: "eggs", name: "Eggs", group: "ingredient", figma: "1607:1960", drawing: { shape: "eggs" } },
   {
     id: "steak",
     name: "Steak",
     group: "ingredient",
     figma: "1607:1960",
-    drawing: { food: "steak" },
+    drawing: { shape: "steak" },
   },
   {
     id: "drumstick",
     name: "Drumstick",
     group: "ingredient",
     figma: "1607:1960",
-    drawing: { food: "drumstick" },
+    drawing: { shape: "drumstick" },
   },
-  { id: "fish", name: "Fish", group: "ingredient", figma: "1607:1960", drawing: { food: "fish" } },
+  { id: "fish", name: "Fish", group: "ingredient", figma: "1607:1960", drawing: { shape: "fish" } },
   {
     id: "noodle-nest",
     name: "Noodle nest",
     group: "ingredient",
     figma: "1607:1960",
-    drawing: { food: "noodleNest" },
+    drawing: { shape: "noodleNest" },
   },
-  { id: "crab", name: "Crab", group: "ingredient", figma: "1607:1960", drawing: { food: "crab" } },
+  { id: "crab", name: "Crab", group: "ingredient", figma: "1607:1960", drawing: { shape: "crab" } },
   {
     id: "potatoes",
     name: "Potatoes",
     group: "ingredient",
     figma: "1607:1960",
-    drawing: { food: "potatoes" },
+    drawing: { shape: "potatoes" },
   },
   {
     id: "shrimp",
     name: "Shrimp",
     group: "ingredient",
     figma: "1607:1960",
-    drawing: { food: "shrimp" },
+    drawing: { shape: "shrimp" },
   },
   {
     id: "salt-shaker",
     name: "Salt shaker",
     group: "ingredient",
     figma: "1607:1960",
-    drawing: { food: "saltShaker" },
+    drawing: { shape: "saltShaker" },
   },
 
-  { id: "mushroom", name: "Mushroom", group: "ingredient", drawing: { food: "mushroom" } },
+  { id: "mushroom", name: "Mushroom", group: "ingredient", drawing: { shape: "mushroom" } },
 ];
 
 export const catalog = entries.map(illustrate);
