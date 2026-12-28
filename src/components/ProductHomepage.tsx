@@ -1,9 +1,16 @@
 "use client";
 
-import { Fragment, useCallback, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionStyle,
+} from "motion/react";
 import { AboutSignoff } from "@/components/AboutSignoff";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
@@ -70,18 +77,17 @@ const FOOTER_LINK_HOVER =
 
 const HEADER_LINK =
   "whitespace-nowrap rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-transparent dark:text-stone-500 dark:hover:bg-transparent dark:hover:text-stone-100 transition-none";
-// The header sits on the hero's sky, where gray links are too faint and the gray button looks dull.
+// The header sits on the hero's sky, where gray links are too faint.
 const SKY_LINK = "text-[#234d6e] hover:text-stone-950 dark:text-[#bcd9ef] dark:hover:text-stone-50";
-const SKY_CTA =
-  "bg-stone-950 text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-stone-300";
+const CORNER_CTA =
+  "pointer-events-auto whitespace-nowrap rounded-full px-4 shadow-[0_4px_14px_-4px_rgb(28_25_23/0.35)] bg-stone-950 text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-stone-300";
 
 /**
  * Without accounts, the page invites people straight into the app. With accounts,
- * the header's sign-in link is the way in, so this renders nothing.
+ * people sign in first.
  */
-function PrimaryCta({ className }: { className?: string }) {
+function PrimaryCta({ className, onSignIn }: { className?: string; onSignIn: () => void }) {
   const { inApp, loading } = useAppAccess();
-  if (accountsEnabled) return null;
   if (loading) {
     return <span aria-hidden className={cn("inline-block h-11 w-[132px]", className)} />;
   }
@@ -92,8 +98,69 @@ function PrimaryCta({ className }: { className?: string }) {
       </Link>
     );
   }
+  if (accountsEnabled) {
+    return (
+      <button type="button" onClick={onSignIn} className={cn(PRIMARY_CTA, className)}>
+        Sign in
+      </button>
+    );
+  }
   return (
     <TryItNowButton className={cn(PRIMARY_CTA, className)}>{PRODUCT_COPY.ctaButton}</TryItNowButton>
+  );
+}
+
+/** The primary button in the page itself. Says when it is on screen, so the corner one can wait. */
+function PageCta({
+  className,
+  onSignIn,
+  onInView,
+}: {
+  className?: string;
+  onSignIn: () => void;
+  onInView: (inView: boolean) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Motion's useInView never reports an element that starts off screen, so this watches directly.
+  useEffect(() => {
+    if (!ref.current || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      onInView(entries[entries.length - 1].isIntersecting);
+    });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [onInView]);
+  return (
+    <div ref={ref} data-page-cta className={className}>
+      <PrimaryCta onSignIn={onSignIn} />
+    </div>
+  );
+}
+
+/** The button again at the top right, for while neither of the page's own is on screen. */
+function CornerCta({ show, onSignIn }: { show: boolean; onSignIn: () => void }) {
+  const reduceMotion = useReducedMotion();
+  const hidden = { opacity: 0, y: reduceMotion ? 0 : -12 };
+  return (
+    <div
+      data-corner-cta
+      className={cn(
+        "pointer-events-none fixed inset-x-0 top-0 z-20 mx-auto flex w-full max-w-[1200px] justify-end pt-[max(1.5rem,env(safe-area-inset-top))]",
+        PAGE_X
+      )}
+    >
+      <AnimatePresence>
+        {show && (
+          <motion.div
+            initial={hidden}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.23, 1, 0.32, 1] } }}
+            exit={{ ...hidden, transition: { duration: 0.15, ease: [0.25, 0.46, 0.45, 0.94] } }}
+          >
+            <LandingAuthCta onSignIn={onSignIn} className={cn("block", CORNER_CTA)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -151,6 +218,9 @@ function NoteSegments({ segments }: { segments: CopySegment[] }) {
 
 export function ProductHomepage() {
   const [authOpen, setAuthOpen] = useState(false);
+  const openAuth = useCallback(() => setAuthOpen(true), []);
+  const [heroCtaInView, setHeroCtaInView] = useState(true);
+  const [closingCtaInView, setClosingCtaInView] = useState(false);
   const noteRef = useRef<HTMLDivElement>(null);
   const noteConfigRef = useRef<NoteEntranceConfig>(NOTE_ENTRANCE_DEFAULTS);
   const getNoteConfig = useCallback(() => noteConfigRef.current, []);
@@ -208,19 +278,19 @@ export function ProductHomepage() {
             <Link href="/changelog" className={cn(HEADER_LINK, SKY_LINK)}>
               Changelog
             </Link>
-            <LandingAuthCta
-              onSignIn={() => setAuthOpen(true)}
-              className={cn("whitespace-nowrap", SKY_CTA)}
-            />
           </nav>
         </div>
       </header>
+      <CornerCta show={!heroCtaInView && !closingCtaInView} onSignIn={openAuth} />
 
       {/* Content sits above the sky layer. */}
       <div className="relative flex flex-1 flex-col">
         <MotionSpeed value={speed}>
           <Fragment key={run}>
-            <HomepageHero ref={heroRef} />
+            <HomepageHero
+              ref={heroRef}
+              action={<PageCta className="mt-8" onSignIn={openAuth} onInView={setHeroCtaInView} />}
+            />
             <StepSections className={PAGE_X} headingClassName={SECTION_HEADING} />
             <ExampleRecipesSection className={PAGE_X} headingClassName={SECTION_HEADING} />
           </Fragment>
@@ -270,7 +340,7 @@ export function ProductHomepage() {
                 <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
                   {PRODUCT_COPY.ctaHeading}
                 </h2>
-                <PrimaryCta className="mt-8" />
+                <PageCta className="mt-8" onSignIn={openAuth} onInView={setClosingCtaInView} />
               </div>
             </section>
           )}

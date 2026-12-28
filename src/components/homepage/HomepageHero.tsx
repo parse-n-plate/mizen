@@ -161,7 +161,14 @@ function CookSteps({ step }: { step: number }) {
   );
 }
 
-export function HomepageHero({ ref }: { ref?: Ref<HTMLElement> }) {
+export function HomepageHero({
+  ref,
+  action,
+}: {
+  ref?: Ref<HTMLElement>;
+  /** The button under the copy. */
+  action?: ReactNode;
+}) {
   const speed = useContext(MotionSpeed);
   return (
     <section ref={ref} className="hd-sky relative overflow-hidden pb-8 pt-[132px] sm:pt-[148px]">
@@ -177,6 +184,7 @@ export function HomepageHero({ ref }: { ref?: Ref<HTMLElement> }) {
         <p className="mt-5 max-w-[29rem] text-balance font-sans text-lg leading-8 text-[#234d6e] dark:text-[#bcd9ef]">
           {PRODUCT_COPY.heroBody}
         </p>
+        {action}
       </div>
       <div aria-hidden className="mx-auto mt-4 max-w-[1040px] sm:mt-3">
         <Stage<CookState>
