@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useScroll, useTransform, type MotionStyle } from "motion/react";
 import { AboutSignoff } from "@/components/AboutSignoff";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
-import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
+import { TryItNowButton } from "@/components/LandingAuthCta";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
 import { ExampleRecipesSection } from "@/components/homepage/ExampleRecipesSection";
 import { HomepageHero } from "@/components/homepage/HomepageHero";
@@ -74,8 +74,6 @@ const HEADER_LINK =
   "whitespace-nowrap rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue transition-none";
 // The header sits on the hero's sky, where gray links are too faint.
 const SKY_LINK = "text-[#234d6e] hover:text-stone-950";
-const CORNER_CTA =
-  "pointer-events-auto whitespace-nowrap rounded-full px-4 shadow-[0_4px_14px_-4px_rgb(28_25_23/0.35)] bg-stone-950 text-white hover:bg-stone-800";
 
 /**
  * Without accounts, the page invites people straight into the app. With accounts,
@@ -151,7 +149,10 @@ function CornerCta({ show, onSignIn }: { show: boolean; onSignIn: () => void }) 
             animate={{ opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.23, 1, 0.32, 1] } }}
             exit={{ ...hidden, transition: { duration: 0.15, ease: [0.25, 0.46, 0.45, 0.94] } }}
           >
-            <LandingAuthCta onSignIn={onSignIn} className={cn("block", CORNER_CTA)} />
+            <PrimaryCta
+              onSignIn={onSignIn}
+              className="pointer-events-auto shadow-[0_4px_14px_-4px_rgb(28_25_23/0.35)]"
+            />
           </motion.div>
         )}
       </AnimatePresence>
