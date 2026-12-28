@@ -141,6 +141,7 @@ export default function IllustrationMaker() {
   const close = () => {
     history.pushState(null, "", location.pathname);
     setGallery(true);
+    setAnnotating(false);
   };
 
   if (gallery) {
@@ -165,6 +166,7 @@ export default function IllustrationMaker() {
           marks={marks}
           onMarks={setMarks}
           onDone={() => setAnnotating(false)}
+          onHome={close}
         />
       </main>
     );
