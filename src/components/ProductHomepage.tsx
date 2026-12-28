@@ -10,6 +10,7 @@ import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
 import { ExampleRecipesSection } from "@/components/homepage/ExampleRecipesSection";
 import { HomepageHero } from "@/components/homepage/HomepageHero";
+import { MotionSpeed } from "@/components/homepage/motion-speed";
 import { StepSections } from "@/components/homepage/StepSections";
 import { accountsEnabled } from "@/lib/accounts";
 import { useAppAccess } from "@/hooks/useAppAccess";
@@ -35,11 +36,11 @@ import { useSunsetEdgeColors } from "@/hooks/useSunsetEdgeColors";
 
 // Tuning controls for local dev and Vercel preview/staging builds. Both values
 // are inlined at build time, so production builds drop this import entirely
-// and ship only NOTE_ENTRANCE_DEFAULTS.
-const SunsetNoteMotionDial =
+// and ship only the defaults.
+const HomepageDial =
   (process.env.NODE_ENV === "development" || process.env.MIZEN_MOTION_TUNING === "true") &&
   developerFeedbackToolsEnabled
-    ? dynamic(() => import("@/components/SunsetNoteMotionDial"), { ssr: false })
+    ? dynamic(() => import("@/components/homepage/HomepageDial"), { ssr: false })
     : null;
 
 /** Same weight and color as the text around it, marked only by its underline. */
@@ -50,7 +51,7 @@ const PAGE_X =
   "pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]";
 
 const SECTION_HEADING =
-  "whitespace-pre-line text-balance text-center font-serif text-[clamp(30px,4.6vw,44px)] font-semibold leading-[1.2] tracking-[-0.02em] text-stone-950 dark:text-stone-50";
+  "whitespace-pre-line text-balance text-center font-serif text-[length:calc(clamp(30px,4.6vw,44px)*var(--home-heading,1))] font-semibold leading-[1.2] tracking-[-0.02em] text-stone-950 dark:text-stone-50";
 
 const PRIMARY_CTA =
   "inline-flex h-11 items-center justify-center rounded-full bg-stone-900 px-6 font-sans text-[15px] font-semibold text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-stone-200 transition-none";
@@ -158,6 +159,13 @@ export function ProductHomepage() {
     noteConfigRef.current = config;
   }, []);
   const { replay: replayNote } = useNoteEntrance(noteRef, getNoteConfig);
+  // For the tuning panel. A new run remounts the animated parts, so they start over.
+  const [run, setRun] = useState(0);
+  const [speed, setSpeed] = useState(1);
+  const replayAll = useCallback(() => {
+    setRun((current) => current + 1);
+    replayNote();
+  }, [replayNote]);
 
   // The blue sky fades in as the closing section scrolls into view, and is
   // fully blue once that section's top reaches the middle of the screen.
@@ -211,14 +219,21 @@ export function ProductHomepage() {
 
       {/* Content sits above the sky layer. */}
       <div className="relative flex flex-1 flex-col">
-        <HomepageHero ref={heroRef} />
-        <StepSections className={PAGE_X} headingClassName={SECTION_HEADING} />
-        <ExampleRecipesSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+        <MotionSpeed value={speed}>
+          <Fragment key={run}>
+            <HomepageHero ref={heroRef} />
+            <StepSections className={PAGE_X} headingClassName={SECTION_HEADING} />
+            <ExampleRecipesSection className={PAGE_X} headingClassName={SECTION_HEADING} />
+          </Fragment>
+        </MotionSpeed>
 
         <section
           id={ABOUT_SECTION_ID}
           aria-labelledby="about-heading"
-          className={cn("scroll-mt-6 py-20 sm:py-28", PAGE_X)}
+          className={cn(
+            "scroll-mt-6 py-[calc(5rem*var(--home-spacing,1))] sm:py-[calc(7rem*var(--home-spacing,1))]",
+            PAGE_X
+          )}
         >
           {/* The block is the animated unit; the section (and its #about anchor) never moves. */}
           <div ref={noteRef} className="mx-auto max-w-[544px]">
@@ -245,11 +260,14 @@ export function ProductHomepage() {
           {!accountsEnabled && (
             <section
               aria-labelledby="try-heading"
-              className={cn("overflow-x-clip py-16 sm:py-24", PAGE_X)}
+              className={cn(
+                "overflow-x-clip py-[calc(4rem*var(--home-spacing,1))] sm:py-[calc(6rem*var(--home-spacing,1))]",
+                PAGE_X
+              )}
             >
               {/* Stickers scatter around this box, as they do around the note on prod. */}
               <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center py-12 text-center sm:py-16">
-                <NoteStickers />
+                <NoteStickers key={run} />
                 <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
                   {PRODUCT_COPY.ctaHeading}
                 </h2>
@@ -296,8 +314,13 @@ export function ProductHomepage() {
         </motion.div>
       </div>
 
-      {SunsetNoteMotionDial && (
-        <SunsetNoteMotionDial onConfigChange={setNoteConfig} onReplay={replayNote} />
+      {HomepageDial && (
+        <HomepageDial
+          pageRef={pageRef}
+          onReplay={replayAll}
+          onSpeedChange={setSpeed}
+          onNoteChange={setNoteConfig}
+        />
       )}
       {accountsEnabled && <BetaAuthModal open={authOpen} onOpenChange={setAuthOpen} />}
     </div>

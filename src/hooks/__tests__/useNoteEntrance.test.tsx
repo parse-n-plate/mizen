@@ -141,6 +141,15 @@ describe("useNoteEntrance", () => {
     expect(animations[1].keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
   });
 
+  it("replay below the fold waits for the note to scroll into view again", () => {
+    render();
+    intersect(true);
+    act(() => replayNote());
+    expect(animations.map(({ state }) => state)).toEqual(["cancelled", "cancelled", "paused"]);
+    intersect(true);
+    expect(animations[3].state).toBe("running");
+  });
+
   it("replay cancels the running entrance and restarts without remounting or moving focus", () => {
     noteTop = 100;
     render();

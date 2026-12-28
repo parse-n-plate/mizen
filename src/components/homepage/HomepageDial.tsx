@@ -1,0 +1,96 @@
+"use client";
+
+import { useEffect, useRef, type RefObject } from "react";
+import { useDialKit } from "dialkit";
+import { NOTE_ENTRANCE_DEFAULTS, type NoteEntranceConfig } from "@/lib/sunset-note-motion";
+
+/**
+ * Tuning panel for the homepage, shown in local dev and on Vercel preview/staging
+ * builds. It is loaded through a build-time-gated dynamic import in ProductHomepage,
+ * so it is not part of production bundles. Every default is what ships.
+ */
+export default function HomepageDial({
+  pageRef,
+  onReplay,
+  onSpeedChange,
+  onNoteChange,
+}: {
+  /** The page's root, which the layout controls set variables on. */
+  pageRef: RefObject<HTMLElement | null>;
+  /** Starts every animation over, as a fresh load would. */
+  onReplay: () => void;
+  onSpeedChange: (speed: number) => void;
+  onNoteChange: (config: NoteEntranceConfig) => void;
+}) {
+  const { motion, layout, note } = useDialKit(
+    "Homepage",
+    {
+      replayFromTop: { type: "action", label: "Replay from top" },
+      replayHere: { type: "action", label: "Replay here" },
+      motion: {
+        speed: [1, 0.1, 2, 0.1],
+        recipeWallSeconds: [58, 15, 120, 1],
+      },
+      layout: {
+        sectionSpacing: [1, 0.5, 1.5, 0.05],
+        headingSize: [1, 0.75, 1.5, 0.05],
+      },
+      note: {
+        _collapsed: true,
+        distance: [NOTE_ENTRANCE_DEFAULTS.distance, 0, 64, 1],
+        duration: [NOTE_ENTRANCE_DEFAULTS.duration, 120, 1200, 10],
+        delay: [NOTE_ENTRANCE_DEFAULTS.delay, 0, 500, 10],
+      },
+    },
+    {
+      id: "homepage",
+      onAction: (action) => {
+        if (action === "replayFromTop") window.scrollTo({ top: 0, behavior: "instant" });
+        onReplay();
+      },
+    }
+  );
+
+  const callbacks = useRef({ onSpeedChange, onNoteChange });
+  useEffect(() => {
+    callbacks.current = { onSpeedChange, onNoteChange };
+  });
+
+  const { distance, duration, delay } = note;
+  useEffect(() => {
+    callbacks.current.onNoteChange({ ...NOTE_ENTRANCE_DEFAULTS, distance, duration, delay });
+  }, [distance, duration, delay]);
+
+  const { sectionSpacing, headingSize } = layout;
+  const { speed, recipeWallSeconds } = motion;
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+    page.style.setProperty("--home-spacing", String(sectionSpacing));
+    page.style.setProperty("--home-heading", String(headingSize));
+    page.style.setProperty("--home-wall-time", `${recipeWallSeconds}s`);
+  }, [pageRef, sectionSpacing, headingSize, recipeWallSeconds]);
+
+  // The demos' own timers follow `speed`. CSS transitions and other browser animations
+  // don't know about it, so each one is set to the same rate as it starts.
+  useEffect(() => {
+    callbacks.current.onSpeedChange(speed);
+    const setRates = () => {
+      for (const animation of document.getAnimations()) {
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        if (animation.playbackRate !== speed && pageRef.current?.contains(target ?? null)) {
+          animation.playbackRate = speed;
+        }
+      }
+    };
+    setRates();
+    if (speed === 1) return;
+    let frame = requestAnimationFrame(function tick() {
+      setRates();
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pageRef, speed]);
+
+  return null;
+}

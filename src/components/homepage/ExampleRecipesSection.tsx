@@ -14,7 +14,10 @@ export function ExampleRecipesSection({
   return (
     <section
       aria-labelledby="examples-heading"
-      className={cn("overflow-x-clip py-16 sm:py-24", className)}
+      className={cn(
+        "overflow-x-clip py-[calc(4rem*var(--home-spacing,1))] sm:py-[calc(6rem*var(--home-spacing,1))]",
+        className
+      )}
     >
       <h2 id="examples-heading" className={headingClassName}>
         <span className="sr-only">{EXAMPLES_COPY.heading}</span>

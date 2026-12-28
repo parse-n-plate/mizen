@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import { useContext, type ReactNode, type Ref } from "react";
 import { FoodIcon, Sticker, type Food } from "@/components/homepage/AppPictures";
 import { InlineSticker } from "@/components/NoteStickers";
+import { MotionSpeed } from "@/components/homepage/motion-speed";
 import { Stage, Window, type Act } from "@/components/homepage/stageshow";
 import {
   BoilPicture,
@@ -161,6 +162,7 @@ function CookSteps({ step }: { step: number }) {
 }
 
 export function HomepageHero({ ref }: { ref?: Ref<HTMLElement> }) {
+  const speed = useContext(MotionSpeed);
   return (
     <section ref={ref} className="hd-sky relative overflow-hidden pb-8 pt-[132px] sm:pt-[148px]">
       <div className="flex flex-col items-center px-6 text-center">
@@ -184,6 +186,7 @@ export function HomepageHero({ ref }: { ref?: Ref<HTMLElement> }) {
           initial={{ tab: "prep", checked: 0, step: 0 }}
           poster={{ tab: "cook", checked: 2, step: 0 }}
           script={cookScript}
+          speed={speed}
           cursor={{ at: "rest" }}
           accent="#18a1f7"
           tokens={TOKENS}

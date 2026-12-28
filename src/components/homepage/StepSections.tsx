@@ -195,7 +195,14 @@ const STEP_SECTIONS = [
 
 export function StepSections({ className, headingClassName }: SectionProps) {
   return STEP_SECTIONS.map(({ id, copy, heading, picture }) => (
-    <section key={id} aria-labelledby={id} className={cn("py-12 sm:py-20", className)}>
+    <section
+      key={id}
+      aria-labelledby={id}
+      className={cn(
+        "py-[calc(3rem*var(--home-spacing,1))] sm:py-[calc(5rem*var(--home-spacing,1))]",
+        className
+      )}
+    >
       <h2 id={id} className={headingClassName}>
         <span className="sr-only">{copy.heading}</span>
         <span aria-hidden>{heading}</span>

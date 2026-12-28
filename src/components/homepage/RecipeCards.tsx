@@ -162,7 +162,7 @@ const COPIES = [0, 1, 2];
 
 function Track({ seconds, children }: { seconds: number; children: ReactNode }) {
   return (
-    <div className="hd-track" style={{ animationDuration: `${seconds}s` }}>
+    <div className="hd-track" style={{ animationDuration: `var(--home-wall-time, ${seconds}s)` }}>
       {COPIES.map((copy) => (
         <div key={copy} className="hd-track__set">
           {children}

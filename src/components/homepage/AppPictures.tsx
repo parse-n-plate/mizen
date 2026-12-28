@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
+import { MotionSpeed } from "@/components/homepage/motion-speed";
 import { IngredientList } from "@/components/IngredientList";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
 import type { IngredientGroup } from "@/lib/types";
@@ -47,6 +55,7 @@ export function Shot({
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: loopTo === undefined, amount: 0.6 });
   const reduceMotion = useReducedMotion();
+  const speed = useContext(MotionSpeed);
   const [played, setPlayed] = useState(0);
   const step = reduceMotion ? beats.length : played;
 
@@ -56,10 +65,10 @@ export function Shot({
     if (done && loopTo === undefined) return;
     const timer = window.setTimeout(
       () => setPlayed(done ? (loopTo ?? 0) : played + 1),
-      done ? LOOP_HOLD : beats[played] - (beats[played - 1] ?? 0)
+      (done ? LOOP_HOLD : beats[played] - (beats[played - 1] ?? 0)) / speed
     );
     return () => window.clearTimeout(timer);
-  }, [beats, inView, loopTo, played, reduceMotion]);
+  }, [beats, inView, loopTo, played, reduceMotion, speed]);
 
   return (
     <div
