@@ -22,7 +22,7 @@ export default function HomepageDial({
   onSpeedChange: (speed: number) => void;
   onNoteChange: (config: NoteEntranceConfig) => void;
 }) {
-  const { motion, layout, note } = useDialKit(
+  const { motion, pictures, layout, note } = useDialKit(
     "Homepage",
     {
       replayFromTop: { type: "action", label: "Replay from top" },
@@ -31,6 +31,8 @@ export default function HomepageDial({
         speed: [1, 0.1, 2, 0.1],
         recipeWallSeconds: [58, 15, 120, 1],
       },
+      // The colored grounds behind the save, prep and cook pictures.
+      pictures: { background: true },
       layout: {
         sectionSpacing: [1, 0.5, 1.5, 0.05],
         headingSize: [1, 0.75, 1.5, 0.05],
@@ -70,6 +72,12 @@ export default function HomepageDial({
     page.style.setProperty("--home-heading", String(headingSize));
     page.style.setProperty("--home-wall-time", `${recipeWallSeconds}s`);
   }, [pageRef, sectionSpacing, headingSize, recipeWallSeconds]);
+
+  const { background } = pictures;
+  useEffect(() => {
+    if (background) pageRef.current?.removeAttribute("data-pictures");
+    else pageRef.current?.setAttribute("data-pictures", "plain");
+  }, [pageRef, background]);
 
   // The demos' own timers follow `speed`. CSS transitions and other browser animations
   // don't know about it, so each one is set to the same rate as it starts.

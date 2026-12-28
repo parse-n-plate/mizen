@@ -80,7 +80,9 @@ export function Shot({
       }}
       className={cn(
         "relative w-full overflow-hidden bg-[linear-gradient(#d3edff,#a3d5fb)] text-left dark:bg-[linear-gradient(#1d4a73,#143454)]",
-        className
+        className,
+        // The tuning panel can hide the ground.
+        "in-data-[pictures=plain]:bg-none!"
       )}
     >
       <div
@@ -178,6 +180,8 @@ export function Surface({ children, className }: { children: ReactNode; classNam
     <div
       className={cn(
         "absolute rounded-2xl bg-white font-sans text-stone-900 shadow-[0_0_0_1px_rgba(14,62,110,0.08),0_28px_50px_-18px_rgba(14,62,110,0.45)] dark:bg-stone-900 dark:text-stone-50 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_28px_50px_-18px_rgba(0,0,0,0.6)]",
+        // Tighter without the ground, so the shadow isn't cut off at the picture's sides.
+        "in-data-[pictures=plain]:shadow-[0_0_0_1px_rgba(28,25,23,0.08),0_16px_28px_-14px_rgba(28,25,23,0.22)] dark:in-data-[pictures=plain]:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]",
         className
       )}
     >
