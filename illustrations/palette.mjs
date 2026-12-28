@@ -27,6 +27,7 @@ export const color = {
     dark: "#211d2b",
   },
   wood: { light: "#f79a35", main: "#f37901", shade: "#e85801", deep: "#c94a00", dark: "#c94a00" },
+  tan: { light: "#f0cd92", main: "#dda55c", shade: "#c48a40", deep: "#a65a21", dark: "#a65a21" },
   yolk: { light: "#fdc83a", main: "#fdad01", shade: "#fb8901", deep: "#ec7c01", dark: "#ec7c01" },
   butter: { light: "#fee6a2", main: "#fcdd78", shade: "#fdcf6b", deep: "#f3b94a", dark: "#f3b94a" },
   steel: { light: "#e6e6e5", main: "#d2d2d1", shade: "#a5a5a5", deep: "#8b8b8b", dark: "#8b8b8b" },

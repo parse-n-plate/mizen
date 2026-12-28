@@ -322,7 +322,7 @@ const drawings = {
   },
 
   potatoes: {
-    colors: { skin: "orange" },
+    colors: { skin: "tan" },
     draw: ({ names }) => {
       const potato = { ...commonIngredients.potato, color: names.skin, shade: 14 };
       // The lit one goes in front, so its shaded edge separates the two.
@@ -484,7 +484,7 @@ const drawings = {
   },
 
   nigiri: {
-    colors: { fish: "orange", rice: "shell", nori: "forest" },
+    colors: { fish: "coral", rice: "shell", nori: "forest" },
     draw: ({ fish, rice, nori }) => [
       area("M9 74L16 103C30 112 56 110 76 101L112 89C122 80 122 58 118 46L60 50Z", rice.main, [
         area("M8 98C40 106 90 92 124 64L124 118L8 118Z", rice.shade),
