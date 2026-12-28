@@ -6,7 +6,12 @@ import {
   TABS,
   drawDraft,
   draftEntry,
+  originalOf,
+  partsOf,
+  review,
+  type Dish,
   type Draft,
+  type Part,
   type Spec,
   type Tab,
 } from "@/lib/illustration-maker";
@@ -47,6 +52,9 @@ export default function IllustrationMaker() {
     return opened(first, loadDraft(first));
   });
   const { kind, data } = draft;
+  const [chosenPart, setPart] = useState<Part>("start");
+  const parts = partsOf(kind);
+  const part = parts.includes(chosenPart) ? chosenPart : "start";
 
   useEffect(() => writeDraft(draftKey(tab), draft), [tab, draft]);
 
@@ -70,6 +78,7 @@ export default function IllustrationMaker() {
           onClick={() => {
             if (id === tab) return;
             setOpen(opened(id, loadDraft(id)));
+            setPart("start");
             history.replaceState(null, "", `?make=${id}`);
           }}
           className={cn(
@@ -89,36 +98,40 @@ export default function IllustrationMaker() {
     <Workbench
       tabs={tabs}
       tab={tab}
+      parts={parts}
+      part={part}
+      onPart={setPart}
       from={draft.from}
       name={draft.name}
+      notes={kind === "dish" ? review(data as Dish) : []}
       onName={(name) => update((current) => ({ ...current, name }))}
       draw={draw}
       entry={() => draftEntry(draft, tab)}
       onOpen={(starter) => setOpen(opened(tab, starter))}
     >
-      {(stage) =>
-        draft.kind === "dish" ? (
-          <DishEditor
-            key={session}
-            session={session}
-            start={draft.data}
-            stage={stage}
-            onChange={(dish) => update((current) => ({ ...current, data: dish }) as Draft)}
-          />
-        ) : (
-          <SpecEditor
-            key={session}
-            session={session}
-            kind={draft.kind}
-            title={draft.name}
-            spec={draft.data}
-            stage={stage}
-            onChange={(change) =>
-              update((current) => ({ ...current, data: change(current.data as Spec) }) as Draft)
-            }
-          />
-        )
-      }
+      {draft.kind === "dish" ? (
+        <DishEditor
+          key={session}
+          session={session}
+          start={draft.data}
+          part={part}
+          onPart={setPart}
+          onChange={(dish) => update((current) => ({ ...current, data: dish }) as Draft)}
+        />
+      ) : (
+        <SpecEditor
+          key={session}
+          session={session}
+          kind={draft.kind}
+          title={draft.name}
+          spec={draft.data}
+          base={(originalOf(draft.from)?.data ?? draft.data) as Spec}
+          part={part}
+          onChange={(change) =>
+            update((current) => ({ ...current, data: change(current.data as Spec) }) as Draft)
+          }
+        />
+      )}
     </Workbench>
   );
 }

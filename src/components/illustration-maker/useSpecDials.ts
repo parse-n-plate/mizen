@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useDialKit, type DialConfig } from "dialkit";
+import { useDialKitController, type DialConfig } from "dialkit";
 import { toLabel, type Spec, type SpecDial } from "@/lib/illustration-maker";
 
-/** Dials for one tool, ingredient or drawing. Remount it with a new key to open another one. */
-export function SpecDials({
+/**
+ * Dials for one tool, ingredient or drawing. Returns a function that turns one of them.
+ * The dials are fixed on first use, so remount the editor to open another illustration.
+ */
+export function useSpecDials({
   title,
   panelId,
   dials,
@@ -33,10 +36,8 @@ export function SpecDials({
     }
     return folders;
   });
-  const values = useDialKit(title, config, { id: panelId }) as Record<
-    string,
-    Record<string, string | number | boolean>
-  >;
+  const { values: current, setValue } = useDialKitController(title, config, { id: panelId });
+  const values = current as Record<string, Record<string, string | number | boolean>>;
 
   const latest = useRef({ dials, onChange });
   useEffect(() => {
@@ -50,5 +51,8 @@ export function SpecDials({
     );
   }, [values]);
 
-  return null;
+  return (key: string, value: string | number | boolean) => {
+    const dial = dials.find((item) => item.key === key);
+    if (dial) setValue(`${dial.group}.${dial.label}`, value);
+  };
 }

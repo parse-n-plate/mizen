@@ -9,6 +9,7 @@ import {
   drawDraft,
   draftEntry,
   review,
+  specChoices,
   specDials,
   specHandles,
   specSvg,
@@ -134,6 +135,28 @@ describe.each(["tool", "ingredient", "drawing"] as const)("%s maker", (kind) => 
     }
   );
 });
+
+it.each(specs.map((item) => [item.from, item] as const))(
+  "offers shapes for %s that draw, starting with the one it has",
+  (id, { kind, data }) => {
+    const sections = specChoices(kind, data, data);
+    expect(sections.length).toBeGreaterThan(0);
+    const dials = specDials(kind, data);
+    for (const { key, options } of sections) {
+      const dial = dials.find((item) => item.key === key)!;
+      if (key === "length" || key === "width" || key === "lean") {
+        expect(options.map(({ value }) => value)).toContain(dial.value);
+      }
+      for (const { value } of options) {
+        expect(specSvg(kind, id, { ...data, [key]: value })).not.toMatch(/NaN|undefined/);
+        if ("range" in dial) {
+          expect(value).toBeGreaterThanOrEqual(dial.range[0]);
+          expect(value).toBeLessThanOrEqual(dial.range[1]);
+        }
+      }
+    }
+  }
+);
 
 it("moves only the dragged part of an outline", () => {
   const spec = { family: "round" };
