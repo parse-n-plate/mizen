@@ -27,7 +27,7 @@ export function ExampleRecipesSection({
           Sunday <InlineSticker icon="rolling-pin" rotate={8} size={1.1} /> baking
         </span>
       </h2>
-      <p className="mx-auto mt-5 max-w-[30rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
+      <p className="mx-auto mt-5 max-w-[30rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500">
         {EXAMPLES_COPY.body}
       </p>
       <RecipeWall className="-mx-6 mt-12 sm:-mx-8 sm:mt-16" />

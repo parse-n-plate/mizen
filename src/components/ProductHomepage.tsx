@@ -3,14 +3,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionStyle,
-} from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform, type MotionStyle } from "motion/react";
 import { AboutSignoff } from "@/components/AboutSignoff";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
@@ -36,6 +29,8 @@ import {
 import type { BrandIconId } from "@/lib/brand-icons";
 import { cn } from "@/lib/utils";
 import { developerFeedbackToolsEnabled } from "@/lib/features";
+import { useLightOnly } from "@/hooks/useLightOnly";
+import { useReducedMotionSetting } from "@/hooks/useReducedMotionSetting";
 import { useNoteEntrance } from "@/hooks/useNoteEntrance";
 import { NOTE_ENTRANCE_DEFAULTS, type NoteEntranceConfig } from "@/lib/sunset-note-motion";
 import { sunsetPaletteStyle } from "@/lib/sunset-edge-colors";
@@ -52,35 +47,35 @@ const HomepageDial =
 
 /** Same weight and color as the text around it, marked only by its underline. */
 const NOTE_LINK =
-  "rounded-sm underline decoration-stone-900/30 decoration-1 underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring dark:decoration-stone-100/40";
+  "rounded-sm underline decoration-stone-900/30 decoration-1 underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring";
 
 const PAGE_X =
   "pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]";
 
 const SECTION_HEADING =
-  "whitespace-pre-line text-balance text-center font-serif text-[length:calc(clamp(30px,4.6vw,44px)*var(--home-heading,1))] font-semibold leading-[1.2] tracking-[-0.02em] text-stone-950 dark:text-stone-50";
+  "whitespace-pre-line text-balance text-center font-serif text-[length:calc(clamp(30px,4.6vw,44px)*var(--home-heading,1))] font-semibold leading-[1.2] tracking-[-0.02em] text-stone-950";
 
 const PRIMARY_CTA =
-  "inline-flex h-11 items-center justify-center rounded-full bg-stone-900 px-6 font-sans text-[15px] font-semibold text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-stone-200 transition-none";
+  "inline-flex h-11 items-center justify-center rounded-full bg-stone-900 px-6 font-sans text-[15px] font-semibold text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue transition-none";
 
 // The closing section stays white throughout; the sky fades in behind it.
 // The footer text below still blends from dark to white with the sky
 // (--sky-fade runs 0 → 1), so it reads on the white page mid-scroll.
-const ON_SKY_HEADING = "text-white dark:text-stone-50";
+const ON_SKY_HEADING = "text-white";
 const FOOTER_TEXT =
-  "font-sans text-sm font-medium text-[color:color-mix(in_srgb,rgb(255_255_255/0.9)_calc(var(--sky-fade,1)*100%),#57534e)] dark:text-[rgb(255_255_255/0.5)]";
+  "font-sans text-sm font-medium text-[color:color-mix(in_srgb,rgb(255_255_255/0.9)_calc(var(--sky-fade,1)*100%),#57534e)]";
 
 // Hover follows the sky like the resting color: full white on the blue, near
 // black on the white page, with an underline so the change reads on both.
 const FOOTER_LINK_HOVER =
-  "underline-offset-4 decoration-current/60 hover:underline hover:text-[color:color-mix(in_srgb,#fff_calc(var(--sky-fade,1)*100%),#1c1917)] dark:hover:text-white";
+  "underline-offset-4 decoration-current/60 hover:underline hover:text-[color:color-mix(in_srgb,#fff_calc(var(--sky-fade,1)*100%),#1c1917)]";
 
 const HEADER_LINK =
-  "whitespace-nowrap rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-transparent dark:text-stone-500 dark:hover:bg-transparent dark:hover:text-stone-100 transition-none";
+  "whitespace-nowrap rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue transition-none";
 // The header sits on the hero's sky, where gray links are too faint.
-const SKY_LINK = "text-[#234d6e] hover:text-stone-950 dark:text-[#bcd9ef] dark:hover:text-stone-50";
+const SKY_LINK = "text-[#234d6e] hover:text-stone-950";
 const CORNER_CTA =
-  "pointer-events-auto whitespace-nowrap rounded-full px-4 shadow-[0_4px_14px_-4px_rgb(28_25_23/0.35)] bg-stone-950 text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-stone-300";
+  "pointer-events-auto whitespace-nowrap rounded-full px-4 shadow-[0_4px_14px_-4px_rgb(28_25_23/0.35)] bg-stone-950 text-white hover:bg-stone-800";
 
 /**
  * Without accounts, the page invites people straight into the app. With accounts,
@@ -139,7 +134,7 @@ function PageCta({
 
 /** The button again at the top right, for while neither of the page's own is on screen. */
 function CornerCta({ show, onSignIn }: { show: boolean; onSignIn: () => void }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSetting();
   const hidden = { opacity: 0, y: reduceMotion ? 0 : -12 };
   return (
     <div
@@ -243,25 +238,26 @@ export function ProductHomepage() {
   const heroRef = useRef<HTMLElement>(null);
   const skyRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSetting();
   const { scrollYProgress: bottomProgress } = useScroll({
     target: bottomRef,
     offset: ["start end", "start 50%"],
   });
   const skyOpacity = useTransform(bottomProgress, [0, 1], [0, 1]);
+  useLightOnly();
   useSunsetEdgeColors({ page: pageRef, hero: heroRef, sky: skyRef });
 
   return (
     <div
       ref={pageRef}
       style={sunsetPaletteStyle}
-      className="landing-scroll relative flex min-h-screen flex-1 flex-col bg-[var(--sunset-base-light)] text-stone-900 dark:bg-[var(--sunset-base-dark)] dark:text-stone-100"
+      className="landing-scroll relative flex min-h-screen flex-1 flex-col bg-[var(--sunset-base)] text-stone-900"
     >
       <motion.div
         ref={skyRef}
         aria-hidden
         style={{ opacity: reduceMotion ? 1 : skyOpacity }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[1380px] bg-[image:var(--sunset-sky)] will-change-[opacity] dark:hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[1380px] bg-[image:var(--sunset-sky)] will-change-[opacity]"
       />
       <header className="absolute inset-x-0 top-0 z-10">
         <div
@@ -309,7 +305,7 @@ export function ProductHomepage() {
             <h2 id="about-heading" className="sr-only">
               {PRODUCT_COPY.aboutHeading}
             </h2>
-            <div className="space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900 dark:text-stone-100">
+            <div className="space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900">
               {ABOUT_NOTE.map((paragraph, i) => (
                 <p key={i}>
                   <NoteSegments segments={paragraph} />
@@ -353,7 +349,7 @@ export function ProductHomepage() {
               )}
             >
               <WhoMadeIt
-                borderColor="border-[#2F8FE8] dark:border-stone-950"
+                borderColor="border-[#2F8FE8]"
                 textClassName={FOOTER_TEXT}
                 label={
                   <>

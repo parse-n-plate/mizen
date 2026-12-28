@@ -8,8 +8,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { MotionSpeed } from "@/components/homepage/motion-speed";
+import { useReducedMotionSetting } from "@/hooks/useReducedMotionSetting";
 import { IngredientList } from "@/components/IngredientList";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
 import type { IngredientGroup } from "@/lib/types";
@@ -54,7 +55,7 @@ export function Shot({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: loopTo === undefined, amount: 0.6 });
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSetting();
   const speed = useContext(MotionSpeed);
   const [played, setPlayed] = useState(0);
   const step = reduceMotion ? beats.length : played;
@@ -79,7 +80,7 @@ export function Shot({
         setPlayed(0);
       }}
       className={cn(
-        "relative w-full overflow-hidden bg-[linear-gradient(#d3edff,#a3d5fb)] text-left dark:bg-[linear-gradient(#1d4a73,#143454)]",
+        "relative w-full overflow-hidden bg-[linear-gradient(#d3edff,#a3d5fb)] text-left",
         className,
         // The tuning panel can hide the ground.
         "in-data-[pictures=plain]:bg-none!"
@@ -179,9 +180,9 @@ export function Surface({ children, className }: { children: ReactNode; classNam
   return (
     <div
       className={cn(
-        "absolute rounded-2xl bg-white font-sans text-stone-900 shadow-[0_0_0_1px_rgba(14,62,110,0.08),0_28px_50px_-18px_rgba(14,62,110,0.45)] dark:bg-stone-900 dark:text-stone-50 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_28px_50px_-18px_rgba(0,0,0,0.6)]",
+        "absolute rounded-2xl bg-white font-sans text-stone-900 shadow-[0_0_0_1px_rgba(14,62,110,0.08),0_28px_50px_-18px_rgba(14,62,110,0.45)]",
         // Tighter without the ground, so the shadow isn't cut off at the picture's sides.
-        "in-data-[pictures=plain]:shadow-[0_0_0_1px_rgba(28,25,23,0.08),0_16px_28px_-14px_rgba(28,25,23,0.22)] dark:in-data-[pictures=plain]:shadow-[0_0_0_1px_rgba(255,255,255,0.1)]",
+        "in-data-[pictures=plain]:shadow-[0_0_0_1px_rgba(28,25,23,0.08),0_16px_28px_-14px_rgba(28,25,23,0.22)]",
         className
       )}
     >
@@ -220,8 +221,11 @@ const BREAD = group("Dough", [
 
 /* ── The add-recipe bar on Home, for the save section ── */
 
-/** Two beats per input: it lands in the bar and Mizen reads it, then its recipe opens. */
-const IMPORT_BEATS = [600, 1500, 3700, 4600, 6800, 7700] as const;
+/**
+ * The first recipe is there from the start. Then two beats per input: it lands in the bar
+ * and the card loads, then its recipe fills in. The last beat is the first recipe again.
+ */
+const IMPORT_BEATS = [2200, 3300, 5500, 6600, 8800, 9900] as const;
 
 /** One bar, three kinds of input, and the recipe each one turns into. */
 const IMPORTS: {
@@ -273,50 +277,70 @@ const IMPORTS: {
 function InputLabel({ title, note }: { title: string; note: string }) {
   return (
     <span className="flex min-w-0 flex-col">
-      <span className="truncate text-[13px] font-medium leading-[17px] text-stone-700 dark:text-stone-200">
+      <span className="truncate text-[13px] font-medium leading-[17px] text-stone-700">
         {title}
       </span>
-      <span className="truncate text-[11px] leading-[14px] text-stone-400 dark:text-stone-500">
-        {note}
-      </span>
+      <span className="truncate text-[11px] leading-[14px] text-stone-400">{note}</span>
     </span>
   );
 }
 
+/** Name and amount widths for the loading rows. Each row is as tall as a real ingredient's. */
+const LOADING_ROWS = [
+  ["w-24", "w-12"],
+  ["w-32", "w-10"],
+  ["w-20", "w-14"],
+  ["w-28", "w-11"],
+];
+const LOADING_BAR = "rounded-md bg-stone-200/80";
+
+/** Pieces of the recipe card that trade places: one shows while the rest are faded out. */
+function Fade({
+  show,
+  className,
+  children,
+}: {
+  show: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "absolute inset-x-0 top-0 transition-opacity ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+        // In slower than out, so the two are never both half there.
+        show ? "opacity-100 duration-300" : "opacity-0 duration-150",
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 /**
- * Loops to the first input, so the bar never empties between recipes.
+ * Always shows an input and its recipe, so nothing has to arrive when it scrolls into view.
  * On desktop the app sits in the middle of the picture.
  */
 export function ImportShot({ className }: { className?: string }) {
   return (
     <Shot beats={IMPORT_BEATS} loopTo={1} className={className}>
       {(step) => {
-        const current = IMPORTS[Math.ceil(step / 2) - 1];
+        const current = IMPORTS[Math.ceil(step / 2) % IMPORTS.length];
         const reading = step % 2 === 1;
         return (
           <div className="absolute inset-0 md:[zoom:1.2] min-[1120px]:[zoom:1.45]">
             <Surface className="inset-x-5 top-7 flex h-[60px] items-center gap-2 pl-2 pr-1.5 md:inset-x-[21%] min-[1120px]:inset-x-[18%]">
-              {current ? (
-                <motion.span
-                  key={current.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, ease: EASE }}
-                  className="flex min-w-0 items-center gap-2 rounded-xl bg-stone-100 px-2.5 py-1.5 dark:bg-stone-800"
-                >
-                  {current.input}
-                </motion.span>
-              ) : (
-                <span className="truncate pl-3 text-[15px] text-stone-400 dark:text-stone-500">
-                  Paste a URL, text, or image&hellip;
-                </span>
-              )}
-              <span
-                className={cn(
-                  "ml-auto flex size-10 shrink-0 items-center justify-center rounded-xl",
-                  current ? "bg-[var(--color-blue)]" : "bg-stone-200 dark:bg-stone-700"
-                )}
+              <motion.span
+                key={current.id}
+                initial={step === 0 ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, ease: EASE }}
+                className="flex min-w-0 items-center gap-2 rounded-xl bg-stone-100 px-2.5 py-1.5"
               >
+                {current.input}
+              </motion.span>
+              <span className="ml-auto flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-blue)]">
                 {reading ? (
                   <span className="size-4 rounded-full border-[1.5px] border-[#fff]/40 border-t-[#fff] motion-safe:animate-spin" />
                 ) : (
@@ -332,32 +356,64 @@ export function ImportShot({ className }: { className?: string }) {
                 )}
               </span>
             </Surface>
-            {IMPORTS.map(({ id, title, food, groups }, index) => {
-              const open = step === index * 2 + 2;
-              return (
-                <motion.div
-                  key={id}
-                  initial={false}
-                  animate={{ y: open ? 0 : 345 }}
-                  transition={{ duration: step === 0 ? 0 : open ? 0.65 : 0.4, ease: EASE }}
-                  className="absolute inset-x-5 top-[112px] md:inset-x-[17%] min-[1120px]:inset-x-[14%]"
-                >
-                  <Surface className="inset-x-0 h-[400px] pt-5 md:pt-6">
-                    <Sticker
-                      src={foodSrc(food)}
-                      className="absolute -right-2 -top-3 size-[68px] rotate-6 md:-right-7 md:-top-4 md:size-[112px]"
-                    />
+            {/* The card stays put. It loads while an input is read, then fills in. */}
+            <Surface className="inset-x-5 top-[112px] h-[400px] pt-5 md:inset-x-[17%] md:pt-6 min-[1120px]:inset-x-[14%]">
+              {IMPORTS.map(({ id, food }) => {
+                const open = !reading && id === current.id;
+                return (
+                  <motion.div
+                    key={id}
+                    initial={false}
+                    animate={open ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
+                    transition={{ duration: open ? 0.3 : 0.15, ease: EASE }}
+                    className="absolute -right-2 -top-3 z-10 md:-right-7 md:-top-4"
+                  >
+                    <Sticker src={foodSrc(food)} className="size-[68px] rotate-6 md:size-[112px]" />
+                  </motion.div>
+                );
+              })}
+              <div className="relative h-[27px] md:h-8">
+                <Fade show={reading} className="px-6 pt-0.5">
+                  <div
+                    className={cn(LOADING_BAR, "h-6 w-40 motion-safe:animate-pulse md:h-7 md:w-48")}
+                  />
+                </Fade>
+                {IMPORTS.map(({ id, title }) => (
+                  <Fade key={id} show={!reading && id === current.id}>
                     <p className="px-6 font-serif text-[23px] font-bold leading-[1.15] tracking-tight md:text-[28px]">
                       {title}
                     </p>
-                    <RecipeTabsBar active="prep" className="mt-4 md:mt-5" />
-                    <div className="px-6 pt-1 md:px-3 [&>div>div:first-child]:hidden [&_.ingredient-group-accordion>div:first-child]:hidden">
-                      <IngredientList groups={groups} renderIcon={ingredientIcon} />
-                    </div>
-                  </Surface>
-                </motion.div>
-              );
-            })}
+                  </Fade>
+                ))}
+              </div>
+              <RecipeTabsBar active="prep" className="mt-4 md:mt-5" />
+              <div className="relative">
+                <Fade show={reading} className="px-6 pt-1">
+                  <div className="motion-safe:animate-pulse">
+                    {LOADING_ROWS.map(([name, amount]) => (
+                      <div
+                        key={name}
+                        className="flex h-[52px] items-center gap-3 border-b border-stone-100"
+                      >
+                        <span className={cn(LOADING_BAR, "size-5 rounded-[5px]")} />
+                        <span className={cn(LOADING_BAR, "size-6 rounded-full")} />
+                        <span className={cn(LOADING_BAR, "h-4", name)} />
+                        <span className={cn(LOADING_BAR, "ml-auto h-3.5", amount)} />
+                      </div>
+                    ))}
+                  </div>
+                </Fade>
+                {IMPORTS.map(({ id, groups }) => (
+                  <Fade
+                    key={id}
+                    show={!reading && id === current.id}
+                    className="px-6 pt-1 md:px-3 [&>div>div:first-child]:hidden [&_.ingredient-group-accordion>div:first-child]:hidden"
+                  >
+                    <IngredientList groups={groups} renderIcon={ingredientIcon} />
+                  </Fade>
+                ))}
+              </div>
+            </Surface>
           </div>
         );
       }}
@@ -380,10 +436,7 @@ export function RecipeTabsBar({
 }) {
   return (
     <div
-      className={cn(
-        "flex items-end border-b border-[var(--color-border-light)] px-4 dark:border-stone-700",
-        className
-      )}
+      className={cn("flex items-end border-b border-[var(--color-border-light)] px-4", className)}
     >
       {RECIPE_TABS.map(({ id, label, icon }) => (
         <span

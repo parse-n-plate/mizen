@@ -19,6 +19,7 @@ import {
   stickerArtPadding,
   subscribeStickerArt,
 } from "@/lib/sticker-art";
+import { useReducedMotionSetting } from "@/hooks/useReducedMotionSetting";
 import { cn } from "@/lib/utils";
 
 /**
@@ -114,12 +115,14 @@ function Sticker({
     <motion.div
       className="absolute"
       style={{ ...style, rotate: placement.rotate }}
-      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 10 }}
+      initial={{ opacity: 0, scale: 0.9, y: 10 }}
       animate={visible ? { opacity: 1, scale: 1, y: 0 } : undefined}
       transition={{
         duration: reduceMotion ? 0.2 : 0.5,
         ease: EASE_OUT,
         delay: reduceMotion ? 0 : 0.35 + index * 0.05,
+        // Reduced motion only fades: the rest is in place before it shows.
+        ...(reduceMotion && { scale: { duration: 0 }, y: { duration: 0 } }),
       }}
     >
       <div
@@ -145,7 +148,7 @@ function Sticker({
 export function NoteStickers({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.15 });
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotionSetting();
 
   return (
     <div

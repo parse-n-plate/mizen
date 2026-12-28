@@ -1,10 +1,7 @@
 /* The hero and the recipe wall. Every rule sits under hd- so nothing here reaches the rest of the page. */
 
 .hd-sky {
-  background: var(--sunset-hero-light);
-}
-.dark .hd-sky {
-  background: var(--sunset-hero-dark);
+  background: var(--sunset-hero);
 }
 
 .hd-stage .hd-title {
@@ -394,18 +391,6 @@
     animation: none;
   }
 }
-.dark .hd-rc:not([data-kind="list"]) {
-  background-color: #1c1b1a;
-  color: #f5f5f4;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
-}
-.dark .hd-rc:not([data-kind="list"]) .hd-rc__meta,
-.dark .hd-rc:not([data-kind="list"]) .hd-rc__row > :last-child {
-  color: #a8a29e;
-}
-.dark .hd-rc:not([data-kind="list"]) .hd-rc__row {
-  border-color: rgb(255 255 255 / 0.1);
-}
 
 /* Phones: a closer crop, not the wide scene shrunk */
 .hd-stage .ss-stage[data-layout="compact"] {
@@ -458,28 +443,4 @@
     top: 292px;
     left: 80%;
   }
-}
-
-/* Dark: the window goes dark too, so they fade into the page instead of graying out */
-.dark .hd-sky .ss-stage {
-  --ss-text-strong: #f5f5f4 !important;
-  --ss-text: #a8a29e !important;
-  --ss-line: rgb(255 255 255 / 0.08) !important;
-  --ss-surface: #1c1b1a !important;
-}
-.dark .hd-sky__window,
-.dark .hd-sky__window .ss-window__body,
-.dark .hd-sky__window .ss-window__bar {
-  background: #1c1b1a;
-}
-.dark .hd-sky__window {
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.1),
-    0 30px 60px -30px rgb(0 0 0 / 0.8);
-}
-.dark .hd-cook__head {
-  border-color: rgb(255 255 255 / 0.12);
-}
-.dark .hd-cook .hd-tick:not([data-on]) {
-  border-color: #57534e;
 }

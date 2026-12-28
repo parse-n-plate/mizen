@@ -79,16 +79,12 @@ function PrepShot({ className }: PictureProps) {
             {INGREDIENTS.map(({ name, amount, food }, index) => (
               <li
                 key={name}
-                className="flex h-[58px] items-center gap-3 border-t border-stone-100 text-[17px] first:border-t-0 dark:border-stone-800"
+                className="flex h-[58px] items-center gap-3 border-t border-stone-100 text-[17px] first:border-t-0"
               >
                 <IngredientCheckbox checked={index < step} onChange={noop} />
                 <FoodIcon food={food} />
-                <span
-                  className={cn("flex-1", index < step && "text-stone-400 dark:text-stone-500")}
-                >
-                  {name}
-                </span>
-                <span className="text-stone-500 dark:text-stone-400">{amount}</span>
+                <span className={cn("flex-1", index < step && "text-stone-400")}>{name}</span>
+                <span className="text-stone-500">{amount}</span>
               </li>
             ))}
           </ul>
@@ -128,9 +124,7 @@ function CookShot({ className }: PictureProps) {
                   <p className="text-[18px] font-semibold leading-6">
                     {index + 1}. {title}
                   </p>
-                  <p className="text-[16px] leading-6 text-stone-500 dark:text-stone-400">
-                    {detail}
-                  </p>
+                  <p className="text-[16px] leading-6 text-stone-500">{detail}</p>
                 </div>
                 <Picture />
               </li>
@@ -166,14 +160,7 @@ const STEP_SECTIONS = [
         everything first
       </>
     ),
-    picture: (
-      <PrepShot
-        className={cn(
-          WIDE,
-          "bg-[linear-gradient(#e4f5ec,#c3e6d3)] dark:bg-[linear-gradient(#24503c,#17352a)]"
-        )}
-      />
-    ),
+    picture: <PrepShot className={cn(WIDE, "bg-[linear-gradient(#e4f5ec,#c3e6d3)]")} />,
   },
   {
     id: "cook-heading",
@@ -185,14 +172,7 @@ const STEP_SECTIONS = [
         losing your place
       </>
     ),
-    picture: (
-      <CookShot
-        className={cn(
-          WIDE,
-          "bg-[linear-gradient(#fff4cc,#ffe39a)] dark:bg-[linear-gradient(#5c4a1c,#3a2f14)]"
-        )}
-      />
-    ),
+    picture: <CookShot className={cn(WIDE, "bg-[linear-gradient(#fff4cc,#ffe39a)]")} />,
   },
 ];
 
@@ -210,7 +190,7 @@ export function StepSections({ className, headingClassName }: SectionProps) {
         <span className="sr-only">{copy.heading}</span>
         <span aria-hidden>{heading}</span>
       </h2>
-      <p className="mx-auto mt-4 max-w-[28rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500 dark:text-stone-400">
+      <p className="mx-auto mt-4 max-w-[28rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500">
         {copy.body}
       </p>
       <div className="mx-auto mt-10 max-w-[1120px] sm:mt-12">{picture}</div>

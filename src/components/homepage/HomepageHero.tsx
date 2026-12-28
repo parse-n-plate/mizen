@@ -173,7 +173,7 @@ export function HomepageHero({
   return (
     <section ref={ref} className="hd-sky relative overflow-hidden pb-8 pt-[132px] sm:pt-[148px]">
       <div className="flex flex-col items-center px-6 text-center">
-        <h1 className="font-serif text-[clamp(34px,6.2vw,60px)] font-semibold leading-[1.24] tracking-[-0.02em] text-stone-950 dark:text-stone-50">
+        <h1 className="font-serif text-[clamp(34px,6.2vw,60px)] font-semibold leading-[1.24] tracking-[-0.02em] text-stone-950">
           <span className="sr-only">{PRODUCT_COPY.heroHeading}</span>
           <span aria-hidden>
             All your <InlineSticker icon="book" rotate={-6} size={1.05} align={-0.22} /> recipes,
@@ -181,7 +181,7 @@ export function HomepageHero({
             ready to <InlineSticker icon="pot" rotate={6} size={1.15} align={-0.3} /> cook
           </span>
         </h1>
-        <p className="mt-5 max-w-[29rem] text-balance font-sans text-lg leading-8 text-[#234d6e] dark:text-[#bcd9ef]">
+        <p className="mt-5 max-w-[29rem] text-balance font-sans text-lg leading-8 text-[#234d6e]">
           {PRODUCT_COPY.heroBody}
         </p>
         {action}

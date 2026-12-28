@@ -12,37 +12,26 @@
  */
 
 import type { CSSProperties } from "react";
+import { SHOWS_HOMEPAGE_CHECK } from "@/lib/theme";
 
 export type Rgb = readonly [number, number, number];
 
 export const SUNSET_PALETTE = {
-  light: {
-    base: "#ffffff",
-    skyMid: "#b2e3fe",
-    // Deep enough at the bottom for the closing section's white text.
-    skyEnd: "#2f8fe8",
-  },
-  dark: {
-    base: "#0c0a09", // stone-950; flat apart from the hero
-  },
+  base: "#ffffff",
+  skyMid: "#b2e3fe",
+  // Deep enough at the bottom for the closing section's white text.
+  skyEnd: "#2f8fe8",
 } as const;
 
 /** The hero's sky, top to bottom, as [color, share of its height]. Ends on the page's base. */
-export const HERO_SKY = {
-  light: [
-    ["#6dbbf8", 0],
-    ["#a3d5fb", 0.3],
-    ["#d3edff", 0.62],
-    [SUNSET_PALETTE.light.base, 0.94],
-  ],
-  dark: [
-    ["#1d5c92", 0],
-    ["#143454", 0.4],
-    [SUNSET_PALETTE.dark.base, 0.94],
-  ],
-} as const;
+export const HERO_SKY = [
+  ["#6dbbf8", 0],
+  ["#a3d5fb", 0.3],
+  ["#d3edff", 0.62],
+  [SUNSET_PALETTE.base, 0.94],
+] as const;
 
-/** Light-mode sky: transparent → skyMid at 33% → skyEnd at the bottom. */
+/** The closing sky: transparent → skyMid at 33% → skyEnd at the bottom. */
 export const SKY_MID_STOP = 0.33;
 
 function hexToRgb(hex: string): Rgb {
@@ -68,8 +57,8 @@ function over(base: Rgb, color: Rgb, alpha: number): Rgb {
   ];
 }
 
-function heroGradient(theme: "light" | "dark") {
-  const stops = HERO_SKY[theme].map(([color, stop]) => `${color} ${Math.round(stop * 100)}%`);
+function heroGradient() {
+  const stops = HERO_SKY.map(([color, stop]) => `${color} ${Math.round(stop * 100)}%`);
   return `linear-gradient(${stops.join(", ")})`;
 }
 
@@ -78,27 +67,24 @@ function heroGradient(theme: "light" | "dark") {
  * these, so the visible backgrounds and the sampled edge colors share values.
  */
 export const sunsetPaletteStyle = {
-  "--sunset-base-light": SUNSET_PALETTE.light.base,
-  "--sunset-base-dark": SUNSET_PALETTE.dark.base,
-  "--sunset-sky": `linear-gradient(to bottom, transparent, ${SUNSET_PALETTE.light.skyMid} ${
+  "--sunset-base": SUNSET_PALETTE.base,
+  "--sunset-sky": `linear-gradient(to bottom, transparent, ${SUNSET_PALETTE.skyMid} ${
     SKY_MID_STOP * 100
-  }%, ${SUNSET_PALETTE.light.skyEnd})`,
-  "--sunset-hero-light": heroGradient("light"),
-  "--sunset-hero-dark": heroGradient("dark"),
+  }%, ${SUNSET_PALETTE.skyEnd})`,
+  "--sunset-hero": heroGradient(),
 } as CSSProperties;
 
 /** An element box in viewport coordinates (as from getBoundingClientRect). */
 export type Box = { top: number; height: number; width: number };
 
 export type EdgeColorInput = {
-  theme: "light" | "dark";
   /** Visible viewport height (Safari's toolbar changes this as it collapses). */
   viewportHeight: number;
   /** The landing page root, used to keep samples on the page. */
   page: Box;
   /** The hero, whose sky fades into the page. */
   hero?: Box | null;
-  /** The light-mode sky gradient layer behind the closing section. */
+  /** The sky gradient layer behind the closing section. */
   sky?: Box | null;
   /** The sky layer's current opacity (it fades in on scroll). Defaults to 1. */
   skyOpacity?: number;
@@ -109,14 +95,14 @@ export type EdgeColors = { top: string; bottom: string };
 function skyColorAt(y: number, sky: Box, base: Rgb): Rgb {
   if (sky.height <= 0 || y < sky.top) return base;
   const t = Math.min(1, (y - sky.top) / sky.height);
-  const mid = hexToRgb(SUNSET_PALETTE.light.skyMid);
+  const mid = hexToRgb(SUNSET_PALETTE.skyMid);
   if (t <= SKY_MID_STOP) return over(base, mid, t / SKY_MID_STOP);
-  const end = hexToRgb(SUNSET_PALETTE.light.skyEnd);
+  const end = hexToRgb(SUNSET_PALETTE.skyEnd);
   return over(mid, end, (t - SKY_MID_STOP) / (1 - SKY_MID_STOP));
 }
 
-function heroColorAt(y: number, hero: Box, theme: "light" | "dark"): Rgb {
-  const stops = HERO_SKY[theme];
+function heroColorAt(y: number, hero: Box): Rgb {
+  const stops = HERO_SKY;
   const t = (y - hero.top) / hero.height;
   const next = stops.findIndex(([, stop]) => stop > t);
   if (next === -1) return hexToRgb(stops[stops.length - 1][0]);
@@ -128,10 +114,9 @@ function heroColorAt(y: number, hero: Box, theme: "light" | "dark"): Rgb {
 function colorAt(y: number, input: EdgeColorInput): Rgb {
   const { hero } = input;
   if (hero && y >= hero.top && y < hero.top + hero.height) {
-    return heroColorAt(y, hero, input.theme);
+    return heroColorAt(y, hero);
   }
-  if (input.theme === "dark") return hexToRgb(SUNSET_PALETTE.dark.base);
-  const base = hexToRgb(SUNSET_PALETTE.light.base);
+  const base = hexToRgb(SUNSET_PALETTE.base);
   if (!input.sky) return base;
   const opacity = Math.min(1, Math.max(0, input.skyOpacity ?? 1));
   return over(base, skyColorAt(y, input.sky, base), opacity);
@@ -158,12 +143,11 @@ export function computeSunsetEdgeColors(input: EdgeColorInput): EdgeColors {
  * page has been measured (first paint), so Safari picks the right bar colors
  * as soon as it loads. The hook refines them once the page is on screen.
  */
-function firstPaintColors(theme: "light" | "dark"): EdgeColors {
+function firstPaintColors(): EdgeColors {
   const width = 390;
   const height = 844;
   const page = { top: 0, height: height * 4, width };
   return computeSunsetEdgeColors({
-    theme,
     viewportHeight: height,
     page,
     hero: { top: 0, height: 916, width },
@@ -171,10 +155,7 @@ function firstPaintColors(theme: "light" | "dark"): EdgeColors {
   });
 }
 
-export const SUNSET_FIRST_PAINT_COLORS = {
-  light: firstPaintColors("light"),
-  dark: firstPaintColors("dark"),
-} as const;
+export const SUNSET_FIRST_PAINT_COLORS = firstPaintColors();
 
 /** Attribute on <html> that turns on the edge strips and edge backgrounds. */
 export const SUNSET_EDGES_ATTRIBUTE = "data-sunset-edges";
@@ -189,11 +170,8 @@ export const SUNSET_EDGES_ATTRIBUTE = "data-sunset-edges";
  * stale, the hook turns the system on once the sunset page mounts.
  */
 export const sunsetEdgesHeadScript = `(function(){try{
-if(location.pathname!=="/")return;
-if(/(?:^|;\\s*)sb-[^=]*-auth-token/.test(document.cookie))return;
-if(localStorage.getItem("mizen:core-app-seen")==="true")return;
-var d=document.documentElement,dark=d.classList.contains("dark");
-var c=dark?${JSON.stringify(SUNSET_FIRST_PAINT_COLORS.dark)}:${JSON.stringify(SUNSET_FIRST_PAINT_COLORS.light)};
+if(location.pathname!=="/"||!(${SHOWS_HOMEPAGE_CHECK}))return;
+var d=document.documentElement,c=${JSON.stringify(SUNSET_FIRST_PAINT_COLORS)};
 d.setAttribute("${SUNSET_EDGES_ATTRIBUTE}","true");
 d.style.setProperty("--edge-top-background",c.top);
 d.style.setProperty("--edge-bottom-background",c.bottom);

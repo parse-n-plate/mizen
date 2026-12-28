@@ -11,6 +11,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeSync } from "@/components/ThemeSync";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { sunsetEdgesHeadScript } from "@/lib/sunset-edge-colors";
+import { themeHeadScript } from "@/lib/theme";
 import "./globals.css";
 import "dialkit/styles.css";
 
@@ -54,12 +55,7 @@ export default function RootLayout({
       <head>
         <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#242424" media="(prefers-color-scheme: dark)" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})()`,
-          }}
-        />
-        {/* Runs after the theme script so it can read the dark class. */}
+        <script dangerouslySetInnerHTML={{ __html: themeHeadScript }} />
         <script dangerouslySetInnerHTML={{ __html: sunsetEdgesHeadScript }} />
         <script
           dangerouslySetInnerHTML={{

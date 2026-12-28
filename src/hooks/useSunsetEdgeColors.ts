@@ -79,7 +79,6 @@ export function useSunsetEdgeColors(refs: SunsetEdgeRefs) {
       const page = box(refs.page.current);
       if (!page) return;
       const next = computeSunsetEdgeColors({
-        theme: html.classList.contains("dark") ? "dark" : "light",
         viewportHeight: visibleViewportHeight(),
         page,
         hero: box(refs.hero.current),
@@ -116,10 +115,6 @@ export function useSunsetEdgeColors(refs: SunsetEdgeRefs) {
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     if (refs.page.current) resizeObserver?.observe(refs.page.current);
 
-    // Theme toggles flip the `dark` class on <html>.
-    const themeObserver = new MutationObserver(schedule);
-    themeObserver.observe(html, { attributes: true, attributeFilter: ["class"] });
-
     // The sky fades in on scroll by changing its inline opacity.
     const skyObserver = new MutationObserver(schedule);
     if (refs.sky.current) {
@@ -136,7 +131,6 @@ export function useSunsetEdgeColors(refs: SunsetEdgeRefs) {
       vv?.removeEventListener("resize", schedule);
       vv?.removeEventListener("scroll", schedule);
       resizeObserver?.disconnect();
-      themeObserver.disconnect();
       skyObserver.disconnect();
 
       html.removeAttribute(SUNSET_EDGES_ATTRIBUTE);
