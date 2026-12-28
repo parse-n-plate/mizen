@@ -15,7 +15,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // Third-party demo kit, kept as shipped.
-    "src/components/heroes/stageshow/**",
+    "src/components/homepage/stageshow/**",
   ]),
 ]);
 

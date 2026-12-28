@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { Shot } from "@/components/FeatureThumbnails";
+import { Shot } from "@/components/homepage/AppPictures";
 
 vi.hoisted(() => {
   window.matchMedia = ((query: string) => ({

@@ -8,21 +8,9 @@ import { AboutSignoff } from "@/components/AboutSignoff";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
 import { LandingAuthCta, TryItNowButton } from "@/components/LandingAuthCta";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
-import { AssistantSection } from "@/components/AssistantSection";
-import { ExampleRecipesSection } from "@/components/ExampleRecipesSection";
-import { FeatureExplorer } from "@/components/FeatureExplorer";
-import { HeroDirections } from "@/components/heroes/HeroDirections";
-import { FlowSections } from "@/components/FlowSections";
-import { ImportSection } from "@/components/ImportSection";
-import { HomeCooksSection } from "@/components/HomeCooksSection";
-import {
-  CLOSING_SECTION_DEFAULTS,
-  FLOW_HEROES,
-  HOMEPAGE_DRAFT_DEFAULTS,
-  type ClosingSectionConfig,
-  type HomepageDraftConfig,
-} from "@/lib/homepage-layout";
-import { WaitlistRecipePreview } from "@/components/WaitlistRecipePreview";
+import { ExampleRecipesSection } from "@/components/homepage/ExampleRecipesSection";
+import { HomepageHero } from "@/components/homepage/HomepageHero";
+import { StepSections } from "@/components/homepage/StepSections";
 import { accountsEnabled } from "@/lib/accounts";
 import { useAppAccess } from "@/hooks/useAppAccess";
 import { KnifeSticker } from "@/components/KnifeSticker";
@@ -42,23 +30,8 @@ import { cn } from "@/lib/utils";
 import { developerFeedbackToolsEnabled } from "@/lib/features";
 import { useNoteEntrance } from "@/hooks/useNoteEntrance";
 import { NOTE_ENTRANCE_DEFAULTS, type NoteEntranceConfig } from "@/lib/sunset-note-motion";
-import { SUNSET_EXAMPLE_RECIPES } from "@/lib/sunset-example-recipe";
 import { sunsetPaletteStyle } from "@/lib/sunset-edge-colors";
 import { useSunsetEdgeColors } from "@/hooks/useSunsetEdgeColors";
-
-function HeroHeadline() {
-  // Each line stays whole so an illustration never drifts away from its word.
-  return (
-    <>
-      <span className="block whitespace-nowrap">
-        Every <InlineSticker icon="book" rotate={-6} size={1.05} align={-0.22} /> recipe,
-      </span>
-      <span className="block whitespace-nowrap">
-        same <InlineSticker icon="pot" rotate={6} size={1.2} align={-0.32} /> format.
-      </span>
-    </>
-  );
-}
 
 // Tuning controls for local dev and Vercel preview/staging builds. Both values
 // are inlined at build time, so production builds drop this import entirely
@@ -69,65 +42,9 @@ const SunsetNoteMotionDial =
     ? dynamic(() => import("@/components/SunsetNoteMotionDial"), { ssr: false })
     : null;
 
-const HomepageLayoutDial =
-  (process.env.NODE_ENV === "development" || process.env.MIZEN_MOTION_TUNING === "true") &&
-  developerFeedbackToolsEnabled
-    ? dynamic(() => import("@/components/HomepageLayoutDial"), { ssr: false })
-    : null;
-
-// Inline version of the closing heading: stickers sit in the line like the
-// hero's book and pot.
-function ClosingHeadingInline({ config }: { config: ClosingSectionConfig }) {
-  return (
-    <span className="whitespace-nowrap">
-      Try <InlineSticker icon="pan" {...config.pan} /> Mizen{" "}
-      <InlineSticker icon="tomato" {...config.tomato} /> now
-    </span>
-  );
-}
-
-/**
- * A heading with stickers set into the line. Screen readers get the plain
- * copy; the decorated version is hidden from them.
- */
-function StickerHeading({ text, children }: { text: string; children: React.ReactNode }) {
-  return (
-    <>
-      <span className="sr-only">{text.replace("\n", " ")}</span>
-      <span aria-hidden>{children}</span>
-    </>
-  );
-}
-
 /** Same weight and color as the text around it, marked only by its underline. */
 const NOTE_LINK =
   "rounded-sm underline decoration-stone-900/30 decoration-1 underline-offset-[3px] outline-none transition-colors hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring dark:decoration-stone-100/40";
-
-function ExampleRecipeCard() {
-  const [index] = useState(() => (Math.random() < 0.5 ? 0 : 1));
-
-  return (
-    <div className="[mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
-      <div className="mx-auto flex h-[clamp(420px,62svh,620px)] max-w-3xl flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_24px_60px_-24px_rgb(0_0_0/0.18)] dark:border-stone-800 dark:bg-stone-950">
-        <div
-          aria-hidden
-          className="flex h-10 shrink-0 items-center gap-1.5 border-b border-stone-100 px-4 dark:border-stone-800"
-        >
-          <div className="size-2.5 rounded-full bg-stone-200 dark:bg-stone-700" />
-          <div className="size-2.5 rounded-full bg-stone-200 dark:bg-stone-700" />
-          <div className="size-2.5 rounded-full bg-stone-200 dark:bg-stone-700" />
-        </div>
-        <div className="min-h-0 flex-1">
-          <WaitlistRecipePreview
-            recipe={SUNSET_EXAMPLE_RECIPES[index]}
-            sourceType="url"
-            showSourceAttachment={false}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const PAGE_X =
   "pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]";
@@ -153,7 +70,7 @@ const FOOTER_LINK_HOVER =
 
 const HEADER_LINK =
   "whitespace-nowrap rounded-md bg-transparent px-0 py-1 font-sans text-[15px] font-semibold text-stone-400 hover:bg-transparent hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue dark:bg-transparent dark:text-stone-500 dark:hover:bg-transparent dark:hover:text-stone-100 transition-none";
-// The blue heroes: gray links are too faint on them, and the gray button looks dull.
+// The header sits on the hero's sky, where gray links are too faint and the gray button looks dull.
 const SKY_LINK = "text-[#234d6e] hover:text-stone-950 dark:text-[#bcd9ef] dark:hover:text-stone-50";
 const SKY_CTA =
   "bg-stone-950 text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-stone-300";
@@ -232,14 +149,8 @@ function NoteSegments({ segments }: { segments: CopySegment[] }) {
   });
 }
 
-export function ProductHomepage({
-  initialDraft = HOMEPAGE_DRAFT_DEFAULTS,
-}: {
-  initialDraft?: HomepageDraftConfig;
-}) {
+export function ProductHomepage() {
   const [authOpen, setAuthOpen] = useState(false);
-  const [draft, setDraft] = useState<HomepageDraftConfig>(initialDraft);
-  const [closing, setClosing] = useState<ClosingSectionConfig>(CLOSING_SECTION_DEFAULTS);
   const noteRef = useRef<HTMLDivElement>(null);
   const noteConfigRef = useRef<NoteEntranceConfig>(NOTE_ENTRANCE_DEFAULTS);
   const getNoteConfig = useCallback(() => noteConfigRef.current, []);
@@ -252,6 +163,7 @@ export function ProductHomepage({
   // fully blue once that section's top reaches the middle of the screen.
   // Safari's bars follow it on phones.
   const pageRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   const skyRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
@@ -260,14 +172,11 @@ export function ProductHomepage({
     offset: ["start end", "start 50%"],
   });
   const skyOpacity = useTransform(bottomProgress, [0, 1], [0, 1]);
-  useSunsetEdgeColors({ page: pageRef, sky: skyRef });
-  const hero = draft.flow === "current" ? draft.hero : FLOW_HEROES[draft.flow];
-  const onSky = ["sky", "cook", "devices", "cards", "books"].includes(hero);
+  useSunsetEdgeColors({ page: pageRef, hero: heroRef, sky: skyRef });
 
   return (
     <div
       ref={pageRef}
-      data-pictures={draft.pictureBackgrounds ? undefined : "plain"}
       style={sunsetPaletteStyle}
       className="landing-scroll relative flex min-h-screen flex-1 flex-col bg-[var(--sunset-base-light)] text-stone-900 dark:bg-[var(--sunset-base-dark)] dark:text-stone-100"
     >
@@ -286,15 +195,15 @@ export function ProductHomepage({
         >
           <PublicBrand />
           <nav aria-label="Site" className="flex items-center gap-4 sm:gap-8">
-            <Link href="/faq" className={cn(HEADER_LINK, onSky && SKY_LINK)}>
+            <Link href="/faq" className={cn(HEADER_LINK, SKY_LINK)}>
               FAQ
             </Link>
-            <Link href="/changelog" className={cn(HEADER_LINK, onSky && SKY_LINK)}>
+            <Link href="/changelog" className={cn(HEADER_LINK, SKY_LINK)}>
               Changelog
             </Link>
             <LandingAuthCta
               onSignIn={() => setAuthOpen(true)}
-              className={cn("whitespace-nowrap", onSky && SKY_CTA)}
+              className={cn("whitespace-nowrap", SKY_CTA)}
             />
           </nav>
         </div>
@@ -302,83 +211,9 @@ export function ProductHomepage({
 
       {/* Content sits above the sky layer. */}
       <div className="relative flex flex-1 flex-col">
-        {hero !== "current" ? (
-          <HeroDirections direction={hero} />
-        ) : (
-          <>
-            {/* Fills the screen. The top padding is the header's 56px more than the bottom, so the
-            content centers in the space under the header. */}
-            <section
-              className={cn(
-                "flex min-h-svh flex-col items-center justify-center pb-14 pt-28 text-center",
-                PAGE_X
-              )}
-            >
-              <h1 className="max-w-[760px] text-balance font-serif text-[clamp(34px,6.2vw,56px)] font-semibold leading-[1.32] tracking-[-0.02em] text-stone-950 dark:text-stone-50">
-                <HeroHeadline />
-              </h1>
-
-              <p className="mt-6 max-w-[30rem] text-balance font-sans text-lg leading-8 text-stone-500 dark:text-stone-400">
-                {PRODUCT_COPY.homepageSub}
-              </p>
-            </section>
-          </>
-        )}
-
-        {draft.flow !== "current" ? (
-          <FlowSections flow={draft.flow} className={PAGE_X} headingClassName={SECTION_HEADING} />
-        ) : (
-          <>
-            {draft.homeCooks && (
-              <HomeCooksSection className={PAGE_X} headingClassName={SECTION_HEADING} />
-            )}
-
-            <section aria-labelledby="preview-heading" className={cn("py-16 sm:py-24", PAGE_X)}>
-              <h2 id="preview-heading" className={SECTION_HEADING}>
-                <StickerHeading text={PRODUCT_COPY.previewHeading}>
-                  Ingredients <InlineSticker icon="tomato" rotate={-8} /> and steps{" "}
-                  <InlineSticker icon="whisk" rotate={12} />,
-                  <br />
-                  nothing else.
-                </StickerHeading>
-              </h2>
-              <div className="mt-12 sm:mt-16">
-                <ExampleRecipeCard />
-              </div>
-            </section>
-
-            {draft.examples !== "off" && (
-              <ExampleRecipesSection
-                layout={draft.examples}
-                className={PAGE_X}
-                headingClassName={SECTION_HEADING}
-              />
-            )}
-
-            <ImportSection className={PAGE_X} headingClassName={SECTION_HEADING} />
-
-            <section
-              id="features"
-              aria-labelledby="features-heading"
-              className={cn("scroll-mt-6 py-20 sm:py-32", PAGE_X)}
-            >
-              <h2 id="features-heading" className={SECTION_HEADING}>
-                <StickerHeading text={PRODUCT_COPY.featuresHeading}>
-                  Cook{" "}
-                  <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} gap={-0.14} />{" "}
-                  from the <InlineSticker icon="book" rotate={8} gap={-0.04} /> recipe,
-                  <br />
-                  not the blog post
-                </StickerHeading>
-              </h2>
-              <FeatureExplorer layout={draft.features} />
-            </section>
-
-            {draft.assistant && (
-              <AssistantSection className={PAGE_X} headingClassName={SECTION_HEADING} />
-            )}
-          </>
-        )}
+        <HomepageHero ref={heroRef} />
+        <StepSections className={PAGE_X} headingClassName={SECTION_HEADING} />
+        <ExampleRecipesSection className={PAGE_X} headingClassName={SECTION_HEADING} />
 
         <section
           id={ABOUT_SECTION_ID}
@@ -414,18 +249,9 @@ export function ProductHomepage({
             >
               {/* Stickers scatter around this box, as they do around the note on prod. */}
               <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center py-12 text-center sm:py-16">
-                {closing.stickers === "scattered" && <NoteStickers />}
+                <NoteStickers />
                 <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
-                  {closing.stickers === "inline" ? (
-                    <>
-                      <span className="sr-only">{PRODUCT_COPY.ctaHeading}</span>
-                      <span aria-hidden>
-                        <ClosingHeadingInline config={closing} />
-                      </span>
-                    </>
-                  ) : (
-                    PRODUCT_COPY.ctaHeading
-                  )}
+                  {PRODUCT_COPY.ctaHeading}
                 </h2>
                 <p
                   className={cn(
@@ -470,9 +296,6 @@ export function ProductHomepage({
         </motion.div>
       </div>
 
-      {HomepageLayoutDial && (
-        <HomepageLayoutDial onConfigChange={setClosing} onDraftChange={setDraft} />
-      )}
       {SunsetNoteMotionDial && (
         <SunsetNoteMotionDial onConfigChange={setNoteConfig} onReplay={replayNote} />
       )}

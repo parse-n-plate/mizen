@@ -10,6 +10,7 @@ import {
 
 export type SunsetEdgeRefs = {
   page: RefObject<HTMLElement | null>;
+  hero: RefObject<HTMLElement | null>;
   sky: RefObject<HTMLElement | null>;
 };
 
@@ -81,6 +82,7 @@ export function useSunsetEdgeColors(refs: SunsetEdgeRefs) {
         theme: html.classList.contains("dark") ? "dark" : "light",
         viewportHeight: visibleViewportHeight(),
         page,
+        hero: box(refs.hero.current),
         sky: box(refs.sky.current),
         skyOpacity: refs.sky.current
           ? Number.parseFloat(getComputedStyle(refs.sky.current).opacity) || 0

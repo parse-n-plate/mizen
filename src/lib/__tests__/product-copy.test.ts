@@ -6,7 +6,8 @@ import {
   MIZEN_REPO_URL,
   NEGI_STUDIO_URL,
   PRODUCT_COPY,
-  PRODUCT_FEATURES,
+  EXAMPLES_COPY,
+  STEPS_COPY,
   type CopySegment,
 } from "@/lib/product-copy";
 
@@ -15,7 +16,8 @@ const text = (segments: CopySegment[]) =>
 
 const allCopy = [
   ...Object.values(PRODUCT_COPY),
-  ...PRODUCT_FEATURES.flatMap((feature) => [feature.title, feature.body]),
+  ...Object.values(STEPS_COPY).flatMap(({ heading, body }) => [heading, body]),
+  ...Object.values(EXAMPLES_COPY),
   ...ABOUT_NOTE.map(text),
 ].join(" ");
 
@@ -23,16 +25,12 @@ describe("product copy", () => {
   it("presents Mizen as a free tool people can use now", () => {
     expect(allCopy).not.toMatch(/shut down|sunsetting|no longer host|stopped hosting|beta/i);
     expect(PRODUCT_COPY.ctaBody).toMatch(/free/i);
-    expect(PRODUCT_COPY.homepageSub).toMatch(/free/i);
+    expect(PRODUCT_COPY.heroBody).toMatch(/free/i);
     expect(PRODUCT_COPY.ctaButton).toBe("Try it now");
   });
 
   it("does not call the code open source, since the license is noncommercial", () => {
     expect(allCopy).not.toMatch(/open source/i);
-  });
-
-  it("fills complete rows of three features", () => {
-    expect(PRODUCT_FEATURES.length % 3).toBe(0);
   });
 
   it("says plainly that recipes stay in this browser", () => {

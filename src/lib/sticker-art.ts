@@ -21,25 +21,18 @@ export const STICKER_STROKE_RATIO = 0.09;
  */
 export const SAVED_STICKERS: [BrandIconId, string][] = [
   ["book", "090"],
-  ["cutting-board", "090"],
   ["egg", "090"],
-  ["egg-timer", "090"],
-  ["fish", "090"],
   ["knife", "059"],
   ["knife", "090"],
-  ["measuring-cup", "090"],
   ["negi-studio", "067"],
   ["pan", "090"],
-  ["plate", "090"],
   ["pop-up-ad", "083"],
   ["pot", "090"],
   ["rolling-pin", "090"],
-  ["ruler", "090"],
   ["saucepan", "090"],
   ["skillet-eggs", "090"],
   ["tomato", "090"],
   ["whisk", "090"],
-  ["wooden-spoon", "090"],
 ];
 
 const saved = new Map(

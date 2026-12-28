@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { computeSunsetEdgeColors, SUNSET_PALETTE } from "../sunset-edge-colors";
+import {
+  computeSunsetEdgeColors,
+  HERO_SKY,
+  SUNSET_FIRST_PAINT_COLORS,
+  SUNSET_PALETTE,
+} from "../sunset-edge-colors";
 
 const viewport = { viewportHeight: 800 };
 
@@ -72,5 +77,27 @@ describe("computeSunsetEdgeColors with a fading sky", () => {
     const half = computeSunsetEdgeColors({ ...input, skyOpacity: 0.5 }).bottom;
     expect(half).not.toBe(SUNSET_PALETTE.light.base);
     expect(half).not.toBe(SUNSET_PALETTE.light.skyEnd);
+  });
+});
+
+describe("computeSunsetEdgeColors over the hero", () => {
+  const at = (theme: "light" | "dark", scrolled: number) =>
+    computeSunsetEdgeColors({
+      theme,
+      viewportHeight: 844,
+      page: { top: -scrolled, height: 4900, width: 390 },
+      hero: { top: -scrolled, height: 1000, width: 390 },
+    }).top;
+
+  it.each(["light", "dark"] as const)("follows the hero's sky down to the page (%s)", (theme) => {
+    expect(at(theme, 0)).toBe(HERO_SKY[theme][0][0]);
+    expect(at(theme, HERO_SKY[theme][1][1] * 1000)).toBe(HERO_SKY[theme][1][0]);
+    expect(at(theme, 960)).toBe(SUNSET_PALETTE[theme].base);
+    expect(at(theme, 1400)).toBe(SUNSET_PALETTE[theme].base);
+  });
+
+  it("starts on the hero's blue before the page is measured", () => {
+    expect(SUNSET_FIRST_PAINT_COLORS.light.top).toBe(HERO_SKY.light[0][0]);
+    expect(SUNSET_FIRST_PAINT_COLORS.dark.top).toBe(HERO_SKY.dark[0][0]);
   });
 });

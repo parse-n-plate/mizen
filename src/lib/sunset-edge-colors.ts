@@ -23,8 +23,23 @@ export const SUNSET_PALETTE = {
     skyEnd: "#2f8fe8",
   },
   dark: {
-    base: "#0c0a09", // stone-950; dark mode is a flat color
+    base: "#0c0a09", // stone-950; flat apart from the hero
   },
+} as const;
+
+/** The hero's sky, top to bottom, as [color, share of its height]. Ends on the page's base. */
+export const HERO_SKY = {
+  light: [
+    ["#6dbbf8", 0],
+    ["#a3d5fb", 0.3],
+    ["#d3edff", 0.62],
+    [SUNSET_PALETTE.light.base, 0.94],
+  ],
+  dark: [
+    ["#1d5c92", 0],
+    ["#143454", 0.4],
+    [SUNSET_PALETTE.dark.base, 0.94],
+  ],
 } as const;
 
 /** Light-mode sky: transparent → skyMid at 33% → skyEnd at the bottom. */
@@ -53,6 +68,11 @@ function over(base: Rgb, color: Rgb, alpha: number): Rgb {
   ];
 }
 
+function heroGradient(theme: "light" | "dark") {
+  const stops = HERO_SKY[theme].map(([color, stop]) => `${color} ${Math.round(stop * 100)}%`);
+  return `linear-gradient(${stops.join(", ")})`;
+}
+
 /**
  * CSS variables for the sunset page root. The page's Tailwind classes read
  * these, so the visible backgrounds and the sampled edge colors share values.
@@ -63,6 +83,8 @@ export const sunsetPaletteStyle = {
   "--sunset-sky": `linear-gradient(to bottom, transparent, ${SUNSET_PALETTE.light.skyMid} ${
     SKY_MID_STOP * 100
   }%, ${SUNSET_PALETTE.light.skyEnd})`,
+  "--sunset-hero-light": heroGradient("light"),
+  "--sunset-hero-dark": heroGradient("dark"),
 } as CSSProperties;
 
 /** An element box in viewport coordinates (as from getBoundingClientRect). */
@@ -74,7 +96,9 @@ export type EdgeColorInput = {
   viewportHeight: number;
   /** The landing page root, used to keep samples on the page. */
   page: Box;
-  /** The light-mode sky gradient layer. */
+  /** The hero, whose sky fades into the page. */
+  hero?: Box | null;
+  /** The light-mode sky gradient layer behind the closing section. */
   sky?: Box | null;
   /** The sky layer's current opacity (it fades in on scroll). Defaults to 1. */
   skyOpacity?: number;
@@ -91,7 +115,21 @@ function skyColorAt(y: number, sky: Box, base: Rgb): Rgb {
   return over(mid, end, (t - SKY_MID_STOP) / (1 - SKY_MID_STOP));
 }
 
+function heroColorAt(y: number, hero: Box, theme: "light" | "dark"): Rgb {
+  const stops = HERO_SKY[theme];
+  const t = (y - hero.top) / hero.height;
+  const next = stops.findIndex(([, stop]) => stop > t);
+  if (next === -1) return hexToRgb(stops[stops.length - 1][0]);
+  const [from, start] = stops[Math.max(0, next - 1)];
+  const [to, end] = stops[next];
+  return over(hexToRgb(from), hexToRgb(to), (t - start) / (end - start));
+}
+
 function colorAt(y: number, input: EdgeColorInput): Rgb {
+  const { hero } = input;
+  if (hero && y >= hero.top && y < hero.top + hero.height) {
+    return heroColorAt(y, hero, input.theme);
+  }
   if (input.theme === "dark") return hexToRgb(SUNSET_PALETTE.dark.base);
   const base = hexToRgb(SUNSET_PALETTE.light.base);
   if (!input.sky) return base;
@@ -128,6 +166,7 @@ function firstPaintColors(theme: "light" | "dark"): EdgeColors {
     theme,
     viewportHeight: height,
     page,
+    hero: { top: 0, height: 916, width },
     sky: { top: page.height - 1380, height: 1380, width },
   });
 }

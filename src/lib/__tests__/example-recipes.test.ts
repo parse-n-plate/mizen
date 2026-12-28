@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { EXAMPLE_RECIPES, formatMinutes, toParsedRecipe } from "@/lib/example-recipes";
+import { EXAMPLE_RECIPES, formatMinutes } from "@/lib/example-recipes";
 
 describe("example recipes", () => {
   it("gives each recipe its own title and artwork that exists", () => {
@@ -9,21 +9,6 @@ describe("example recipes", () => {
     for (const { food } of EXAMPLE_RECIPES) {
       expect(existsSync(join(process.cwd(), `public/assets/food/${food}.svg`))).toBe(true);
     }
-  });
-
-  it("opens as a whole recipe, with every ingredient split into amount and unit", () => {
-    for (const recipe of EXAMPLE_RECIPES) {
-      const parsed = toParsedRecipe(recipe);
-      const { ingredients } = parsed.ingredients[0];
-      expect(ingredients).toHaveLength(recipe.ingredients.length + recipe.rest.length);
-      for (const { amount } of ingredients) expect(amount).toMatch(/^[\d\s/]+$/);
-      expect(parsed.instructions).toHaveLength(recipe.steps.length);
-      expect(parsed.prepTimeMinutes! + parsed.cookTimeMinutes!).toBe(recipe.minutes);
-      expect(parsed.cookTimeMinutes!).toBeGreaterThan(0);
-    }
-    const [potatoes, tortillas] = toParsedRecipe(EXAMPLE_RECIPES[0]).ingredients[0].ingredients;
-    expect(potatoes).toMatchObject({ amount: "1 1/2", units: "lb" });
-    expect(tortillas).toMatchObject({ amount: "12", units: "" });
   });
 
   it("writes times the way a cook reads them", () => {
