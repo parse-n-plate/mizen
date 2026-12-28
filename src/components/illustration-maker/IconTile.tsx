@@ -1,10 +1,12 @@
 import type { Ref } from "react";
 import type { Starter } from "@/lib/illustration-maker";
+import { cn } from "@/lib/utils";
 
 /** One saved icon. Opens it in the editor. */
 export function IconTile({
   icon,
   marked,
+  named,
   onOpen,
   tabIndex,
   ref,
@@ -12,6 +14,8 @@ export function IconTile({
   icon: Starter;
   /** Whether it has annotations. */
   marked: boolean;
+  /** Always shows the name, rather than only when pointed at. */
+  named?: boolean;
   onOpen: () => void;
   tabIndex?: number;
   ref?: Ref<HTMLButtonElement>;
@@ -33,8 +37,14 @@ export function IconTile({
         draggable={false}
         className="min-h-0 w-full flex-1 object-contain"
       />
-      {/* Always there, so nothing moves when it shows. Touch screens cannot hover, so they keep it. */}
-      <span className="w-full truncate text-center text-xs font-medium text-stone-600 opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none dark:text-stone-300 [@media(hover:none)]:opacity-100">
+      {/* Takes up its space either way, so nothing moves. Touch screens cannot point, so they keep it. */}
+      <span
+        className={cn(
+          "w-full truncate text-center text-xs font-medium text-stone-600 dark:text-stone-300",
+          !named &&
+            "opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100"
+        )}
+      >
         {icon.name}
       </span>
       {marked && (

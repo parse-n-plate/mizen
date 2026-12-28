@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildDish } from "../../../illustrations/dish.mjs";
 import { buildDrawing } from "../../../illustrations/drawings.mjs";
 import {
+  SHELVES,
   STARTERS,
   TOPPINGS,
   VESSELS,
@@ -187,4 +188,14 @@ it("offers variants only for icons that have them", () => {
   const withVariants = STARTERS.filter(({ kind, from }) => partsOf(kind, from)[0] === "variant");
   expect(withVariants.length).toBeGreaterThan(0);
   expect(withVariants.every(({ variant }) => variant)).toBe(true);
+});
+
+describe("shelves", () => {
+  it("lists every icon once, with others from the same tab", () => {
+    const listed = SHELVES.flatMap(({ icons }) => icons.map(({ from }) => from));
+    expect(listed.toSorted()).toEqual(STARTERS.map(({ from }) => from).toSorted());
+    for (const { icons } of SHELVES) {
+      expect(new Set(icons.map(({ group }) => group)).size).toBe(1);
+    }
+  });
 });

@@ -648,4 +648,43 @@ export const variants = {
   Pot: { pot: "Plain", "pot-on-the-fire": "On the fire" },
 };
 
+/** The headings icons are listed under in the maker. Every icon belongs under one. */
+export const shelves = {
+  "Soups and stews": ["ramen", "tomato-soup", "potato-soup", "vegetable-stew", "chickpea-curry"],
+  "Bowls and salads": ["rice-bowl", "bibimbap", "poke-bowl", "green-salad", "greek-salad"],
+  "More dishes": [
+    "pasta-marinara",
+    "meatballs",
+    "fried-eggs",
+    "taco",
+    "salmon-nigiri",
+    "dumplings",
+    "pancake-batter",
+  ],
+  "Vegetables and herbs": [
+    "tomato",
+    "cherry-tomato",
+    "tomato-wedge",
+    "carrot",
+    "cucumber",
+    "potato",
+    "potatoes",
+    "red-onion",
+    "garlic",
+    "chili",
+    "mushroom",
+    "lettuce",
+    "basil",
+    "herb",
+  ],
+  Fruit: ["apple", "pear", "lemon", "orange-half", "avocado"],
+  "Meat and seafood": ["steak", "drumstick", "fish", "shrimp", "crab"],
+  Eggs: ["egg", "whole-egg", "eggs", "fried-egg"],
+  "Bread and noodles": ["croissant", "noodle-nest"],
+  Cookware: ["saucepan", "frying-pan", "pot", "pot-on-the-fire"],
+  Utensils: ["wooden-spoon", "spatula", "whisk", "knife", "fork", "rolling-pin", "cutting-board"],
+  "Measuring and timing": ["measuring-cup", "ruler", "egg-timer"],
+  "Table and books": ["plate", "salt-shaker", "recipe-book"],
+};
+
 export const catalog = entries.map(illustrate);
