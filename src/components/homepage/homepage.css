@@ -94,7 +94,7 @@
   background: #fff;
 }
 
-/* Each step is one fixed height, so the list scrolls a step at a time. */
+/* Each step is one fixed height, so the list scrolls a step at a time. The steps have no divider: it would stop against the tab line. */
 .hd-cook .ss-stage {
   --hd-step: 178px;
 }
@@ -159,7 +159,6 @@
   justify-content: space-between;
   gap: 32px;
   height: var(--hd-step);
-  border-bottom: 1px solid var(--ss-line);
 }
 .hd-step__title {
   color: var(--ss-text-strong);

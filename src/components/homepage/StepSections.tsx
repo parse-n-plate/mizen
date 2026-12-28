@@ -122,7 +122,7 @@ function CookShot({ className }: PictureProps) {
             {STEPS.map(({ title, detail, Picture }, index) => (
               <li
                 key={title}
-                className="h-[var(--step)] border-b border-stone-100 pt-4 dark:border-stone-800 [&_svg]:!mt-3 [&_svg]:!h-[196px] [&_svg]:!w-full md:flex md:items-center md:justify-between md:gap-6 md:pt-0 md:[&_svg]:!mt-0 md:[&_svg]:!h-[208px] md:[&_svg]:!w-[300px]"
+                className="h-[var(--step)] pt-4 [&_svg]:!mt-3 [&_svg]:!h-[196px] [&_svg]:!w-full md:flex md:items-center md:justify-between md:gap-6 md:pt-0 md:[&_svg]:!mt-0 md:[&_svg]:!h-[208px] md:[&_svg]:!w-[300px]"
               >
                 <div>
                   <p className="text-[18px] font-semibold leading-6">
