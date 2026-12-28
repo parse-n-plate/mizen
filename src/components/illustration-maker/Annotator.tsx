@@ -11,6 +11,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { drawDraft, type Draft } from "@/lib/illustration-maker";
 import { cn } from "@/lib/utils";
 import { BACKDROPS, Backdrops } from "./Backdrops";
+import { Breadcrumb, Crumb } from "./Breadcrumb";
 import { CommentLayer } from "./CommentLayer";
 import {
   BOARD,
@@ -30,14 +31,17 @@ type Props = {
   marks: AllMarks;
   onMarks: (marks: AllMarks) => void;
   onDone: () => void;
+  /** Goes to every icon, when that is not where this was opened from. */
+  onHome?: () => void;
   /** Moves through a list of icons, where there is one. */
   steps?: { at: number; of: number; onStep: (by: number) => void };
 };
 
 /** One illustration, large, to comment on or draw over. */
-export function Annotator({ draft, marks, onMarks, onDone, steps }: Props) {
+export function Annotator({ draft, marks, onMarks, onDone, onHome, steps }: Props) {
   // The marks on screen hold their own state, so clearing them all starts them afresh.
   const [round, setRound] = useState(0);
+  const name = draft.name || "Untitled";
   const key = useMemo(() => marksKey(draft), [draft]);
   // These carry over from one icon to the next.
   const [commenting, setCommenting] = useState(false);
@@ -63,9 +67,22 @@ export function Annotator({ draft, marks, onMarks, onDone, steps }: Props) {
   return (
     <div className="flex h-dvh flex-col bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100">
       <header className="flex h-14 shrink-0 items-center gap-2 px-2 lg:px-3">
-        <Button variant="ghost" onClick={onDone}>
-          Done
-        </Button>
+        <h1 className="sr-only">Annotate</h1>
+        <Breadcrumb onHome={onHome ?? onDone}>
+          {onHome && (
+            <Crumb label={name} onClick={onDone}>
+              <span className="truncate">{name}</span>
+            </Crumb>
+          )}
+          <span aria-current="page" aria-live="polite" className="truncate px-2 font-medium">
+            {onHome ? "Annotate" : name}
+          </span>
+        </Breadcrumb>
+        {steps && (
+          <span className="shrink-0 text-sm tabular-nums text-stone-500 max-sm:hidden dark:text-stone-400">
+            {steps.at + 1} of {steps.of}
+          </span>
+        )}
         {steps && (
           <div className="flex items-center">
             <Button
@@ -86,14 +103,6 @@ export function Annotator({ draft, marks, onMarks, onDone, steps }: Props) {
             </Button>
           </div>
         )}
-        <h1 aria-live="polite" className="min-w-0 flex-1 truncate font-sans text-sm font-medium">
-          {draft.name || "Untitled"}
-          {steps && (
-            <span className="ml-2 tabular-nums text-stone-500 dark:text-stone-400">
-              {steps.at + 1} of {steps.of}
-            </span>
-          )}
-        </h1>
         <MarksMenu
           marks={marks}
           onMarks={(next) => {

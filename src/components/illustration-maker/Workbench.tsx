@@ -2,7 +2,6 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
-import AltArrowLeft from "@solar-icons/react/csr/arrows/AltArrowLeft";
 import UndoLeftRound from "@solar-icons/react/csr/arrows-action/UndoLeftRound";
 import Pen from "@solar-icons/react/csr/messages/Pen2";
 import Tuning from "@solar-icons/react/csr/settings/Tuning2";
@@ -25,6 +24,7 @@ import {
 } from "@/lib/illustration-maker";
 import { cn } from "@/lib/utils";
 import { BACKDROPS, Backdrops } from "./Backdrops";
+import { Breadcrumb } from "./Breadcrumb";
 import { Drawing, Section, Tile, Tiles } from "./Picker";
 import { copyText, saveFile } from "./share";
 import { StageSlot } from "./Stage";
@@ -126,19 +126,18 @@ export function Workbench({
     <main className="flex h-dvh flex-col bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100">
       <header className="flex h-14 shrink-0 items-center gap-2 px-2 lg:px-3">
         <h1 className="sr-only">Illustration maker</h1>
-        <Button variant="ghost" onClick={onClose} aria-label="All icons" className="max-sm:px-2.5">
-          <AltArrowLeft aria-hidden />
-          <span className="max-sm:hidden">All icons</span>
-        </Button>
-        <input
-          aria-label="Name"
-          value={name}
-          placeholder="Untitled"
-          spellCheck={false}
-          onChange={(event) => onName(event.target.value)}
-          onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-          className="h-9 min-w-0 max-w-72 flex-1 truncate rounded-lg bg-transparent px-2 text-base font-medium outline-none hover:bg-stone-100 focus:bg-stone-100 focus-visible:ring-2 focus-visible:ring-[var(--color-blue)] sm:text-sm dark:hover:bg-stone-800 dark:focus:bg-stone-800"
-        />
+        <Breadcrumb onHome={onClose}>
+          <input
+            aria-current="page"
+            aria-label="Name"
+            value={name}
+            placeholder="Untitled"
+            spellCheck={false}
+            onChange={(event) => onName(event.target.value)}
+            onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+            className="h-9 min-w-0 w-full max-w-72 truncate rounded-lg bg-transparent px-2 text-base font-medium outline-none hover:bg-stone-100 focus:bg-stone-100 focus-visible:ring-2 focus-visible:ring-[var(--color-blue)] sm:text-sm dark:hover:bg-stone-800 dark:focus:bg-stone-800"
+          />
+        </Breadcrumb>
         <Button
           size="icon"
           variant="ghost"
