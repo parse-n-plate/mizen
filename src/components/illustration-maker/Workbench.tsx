@@ -3,6 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import UndoLeftRound from "@solar-icons/react/csr/arrows-action/UndoLeftRound";
 import Pen from "@solar-icons/react/csr/messages/Pen2";
+import Shuffle from "@solar-icons/react/csr/video/Shuffle";
 import { Button } from "@/components/ui/button";
 import {
   PARTS,
@@ -18,7 +19,6 @@ import { BACKDROPS, Backdrops } from "./Backdrops";
 import { Breadcrumb } from "./Breadcrumb";
 import { ExportMenu } from "./ExportMenu";
 import { Drawing, Section, Tile, Tiles } from "./Picker";
-import { RandomizeMenu } from "./RandomizeMenu";
 import { StageSlot } from "./Stage";
 
 const drawings = new Map<string, string>();
@@ -117,8 +117,7 @@ export function Workbench({
   draw: (id: string) => string;
   entry: () => string;
   onOpen: (starter: Starter) => void;
-  /** Randomizes one part, or everything when none is given. */
-  onRandomize: (part?: Part) => void;
+  onRandomize: (part: Part) => void;
   /** Left out when there is nothing to undo. */
   onUndo?: () => void;
   /** Goes back to every saved icon. */
@@ -171,10 +170,6 @@ export function Workbench({
         >
           <UndoLeftRound aria-hidden className={cn(!onUndo && "opacity-35")} />
         </Button>
-        <RandomizeMenu
-          part={tuning || part === "variant" ? undefined : part}
-          onRandomize={onRandomize}
-        />
         <Button variant="ghost" className="relative max-sm:px-2.5" onClick={() => onAnnotate()}>
           <Pen aria-hidden />
           <span className="max-sm:sr-only">Annotate</span>
@@ -259,6 +254,15 @@ export function Workbench({
             {part === "variant" && !tuning && <VariantPicker from={from} onOpen={onOpen} />}
             <StageSlot value={slot}>{children}</StageSlot>
           </div>
+
+          {!tuning && part !== "variant" && (
+            <footer className="shrink-0 border-t border-black/5 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-white/10">
+              <Button variant="outline" className="w-full" onClick={() => onRandomize(part)}>
+                <Shuffle aria-hidden />
+                Randomize {PARTS[part].label.toLowerCase()}
+              </Button>
+            </footer>
+          )}
         </div>
       </div>
     </main>

@@ -29,17 +29,12 @@ export function SplitButton({
   children: ReactNode;
 }) {
   const style = { variant, size, disabled };
-  const quiet = variant === "ghost";
   return (
     <div className="flex shrink-0">
       <Button
         {...style}
         title={title}
-        className={cn(
-          "rounded-r-none",
-          icon && "max-sm:has-[>svg]:px-2",
-          quiet && "sm:has-[>svg]:pr-1.5"
-        )}
+        className={cn("rounded-r-none", icon && "max-sm:has-[>svg]:px-2")}
         onClick={onClick}
       >
         {icon}
@@ -52,8 +47,8 @@ export function SplitButton({
             aria-label={`${label} options`}
             className={cn(
               "rounded-l-none",
-              quiet ? "has-[>svg]:px-1" : icon && "max-sm:has-[>svg]:px-2",
-              variant === "outline" ? "-ml-px" : !quiet && "ml-px"
+              icon && "max-sm:has-[>svg]:px-2",
+              variant === "outline" ? "-ml-px" : "ml-px"
             )}
           >
             <AltArrowDown aria-hidden />

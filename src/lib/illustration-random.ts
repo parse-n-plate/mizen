@@ -1,5 +1,4 @@
 import {
-  STARTERS,
   TONES,
   TOOLS,
   TOPPING_CHOICES,
@@ -134,10 +133,10 @@ function randomColors(kind: SpecKind, spec: Spec, tab: Tab, random: Random): Spe
   return next;
 }
 
-function randomShape(kind: SpecKind, spec: Spec, base: Spec, random: Random, skip: string[] = []) {
+function randomShape(kind: SpecKind, spec: Spec, base: Spec, random: Random) {
   const next: Spec = { ...spec };
   for (const { key, options } of specChoices(kind, spec, base)) {
-    if (!skip.includes(key)) next[key] = pick(options, random).value;
+    next[key] = pick(options, random).value;
   }
   return next;
 }
@@ -176,34 +175,4 @@ export function randomPart(
     if (drawDraft("random", next) !== before) return next;
   }
   return draft;
-}
-
-/**
- * A new illustration for a tab. Dishes and cookware are put together from parts.
- * Foods and tools start from an approved one, other than `current`, and vary its
- * shape. Only kitchen things change color.
- */
-export function randomDraft(tab: Tab, random: Random = Math.random, current = ""): Draft {
-  if (tab === "dish") {
-    let data: Dish;
-    do {
-      // The vessel comes last, so it can suit what goes in it.
-      const filled = randomToppings(randomFood({ vessel: "bowl" }, random), random);
-      data = randomVessel(filled, random);
-    } while (review(data).length);
-    return { from: "", name: "Random dish", kind: "dish", data };
-  }
-  const starter = pick(
-    STARTERS.filter(({ group, from }) => group === tab && from !== current),
-    random
-  );
-  if (starter.kind === "dish") {
-    const data = randomVessel({ vessel: "bowl" }, random);
-    return { from: "", name: "Random pan", kind: "dish", data };
-  }
-  const { from, name, kind, data: base } = starter;
-  // A top or a center is what makes a food recognizable, so a whole new one keeps it.
-  const shaped = randomShape(kind, base, base, random, ["topper", "center"]);
-  const data = tab === "kitchen" ? randomColors(kind, shaped, tab, random) : shaped;
-  return { from, name, kind, data };
 }
