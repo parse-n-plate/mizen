@@ -179,7 +179,7 @@ export function CustomIconographyDesignSystemExample() {
     <div className="space-y-3">
       <IconTile name="Prep tab" usage="Custom bitmap used in desktop recipe tabs.">
         <Image
-          src="/assets/icon-prep.png"
+          src="/assets/illustrations/knife.svg"
           alt=""
           width={24}
           height={24}
@@ -188,7 +188,7 @@ export function CustomIconographyDesignSystemExample() {
       </IconTile>
       <IconTile name="Cook tab" usage="Custom SVG used in desktop recipe tabs.">
         <Image
-          src="/assets/icon-cook.svg"
+          src="/assets/illustrations/frying-pan.svg"
           alt=""
           width={24}
           height={24}
@@ -214,7 +214,7 @@ export function RecipeTabsDesignSystemExample() {
           data-state={activeTab === "prep" ? "active" : "inactive"}
         >
           <Image
-            src="/assets/icon-prep.png"
+            src="/assets/illustrations/knife.svg"
             alt=""
             width={24}
             height={24}
@@ -232,7 +232,7 @@ export function RecipeTabsDesignSystemExample() {
           data-state={activeTab === "cook" ? "active" : "inactive"}
         >
           <Image
-            src="/assets/icon-cook.svg"
+            src="/assets/illustrations/frying-pan.svg"
             alt=""
             width={24}
             height={24}

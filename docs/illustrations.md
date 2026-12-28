@@ -37,6 +37,10 @@ Dials that do not apply have no effect, such as the food height of a liquid. Dia
 - **Variants:** foods that come in several forms, such as tomato and egg, are listed together in `variants` in `catalog.mjs`. Add a new form there so it shares a tile in the maker. Small forms such as basil and the fried egg are the topping drawn large, so both change together.
 - **Colors:** `palette.mjs` has 17. Use one of them before adding another.
 
+## Use one in the app
+
+Add it to `src/lib/brand-icons.ts`, or point an image at the exported file. Set `crop: true` on its catalog entry if the page sizes it by height, such as a sticker or the homepage heading. That removes the margin around the drawing. Leave it off for square slots, such as the 24px recipe tabs.
+
 ## Style rules
 
 These come from the original artwork.
@@ -134,24 +138,26 @@ Some foods and dishes follow two reference sheets in the Mizen Designs Figma fil
 
 ## Original artwork
 
-The 12 files in `brand-icons/` were cut from the splash screen images in `splash/`. No layered design file is in the repository. `src/lib/brand-icons.ts` is the list the app reads.
+The 12 files in `brand-icons/` were cut from the splash screen images in `splash/`. No layered design file is in the repository.
 
-|                                                                               | Name              | File in `public/assets/`        | Format                    | Family             | Used in                                                                        |
-| ----------------------------------------------------------------------------- | ----------------- | ------------------------------- | ------------------------- | ------------------ | ------------------------------------------------------------------------------ |
-| <img src="../public/assets/hero-book.svg" height="40" alt="">                 | Recipe book       | `hero-book.svg`                 | SVG, 244 x 173            | Custom             | Homepage heading, homepage stickers, empty states                              |
-| <img src="../public/assets/hero-pot.svg" height="40" alt="">                  | Pot               | `hero-pot.svg`                  | SVG, 248 x 204            | Vessel, custom     | Homepage heading, homepage stickers, empty states. Same file in `get-started/` |
-| <img src="../public/assets/icon-prep.png" height="40" alt="">                 | Prep knife        | `icon-prep.png`                 | PNG, 360 x 360            | Tool               | Prep tab at 24px, homepage stickers. Same file in `get-started/`               |
-| <img src="../public/assets/icon-cook.svg" height="40" alt="">                 | Cook pan          | `icon-cook.svg`                 | SVG, 2048 x 2048          | Vessel             | Cook tab at 24px, empty states. Same file in `get-started/`                    |
-| <img src="../public/assets/icons/Fish%20Logo.svg" height="40" alt="">         | Mizen fish        | `icons/Fish Logo.svg`           | SVG, 387 x 338 (also PNG) | Custom, brand mark | App icon mark                                                                  |
-| <img src="../public/assets/brand-icons/cutting-board.png" height="40" alt=""> | Cutting board     | `brand-icons/cutting-board.png` | PNG, 259 x 264            | Tool               | Listed for stickers, not placed on a page                                      |
-| <img src="../public/assets/brand-icons/egg-timer.png" height="40" alt="">     | Egg timer         | `brand-icons/egg-timer.png`     | PNG, 212 x 262            | Custom             | Listed for stickers, not placed on a page                                      |
-| <img src="../public/assets/brand-icons/egg.png" height="40" alt="">           | Egg               | `brand-icons/egg.png`           | PNG, 289 x 360            | Ingredient         | Homepage stickers                                                              |
-| <img src="../public/assets/brand-icons/measuring-cup.png" height="40" alt=""> | Measuring cup     | `brand-icons/measuring-cup.png` | PNG, 267 x 208            | Tool               | Listed for stickers, not placed on a page                                      |
-| <img src="../public/assets/brand-icons/plate.png" height="40" alt="">         | Plate             | `brand-icons/plate.png`         | PNG, 360 x 188            | Vessel             | Listed for stickers, not placed on a page                                      |
-| <img src="../public/assets/brand-icons/rolling-pin.png" height="40" alt="">   | Rolling pin       | `brand-icons/rolling-pin.png`   | PNG, 270 x 247            | Tool               | Homepage stickers                                                              |
-| <img src="../public/assets/brand-icons/ruler.png" height="40" alt="">         | Ruler             | `brand-icons/ruler.png`         | PNG, 130 x 360            | Tool               | Listed for stickers, not placed on a page                                      |
-| <img src="../public/assets/brand-icons/saucepan.png" height="40" alt="">      | Saucepan          | `brand-icons/saucepan.png`      | PNG, 285 x 214            | Vessel             | Homepage stickers                                                              |
-| <img src="../public/assets/brand-icons/skillet-eggs.png" height="40" alt="">  | Skillet with eggs | `brand-icons/skillet-eggs.png`  | PNG, 263 x 250            | Dish               | Listed for stickers, not placed on a page                                      |
-| <img src="../public/assets/brand-icons/tomato.png" height="40" alt="">        | Tomato            | `brand-icons/tomato.png`        | PNG, 340 x 360            | Ingredient         | Homepage stickers                                                              |
-| <img src="../public/assets/brand-icons/whisk.png" height="40" alt="">         | Whisk             | `brand-icons/whisk.png`         | PNG, 244 x 271            | Tool               | Homepage stickers                                                              |
-| <img src="../public/assets/brand-icons/wooden-spoon.png" height="40" alt="">  | Wooden spoon      | `brand-icons/wooden-spoon.png`  | PNG, 259 x 271            | Tool               | Listed for stickers, not placed on a page                                      |
+The app now uses the rebuilt versions, listed in `src/lib/brand-icons.ts`. Only the Mizen fish and the splash screen still use original files. The rest are kept as the reference the rebuilds are checked against.
+
+|                                                                               | Name              | File in `public/assets/`        | Format                    | Family             |
+| ----------------------------------------------------------------------------- | ----------------- | ------------------------------- | ------------------------- | ------------------ |
+| <img src="../public/assets/hero-book.svg" height="40" alt="">                 | Recipe book       | `hero-book.svg`                 | SVG, 244 x 173            | Custom             |
+| <img src="../public/assets/hero-pot.svg" height="40" alt="">                  | Pot               | `hero-pot.svg`                  | SVG, 248 x 204            | Vessel, custom     |
+| <img src="../public/assets/icon-prep.png" height="40" alt="">                 | Prep knife        | `icon-prep.png`                 | PNG, 360 x 360            | Tool               |
+| <img src="../public/assets/icon-cook.svg" height="40" alt="">                 | Cook pan          | `icon-cook.svg`                 | SVG, 2048 x 2048          | Vessel             |
+| <img src="../public/assets/icons/Fish%20Logo.svg" height="40" alt="">         | Mizen fish        | `icons/Fish Logo.svg`           | SVG, 387 x 338 (also PNG) | Custom, brand mark |
+| <img src="../public/assets/brand-icons/cutting-board.png" height="40" alt=""> | Cutting board     | `brand-icons/cutting-board.png` | PNG, 259 x 264            | Tool               |
+| <img src="../public/assets/brand-icons/egg-timer.png" height="40" alt="">     | Egg timer         | `brand-icons/egg-timer.png`     | PNG, 212 x 262            | Custom             |
+| <img src="../public/assets/brand-icons/egg.png" height="40" alt="">           | Egg               | `brand-icons/egg.png`           | PNG, 289 x 360            | Ingredient         |
+| <img src="../public/assets/brand-icons/measuring-cup.png" height="40" alt=""> | Measuring cup     | `brand-icons/measuring-cup.png` | PNG, 267 x 208            | Tool               |
+| <img src="../public/assets/brand-icons/plate.png" height="40" alt="">         | Plate             | `brand-icons/plate.png`         | PNG, 360 x 188            | Vessel             |
+| <img src="../public/assets/brand-icons/rolling-pin.png" height="40" alt="">   | Rolling pin       | `brand-icons/rolling-pin.png`   | PNG, 270 x 247            | Tool               |
+| <img src="../public/assets/brand-icons/ruler.png" height="40" alt="">         | Ruler             | `brand-icons/ruler.png`         | PNG, 130 x 360            | Tool               |
+| <img src="../public/assets/brand-icons/saucepan.png" height="40" alt="">      | Saucepan          | `brand-icons/saucepan.png`      | PNG, 285 x 214            | Vessel             |
+| <img src="../public/assets/brand-icons/skillet-eggs.png" height="40" alt="">  | Skillet with eggs | `brand-icons/skillet-eggs.png`  | PNG, 263 x 250            | Dish               |
+| <img src="../public/assets/brand-icons/tomato.png" height="40" alt="">        | Tomato            | `brand-icons/tomato.png`        | PNG, 340 x 360            | Ingredient         |
+| <img src="../public/assets/brand-icons/whisk.png" height="40" alt="">         | Whisk             | `brand-icons/whisk.png`         | PNG, 244 x 271            | Tool               |
+| <img src="../public/assets/brand-icons/wooden-spoon.png" height="40" alt="">  | Wooden spoon      | `brand-icons/wooden-spoon.png`  | PNG, 259 x 271            | Tool               |

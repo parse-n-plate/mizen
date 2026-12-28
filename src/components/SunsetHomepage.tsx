@@ -30,7 +30,7 @@ function HeroBook() {
   const reduceMotion = useReducedMotion();
   return (
     <motion.img
-      src="/assets/hero-book.svg"
+      src="/assets/illustrations/recipe-book.svg"
       alt=""
       aria-hidden
       className="h-[1.05em] w-auto shrink-0"
@@ -52,7 +52,7 @@ function HeroPot() {
   const reduceMotion = useReducedMotion();
   return (
     <motion.img
-      src="/assets/hero-pot.svg"
+      src="/assets/illustrations/pot-on-the-fire.svg"
       alt=""
       aria-hidden
       className="h-[1.2em] w-auto shrink-0"

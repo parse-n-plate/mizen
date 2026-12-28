@@ -4,7 +4,8 @@ import { color } from "./palette.mjs";
 
 /**
  * Every approved illustration. `original` marks a rebuild of existing artwork, and
- * `group` is the maker tab it appears in.
+ * `group` is the maker tab it appears in. `crop` removes the margin from
+ * the export, for icons the app sizes by height.
  * Dishes, tools, ingredients and drawings can be made at /illustration-maker and pasted in.
  */
 const entries = [
@@ -13,6 +14,7 @@ const entries = [
     id: "tomato",
     name: "Tomato",
     group: "food",
+    crop: true,
     original: "brand-icons/tomato.png",
     ingredient: { family: "round" },
   },
@@ -20,6 +22,7 @@ const entries = [
     id: "egg",
     name: "Egg",
     group: "food",
+    crop: true,
     original: "brand-icons/egg.png",
     ingredient: { family: "half" },
   },
@@ -27,6 +30,7 @@ const entries = [
     id: "plate",
     name: "Plate",
     group: "kitchen",
+    crop: true,
     original: "brand-icons/plate.png",
     dish: { vessel: "plate" },
   },
@@ -34,6 +38,7 @@ const entries = [
     id: "saucepan",
     name: "Saucepan",
     group: "kitchen",
+    crop: true,
     original: "brand-icons/saucepan.png",
     dish: { vessel: "saucepan" },
   },
@@ -41,6 +46,7 @@ const entries = [
     id: "wooden-spoon",
     name: "Wooden spoon",
     group: "kitchen",
+    crop: true,
     original: "brand-icons/wooden-spoon.png",
     tool: { head: "spoon" },
   },
@@ -48,6 +54,7 @@ const entries = [
     id: "whisk",
     name: "Whisk",
     group: "kitchen",
+    crop: true,
     original: "brand-icons/whisk.png",
     tool: { head: "whisk" },
   },
@@ -62,6 +69,7 @@ const entries = [
     id: "rolling-pin",
     name: "Rolling pin",
     group: "kitchen",
+    crop: true,
     original: "brand-icons/rolling-pin.png",
     tool: { head: "rollingPin" },
   },
@@ -70,6 +78,7 @@ const entries = [
     id: "ruler",
     name: "Ruler",
     group: "kitchen",
+    crop: true,
     original: "brand-icons/ruler.png",
     drawing: { shape: "ruler" },
   },
@@ -77,6 +86,7 @@ const entries = [
     id: "measuring-cup",
     name: "Measuring cup",
     group: "kitchen",
+    crop: true,
     original: "brand-icons/measuring-cup.png",
     drawing: { shape: "measuringCup" },
   },
@@ -84,6 +94,7 @@ const entries = [
     id: "egg-timer",
     name: "Egg timer",
     group: "kitchen",
+    crop: true,
     original: "brand-icons/egg-timer.png",
     drawing: { shape: "eggTimer" },
   },
@@ -91,6 +102,7 @@ const entries = [
     id: "recipe-book",
     name: "Recipe book",
     group: "kitchen",
+    crop: true,
     original: "hero-book.svg",
     drawing: { shape: "recipeBook" },
   },
@@ -98,6 +110,7 @@ const entries = [
     id: "pot-on-the-fire",
     name: "Pot on the fire",
     group: "kitchen",
+    crop: true,
     original: "hero-pot.svg",
     dish: { vessel: "pot", fire: true },
   },
@@ -105,6 +118,7 @@ const entries = [
     id: "cutting-board",
     name: "Cutting board",
     group: "kitchen",
+    crop: true,
     original: "brand-icons/cutting-board.png",
     drawing: { shape: "cuttingBoard" },
   },
@@ -215,6 +229,7 @@ const entries = [
     id: "fried-eggs",
     name: "Fried eggs",
     group: "dish",
+    crop: true,
     dish: {
       vessel: "skillet",
       accents: [

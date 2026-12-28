@@ -31,3 +31,7 @@ export function fitter(shapes, lean, margin = 2.5) {
       }),
   };
 }
+
+/** The points a viewer sees. Shading inside a shape may overshoot it on purpose. */
+export const visiblePoints = (layers) =>
+  layers.flatMap(({ shape, paint, inside = [] }) => (paint ? shape : visiblePoints(inside)));

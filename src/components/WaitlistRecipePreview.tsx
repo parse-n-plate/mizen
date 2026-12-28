@@ -344,7 +344,7 @@ export function WaitlistRecipePreview({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/icon-prep.png"
+            src="/assets/illustrations/knife.svg"
             alt=""
             width={24}
             height={24}
@@ -367,7 +367,7 @@ export function WaitlistRecipePreview({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/icon-cook.svg"
+              src="/assets/illustrations/frying-pan.svg"
               alt=""
               width={24}
               height={24}
