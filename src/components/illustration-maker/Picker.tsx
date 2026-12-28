@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import { TONES, swatch, toLabel } from "@/lib/illustration-maker";
 import { cn } from "@/lib/utils";
 
+/** Selected choices get a ring. Everything else stays quiet so the drawing stands out. */
 const choice = (selected: boolean) =>
   cn(
-    "rounded-xl border-2 border-b-4 outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-stone-900",
+    "outline-none transition-[background-color,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-stone-900",
     selected
-      ? "border-[var(--color-blue)] bg-[var(--color-blue-light)]"
-      : "border-stone-200 bg-white hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:hover:bg-stone-800"
+      ? "bg-sky-50 ring-2 ring-[var(--color-blue)] dark:bg-sky-950"
+      : "bg-stone-100/70 hover:bg-stone-100 dark:bg-stone-800/60 dark:hover:bg-stone-800"
   );
 
 export const Drawing = ({ svg, className }: { svg: string; className?: string }) => (
@@ -29,9 +30,11 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section aria-label={title} className="mb-7 last:mb-0">
-      <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">{title}</h2>
+    <section aria-label={title} className="mb-6 last:mb-0">
+      <div className="mb-2 flex min-h-6 items-center justify-between gap-3">
+        <h2 className="font-sans text-sm font-medium text-stone-600 dark:text-stone-300">
+          {title}
+        </h2>
         {action}
       </div>
       {children}
@@ -41,7 +44,7 @@ export function Section({
 
 export function Swatches({ value, onPick }: { value: string; onPick: (tone: string) => void }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="-mx-1 grid grid-cols-9">
       {TONES.map((tone) => (
         <button
           key={tone}
@@ -50,10 +53,14 @@ export function Swatches({ value, onPick }: { value: string; onPick: (tone: stri
           aria-label={toLabel(tone)}
           aria-pressed={tone === value}
           onClick={() => onPick(tone)}
-          className={cn("size-11 p-1", choice(tone === value))}
+          className="group flex aspect-square items-center justify-center rounded-full outline-none"
         >
           <span
-            className="block size-full rounded-md border border-black/10"
+            className={cn(
+              "block size-[74%] rounded-full border border-black/10 transition-[scale] duration-150 ease-out group-hover:scale-110 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[var(--color-blue)] motion-reduce:transition-none dark:border-white/15",
+              tone === value &&
+                "ring-2 ring-[var(--color-blue)] ring-offset-2 ring-offset-white dark:ring-offset-stone-900"
+            )}
             style={{ background: swatch(tone) }}
           />
         </button>
@@ -63,7 +70,7 @@ export function Swatches({ value, onPick }: { value: string; onPick: (tone: stri
 }
 
 export const Tiles = ({ children }: { children: ReactNode }) => (
-  <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">{children}</div>
+  <div className="grid grid-cols-3 gap-2 sm:max-lg:grid-cols-5">{children}</div>
 );
 
 /** A picture of what you get. `selected` is left out for tiles that add something. */
@@ -72,7 +79,6 @@ export function Tile({
   name = label,
   svg,
   selected,
-  badge,
   onPick,
 }: {
   label: string;
@@ -80,7 +86,6 @@ export function Tile({
   name?: string;
   svg: string;
   selected?: boolean;
-  badge?: number;
   onPick: () => void;
 }) {
   return (
@@ -89,7 +94,7 @@ export function Tile({
       aria-label={name}
       aria-pressed={selected}
       onClick={onPick}
-      className={cn("relative flex min-w-0 flex-col items-center p-2", choice(!!selected))}
+      className={cn("flex min-w-0 flex-col items-center rounded-xl p-2", choice(!!selected))}
     >
       <Drawing svg={svg} className="aspect-square w-full max-w-24" />
       <span
@@ -100,14 +105,6 @@ export function Tile({
       >
         {label}
       </span>
-      {!!badge && (
-        <span
-          aria-hidden
-          className="absolute right-1.5 top-1.5 min-w-5 rounded-full bg-stone-100 px-1.5 text-center text-xs leading-5 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
-        >
-          {badge}
-        </span>
-      )}
     </button>
   );
 }

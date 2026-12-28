@@ -6,8 +6,12 @@ Interface icons are separate and come from Solar.
 
 ## Add an illustration
 
-1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. It opens on every saved icon. **Random** mixes their order, and **Infinite grid** repeats them in every direction. Pick one to start from, or choose **Dishes**, **Food** or **Kitchen** to carry on with your last one. Then go through its parts, such as Vessel, Food and Toppings, and tap the swatches and pictures. Each picture shows your drawing with that change. Drag toppings and outline points on the drawing itself. **Randomize** in the top bar makes a new one for the open tab. The button inside a part, such as **Randomize vessel**, changes only that part. Both can be undone. **Fine-tune with dials** has everything else. The drawing is also shown at 24 and 48px, and the page lists any composition rule it breaks.
-2. Choose **Export**, then **Copy catalog entry**, and paste it into `illustrations/catalog.mjs`.
+1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. It opens on every saved icon. **Random** mixes their order, and **Infinite grid** repeats them in every direction. Pick one to start from, or carry on with a changed one under **Continue**.
+   - Go through its parts, such as Vessel, Food and Toppings, and tap the colors and pictures. Each picture shows your drawing with that change. Drag toppings and outline points on the drawing itself.
+   - **Randomize** in the top bar makes a new illustration. The one under a part, such as **Randomize vessel**, changes only that part. **Fine-tune** has the dials.
+   - **Undo** takes back one change at a time.
+   - The drawing is also shown at 24 and 48px, with a note on it for any composition rule it breaks.
+2. Choose **Export**, then **Copy catalog entry**, which is only there when you run the app locally, and paste it into `illustrations/catalog.mjs`.
 3. Run `npm run illustrations`.
 4. Look at the result at 24px and at full size, on light and dark.
 5. Commit the entry and the exported SVG together. The tests fail if an export is out of date or a shape runs off the canvas.

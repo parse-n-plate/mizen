@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  PARTS,
   STARTERS,
   TABS,
   drawDraft,
@@ -19,11 +18,11 @@ import {
   type Tab,
 } from "@/lib/illustration-maker";
 import { randomDraft, randomPart } from "@/lib/illustration-random";
-import { cn } from "@/lib/utils";
 import { DishEditor } from "./DishEditor";
 import { readDraft, writeDraft } from "./draft";
 import { Gallery } from "./Gallery";
 import { SpecEditor } from "./SpecEditor";
+import { useUndo } from "./useUndo";
 import { Workbench } from "./Workbench";
 
 const FIRST: Record<Tab, string> = { dish: "ramen", food: "tomato", kitchen: "saucepan" };
@@ -88,6 +87,10 @@ export default function IllustrationMaker() {
     return () => removeEventListener("popstate", follow);
   }, []);
 
+  const { undo, canUndo } = useUndo(draft, `${tab}-${gallery}`, (earlier) =>
+    setOpen(opened(tab, earlier))
+  );
+
   /** Shows a draft in the editor. Back returns to the icons. */
   const edit = (next: Tab, nextDraft: Draft) => {
     setOpen(opened(next, nextDraft));
@@ -101,7 +104,7 @@ export default function IllustrationMaker() {
     setPart(null);
     if (!edited(previous)) return;
     toast(`Replaced your ${previous.name || "untitled"} draft`, {
-      id: "undo",
+      id: "replaced",
       action: {
         label: "Undo",
         onClick: () => {
@@ -120,64 +123,33 @@ export default function IllustrationMaker() {
   const draw = useCallback((id: string) => drawDraft(id, { kind, data } as Draft), [kind, data]);
 
   /** Changes one part, or makes a whole new illustration when none is given. */
-  const randomize = (only?: Part) => {
+  const randomize = (only?: Part) =>
     setOpen(
       opened(tab, only ? randomPart(draft, only, tab) : randomDraft(tab, Math.random, draft.from))
     );
-    // One message is reused, so repeated presses do not pile up. Undo goes back one step.
-    toast(only ? `${PARTS[only].label} randomized` : "Randomized", {
-      id: "undo",
-      action: {
-        label: "Undo",
-        onClick: () => {
-          setOpen(opened(tab, draft));
-          setGallery(false);
-          history.replaceState(null, "", `?make=${tab}`);
-        },
-      },
-    });
+
+  const close = () => {
+    history.pushState(null, "", location.pathname);
+    setGallery(true);
   };
 
-  const shown = gallery ? null : tab;
-  const tabs = (
-    <div
-      role="group"
-      aria-label="What to make"
-      className="flex rounded-lg bg-stone-100 p-0.5 dark:bg-stone-800"
-    >
-      {[{ id: null, label: "All" }, ...TABS].map(({ id, label }) => (
-        <button
-          key={label}
-          type="button"
-          aria-pressed={shown === id}
-          onClick={() => {
-            if (id === shown) return;
-            if (id) {
-              edit(id, loadDraft(id));
-              setPart(null);
-            } else {
-              history.pushState(null, "", location.pathname);
-              setGallery(true);
-            }
-          }}
-          className={cn(
-            "h-8 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)]",
-            shown === id
-              ? "bg-white text-stone-900 shadow-sm dark:bg-stone-950 dark:text-stone-100"
-              : "text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
-          )}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-
-  if (gallery) return <Gallery tabs={tabs} onOpen={openIcon} />;
+  if (gallery) {
+    // Only drafts with changes are worth coming back to.
+    const drafts = TABS.map(({ id }) => ({ id, draft: loadDraft(id) }))
+      .filter((item) => edited(item.draft))
+      .map((item) => ({
+        ...item,
+        onOpen: () => {
+          edit(item.id, item.draft);
+          setPart(null);
+        },
+      }));
+    return <Gallery drafts={drafts} onOpen={openIcon} />;
+  }
 
   return (
     <Workbench
-      tabs={tabs}
+      onClose={close}
       parts={parts}
       part={part}
       onPart={setPart}
@@ -188,6 +160,7 @@ export default function IllustrationMaker() {
       draw={draw}
       entry={() => draftEntry(draft, tab)}
       onRandomize={randomize}
+      onUndo={canUndo ? undo : undefined}
       onOpen={(starter) => setOpen(opened(tab, starter))}
     >
       {draft.kind === "dish" ? (

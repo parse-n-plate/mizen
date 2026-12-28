@@ -30,6 +30,7 @@ import {
 import { Section, Swatches, Tile, Tiles } from "./Picker";
 import { OnStage } from "./Stage";
 import { StageHandle } from "./StageHandle";
+import { ToppingActions } from "./ToppingActions";
 import { ToppingDials } from "./ToppingDials";
 
 const options = (values: string[]) => values.map((value) => ({ value, label: toLabel(value) }));
@@ -311,38 +312,20 @@ export function DishEditor({
               }
             >
               <Swatches value={active.tone} onPick={(tone) => adjust({ tone })} />
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => resize(-0.15)}>
-                  Smaller
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => resize(0.15)}>
-                  Larger
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    add({
-                      ...active,
-                      across: hundredths(clamp(active.across + 0.2, -1.1, 1.1)),
-                      back: hundredths(clamp(active.back + 0.2, -2, 1.1)),
-                    })
-                  }
-                >
-                  Duplicate
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={toppings.at(-1)?.key === active.key}
-                  onClick={() => bringForward(active.key)}
-                >
-                  Bring forward
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => remove(active.key)}>
-                  Remove
-                </Button>
-              </div>
+              <ToppingActions
+                size={active.size}
+                front={toppings.at(-1)?.key === active.key}
+                onResize={resize}
+                onDuplicate={() =>
+                  add({
+                    ...active,
+                    across: hundredths(clamp(active.across + 0.2, -1.1, 1.1)),
+                    back: hundredths(clamp(active.back + 0.2, -2, 1.1)),
+                  })
+                }
+                onForward={() => bringForward(active.key)}
+                onRemove={() => remove(active.key)}
+              />
             </Section>
           ) : (
             toppings.length > 0 && (
