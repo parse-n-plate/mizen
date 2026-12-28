@@ -3,8 +3,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import UndoLeftRound from "@solar-icons/react/csr/arrows-action/UndoLeftRound";
 import Pen from "@solar-icons/react/csr/messages/Pen2";
-import Tuning from "@solar-icons/react/csr/settings/Tuning2";
-import Shuffle from "@solar-icons/react/csr/video/Shuffle";
 import { Button } from "@/components/ui/button";
 import {
   PARTS,
@@ -20,6 +18,7 @@ import { BACKDROPS, Backdrops } from "./Backdrops";
 import { Breadcrumb } from "./Breadcrumb";
 import { ExportMenu } from "./ExportMenu";
 import { Drawing, Section, Tile, Tiles } from "./Picker";
+import { RandomizeMenu } from "./RandomizeMenu";
 import { StageSlot } from "./Stage";
 
 const drawings = new Map<string, string>();
@@ -47,6 +46,38 @@ function VariantPicker({ from, onOpen }: { from: string; onOpen: (starter: Start
         ))}
       </Tiles>
     </Section>
+  );
+}
+
+/** One of the views in the panel. */
+function PanelTab({
+  label,
+  icon,
+  selected,
+  onOpen,
+}: {
+  label: string;
+  /** The id of a saved icon. */
+  icon: string;
+  selected: boolean;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onOpen}
+      className={cn(
+        "flex min-w-0 flex-1 flex-col items-center gap-1 whitespace-nowrap rounded-xl px-1 py-2 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)]",
+        selected
+          ? "bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-stone-100"
+          : "text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+      )}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/assets/illustrations/${icon}.svg`} alt="" className="size-7 object-contain" />
+      {label}
+    </button>
   );
 }
 
@@ -140,10 +171,10 @@ export function Workbench({
         >
           <UndoLeftRound aria-hidden className={cn(!onUndo && "opacity-35")} />
         </Button>
-        <Button variant="ghost" className="max-sm:px-2.5" onClick={() => onRandomize()}>
-          <Shuffle aria-hidden />
-          <span className="max-sm:sr-only">Randomize</span>
-        </Button>
+        <RandomizeMenu
+          part={tuning || part === "variant" ? undefined : part}
+          onRandomize={onRandomize}
+        />
         <Button variant="ghost" className="relative max-sm:px-2.5" onClick={() => onAnnotate()}>
           <Pen aria-hidden />
           <span className="max-sm:sr-only">Annotate</span>
@@ -203,55 +234,31 @@ export function Workbench({
             className="flex shrink-0 gap-1 px-2 pt-2 lg:px-4 lg:pt-0"
           >
             {parts.map((item) => (
-              <button
+              <PanelTab
                 key={item}
-                type="button"
-                aria-pressed={!tuning && item === part}
-                onClick={() => {
+                {...PARTS[item]}
+                selected={!tuning && item === part}
+                onOpen={() => {
                   onTuning(false);
                   onPart(item);
                 }}
-                className={cn(
-                  "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)]",
-                  !tuning && item === part
-                    ? "bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-stone-100"
-                    : "text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
-                )}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/assets/illustrations/${PARTS[item].icon}.svg`}
-                  alt=""
-                  className="size-7 object-contain"
-                />
-                {PARTS[item].label}
-              </button>
+              />
             ))}
+            <PanelTab
+              label="Fine-tune"
+              icon="measuring-cup"
+              selected={tuning}
+              onOpen={() => onTuning(true)}
+            />
           </div>
 
-          <div ref={panel} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+          <div
+            ref={panel}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+          >
             {part === "variant" && !tuning && <VariantPicker from={from} onOpen={onOpen} />}
             <StageSlot value={slot}>{children}</StageSlot>
           </div>
-
-          <footer className="flex shrink-0 items-center gap-1 border-t border-black/5 px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:border-white/10">
-            {part !== "variant" && !tuning && (
-              <Button size="sm" variant="ghost" onClick={() => onRandomize(part)}>
-                <Shuffle aria-hidden />
-                Randomize {PARTS[part].label.toLowerCase()}
-              </Button>
-            )}
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-pressed={tuning}
-              className={cn(tuning && "bg-stone-100 dark:bg-stone-800")}
-              onClick={() => onTuning(!tuning)}
-            >
-              <Tuning aria-hidden />
-              Fine-tune
-            </Button>
-          </footer>
         </div>
       </div>
     </main>

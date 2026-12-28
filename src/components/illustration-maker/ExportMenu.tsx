@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Download from "@solar-icons/react/csr/arrows-action/DownloadMinimlistic";
 import { DropdownMenuRadioGroup, DropdownMenuRadioItem } from "@/components/ui/dropdown-menu";
 import { readDraft, writeDraft } from "./draft";
 import { copyText, saveFile } from "./share";
@@ -31,7 +32,13 @@ export function ExportMenu({ id, svg, entry }: { id: string; svg: string; entry:
   const [value, setValue] = useState(() => readDraft<string>(KEY, () => {}));
   const format = formats.find((item) => item.value === value) ?? formats[0];
   return (
-    <SplitButton label="Export" title={format.label} variant="primary-blue" onClick={format.run}>
+    <SplitButton
+      label="Export"
+      icon={<Download aria-hidden className="sm:hidden" />}
+      title={format.label}
+      variant="primary-blue"
+      onClick={format.run}
+    >
       <DropdownMenuRadioGroup
         value={format.value}
         onValueChange={(next) => {
