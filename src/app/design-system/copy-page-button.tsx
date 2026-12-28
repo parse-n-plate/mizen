@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import CheckCircle from "@solar-icons/react/csr/ui/CheckCircle";
+import Copy from "@solar-icons/react/csr/ui/Copy";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
@@ -160,7 +161,7 @@ export function CopyPageButton() {
       aria-label="Copy page as Markdown"
       data-copy-page-button
     >
-      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+      {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
       <span className="hidden sm:inline">{copied ? "Copied" : "Copy page"}</span>
     </Button>
   );

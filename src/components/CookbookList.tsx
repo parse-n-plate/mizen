@@ -2,12 +2,11 @@
 
 import { EmptyState } from "@/components/EmptyState";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore, type ComponentType } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { FileText, ImageIcon, LinkIcon, type LucideIcon } from "lucide-react";
 import { useRecipe } from "@/context/RecipeContext";
 import {
   DropdownMenu,
@@ -20,18 +19,28 @@ import LinkSquare from "@solar-icons/react/csr/text-formatting/LinkSquare";
 import TrashBinMinimalistic from "@solar-icons/react/csr/ui/TrashBinMinimalistic";
 import MenuDots from "@solar-icons/react/csr/ui/MenuDots";
 import Book from "@solar-icons/react/csr/school/Book";
+import Gallery from "@solar-icons/react/csr/video/Gallery";
+import LinkMinimalistic from "@solar-icons/react/csr/text-formatting/LinkMinimalistic";
+import DocumentText from "@solar-icons/react/csr/notes/DocumentText";
+import AddCircle from "@solar-icons/react/csr/ui/AddCircle";
 import { FavoritesEmptyState } from "@/components/FavoritesEmptyState";
 import { HeartButton } from "@/components/HeartButton";
 
+import {
+  deleteRecipeWithUndo,
+  getHiddenRecipeIds,
+  getServerHiddenRecipeIds,
+  subscribeHiddenRecipes,
+} from "@/lib/delete-recipe";
 import type { SavedRecipe } from "@/lib/types";
-import { deleteSavedRecipe, setRecipeFavorite } from "@/lib/recipe-store";
+import { setRecipeFavorite } from "@/lib/recipe-store";
 
 type SourceKind = "image" | "url" | "text";
 
-const SOURCE_KIND_ICON: Record<SourceKind, LucideIcon> = {
-  image: ImageIcon,
-  url: LinkIcon,
-  text: FileText,
+const SOURCE_KIND_ICON: Record<SourceKind, ComponentType<{ className?: string }>> = {
+  image: Gallery,
+  url: LinkMinimalistic,
+  text: DocumentText,
 };
 
 const SOURCE_KIND_LABEL: Record<SourceKind, string> = {
@@ -127,7 +136,17 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
   const [updatingFavoriteId, setUpdatingFavoriteId] = useState<string | null>(null);
   const { setRecipe, setSavedMeta } = useRecipe();
   const router = useRouter();
-  const visibleRecipes = onlyFavorites ? recipes.filter((recipe) => recipe.is_favorite) : recipes;
+  // Recipes waiting out their Undo window (or already deleted) stay in state so
+  // Undo puts them back in the same place; they are only skipped when rendering.
+  const hiddenIds = useSyncExternalStore(
+    subscribeHiddenRecipes,
+    getHiddenRecipeIds,
+    getServerHiddenRecipeIds
+  );
+  const shownRecipes = hiddenIds.size ? recipes.filter((r) => !hiddenIds.has(r.id)) : recipes;
+  const visibleRecipes = onlyFavorites
+    ? shownRecipes.filter((recipe) => recipe.is_favorite)
+    : shownRecipes;
   const groups = groupRecipes(visibleRecipes);
 
   const handleOpen = (item: SavedRecipe) => {
@@ -136,13 +155,8 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
     router.push("/recipe");
   };
 
-  const handleDelete = async (id: string) => {
-    try {
-      await deleteSavedRecipe(id);
-      setRecipes((prev) => prev.filter((r) => r.id !== id));
-    } catch {
-      toast.error("Couldn't delete that recipe. Please try again.");
-    }
+  const handleDelete = (item: SavedRecipe) => {
+    deleteRecipeWithUndo(item.id, item.recipe.title);
   };
 
   const handleFavorite = async (item: SavedRecipe) => {
@@ -164,7 +178,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
 
   if (visibleRecipes.length === 0 && onlyFavorites) return <FavoritesEmptyState />;
 
-  if (recipes.length === 0) return <EmptyState variant="recipes" />;
+  if (shownRecipes.length === 0) return <EmptyState variant="recipes" />;
 
   return (
     <div className="flex flex-col">
@@ -246,6 +260,8 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                       align="end"
+                      // Clicks bubble through the portal to the row, which would open the recipe.
+                      onClick={(e) => e.stopPropagation()}
                       className="bg-white dark:bg-stone-900 border-stone-200 dark:border-stone-700"
                     >
                       <DropdownMenuItem
@@ -266,7 +282,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
                       )}
                       <DropdownMenuSeparator className="bg-stone-200 dark:bg-stone-700" />
                       <DropdownMenuItem
-                        onSelect={() => handleDelete(item.id)}
+                        onSelect={() => handleDelete(item)}
                         className="text-red-600 dark:text-red-400 focus:bg-red-50 dark:focus:bg-red-950 focus:text-red-700 dark:focus:text-red-300"
                       >
                         Delete
@@ -285,20 +301,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
         href="/#search"
         className="-mx-3 flex items-center gap-3 rounded-xl px-3 py-3.5 text-stone-400 dark:text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-700/35 hover:text-stone-600 dark:hover:text-stone-300 transition-none"
       >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 5v14" />
-          <path d="M5 12h14" />
-        </svg>
+        <AddCircle className="h-4 w-4" aria-hidden="true" />
         <span className="font-sans text-[13px]">Add Recipe</span>
       </Link>
     </div>

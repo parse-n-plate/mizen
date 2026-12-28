@@ -9,17 +9,24 @@ import { subscribePreferences, getShowStepImages } from "@/lib/preferences";
 import { displayText } from "@/utils/ingredientScaler";
 import { ImageLightbox } from "@/components/ImageLightbox";
 
+// Remembered for the session so a step that has been measured once (tab
+// switches, reopening a recipe) lays out correctly on its first paint.
+const aspectRatioCache = new Map<string, number>();
+
 function useImageAspectRatio(src: string | undefined) {
-  const [state, setState] = useState<{ ratio: number | null; error: boolean }>({
-    ratio: null,
-    error: false,
-  });
+  const [probe, setProbe] = useState<{ src: string; ratio: number | null; error: boolean } | null>(
+    null
+  );
 
   useEffect(() => {
-    if (!src) return;
+    if (!src || aspectRatioCache.has(src)) return;
     const img = new window.Image();
-    img.onload = () => setState({ ratio: img.naturalWidth / img.naturalHeight, error: false });
-    img.onerror = () => setState({ ratio: null, error: true });
+    img.onload = () => {
+      const ratio = img.naturalWidth / img.naturalHeight;
+      aspectRatioCache.set(src, ratio);
+      setProbe({ src, ratio, error: false });
+    };
+    img.onerror = () => setProbe({ src, ratio: null, error: true });
     img.src = src;
     return () => {
       img.onload = null;
@@ -27,7 +34,10 @@ function useImageAspectRatio(src: string | undefined) {
     };
   }, [src]);
 
-  return state;
+  const cached = src ? aspectRatioCache.get(src) : undefined;
+  if (cached !== undefined) return { ratio: cached, error: false };
+  if (probe && probe.src === src) return { ratio: probe.ratio, error: probe.error };
+  return { ratio: null, error: false };
 }
 
 function subscribeToStorage(cb: () => void) {

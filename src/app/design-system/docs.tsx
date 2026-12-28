@@ -1,20 +1,17 @@
 import type { ReactNode } from "react";
-import {
-  AlertTriangle,
-  BookOpen,
-  Check,
-  Clock3,
-  Copy,
-  Heart,
-  Image as ImageIcon,
-  Link as LinkIcon,
-  Loader2,
-  MoreHorizontal,
-  Plus,
-  Settings,
-  Search,
-  TextCursorInput,
-} from "lucide-react";
+import Heart from "@solar-icons/react/ssr/like/Heart";
+import Book from "@solar-icons/react/ssr/school/Book";
+import Magnifer from "@solar-icons/react/ssr/search/Magnifer";
+import Settings from "@solar-icons/react/ssr/settings/Settings";
+import LinkIcon from "@solar-icons/react/ssr/text-formatting/Link";
+import TextField from "@solar-icons/react/ssr/text-formatting/TextField";
+import ClockCircle from "@solar-icons/react/ssr/time/ClockCircle";
+import AddCircle from "@solar-icons/react/ssr/ui/AddCircle";
+import CheckCircle from "@solar-icons/react/ssr/ui/CheckCircle";
+import Copy from "@solar-icons/react/ssr/ui/Copy";
+import DangerTriangle from "@solar-icons/react/ssr/ui/DangerTriangle";
+import MenuDots from "@solar-icons/react/ssr/ui/MenuDots";
+import ImageIcon from "@solar-icons/react/ssr/video/Gallery";
 import Link from "next/link";
 import { ServingsIcon } from "@/components/ServingsIcon";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
@@ -103,7 +100,7 @@ function GuidanceList({ items }: { items: string[] }) {
           key={item}
           className="flex gap-3 text-[15px] leading-7 text-stone-600 dark:text-stone-400"
         >
-          <Check className="mt-1 h-4 w-4 shrink-0 text-[var(--color-blue)]" />
+          <CheckCircle className="mt-1 h-4 w-4 shrink-0 text-[var(--color-blue)]" />
           <span>{item}</span>
         </li>
       ))}
@@ -137,7 +134,7 @@ function SmartInputExample() {
   return (
     <div className="space-y-3">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+        <Magnifer className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
         <Input className="pl-9" placeholder="Search or paste a recipe URL" />
       </div>
       <div className="flex flex-wrap gap-2">
@@ -150,7 +147,7 @@ function SmartInputExample() {
           Image
         </Badge>
         <Badge variant="outline">
-          <TextCursorInput className="h-3 w-3" />
+          <TextField className="h-3 w-3" />
           Text
         </Badge>
       </div>
@@ -183,7 +180,7 @@ function CommandPaletteExample() {
           </CommandGroup>
           <CommandGroup heading="Navigation">
             <CommandItem value="cookbook saved recipes">
-              <BookOpen className="size-5 text-muted-foreground" aria-hidden="true" />
+              <Book className="size-5 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">Cookbook</p>
                 <p className="text-xs text-muted-foreground">Saved recipes</p>
@@ -544,7 +541,7 @@ import Flag from "@solar-icons/react/csr/ui/Flag";`}</CodeBlock>
             <Example>
               <div className="flex flex-wrap gap-3">
                 <Button className="press-scale">
-                  <Plus className="h-4 w-4" />
+                  <AddCircle className="h-4 w-4" />
                   Add Recipe
                 </Button>
                 <Button variant="primary-blue" className="press-scale">
@@ -766,7 +763,7 @@ import Flag from "@solar-icons/react/csr/ui/Flag";`}</CodeBlock>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
-                    <MoreHorizontal className="h-4 w-4" />
+                    <MenuDots className="h-4 w-4" />
                     Actions
                   </Button>
                 </DropdownMenuTrigger>
@@ -1089,7 +1086,7 @@ toast.error("Failed to parse recipe");`}</CodeBlock>
                 Parsing
               </Button>
               <div className="flex items-center gap-2 text-sm text-stone-500">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Spinner className="h-4 w-4" />
                 Loading cookbook
               </div>
               <div className="h-2 w-32 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
@@ -1282,7 +1279,7 @@ toast.error("Failed to parse recipe");`}</CodeBlock>
                 <Copy className="h-4 w-4" />
               </Button>
               <Button size="icon-sm" variant="outline" aria-label="More actions">
-                <MoreHorizontal className="h-4 w-4" />
+                <MenuDots className="h-4 w-4" />
               </Button>
             </div>
           </Example>
@@ -1719,7 +1716,7 @@ toast.error("Failed to parse recipe");`}</CodeBlock>
                         : "text-stone-500 dark:text-stone-400"
                     }`}
                   >
-                    <BookOpen className="h-4 w-4" />
+                    <Book className="h-4 w-4" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -1770,11 +1767,7 @@ toast.error("Failed to parse recipe");`}</CodeBlock>
                 {[
                   ["Recipe URL", "Paste a link from a recipe site.", LinkIcon],
                   ["Image", "Upload a recipe photo or screenshot.", ImageIcon],
-                  [
-                    "Text",
-                    "Paste a generated or handwritten recipe transcription.",
-                    TextCursorInput,
-                  ],
+                  ["Text", "Paste a generated or handwritten recipe transcription.", TextField],
                 ].map(([label, description, Icon]) => (
                   <div
                     key={label as string}
@@ -1841,7 +1834,7 @@ toast.error("Failed to parse recipe");`}</CodeBlock>
                 </p>
                 <div className="flex flex-wrap gap-3 text-sm text-stone-500 dark:text-stone-400">
                   <span className="flex items-center gap-1.5">
-                    <Clock3 className="h-4 w-4" /> Total 45 min
+                    <ClockCircle className="h-4 w-4" /> Total 45 min
                   </span>
                   <span className="flex items-center gap-1.5">
                     <ServingsIcon className="h-4 w-4" /> Serves 4
@@ -1962,7 +1955,7 @@ toast.error("Failed to parse recipe");`}</CodeBlock>
         body: (
           <Example>
             <div className="flex gap-3 rounded-lg border border-stone-200 bg-stone-50 p-4 dark:border-stone-800 dark:bg-stone-950">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-red)]" />
+              <DangerTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-red)]" />
               <div>
                 <p className="text-sm font-medium text-stone-900 dark:text-stone-100">
                   Recipe import failed

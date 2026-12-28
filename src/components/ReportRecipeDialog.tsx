@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
+import { CloseIcon } from "@/components/ui/close-icon";
 import Gallery from "@solar-icons/react/csr/video/Gallery";
 import type { ParsedRecipe } from "@/lib/types";
 import { submitFeedback } from "@/lib/feedback-client";
@@ -230,7 +230,7 @@ export function ReportRecipeDialog({
                     className="absolute -top-1 -right-1 bg-white dark:bg-stone-800 rounded-full shadow-sm after:absolute after:-inset-3 after:content-['']"
                     aria-label={`Remove image ${i + 1}`}
                   >
-                    <CloseCircle size={18} className="text-stone-500" />
+                    <CloseIcon size={18} className="text-stone-500" />
                   </button>
                 </div>
               ))}

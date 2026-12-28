@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,7 +26,7 @@ export function DesignSystemAreaSwitcher() {
       <DropdownMenu>
         <DropdownMenuTrigger className="inline-flex h-8 items-center gap-1 rounded-md px-1.5 font-sans text-sm font-semibold text-stone-900 outline-none transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-[var(--color-blue)] focus-visible:ring-offset-2 dark:text-stone-100 dark:hover:bg-stone-800 dark:focus-visible:ring-offset-stone-950">
           {activeTitle}
-          <ChevronDown className="h-3.5 w-3.5 text-stone-400 dark:text-stone-500" />
+          <AltArrowDown className="h-3.5 w-3.5 text-stone-400 dark:text-stone-500" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-44">
           {areas.map((area) => (

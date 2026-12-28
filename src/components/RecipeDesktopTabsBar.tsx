@@ -15,6 +15,12 @@ import {
 import Flag from "@solar-icons/react/csr/ui/Flag";
 import Ruler from "@solar-icons/react/csr/tools/Ruler";
 import Gallery from "@solar-icons/react/csr/video/Gallery";
+import Copy from "@solar-icons/react/csr/ui/Copy";
+import MenuDots from "@solar-icons/react/csr/ui/MenuDots";
+import Pen from "@solar-icons/react/csr/messages/Pen";
+import PrinterMinimalistic from "@solar-icons/react/csr/devices/PrinterMinimalistic";
+import Share from "@solar-icons/react/csr/ui/Share";
+import TrashBinMinimalistic from "@solar-icons/react/csr/ui/TrashBinMinimalistic";
 
 export type RecipeTabValue = "prep" | "cook";
 export type RecipeUnitSystem = "original" | "metric" | "imperial";
@@ -180,19 +186,7 @@ export function RecipeDesktopTabsBar({
               aria-label="Copy recipe for an AI chat"
               className="press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition-transform duration-100 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
             >
-              <svg
-                className="h-4 w-4"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-              </svg>
+              <Copy className="h-4 w-4" aria-hidden="true" />
             </button>
           </TooltipTrigger>
           <TooltipContent>{copied ? "Copied!" : "Copy recipe"}</TooltipContent>
@@ -221,17 +215,7 @@ export function RecipeDesktopTabsBar({
               aria-label="More actions"
               className="press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 transition-transform duration-100 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
             >
-              <svg
-                className="h-4 w-4"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <circle cx="5" cy="12" r="1.5" />
-                <circle cx="12" cy="12" r="1.5" />
-                <circle cx="19" cy="12" r="1.5" />
-              </svg>
+              <MenuDots className="h-4 w-4" aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -245,19 +229,7 @@ export function RecipeDesktopTabsBar({
                 className="text-stone-700 focus:bg-stone-100 focus:text-stone-900 dark:text-stone-300 dark:focus:bg-stone-800 dark:focus:text-stone-50"
               >
                 Edit
-                <svg
-                  className="ml-auto h-4 w-4"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-                  <path d="m15 5 4 4" />
-                </svg>
+                <Pen className="ml-auto h-4 w-4" aria-hidden="true" />
               </DropdownMenuItem>
             )}
             <DropdownMenuItem
@@ -265,40 +237,14 @@ export function RecipeDesktopTabsBar({
               className="text-stone-700 focus:bg-stone-100 focus:text-stone-900 dark:text-stone-300 dark:focus:bg-stone-800 dark:focus:text-stone-50"
             >
               Print
-              <svg
-                className="ml-auto h-4 w-4"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="6 9 6 2 18 2 18 9" />
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                <rect width="12" height="8" x="6" y="14" />
-              </svg>
+              <PrinterMinimalistic className="ml-auto h-4 w-4" aria-hidden="true" />
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={onShare}
               className="text-stone-700 focus:bg-stone-100 focus:text-stone-900 dark:text-stone-300 dark:focus:bg-stone-800 dark:focus:text-stone-50"
             >
               Share
-              <svg
-                className="ml-auto h-4 w-4"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                <polyline points="16 6 12 2 8 6" />
-                <line x1="12" x2="12" y1="2" y2="15" />
-              </svg>
+              <Share className="ml-auto h-4 w-4" aria-hidden="true" />
             </DropdownMenuItem>
             {hasStepImages && onShowStepImagesChange && (
               <DropdownMenuItem
@@ -317,21 +263,10 @@ export function RecipeDesktopTabsBar({
                   className="text-stone-700 focus:bg-stone-100 focus:text-red-600 dark:text-stone-300 dark:focus:bg-stone-800 dark:focus:text-red-400"
                 >
                   Delete
-                  <svg
+                  <TrashBinMinimalistic
                     className="ml-auto h-4 w-4 text-red-500 dark:text-red-400"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                    <line x1="10" x2="10" y1="11" y2="17" />
-                    <line x1="14" x2="14" y1="11" y2="17" />
-                  </svg>
+                    aria-hidden="true"
+                  />
                 </DropdownMenuItem>
               </>
             )}

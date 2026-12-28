@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
-import { SearchIcon } from "lucide-react";
+import Magnifer from "@solar-icons/react/csr/search/Magnifer";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -77,7 +77,7 @@ function CommandInput({
       data-slot="command-input-wrapper"
       className="flex h-14 items-center gap-2 border-b border-border px-4"
     >
-      <SearchIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <Magnifer className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
       <CommandPrimitive.Input
         ref={ref}
         data-slot="command-input"
