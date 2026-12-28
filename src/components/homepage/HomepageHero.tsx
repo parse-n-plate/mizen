@@ -26,7 +26,7 @@ const TOKENS = {
   "--ss-text-strong": "#1c1917",
   "--ss-text": "#78716c",
   "--ss-line": "#f0eeec",
-  "--ss-radius-window": "20px",
+  "--ss-radius-window": "32px",
 };
 
 function Tick({ on, size = 20 }: { on: boolean; size?: number }) {

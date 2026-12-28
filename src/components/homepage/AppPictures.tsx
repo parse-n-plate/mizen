@@ -229,12 +229,7 @@ const IMPORTS: {
 }[] = [
   {
     id: "text",
-    input: (
-      <span className="line-clamp-2 text-[12px] leading-[16px] text-stone-600 dark:text-stone-300">
-        Lemon salmon for 4! Rub 4 fillets with 3 cloves of garlic, bake 12 min, then squeeze over a
-        lemon
-      </span>
-    ),
+    input: <InputLabel title="Lemon salmon for 4! Rub…" note="Pasted text" />,
     title: "Lemon Salmon",
     food: "salmon",
     groups: SALMON,

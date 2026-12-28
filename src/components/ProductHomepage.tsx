@@ -60,7 +60,6 @@ const PRIMARY_CTA =
 // The footer text below still blends from dark to white with the sky
 // (--sky-fade runs 0 → 1), so it reads on the white page mid-scroll.
 const ON_SKY_HEADING = "text-white dark:text-stone-50";
-const ON_SKY_BODY = "text-white dark:text-stone-400";
 const FOOTER_TEXT =
   "font-sans text-sm font-medium text-[color:color-mix(in_srgb,rgb(255_255_255/0.9)_calc(var(--sky-fade,1)*100%),#57534e)] dark:text-[rgb(255_255_255/0.5)]";
 
@@ -261,25 +260,17 @@ export function ProductHomepage() {
             <section
               aria-labelledby="try-heading"
               className={cn(
-                "overflow-x-clip py-[calc(4rem*var(--home-spacing,1))] sm:py-[calc(6rem*var(--home-spacing,1))]",
+                "overflow-x-clip py-[calc(3rem*var(--home-spacing,1))] sm:py-[calc(4rem*var(--home-spacing,1))]",
                 PAGE_X
               )}
             >
               {/* Stickers scatter around this box, as they do around the note on prod. */}
-              <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center py-12 text-center sm:py-16">
+              <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center py-16 text-center sm:py-28">
                 <NoteStickers key={run} />
                 <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
                   {PRODUCT_COPY.ctaHeading}
                 </h2>
-                <p
-                  className={cn(
-                    "mt-4 max-w-md text-balance font-sans text-[17px] font-medium leading-7",
-                    ON_SKY_BODY
-                  )}
-                >
-                  {PRODUCT_COPY.ctaBody}
-                </p>
-                <PrimaryCta className="mt-10" />
+                <PrimaryCta className="mt-8" />
               </div>
             </section>
           )}

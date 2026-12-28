@@ -76,6 +76,18 @@ it("pops up one big Negi, even when clicked twice", async () => {
   expect(negis()).toHaveLength(0);
 });
 
+it("brings Negi in from the other side each time", async () => {
+  act(() => root.render(<NegiSticker />));
+  const sides: (string | undefined)[] = [];
+  for (let i = 0; i < 3; i++) {
+    click(host.querySelector("button")!);
+    const negi = document.querySelector("[data-big-negi] > *")!;
+    sides.push(negi.className.match(/-(left|right)-/)?.[1]);
+    await wait(NEGI_VISIBLE_MS + 1000);
+  }
+  expect(sides).toEqual(["right", "left", "right"]);
+});
+
 it("chops the phrase into words, then puts the link back", async () => {
   act(() =>
     root.render(<KnifeSticker text="mise en place" href="https://example.com" linkClassName="" />)
