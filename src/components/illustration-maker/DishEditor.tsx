@@ -26,11 +26,11 @@ import {
   type Part,
   type Topping,
 } from "@/lib/illustration-maker";
-import { Section, Swatches, Tile, Tiles } from "./Picker";
+import { Section, Swatches, Tile, Tiles, type Preview } from "./Picker";
 import { OnStage } from "./Stage";
 import { StageHandle } from "./StageHandle";
 import { ToppingActions } from "./ToppingActions";
-import { TuneSlider } from "./Tune";
+import { Sliders, TuneSlider } from "./Tune";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const hundredths = (value: number) => Math.round(value * 100) / 100;
@@ -59,14 +59,11 @@ const PROPORTIONS = [
 export function DishEditor({
   start,
   part,
-  tuning,
   onPart,
   onChange,
 }: {
   start: Dish;
   part: Part;
-  /** Shows exact measurements instead of the pictures. */
-  tuning: boolean;
   onPart: (part: Part) => void;
   onChange: (dish: Dish) => void;
 }) {
@@ -88,8 +85,10 @@ export function DishEditor({
 
   // Tiles show the open dish with one thing changed. They may lag a little behind a drag.
   const shown = useDeferredValue(useMemo(() => ({ values, toppings }), [values, toppings]));
-  const preview = (id: string, change: Changes) =>
-    toSvg(`tile-${id}`, toDish(merge(shown.values, change), shown.toppings, patches));
+  const preview = (id: string, change: Changes): Preview => ({
+    of: shown,
+    draw: () => toSvg(`tile-${id}`, toDish(merge(shown.values, change), shown.toppings, patches)),
+  });
   const pick = (change: Changes) => setValues((current) => merge(current, change));
 
   const active = toppings.find(({ key }) => key === selected);
@@ -137,8 +136,6 @@ export function DishEditor({
       : { kind, height };
   };
   const adjust = (update: Partial<Topping>) => active && change(active.key, update);
-  const resize = (by: number) =>
-    active && adjust({ size: hundredths(clamp(active.size + by, 0.5, 2)) });
 
   const stage = (
     <OnStage onDeselect={() => setSelected(null)}>
@@ -164,124 +161,6 @@ export function DishEditor({
     </OnStage>
   );
 
-  if (tuning) {
-    return (
-      <>
-        {stage}
-        <Section title="Vessel">
-          <TuneSlider
-            label="Width"
-            value={vessel.width}
-            range={[0.7, 1.15, 0.01]}
-            onChange={(width) => pick({ vessel: { width } })}
-          />
-          <TuneSlider
-            label="Depth"
-            value={vessel.depth}
-            range={[0.6, 1.15, 0.01]}
-            onChange={(depth) => pick({ vessel: { depth } })}
-          />
-        </Section>
-        {/* A liquid always fills to the same level. */}
-        {food.kind !== NONE && food.kind !== "liquid" && (
-          <Section title="Food">
-            <TuneSlider
-              label="Height"
-              value={food.height}
-              range={[0, 32, 1]}
-              onChange={(height) => pick({ food: { height } })}
-            />
-          </Section>
-        )}
-        {active ? (
-          <Section title={toppingLabel(active.name)}>
-            {versions.length > 1 && (
-              <div className="mb-4">
-                <Tiles>
-                  {versions.map(({ name, label, svg }) => (
-                    <Tile
-                      key={name}
-                      label={label}
-                      svg={svg}
-                      selected={active.name === name}
-                      onPick={() =>
-                        // A new version takes its own color, unless the old one had been recolored.
-                        adjust(
-                          active.tone === toppingTone(active.name)
-                            ? { name, tone: toppingTone(name) }
-                            : { name }
-                        )
-                      }
-                    />
-                  ))}
-                </Tiles>
-              </div>
-            )}
-            <TuneSlider
-              label="Size"
-              value={active.size}
-              range={[0.5, 2, 0.05]}
-              onChange={(size) => adjust({ size })}
-            />
-            <TuneSlider
-              label="Turn"
-              value={active.turn}
-              range={[-180, 180, 1]}
-              unit="°"
-              onChange={(turn) => adjust({ turn })}
-            />
-          </Section>
-        ) : (
-          surface &&
-          toppings.length > 0 && (
-            <Section title="Toppings">
-              <p className="text-sm text-stone-500 dark:text-stone-400">
-                Tap a topping on the drawing to adjust it.
-              </p>
-            </Section>
-          )
-        )}
-        {tool.kind !== NONE && (
-          <Section title={toLabel(tool.kind)}>
-            <TuneSlider
-              label="Left to right"
-              value={tool.across}
-              range={[70, 130, 1]}
-              onChange={(across) => pick({ tool: { across } })}
-            />
-            <TuneSlider
-              label="Up and down"
-              value={tool.down}
-              range={[50, 90, 1]}
-              onChange={(down) => pick({ tool: { down } })}
-            />
-            <TuneSlider
-              label="Size"
-              value={tool.size}
-              range={[0.35, 0.75, 0.01]}
-              onChange={(size) => pick({ tool: { size } })}
-            />
-            <TuneSlider
-              label="Turn"
-              value={tool.turn}
-              range={[-30, 30, 1]}
-              unit="°"
-              onChange={(turn) => pick({ tool: { turn } })}
-            />
-          </Section>
-        )}
-        <Section title="Edge">
-          <TuneSlider
-            label="Roughness"
-            value={edge.roughness}
-            range={[0, 1.2, 0.02]}
-            onChange={(roughness) => pick({ edge: { roughness } })}
-          />
-        </Section>
-      </>
-    );
-  }
-
   return (
     <>
       {stage}
@@ -303,21 +182,37 @@ export function DishEditor({
               ))}
             </Tiles>
           </Section>
+          <Section title="Proportions">
+            {round && (
+              <Tiles>
+                {PROPORTIONS.map(({ label, width, depth }) => (
+                  <Tile
+                    key={label}
+                    label={label}
+                    svg={preview(`size-${label}`, { vessel: { width, depth } })}
+                    selected={vessel.width === width && vessel.depth === depth}
+                    onPick={() => pick({ vessel: { width, depth } })}
+                  />
+                ))}
+              </Tiles>
+            )}
+            <Sliders>
+              <TuneSlider
+                label="Width"
+                value={vessel.width}
+                range={[0.7, 1.15, 0.01]}
+                onChange={(width) => pick({ vessel: { width } })}
+              />
+              <TuneSlider
+                label="Depth"
+                value={vessel.depth}
+                range={[0.6, 1.15, 0.01]}
+                onChange={(depth) => pick({ vessel: { depth } })}
+              />
+            </Sliders>
+          </Section>
           {round && (
             <>
-              <Section title="Proportions">
-                <Tiles>
-                  {PROPORTIONS.map(({ label, width, depth }) => (
-                    <Tile
-                      key={label}
-                      label={label}
-                      svg={preview(`size-${label}`, { vessel: { width, depth } })}
-                      selected={vessel.width === width && vessel.depth === depth}
-                      onPick={() => pick({ vessel: { width, depth } })}
-                    />
-                  ))}
-                </Tiles>
-              </Section>
               <Section title="Handles">
                 <Tiles>
                   {HANDLES.map((handles) => (
@@ -350,6 +245,14 @@ export function DishEditor({
               </Section>
             </>
           )}
+          <Section title="Edge">
+            <TuneSlider
+              label="Roughness"
+              value={edge.roughness}
+              range={[0, 1.2, 0.02]}
+              onChange={(roughness) => pick({ edge: { roughness } })}
+            />
+          </Section>
         </>
       )}
 
@@ -373,6 +276,17 @@ export function DishEditor({
                 />
               ))}
             </Tiles>
+            {/* A liquid always fills to the same level. */}
+            {food.kind !== NONE && food.kind !== "liquid" && (
+              <Sliders>
+                <TuneSlider
+                  label="Height"
+                  value={food.height}
+                  range={[0, 32, 1]}
+                  onChange={(height) => pick({ food: { height } })}
+                />
+              </Sliders>
+            )}
           </Section>
         </>
       )}
@@ -390,9 +304,7 @@ export function DishEditor({
             >
               <Swatches value={active.tone} onPick={(tone) => adjust({ tone })} />
               <ToppingActions
-                size={active.size}
                 front={toppings.at(-1)?.key === active.key}
-                onResize={resize}
                 onDuplicate={() =>
                   add({
                     ...active,
@@ -403,6 +315,43 @@ export function DishEditor({
                 onForward={() => bringForward(active.key)}
                 onRemove={() => remove(active.key)}
               />
+              {versions.length > 1 && (
+                <div className="mt-3">
+                  <Tiles>
+                    {versions.map(({ name, label, svg }) => (
+                      <Tile
+                        key={name}
+                        label={label}
+                        svg={svg}
+                        selected={active.name === name}
+                        onPick={() =>
+                          // A new version takes its own color, unless the old one had been recolored.
+                          adjust(
+                            active.tone === toppingTone(active.name)
+                              ? { name, tone: toppingTone(name) }
+                              : { name }
+                          )
+                        }
+                      />
+                    ))}
+                  </Tiles>
+                </div>
+              )}
+              <Sliders>
+                <TuneSlider
+                  label="Size"
+                  value={active.size}
+                  range={[0.5, 2, 0.05]}
+                  onChange={(size) => adjust({ size })}
+                />
+                <TuneSlider
+                  label="Turn"
+                  value={active.turn}
+                  range={[-180, 180, 1]}
+                  unit="°"
+                  onChange={(turn) => adjust({ turn })}
+                />
+              </Sliders>
             </Section>
           ) : (
             toppings.length > 0 && (
@@ -445,6 +394,35 @@ export function DishEditor({
               />
             ))}
           </Tiles>
+          {tool.kind !== NONE && (
+            <Sliders>
+              <TuneSlider
+                label="Left to right"
+                value={tool.across}
+                range={[70, 130, 1]}
+                onChange={(across) => pick({ tool: { across } })}
+              />
+              <TuneSlider
+                label="Up and down"
+                value={tool.down}
+                range={[50, 90, 1]}
+                onChange={(down) => pick({ tool: { down } })}
+              />
+              <TuneSlider
+                label="Size"
+                value={tool.size}
+                range={[0.35, 0.75, 0.01]}
+                onChange={(size) => pick({ tool: { size } })}
+              />
+              <TuneSlider
+                label="Turn"
+                value={tool.turn}
+                range={[-30, 30, 1]}
+                unit="°"
+                onChange={(turn) => pick({ tool: { turn } })}
+              />
+            </Sliders>
+          )}
         </Section>
       )}
     </>

@@ -11,12 +11,13 @@ import {
   type Part,
   type Point,
   type Spec,
+  type SpecDial,
   type SpecKind,
 } from "@/lib/illustration-maker";
 import { Section, Swatches, Tile, Tiles } from "./Picker";
 import { OnStage } from "./Stage";
 import { StageHandle } from "./StageHandle";
-import { TuneSlider, TuneSwitch } from "./Tune";
+import { Sliders, TuneSlider, TuneSwitch } from "./Tune";
 
 const tenths = (value: number) => Math.round(value * 10) / 10;
 const clamp = (value: number) => Math.min(126, Math.max(2, value));
@@ -30,7 +31,6 @@ export function SpecEditor({
   spec,
   base,
   part,
-  tuning,
   onChange,
 }: {
   kind: SpecKind;
@@ -38,8 +38,6 @@ export function SpecEditor({
   /** The approved illustration it started as. */
   base: Spec;
   part: Part;
-  /** Shows exact measurements instead of the pictures. */
-  tuning: boolean;
   onChange: (change: (spec: Spec) => Spec) => void;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
@@ -85,43 +83,37 @@ export function SpecEditor({
     </OnStage>
   );
 
-  if (tuning) {
-    // Colors and kinds are already offered in full as pictures.
-    const measured = dials.filter((dial) => !("options" in dial));
-    const groups = [...new Set(measured.map(({ group }) => group))];
-    return (
-      <>
-        {stage}
-        {groups.map((group) => (
-          <Section key={group} title={toLabel(group)}>
-            {measured
-              .filter((dial) => dial.group === group)
-              .map((dial) =>
-                "range" in dial ? (
-                  <TuneSlider
-                    key={dial.key}
-                    label={toLabel(dial.label)}
-                    value={dial.value}
-                    range={dial.range}
-                    unit={dial.key === "lean" ? "°" : ""}
-                    onChange={(value) => turn(dial.key, value)}
-                  />
-                ) : (
-                  typeof dial.value === "boolean" && (
-                    <TuneSwitch
-                      key={dial.key}
-                      label={toLabel(dial.label)}
-                      value={dial.value}
-                      onChange={(value) => turn(dial.key, value)}
-                    />
-                  )
-                )
-              )}
-          </Section>
-        ))}
-      </>
+  const choices = specChoices(kind, spec, base);
+  /** Some counts are few enough to all be pictures, so a slider would add nothing. */
+  const pictured = (key: string, [min, max, step]: readonly number[]) =>
+    choices.find((choice) => choice.key === key)?.options.length === (max - min) / step + 1;
+  const measured = dials.filter(
+    (dial) => !("options" in dial) && !("range" in dial && pictured(dial.key, dial.range))
+  );
+  /** Whether a measurement refines one of the pictures, such as the size of a center. */
+  const refines = (dial: SpecDial, key: string) => dial.key === key || dial.group === key;
+  const loose = measured.filter((dial) => !choices.some(({ key }) => refines(dial, key)));
+
+  const measure = (dial: SpecDial) =>
+    "range" in dial ? (
+      <TuneSlider
+        key={dial.key}
+        label={toLabel(dial.label)}
+        value={dial.value}
+        range={dial.range}
+        unit={dial.key === "lean" ? "°" : ""}
+        onChange={(value) => turn(dial.key, value)}
+      />
+    ) : (
+      typeof dial.value === "boolean" && (
+        <TuneSwitch
+          key={dial.key}
+          label={toLabel(dial.label)}
+          value={dial.value}
+          onChange={(value) => turn(dial.key, value)}
+        />
+      )
     );
-  }
 
   return (
     <>
@@ -155,22 +147,32 @@ export function SpecEditor({
               )}
             </div>
           )}
-          {specChoices(kind, spec, base).map(({ key, label, options }) => (
+          {choices.map(({ key, label, options }) => (
             <Section key={key} title={label}>
               <Tiles>
                 {options.map((option) => (
                   <Tile
                     key={option.label}
                     label={option.label}
-                    svg={specSvg(kind, `tile-${key}-${option.label.replace(/ /g, "")}`, {
-                      ...shown,
-                      [key]: option.value,
-                    })}
+                    svg={{
+                      of: shown,
+                      draw: () =>
+                        specSvg(kind, `tile-${key}-${option.label.replace(/ /g, "")}`, {
+                          ...shown,
+                          [key]: option.value,
+                        }),
+                    }}
                     selected={values[key] === option.value}
                     onPick={() => turn(key, option.value)}
                   />
                 ))}
               </Tiles>
+              <Sliders>{measured.filter((dial) => refines(dial, key)).map(measure)}</Sliders>
+            </Section>
+          ))}
+          {[...new Set(loose.map(({ group }) => group))].map((group) => (
+            <Section key={group} title={group === "shape" ? "Proportions" : toLabel(group)}>
+              {loose.filter((dial) => dial.group === group).map(measure)}
             </Section>
           ))}
         </>

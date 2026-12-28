@@ -87,8 +87,6 @@ export function Workbench({
   parts,
   part,
   onPart,
-  tuning,
-  onTuning,
   annotated,
   onAnnotate,
   notes,
@@ -105,9 +103,6 @@ export function Workbench({
   parts: Part[];
   part: Part;
   onPart: (part: Part) => void;
-  /** Whether the panel shows exact measurements instead of pictures. */
-  tuning: boolean;
-  onTuning: (tuning: boolean) => void;
   /** Whether it has annotations. */
   annotated: boolean;
   onAnnotate: () => void;
@@ -140,7 +135,7 @@ export function Workbench({
   // Each part starts from its top.
   useEffect(() => {
     panel.current?.scrollTo(0, 0);
-  }, [part, tuning]);
+  }, [part]);
 
   return (
     <main className="flex h-dvh flex-col bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100">
@@ -232,30 +227,21 @@ export function Workbench({
               <PanelTab
                 key={item}
                 {...PARTS[item]}
-                selected={!tuning && item === part}
-                onOpen={() => {
-                  onTuning(false);
-                  onPart(item);
-                }}
+                selected={item === part}
+                onOpen={() => onPart(item)}
               />
             ))}
-            <PanelTab
-              label="Fine-tune"
-              icon="measuring-cup"
-              selected={tuning}
-              onOpen={() => onTuning(true)}
-            />
           </div>
 
           <div
             ref={panel}
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
           >
-            {part === "variant" && !tuning && <VariantPicker from={from} onOpen={onOpen} />}
+            {part === "variant" && <VariantPicker from={from} onOpen={onOpen} />}
             <StageSlot value={slot}>{children}</StageSlot>
           </div>
 
-          {!tuning && part !== "variant" && (
+          {part !== "variant" && (
             <footer className="shrink-0 border-t border-black/5 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-white/10">
               <Button variant="outline" className="w-full" onClick={() => onRandomize(part)}>
                 <Shuffle aria-hidden />
