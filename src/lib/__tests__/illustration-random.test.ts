@@ -33,9 +33,7 @@ describe.each(TABS)("random $label", ({ id: tab }) => {
 describe("random part", () => {
   const random = seeded(11);
   const cases = STARTERS.flatMap((starter) =>
-    partsOf(starter.kind)
-      .filter((part) => part !== "start")
-      .map((part) => ({ starter, part, name: `${starter.name}: ${part}` }))
+    partsOf(starter.kind).map((part) => ({ starter, part, name: `${starter.name}: ${part}` }))
   );
 
   it.each(cases)("$name changes the drawing and nothing else", ({ starter, part }) => {

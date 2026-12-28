@@ -522,29 +522,12 @@ export const variantsOf = (id: string): Starter[] => {
   return Object.keys(members).map((member) => STARTERS.find(({ from }) => from === member)!);
 };
 
-const KITCHEN_HEADINGS = { dish: "Cookware", tool: "Tools", drawing: "Other", ingredient: "Other" };
-
-/** One tile per icon, or per set of variants, under the heading it belongs to. */
-export const tilesFor = (tab: Tab) =>
-  STARTERS.filter(({ from, group }) => {
-    const set = variantsOf(from);
-    return group === tab && (!set.length || set[0].from === from);
-  }).map((starter) => {
-    const count = variantsOf(starter.from).length;
-    return {
-      starter,
-      count,
-      label: families.find(([, ids]) => starter.from in ids)?.[0] ?? starter.name,
-      heading: tab === "kitchen" ? KITCHEN_HEADINGS[starter.kind] : "",
-    };
-  });
-
 /** The approved illustration a draft started as, without later changes. */
 export const originalOf = (id: string) => STARTERS.find(({ from }) => from === id);
 
 /** The parts of an illustration, in the order the maker offers them. */
 export const PARTS = {
-  start: { label: "Start", icon: "recipe-book" },
+  variant: { label: "Variant", icon: "eggs" },
   vessel: { label: "Vessel", icon: "pot" },
   food: { label: "Food", icon: "noodle-nest" },
   toppings: { label: "Toppings", icon: "tomato" },
@@ -554,8 +537,13 @@ export const PARTS = {
 } as const;
 export type Part = keyof typeof PARTS;
 
-export const partsOf = (kind: Starter["kind"]): Part[] =>
-  kind === "dish" ? ["start", "vessel", "food", "toppings", "tool"] : ["start", "color", "shape"];
+/** Icons that come in several versions also offer those, before anything else. */
+export const partsOf = (kind: Starter["kind"], from = ""): Part[] => [
+  ...(variantsOf(from).length ? (["variant"] as const) : []),
+  ...(kind === "dish"
+    ? (["vessel", "food", "toppings", "tool"] as const)
+    : (["color", "shape"] as const)),
+];
 
 /** The color shown on a swatch. */
 export const swatch = (tone: string) => (color as Record<string, { main: string }>)[tone].main;

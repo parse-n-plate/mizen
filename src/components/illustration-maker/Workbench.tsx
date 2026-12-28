@@ -16,12 +16,10 @@ import { Input } from "@/components/ui/input";
 import {
   PARTS,
   drawDraft,
-  tilesFor,
   toId,
   variantsOf,
   type Part,
   type Starter,
-  type Tab,
 } from "@/lib/illustration-maker";
 import { cn } from "@/lib/utils";
 import { Drawing, Section, Tile, Tiles } from "./Picker";
@@ -41,66 +39,29 @@ const drawStarter = (starter: Starter) => {
   return drawings.get(from)!;
 };
 
-/** The first part: approved illustrations to start from, and the variants of the open one. */
-function StartPicker({
-  tab,
-  from,
-  onOpen,
-}: {
-  tab: Tab;
-  from: string;
-  onOpen: (starter: Starter) => void;
-}) {
-  const tiles = tilesFor(tab);
-  const headings = [...new Set(tiles.map(({ heading }) => heading))];
-  const variants = variantsOf(from);
+/** The versions an icon comes in, such as the forms of an egg. */
+function VariantPicker({ from, onOpen }: { from: string; onOpen: (starter: Starter) => void }) {
   return (
-    <>
-      {variants.length > 0 && (
-        <Section title="Variant">
-          <Tiles>
-            {variants.map((item) => (
-              <Tile
-                key={item.from}
-                label={item.variant!}
-                name={`Variant: ${item.variant}`}
-                svg={drawStarter(item)}
-                selected={item.from === from}
-                onPick={() => onOpen(item)}
-              />
-            ))}
-          </Tiles>
-        </Section>
-      )}
-      {headings.map((heading) => (
-        <Section key={heading} title={heading || "Start from"}>
-          <Tiles>
-            {tiles
-              .filter((tile) => tile.heading === heading)
-              .map(({ starter, label, count }) => (
-                <Tile
-                  key={starter.from}
-                  label={label}
-                  name={`Start from ${label}${count ? `, ${count} variants` : ""}`}
-                  svg={drawStarter(starter)}
-                  badge={count}
-                  selected={
-                    starter.from === from || variants.some((item) => item.from === starter.from)
-                  }
-                  onPick={() => onOpen(starter)}
-                />
-              ))}
-          </Tiles>
-        </Section>
-      ))}
-    </>
+    <Section title="Variant">
+      <Tiles>
+        {variantsOf(from).map((item) => (
+          <Tile
+            key={item.from}
+            label={item.variant!}
+            name={`Variant: ${item.variant}`}
+            svg={drawStarter(item)}
+            selected={item.from === from}
+            onPick={() => onOpen(item)}
+          />
+        ))}
+      </Tiles>
+    </Section>
   );
 }
 
 /** The page around an editor: the drawing on one side, and its parts to pick from on the other. */
 export function Workbench({
   tabs,
-  tab,
   parts,
   part,
   onPart,
@@ -115,7 +76,6 @@ export function Workbench({
   children,
 }: {
   tabs: ReactNode;
-  tab: Tab;
   parts: Part[];
   part: Part;
   onPart: (part: Part) => void;
@@ -130,7 +90,7 @@ export function Workbench({
   onOpen: (starter: Starter) => void;
   /** Randomizes one part, or everything when none is given. */
   onRandomize: (part?: Part) => void;
-  /** The editor for the open illustration. It shows nothing of its own on the first part. */
+  /** The editor for the open illustration. It shows nothing of its own for variants. */
   children: ReactNode;
 }) {
   const [backdrop, setBackdrop] = useState(BACKDROPS[0].value);
@@ -291,8 +251,8 @@ export function Workbench({
             ))}
           </div>
           <div className="p-4 lg:p-5">
-            {part === "start" && <StartPicker tab={tab} from={from} onOpen={onOpen} />}
-            {part !== "start" && (
+            {part === "variant" && <VariantPicker from={from} onOpen={onOpen} />}
+            {part !== "variant" && (
               <Button
                 size="sm"
                 variant="outline"
