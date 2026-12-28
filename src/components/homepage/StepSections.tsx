@@ -23,7 +23,7 @@ import { STEPS_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 import "./homepage.css";
 
-/** Save it, Prep it, Cook it: one section each, following the same recipe from saved to served. */
+/** Save, prep, cook: one section each, following the same recipe from saved to served. */
 
 const noop = () => {};
 
@@ -152,7 +152,7 @@ const STEP_SECTIONS = [
     copy: STEPS_COPY.save,
     heading: (
       <>
-        Save <InlineSticker icon="book" rotate={-6} align={-0.22} /> it
+        Save <InlineSticker icon="book" rotate={-6} align={-0.22} /> anything
       </>
     ),
     picture: <ImportShot className={WIDE} />,
@@ -162,7 +162,8 @@ const STEP_SECTIONS = [
     copy: STEPS_COPY.prep,
     heading: (
       <>
-        Prep <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} gap={-0.04} /> it
+        Prep <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} gap={-0.04} />{" "}
+        everything first
       </>
     ),
     picture: (
@@ -179,7 +180,9 @@ const STEP_SECTIONS = [
     copy: STEPS_COPY.cook,
     heading: (
       <>
-        Cook <InlineSticker icon="pan" rotate={-8} size={1.15} align={-0.34} /> it
+        Cook <InlineSticker icon="pan" rotate={-8} size={1.15} align={-0.34} /> without
+        <br />
+        losing your place
       </>
     ),
     picture: (

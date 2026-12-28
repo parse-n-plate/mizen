@@ -27,15 +27,15 @@ export const PRODUCT_COPY = {
 /** One section each, in the order people do them. */
 export const STEPS_COPY = {
   save: {
-    heading: "Save it",
+    heading: "Save anything",
     body: "Found it in a link, a message, or a cookbook? Paste it in or snap a photo.",
   },
   prep: {
-    heading: "Prep it",
+    heading: "Prep everything first",
     body: "See every ingredient and how much you need. Check each one off as you set it out.",
   },
   cook: {
-    heading: "Cook it",
+    heading: "Cook without losing your place",
     body: "Switch to Cook when you\u2019re ready, and follow the steps one at a time.",
   },
 } as const;

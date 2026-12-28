@@ -214,7 +214,7 @@ const BREAD = group("Dough", [
   ["2", "tbsp", "shortening"],
 ]);
 
-/* ── The add-recipe bar on Home, for "Save it" ── */
+/* ── The add-recipe bar on Home, for the save section ── */
 
 /** Two beats per input: it lands in the bar and Mizen reads it, then its recipe opens. */
 const IMPORT_BEATS = [600, 1500, 3700, 4600, 6800, 7700] as const;
