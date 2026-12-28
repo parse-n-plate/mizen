@@ -1,4 +1,4 @@
-import { ellipse, line, path, place } from "./geometry.mjs";
+import { ellipse, line, path, place, smooth } from "./geometry.mjs";
 import { fill, fitter } from "./layers.mjs";
 import { color } from "./palette.mjs";
 
@@ -14,17 +14,44 @@ const HANDLES = 12;
 
 const bump = (value, center, spread) => Math.exp(-(((value - center) / spread) ** 2));
 
+/** Slow, uneven swells, so a shape does not look like a perfect ellipse. */
+const swell = (angle) =>
+  0.5 * Math.sin(2 * angle + 0.9) +
+  0.4 * Math.sin(3 * angle + 2.4) +
+  0.2 * Math.sin(5 * angle + 0.6);
+
+/** A curved mark that is fullest in the middle and thins toward its ends. */
+const crescent = (spine, width) => {
+  const last = spine.length - 1;
+  const side = (sign) =>
+    spine.map(([x, y], i) => {
+      const [a, b] = [spine[Math.max(0, i - 1)], spine[Math.min(last, i + 1)]];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const t = i / last;
+      const half =
+        (width / 2) *
+        Math.sqrt(1 - Math.abs(2 * t - 1) ** 5) *
+        (0.75 + 0.25 * Math.sin(Math.PI * t));
+      return [
+        x - (sign * half * (b[1] - a[1])) / length,
+        y + (sign * half * (b[0] - a[0])) / length,
+      ];
+    });
+  return smooth([...side(1), ...side(-1).reverse()]);
+};
+
 const outlines = {
   /** `fullness` 2 is an ellipse and higher is boxier. */
-  round: ({ width, height, fullness, belly, waist, top, bottom, tipWidth }) =>
+  round: ({ width, height, fullness, belly, waist, top, bottom, tipWidth, wobble }) =>
     Array.from({ length: COUNT }, (_, i) => {
       const angle = (i / COUNT) * Math.PI * 2;
       const fromTop = Math.min(angle, Math.PI * 2 - angle);
       const power = (value) => Math.sign(value) * Math.abs(value) ** (2 / fullness);
       const narrow = (1 - belly * Math.cos(angle)) * (1 - waist * bump(fromTop, 1, 0.42));
+      const uneven = 1 + wobble * swell(angle);
       return [
-        (width / 2) * power(Math.sin(angle)) * narrow,
-        (-height / 2) * power(Math.cos(angle)) -
+        (width / 2) * power(Math.sin(angle)) * narrow * uneven,
+        (-height / 2) * power(Math.cos(angle)) * uneven -
           top * bump(fromTop, 0, tipWidth) +
           bottom * bump(fromTop, Math.PI, tipWidth),
       ];
@@ -91,13 +118,20 @@ const tops = {
     ]),
   ],
   greenStem: () => [
-    fill(line("M0 6Q0 -8 10 -18", 9, 6), color.green.shade),
-    fill(ellipse(0, 1, 13, 6), color.green.main),
+    fill(
+      path(
+        "M-13 7C-14 -1 -8 -6 -3 -8C-2 -15 3 -23 13 -28C17 -30 21 -25 18 -22C10 -17 6 -13 5 -7C11 -5 14 0 13 7C9 4 6 5 4 9C1 5 -2 5 -4 9C-6 5 -10 4 -13 7Z"
+      ),
+      color.green.main
+    ),
   ],
   fronds: () => [
-    fill(line("M0 6Q-4 -14 -15 -30", 9), color.green.light),
-    fill(line("M3 6Q12 -12 26 -22", 9), color.green.shade),
-    fill(line("M1 6Q3 -18 6 -37", 9), color.green.main),
+    fill(
+      path(
+        "M-7 8C-8 -6 -14 -16 -20 -25C-23 -31 -15 -35 -11 -30C-7 -25 -4 -20 -2 -14C-2 -22 -1 -31 2 -38C5 -44 13 -41 12 -35C11 -28 9 -21 8 -14C12 -19 17 -23 23 -26C29 -28 33 -21 28 -17C19 -11 11 -4 8 8Z"
+      ),
+      color.green.main
+    ),
   ],
 };
 const BEHIND = new Set(["fronds"]);
@@ -108,28 +142,59 @@ const centers = {
     fill(at(ellipse(0, 0, size, size * 1.14)), tone.main, [
       fill(
         at(
-          line(
-            `M${size * 0.76} ${size * 0.35}Q${size * 0.6} ${size * 0.82} ${size * 0.02} ${size * 0.93}`,
-            size * 0.24
+          crescent(
+            path(
+              `M${size * 0.74} ${size * 0.28}Q${size * 0.62} ${size * 0.76} ${size * 0.04} ${size * 0.88}`
+            ).filter((_, i) => i % 2 === 0),
+            size * 0.32
           )
         ),
         tone.shade
       ),
     ]),
   ],
-  pit: (at, size, tone) => [
-    fill(at(ellipse(0, 0, size)), tone.shade, [
-      fill(at(ellipse(-size * 0.22, -size * 0.2, size)), tone.main),
-      fill(at(ellipse(-size * 0.35, -size * 0.38, size * 0.22, size * 0.15, -30)), tone.light),
-    ]),
-  ],
-  segments: (at, size, tone) => [
-    ...Array.from({ length: 8 }, (_, i) => {
-      const wedge = path("M0 -5C-9 -17 -15 -29 -12 -36Q0 -44 12 -36C15 -29 9 -17 0 -5Z");
-      const shape = place(wedge, 0, 0, size / 41, i * 45 + 22);
-      return fill(at(shape), i > 1 && i < 5 ? tone.shade : tone.main);
-    }),
-  ],
+  pit: (at, size, tone) => {
+    const round = (cx, cy, r) =>
+      Array.from({ length: 48 }, (_, i) => {
+        const angle = (i / 48) * Math.PI * 2;
+        const reach = r * (1 + 0.07 * swell(angle + 1.2));
+        return [cx + Math.sin(angle) * reach, cy - Math.cos(angle) * reach * 1.06];
+      });
+    return [
+      fill(at(round(0, 0, size)), tone.shade, [
+        fill(at(round(-size * 0.2, -size * 0.18, size)), tone.main),
+        fill(at(ellipse(-size * 0.35, -size * 0.38, size * 0.22, size * 0.15, -30)), tone.light),
+      ]),
+    ];
+  },
+  segments: (at, size, tone) => {
+    // Uneven slices around a core that sits slightly off center, as in real fruit.
+    const slices = [44, 36, 49, 38, 46, 34, 42, 33, 38];
+    const core = [-size * 0.05, size * 0.04];
+    let from = -14;
+    return slices.map((sweep, i) => {
+      const [start, end] = [from + 3.2, from + sweep - 3.2];
+      from += sweep;
+      const point = (degrees, reach) => {
+        const a = (degrees * Math.PI) / 180;
+        const r = size * reach;
+        return [core[0] * (1 - reach) + Math.sin(a) * r, core[1] * (1 - reach) - Math.cos(a) * r];
+      };
+      const middle = (start + end) / 2;
+      const outer = [0.97, 0.93, 0.98, 0.95, 0.92, 0.98, 0.94, 0.97, 0.93][i];
+      const shape = smooth([
+        point(middle, 0.13),
+        point(start + 3, 0.4),
+        point(start, outer - 0.14),
+        point(start + 5, outer - 0.03),
+        point(middle, outer),
+        point(end - 5, outer - 0.03),
+        point(end, outer - 0.14),
+        point(end - 3, 0.4),
+      ]);
+      return fill(at(shape), middle > 85 && middle < 200 ? tone.shade : tone.main);
+    });
+  },
 };
 
 export const ingredientTops = Object.keys(tops);
@@ -141,12 +206,13 @@ export const ingredientTemplates = {
     color: "red",
     width: 118,
     height: 100,
-    fullness: 2.3,
+    fullness: 2.15,
     belly: -0.14,
     waist: 0,
     top: 0,
     bottom: 0,
     tipWidth: 0.27,
+    wobble: 0,
     shade: 0,
     mark: 0.55,
     lines: 0,
@@ -180,6 +246,7 @@ export const ingredientTemplates = {
     top: 0,
     bottom: 0,
     tipWidth: 0.27,
+    wobble: 0,
     center: "yolk",
     centerColor: "yolk",
     centerSize: 23,
@@ -198,6 +265,7 @@ export const ingredientRanges = {
   top: [-22, 45, 1],
   bottom: [-22, 30, 1],
   tipWidth: [0.12, 0.5, 0.01],
+  wobble: [0, 0.12, 0.01],
   taper: [0, 1, 0.01],
   bend: [-40, 40, 1],
   shade: [0, 30, 1],
@@ -219,7 +287,10 @@ function cutFace(outline) {
   return [...within(outline, 0, 0.17), half];
 }
 const FACE = ellipse(0, 0, 0.98, 0.56);
-const ROOT = path("M-14 -5Q0 1 14 -5L10 5Q0 8 -10 5Z");
+/** Short, uneven rootlets. They sit behind the body. */
+const ROOT = path(
+  "M-12 -8C-12 -2 -13 2 -15 5C-12 7 -9 4 -7 1C-7 5 -7 8 -5 10C-2 9 -2 5 -1 2C1 5 2 9 5 9C7 7 5 4 5 1C8 4 11 6 14 4C12 1 12 -3 12 -8Z"
+);
 
 function plan(spec) {
   const template = ingredientTemplates[spec.family];
@@ -231,7 +302,7 @@ function plan(spec) {
   // Dragged points are left out here, or the whole drawing would shift under the pointer.
   const extras = [];
   if (s.cutEnd) extras.push(place(FACE, ...cutFace(base)));
-  if (s.root) extras.push(place(ROOT, base[COUNT / 2][0], base[COUNT / 2][1] - 3));
+  if (s.root) extras.push(place(ROOT, base[COUNT / 2][0], base[COUNT / 2][1] - 1));
   const { fit, scale } = fitter([base, ...onTop, ...extras], s.lean);
   const outline = withNudges(fit(base), s.nudges);
   return { s, growth, outline, scale };
@@ -294,7 +365,13 @@ export function buildIngredient(spec) {
       )
     );
   }
-  const spots = [
+  // Three or fewer sit together on the lit side. More are spread over the skin.
+  const few = [
+    [-0.38, 0.42],
+    [0.02, 0.36],
+    [-0.08, 0.56],
+  ];
+  const many = [
     [-0.45, 0.34],
     [0.15, 0.24],
     [0.3, 0.55],
@@ -302,7 +379,7 @@ export function buildIngredient(spec) {
     [-0.55, 0.62],
     [0.1, 0.8],
   ];
-  for (const [across, down] of spots.slice(0, s.spots ?? 0)) {
+  for (const [across, down] of (s.spots > 3 ? many : few).slice(0, s.spots ?? 0)) {
     inside.push(fill(ellipse(...within(outline, across, down), 4.4, 3, 20), tone.shade));
   }
   for (let i = 0; i < (s.notches ?? 0); i++) {
@@ -325,7 +402,7 @@ export function buildIngredient(spec) {
       middle[0] + (x - middle[0]) * 0.83,
       middle[1] + (y - middle[1]) * 0.83,
     ]);
-    inside.push(fill(line(inset, (5 + s.mark * 11) * Math.min(1, scale)), tone.shade));
+    inside.push(fill(crescent(inset, (6 + s.mark * 14) * Math.min(1, scale)), tone.shade));
   }
 
   const body = [fill(outline, s.shade ? tone.shade : tone.main, inside)];
@@ -340,7 +417,7 @@ export function buildIngredient(spec) {
   }
   if (s.root) {
     const [x, y] = outline[COUNT / 2];
-    body.push(fill(place(ROOT, x, y - 3 * scale, scale, s.lean), color.butter.deep));
+    body.unshift(fill(place(ROOT, x, y - 1 * scale, scale, s.lean), color.butter.deep));
   }
   return BEHIND.has(s.topper) ? [...topper, ...body] : [...body, ...topper];
 }

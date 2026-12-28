@@ -12,24 +12,23 @@ import { color } from "./palette.mjs";
 
 /** Half widths from the neck to the tip, as `[distance up the head, half width]`. */
 const SPOON = [
-  [0.02, 0.24],
-  [0.12, 0.36],
-  [0.24, 0.45],
-  [0.36, 0.492],
-  [0.48, 0.5],
+  [0, 0.235],
+  [0.08, 0.27],
+  [0.18, 0.37],
+  [0.3, 0.46],
+  [0.44, 0.5],
   [0.6, 0.495],
-  [0.72, 0.475],
-  [0.84, 0.42],
-  [0.94, 0.3],
-  [0.99, 0.13],
+  [0.75, 0.44],
+  [0.88, 0.32],
+  [0.97, 0.15],
 ];
 const WHISK = [
-  [0.02, 0.14],
-  [0.1, 0.24],
-  [0.2, 0.33],
-  [0.3, 0.4],
-  [0.42, 0.46],
-  [0.54, 0.495],
+  [0, 0.09],
+  [0.1, 0.19],
+  [0.2, 0.29],
+  [0.3, 0.37],
+  [0.42, 0.44],
+  [0.54, 0.485],
   [0.66, 0.5],
   [0.78, 0.48],
   [0.88, 0.42],
@@ -60,56 +59,55 @@ const handle = ({ length, width, taper }, tone, extra = []) => {
 const heads = {
   spoon: (s, tone, headTone) => {
     const base = -s.length;
+    const [w, h] = [s.headWidth, s.headLength];
     const neck = s.width * (1 - s.taper) * 0.5;
     const outline = smooth([
-      [-neck * 0.9, base + s.headLength * 0.2],
-      [-neck * 0.95, base + s.headLength * 0.1],
-      ...both(SPOON, base, s.headLength, s.headWidth),
-      [neck * 0.95, base + s.headLength * 0.1],
-      [neck * 0.9, base + s.headLength * 0.2],
-    ]);
-    return [
-      handle(s, tone),
-      fill(outline, headTone.main, [
-        fill(
-          smooth([
-            [s.width * 0.16, base + s.headLength * 0.2],
-            [s.headWidth * 0.2, base - s.headLength * 0.2],
-            [s.headWidth * 0.4, base - s.headLength * 0.45],
-            [s.headWidth * 0.42, base - s.headLength * 0.8],
-            [s.headWidth, base - s.headLength],
-            [s.headWidth, base + s.headLength * 0.2],
-          ]),
-          headTone.shade
-        ),
-      ]),
-      fill(
-        ellipse(
-          -s.headWidth * 0.05,
-          base - s.headLength * 0.54,
-          s.headWidth * 0.3 * s.detail,
-          s.headLength * 0.31 * s.detail
-        ),
-        headTone.shade
+      [-neck * 0.7, base + h * 0.24],
+      [-neck * 0.96, base + h * 0.1],
+      ...both(
+        SPOON.map(([up, half]) => [up, Math.max(half, up < 0.1 ? neck / w : 0)]),
+        base,
+        h,
+        w
       ),
-    ];
-  },
-  ladle: (s, tone, headTone) => {
-    const middle = -s.length - s.headLength * 0.42;
-    const [rx, ry] = [s.headWidth / 2, s.headLength / 2];
+      [neck * 0.96, base + h * 0.1],
+      [neck * 0.7, base + h * 0.24],
+    ]);
+    // One band of shade runs up the handle and around the right of the bowl.
+    const shade = smooth([
+      [s.width * 0.16, base + h * 0.7],
+      [s.width * 0.16, base + h * 0.3],
+      [s.width * 0.17, base + h * 0.05],
+      [w * 0.24, base - h * 0.12],
+      [w * 0.36, base - h * 0.3],
+      [w * 0.41, base - h * 0.5],
+      [w * 0.42, base - h * 0.68],
+      [w * 0.5, base - h * 0.86],
+      [w * 0.8, base - h * 0.8],
+      [w * 0.8, base + h * 0.7],
+    ]);
+    const [rx, ry] = [w * 0.31 * s.detail, h * 0.31 * s.detail];
+    const hollow = [
+      [-0.05, -1],
+      [0.62, -0.78],
+      [0.98, -0.12],
+      [0.8, 0.55],
+      [0.2, 1],
+      [-0.5, 0.86],
+      [-0.95, 0.28],
+      [-0.84, -0.5],
+    ].map(([x, y]) => [-w * 0.06 + x * rx, base - h * 0.54 + y * ry]);
     return [
       handle(s, tone),
-      fill(ellipse(0, middle, rx, ry), headTone.main, [
-        fill(ellipse(-rx * 0.28, middle - ry * 0.2, rx, ry), headTone.light),
-        fill(
-          ellipse(-rx * 0.12, middle - ry * 0.12, rx * 0.72 * s.detail, ry * 0.72 * s.detail),
-          headTone.deep
-        ),
-      ]),
+      fill(outline, headTone.main, [fill(shade, headTone.shade)]),
+      fill(smooth(hollow), headTone.shade),
     ];
   },
   whisk: (s, tone, headTone) => {
-    const base = -s.length + 1;
+    // The wires start behind the end of the handle, narrower than it is.
+    const end = (s.width * (1 - s.taper)) / 2;
+    const top = -s.length - end * 0.6;
+    const base = top + 3;
     const loops = Math.round(s.detail);
     // More loops need thinner wires, or they merge into one shape.
     const wire = s.headWidth * [0.13, 0.115, 0.075, 0.055][loops - 1];
@@ -127,9 +125,35 @@ const heads = {
       ...Array.from({ length: loops }, (_, i) =>
         fill(loop(1 - i / loops, loops === 2 ? i * s.headWidth * 0.03 : 0), headTone.main)
       ),
-      handle({ ...s }, { ...tone, shade: tone.main }, [
-        fill(box(-s.width, s.width, -s.length * 0.86, -s.length - s.width), tone.shade),
-      ]),
+      fill(
+        smooth([
+          [-end * 1.12, -s.length * 0.6],
+          [-s.width * 0.5, -s.width * 0.55],
+          [-s.width * 0.36, -s.width * 0.14],
+          [0, 0],
+          [s.width * 0.36, -s.width * 0.14],
+          [s.width * 0.5, -s.width * 0.55],
+          [end * 1.12, -s.length * 0.6],
+          [end, -s.length],
+          [end * 0.86, top + 1],
+          [end * 0.4, top],
+          [-end * 0.4, top],
+          [-end * 0.86, top + 1],
+          [-end, -s.length],
+        ]),
+        tone.main,
+        [
+          fill(
+            [
+              [-s.width, -s.length * 0.92],
+              [s.width, -s.length * 0.8],
+              [s.width, top - 5],
+              [-s.width, top - 5],
+            ],
+            tone.shade
+          ),
+        ]
+      ),
     ];
   },
   spatula: (s, tone, headTone) => {
@@ -139,7 +163,7 @@ const heads = {
     const slots = Math.round(s.detail);
     return [
       fill(line(`M0 ${base + 4}L0 ${start - 4}`, s.width * 0.5), color.steel.shade),
-      handle(s, tone),
+      handle(s, { ...tone, shade: tone.main }),
       fill(
         smooth([
           [-w * 0.55, start],
@@ -170,32 +194,50 @@ const heads = {
   fork: (s, tone, headTone) => {
     const base = -s.length;
     const [w, h] = [s.headWidth / 2, s.headLength];
+    const neck = (s.width * (1 - s.taper)) / 2;
     const tines = Math.max(2, Math.round(s.detail));
-    const wide = (w * 2) / (tines * 1.65 - 0.65);
+    const gap = 0.62;
+    const wide = (w * 2) / (tines + (tines - 1) * gap);
+    const [tip, valley] = [base - h, base - h * 0.5];
+    // One outline for the whole head, so there are no joints to line up.
+    const prongs = Array.from({ length: tines }, (_, i) => {
+      const left = -w + i * wide * (1 + gap);
+      const right = left + wide;
+      // The outer tines are a little shorter, which rounds off the head.
+      const top = tip + h * 0.05 * Math.abs(i / (tines - 1) - 0.5) * 2;
+      return [
+        [left, valley - h * 0.08],
+        [left + wide * 0.08, top + wide * 0.6],
+        [left + wide * 0.5, top],
+        [right - wide * 0.08, top + wide * 0.6],
+        [right, valley - h * 0.08],
+        ...(i < tines - 1 ? [[right + (wide * gap) / 2, valley]] : []),
+      ];
+    }).flat();
     return [
-      handle(s, tone),
-      ...Array.from({ length: tines }, (_, i) => {
-        const x = -w + wide / 2 + i * wide * 1.65;
-        return fill(
-          line(`M${x} ${base - h * 0.45}L${x} ${base - h + wide / 2}`, wide),
-          i === tines - 1 ? headTone.shade : headTone.main
-        );
-      }),
+      handle(s, { ...tone, shade: tone.main }),
       fill(
         smooth([
-          [-s.width * 0.4, base + 5],
-          [-s.width * 0.42, base - h * 0.06],
-          [-w * 0.85, base - h * 0.26],
-          [-w, base - h * 0.42],
-          [-w, base - h * 0.54],
-          [w, base - h * 0.54],
-          [w, base - h * 0.42],
-          [w * 0.85, base - h * 0.26],
-          [s.width * 0.42, base - h * 0.06],
-          [s.width * 0.4, base + 5],
+          [-neck, base + h * 0.2],
+          [-neck, base + h * 0.02],
+          [-neck * 1.25, base - h * 0.08],
+          [-w * 0.8, base - h * 0.22],
+          [-w, base - h * 0.38],
+          ...prongs,
+          [w, base - h * 0.38],
+          [w * 0.8, base - h * 0.22],
+          [neck * 1.25, base - h * 0.08],
+          [neck, base + h * 0.02],
+          [neck, base + h * 0.2],
         ]),
-        headTone.main,
-        [fill(box(w * 0.3, w * 2, 10, base - h), headTone.shade)]
+        headTone.main
+      ),
+      fill(
+        line(
+          `M${s.width * 0.14} ${-s.length * 0.2}L${s.width * 0.1} ${-s.length * 0.72}`,
+          s.width * 0.2
+        ),
+        tone.shade
       ),
     ];
   },
@@ -205,9 +247,6 @@ const heads = {
     const left = -w * 0.41;
     const rivets = Math.round(s.detail);
     return [
-      reshape([handle(s, { ...tone, shade: tone.main })], (shape) =>
-        shape.map(([x, y]) => [x - w * 0.055, y])
-      )[0],
       fill(
         smooth([
           [left, base + h * 0.07],
@@ -226,8 +265,8 @@ const heads = {
         [
           fill(
             [
-              [-w, base - h * 0.02],
-              [w, base - h * 0.12],
+              [-w, base - h * 0.19],
+              [w, base - h * 0.15],
               [w, 5],
               [-w, 5],
             ],
@@ -235,17 +274,20 @@ const heads = {
           ),
           fill(
             line(
-              `M${left + w * 0.6} ${base - h * 0.2}L${left + w * 0.5} ${base - h * 0.76}`,
+              `M${left + w * 0.6} ${base - h * 0.28}L${left + w * 0.5} ${base - h * 0.76}`,
               w * 0.11
             ),
             headTone.shade
           ),
         ]
       ),
+      reshape([handle(s, { ...tone, shade: tone.main })], (shape) =>
+        shape.map(([x, y]) => [x - w * 0.1, y])
+      )[0],
       ...Array.from({ length: rivets }, (_, i) =>
         fill(
           ellipse(
-            -w * 0.09,
+            -w * 0.12,
             -s.length * (rivets === 1 ? 0.5 : 0.38 + (0.42 * i) / (rivets - 1)),
             s.width * 0.13
           ),
@@ -258,7 +300,7 @@ const heads = {
     const near = -s.length;
     const far = near - s.headLength;
     const w = s.headWidth / 2;
-    const r = w * 0.45;
+    const r = w * 0.6;
     return [
       fill(line(`M0 ${far + 4}L0 ${far - s.length + s.width / 2}`, s.width), tone.shade),
       fill(line(`M0 ${-s.width / 2}L0 ${near}`, s.width), tone.shade),
@@ -283,17 +325,15 @@ const heads = {
         ]),
         headTone.main,
         [
-          fill(ellipse(0, near + r * 0.1, w * 0.86, r * 0.62), headTone.shade),
           fill(
             line(
-              `M${w * 0.6} ${near - s.headLength * 0.2}L${w * 0.45} ${far + s.headLength * 0.08}`,
-              w * 0.2
+              `M${w * 0.6} ${near - s.headLength * 0.14}L${w * 0.52} ${far + s.headLength * 0.14}`,
+              w * 0.24
             ),
             headTone.shade
           ),
         ]
       ),
-      fill(line(`M0 ${-s.width / 2}L0 ${near - 1}`, s.width), tone.shade),
     ];
   },
 };
@@ -301,7 +341,6 @@ const heads = {
 /** What the last dial controls for each head, and its range. */
 export const toolDetails = {
   spoon: ["hollow", 0.4, 1.15, 0.01],
-  ladle: ["hollow", 0.4, 1.15, 0.01],
   whisk: ["loops", 1, 4, 1],
   spatula: ["slots", 0, 5, 1],
   fork: ["tines", 2, 5, 1],
@@ -344,17 +383,6 @@ export const toolTemplates = {
     detail: 3,
     lean: 43,
   },
-  ladle: {
-    color: "blue",
-    headColor: "blue",
-    length: 66,
-    width: 10,
-    taper: 0.1,
-    headLength: 36,
-    headWidth: 38,
-    detail: 1,
-    lean: 43,
-  },
   fork: {
     color: "steel",
     headColor: "steel",
@@ -362,8 +390,8 @@ export const toolTemplates = {
     width: 10,
     taper: 0.2,
     headLength: 42,
-    headWidth: 25,
-    detail: 4,
+    headWidth: 27,
+    detail: 3,
     lean: 43,
   },
   knife: {
@@ -381,10 +409,10 @@ export const toolTemplates = {
     color: "red",
     headColor: "orange",
     length: 17,
-    width: 9.5,
+    width: 11,
     taper: 0,
     headLength: 66,
-    headWidth: 25,
+    headWidth: 30,
     detail: 0,
     lean: 48,
   },

@@ -39,6 +39,9 @@ These come from the original artwork.
 - **Tones:** each material has a main tone and one shade. Use a third tone only for a rim, an inside wall, or a small detail. No gradients.
 - **Light:** comes from the upper left. The shade sits on the right, or as a short curved mark at the lower right of a round shape.
 - **View:** vessels are seen from slightly above, so the rim is an ellipse and the inside back wall is the darkest tone.
+- **Shapes:** hand-drawn, not geometric. Avoid perfect ellipses, mirrored halves and square corners, and let shading marks swell in the middle with rounded ends.
+- **Joins:** a knife handle sits over the metal collar. Whisk wires and rolling pin handles tuck in behind.
+- **Small parts:** keep them to one tone, such as carrot tops, stems and a spatula handle.
 - **Tools:** run from lower left to upper right with the working end on top.
 - **Color:** cookware is blue, plates are cream, wood is orange. Bowls can be any palette color.
 
@@ -60,7 +63,7 @@ These come from the original artwork.
 
 ## Tools and ingredients
 
-**Tools** are a handle plus a head: spoon, whisk, knife, rolling pin, spatula, ladle or fork. Only proportions matter, so a longer handle makes the head smaller. The outlines were measured from the original spoon, whisk, knife and rolling pin.
+**Tools** are a handle plus a head: spoon, whisk, knife, rolling pin, spatula or fork. Only proportions matter, so a longer handle makes the head smaller. The outlines were measured from the original spoon, whisk, knife and rolling pin.
 
 **Ingredients** come from three families. The shade, skin lines and center follow the outline when it changes.
 
@@ -68,35 +71,35 @@ These come from the original artwork.
 - **Long:** carrot, cucumber, chili.
 - **Cut in half:** egg, avocado, orange.
 
+The **Wobble** dial makes a round or halved food less even. Use it on anything that looks like a perfect ellipse.
+
 Draw a custom illustration in `illustrations/parts.mjs` when the food has its own outline, such as a mushroom, taco, pie, loaf or whole fish. Packaged foods such as milk and cans have no builder yet.
 
 ## Rebuilt originals
 
-|                   | Original                                                                     | Rebuilt                                                                        |
-| ----------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Tomato            | <img src="../public/assets/brand-icons/tomato.png" height="56" alt="">       | <img src="../public/assets/illustrations/tomato.svg" height="56" alt="">       |
-| Egg               | <img src="../public/assets/brand-icons/egg.png" height="56" alt="">          | <img src="../public/assets/illustrations/egg.svg" height="56" alt="">          |
-| Plate             | <img src="../public/assets/brand-icons/plate.png" height="56" alt="">        | <img src="../public/assets/illustrations/plate.svg" height="56" alt="">        |
-| Saucepan          | <img src="../public/assets/brand-icons/saucepan.png" height="56" alt="">     | <img src="../public/assets/illustrations/saucepan.svg" height="56" alt="">     |
-| Skillet with eggs | <img src="../public/assets/brand-icons/skillet-eggs.png" height="56" alt=""> | <img src="../public/assets/illustrations/skillet-eggs.svg" height="56" alt=""> |
-| Wooden spoon      | <img src="../public/assets/brand-icons/wooden-spoon.png" height="56" alt=""> | <img src="../public/assets/illustrations/wooden-spoon.svg" height="56" alt=""> |
-| Whisk             | <img src="../public/assets/brand-icons/whisk.png" height="56" alt="">        | <img src="../public/assets/illustrations/whisk.svg" height="56" alt="">        |
-| Prep knife        | <img src="../public/assets/icon-prep.png" height="56" alt="">                | <img src="../public/assets/illustrations/knife.svg" height="56" alt="">        |
-| Rolling pin       | <img src="../public/assets/brand-icons/rolling-pin.png" height="56" alt="">  | <img src="../public/assets/illustrations/rolling-pin.svg" height="56" alt="">  |
+|              | Original                                                                     | Rebuilt                                                                        |
+| ------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Tomato       | <img src="../public/assets/brand-icons/tomato.png" height="56" alt="">       | <img src="../public/assets/illustrations/tomato.svg" height="56" alt="">       |
+| Egg          | <img src="../public/assets/brand-icons/egg.png" height="56" alt="">          | <img src="../public/assets/illustrations/egg.svg" height="56" alt="">          |
+| Plate        | <img src="../public/assets/brand-icons/plate.png" height="56" alt="">        | <img src="../public/assets/illustrations/plate.svg" height="56" alt="">        |
+| Saucepan     | <img src="../public/assets/brand-icons/saucepan.png" height="56" alt="">     | <img src="../public/assets/illustrations/saucepan.svg" height="56" alt="">     |
+| Wooden spoon | <img src="../public/assets/brand-icons/wooden-spoon.png" height="56" alt=""> | <img src="../public/assets/illustrations/wooden-spoon.svg" height="56" alt=""> |
+| Whisk        | <img src="../public/assets/brand-icons/whisk.png" height="56" alt="">        | <img src="../public/assets/illustrations/whisk.svg" height="56" alt="">        |
+| Prep knife   | <img src="../public/assets/icon-prep.png" height="56" alt="">                | <img src="../public/assets/illustrations/knife.svg" height="56" alt="">        |
+| Rolling pin  | <img src="../public/assets/brand-icons/rolling-pin.png" height="56" alt="">  | <img src="../public/assets/illustrations/rolling-pin.svg" height="56" alt="">  |
 
 ## New illustrations
 
-|                                                                                                    |                                                                                              |                                                                                                      |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| <img src="../public/assets/illustrations/spatula.svg" height="72" alt=""><br>Spatula               | <img src="../public/assets/illustrations/ladle.svg" height="72" alt=""><br>Ladle             | <img src="../public/assets/illustrations/fork.svg" height="72" alt=""><br>Fork                       |
-| <img src="../public/assets/illustrations/tomato-soup.svg" height="72" alt=""><br>Tomato soup       | <img src="../public/assets/illustrations/ramen.svg" height="72" alt=""><br>Ramen             | <img src="../public/assets/illustrations/rice-bowl.svg" height="72" alt=""><br>Rice bowl             |
-| <img src="../public/assets/illustrations/chickpea-curry.svg" height="72" alt=""><br>Chickpea curry | <img src="../public/assets/illustrations/green-salad.svg" height="72" alt=""><br>Green salad | <img src="../public/assets/illustrations/spaghetti.svg" height="72" alt=""><br>Spaghetti with tomato |
-| <img src="../public/assets/illustrations/meatballs.svg" height="72" alt=""><br>Meatballs in sauce  | <img src="../public/assets/illustrations/fried-eggs.svg" height="72" alt=""><br>Fried eggs   | <img src="../public/assets/illustrations/vegetable-stew.svg" height="72" alt=""><br>Vegetable stew   |
-| <img src="../public/assets/illustrations/pancake-batter.svg" height="72" alt=""><br>Pancake batter | <img src="../public/assets/illustrations/red-onion.svg" height="72" alt=""><br>Red onion     | <img src="../public/assets/illustrations/garlic.svg" height="72" alt=""><br>Garlic                   |
-| <img src="../public/assets/illustrations/lemon.svg" height="72" alt=""><br>Lemon                   | <img src="../public/assets/illustrations/apple.svg" height="72" alt=""><br>Apple             | <img src="../public/assets/illustrations/pear.svg" height="72" alt=""><br>Pear                       |
-| <img src="../public/assets/illustrations/potato.svg" height="72" alt=""><br>Potato                 | <img src="../public/assets/illustrations/carrot.svg" height="72" alt=""><br>Carrot           | <img src="../public/assets/illustrations/cucumber.svg" height="72" alt=""><br>Cucumber               |
-| <img src="../public/assets/illustrations/chili.svg" height="72" alt=""><br>Chili                   | <img src="../public/assets/illustrations/avocado.svg" height="72" alt=""><br>Avocado half    | <img src="../public/assets/illustrations/orange-half.svg" height="72" alt=""><br>Orange half         |
-| <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             |                                                                                              |                                                                                                      |
+|                                                                                              |                                                                                                      |                                                                                                    |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| <img src="../public/assets/illustrations/spatula.svg" height="72" alt=""><br>Spatula         | <img src="../public/assets/illustrations/fork.svg" height="72" alt=""><br>Fork                       | <img src="../public/assets/illustrations/tomato-soup.svg" height="72" alt=""><br>Tomato soup       |
+| <img src="../public/assets/illustrations/ramen.svg" height="72" alt=""><br>Ramen             | <img src="../public/assets/illustrations/rice-bowl.svg" height="72" alt=""><br>Rice bowl             | <img src="../public/assets/illustrations/chickpea-curry.svg" height="72" alt=""><br>Chickpea curry |
+| <img src="../public/assets/illustrations/green-salad.svg" height="72" alt=""><br>Green salad | <img src="../public/assets/illustrations/spaghetti.svg" height="72" alt=""><br>Spaghetti with tomato | <img src="../public/assets/illustrations/meatballs.svg" height="72" alt=""><br>Meatballs in sauce  |
+| <img src="../public/assets/illustrations/fried-eggs.svg" height="72" alt=""><br>Fried eggs   | <img src="../public/assets/illustrations/vegetable-stew.svg" height="72" alt=""><br>Vegetable stew   | <img src="../public/assets/illustrations/pancake-batter.svg" height="72" alt=""><br>Pancake batter |
+| <img src="../public/assets/illustrations/red-onion.svg" height="72" alt=""><br>Red onion     | <img src="../public/assets/illustrations/garlic.svg" height="72" alt=""><br>Garlic                   | <img src="../public/assets/illustrations/lemon.svg" height="72" alt=""><br>Lemon                   |
+| <img src="../public/assets/illustrations/apple.svg" height="72" alt=""><br>Apple             | <img src="../public/assets/illustrations/pear.svg" height="72" alt=""><br>Pear                       | <img src="../public/assets/illustrations/potato.svg" height="72" alt=""><br>Potato                 |
+| <img src="../public/assets/illustrations/carrot.svg" height="72" alt=""><br>Carrot           | <img src="../public/assets/illustrations/cucumber.svg" height="72" alt=""><br>Cucumber               | <img src="../public/assets/illustrations/chili.svg" height="72" alt=""><br>Chili                   |
+| <img src="../public/assets/illustrations/avocado.svg" height="72" alt=""><br>Avocado half    | <img src="../public/assets/illustrations/orange-half.svg" height="72" alt=""><br>Orange half         | <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             |
 
 ## Original artwork
 

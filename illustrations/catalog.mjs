@@ -1,6 +1,5 @@
 import { illustrate } from "./illustrate.mjs";
 import { custom } from "./parts.mjs";
-import { color } from "./palette.mjs";
 
 /**
  * Every approved illustration. `original` marks a rebuild of existing artwork.
@@ -37,28 +36,6 @@ const entries = [
     dish: { vessel: "saucepan" },
   },
   {
-    id: "skillet-eggs",
-    name: "Skillet with eggs",
-    group: "dish",
-    original: "brand-icons/skillet-eggs.png",
-    dish: {
-      vessel: "skillet",
-      food: [
-        "liquid",
-        "yolk",
-        [
-          [-0.3, -0.42, color.wood.shade],
-          [0.22, -0.3, color.yolk.deep],
-          [0.56, -0.12, color.wood.shade],
-          [-0.76, 0.05, color.yolk.deep],
-          [-0.56, 0.4, color.yolk.deep],
-          [0.12, 0.4, color.wood.shade],
-          [0.5, 0.55, color.yolk.deep],
-        ],
-      ],
-    },
-  },
-  {
     id: "wooden-spoon",
     name: "Wooden spoon",
     group: "tool",
@@ -89,7 +66,6 @@ const entries = [
 
   // Tools.
   { id: "spatula", name: "Spatula", group: "tool", tool: { head: "spatula" } },
-  { id: "ladle", name: "Ladle", group: "tool", tool: { head: "ladle" } },
   { id: "fork", name: "Fork", group: "tool", tool: { head: "fork" } },
 
   // Dishes.
@@ -293,7 +269,7 @@ const entries = [
       tipWidth: 0.16,
       shade: 11,
       mark: 0,
-      lines: 1,
+      spots: 3,
       topper: "none",
       lean: 48,
     },
@@ -341,6 +317,7 @@ const entries = [
       width: 78,
       height: 116,
       belly: 0.06,
+      wobble: 0.08,
       shade: 9,
       mark: 0,
       spots: 5,
@@ -398,6 +375,7 @@ const entries = [
       height: 110,
       belly: 0.2,
       waist: 0.1,
+      wobble: 0.06,
       center: "pit",
       centerColor: "brown",
       centerSize: 20,
@@ -415,6 +393,7 @@ const entries = [
       width: 100,
       fullness: 2,
       belly: 0,
+      wobble: 0.03,
       center: "segments",
       centerColor: "orange",
       centerSize: 40,

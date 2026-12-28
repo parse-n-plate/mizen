@@ -78,12 +78,14 @@ export const vessels = {
         fill(line("M88 42L118 23", 14.5), c.dark),
         fill(
           path(
-            `M3 43C3 ${down(62)} 3 ${down(76)} 7 ${down(90)}C11 ${down(105)} 26 ${down(109)} 48 ${down(109)}C70 ${down(109)} 84 ${down(105)} 88 ${down(90)}C93 ${down(76)} 93 ${down(62)} 93 43Z`
+            `M3 43C3 ${down(62)} 4 ${down(76)} 9 ${down(88)}C15 ${down(103)} 30 ${down(110)} 48 ${down(110)}C67 ${down(110)} 82 ${down(103)} 87 ${down(88)}C92 ${down(76)} 93 ${down(62)} 93 43Z`
           ),
           c.main,
           [
             fill(
-              path(`M80 40C82 ${down(74)} 74 ${down(92)} 52 ${down(112)}L100 ${down(116)}L100 36Z`),
+              path(
+                `M95 45C85 ${down(52)} 82 ${down(60)} 80 ${down(70)}C76 ${down(88)} 62 ${down(99)} 34 ${down(101)}C24 ${down(102)} 18 ${down(104)} 14 ${down(116)}L100 ${down(116)}Z`
+              ),
               c.shade
             ),
           ]
@@ -193,6 +195,23 @@ export const foods = {
 
 /* ----------------------------------------------------------- accents ----- */
 
+/** One mushroom for dishes and for the whole ingredient, which adds shade. */
+const mushroom = (at, shaded = false) => [
+  fill(
+    at(
+      path(
+        "M-3.500 0C-3.500 4 -4 6 -3.600 8.500C-2 10.800 2 10.800 3.600 8.500C4 6 3.500 4 3.500 0Z"
+      )
+    ),
+    color.cream.light,
+    shaded ? [fill(at(path("M1.200 0C2 4 2 8 0.500 12L6 12L6 0Z")), color.cream.shade)] : []
+  ),
+  fill(at(path("M-11 2C-11 -7 -5 -10 0 -10C5 -10 11 -7 11 2C6 4 -6 4 -11 2Z")), color.brown.light, [
+    ...(shaded ? [fill(at(path("M5 -11C9 -6 9 -1 6 5L13 5L13 -11Z")), color.brown.main)] : []),
+    fill(at(path("M-7 1.500C-5 -4 5 -4 7 1.500C3 3 -3 3 -7 1.500Z")), color.butter.light),
+  ]),
+];
+
 /** Small details drawn around 0,0 and placed on a food surface. */
 const accentShapes = {
   tomato: (at) => [
@@ -205,14 +224,7 @@ const accentShapes = {
       fill(at(path("M-9 1Q0 0 9 -2C5 5 -4 7 -9 1Z")), color.green.shade),
     ]),
   ],
-  mushroom: (at) => [
-    fill(at(path("M-3.5 0L-3 9Q0 11 3 9L3.500 0Z")), color.cream.light),
-    fill(
-      at(path("M-11 2C-11 -7 -5 -10 0 -10C5 -10 11 -7 11 2C6 4 -6 4 -11 2Z")),
-      color.brown.light,
-      [fill(at(path("M-7 1.500C-5 -4 5 -4 7 1.500C3 3 -3 3 -7 1.500Z")), color.butter.light)]
-    ),
-  ],
+  mushroom: (at) => mushroom(at),
   chickpea: (at) => [
     fill(at(ellipse(0, 0, 5.6, 5.2)), color.butter.main, [
       fill(at(line("M4 0Q3 3.500 0 4", 1.8)), color.butter.deep),
@@ -266,19 +278,5 @@ export const accent = (s, [name, u, v, size = 1, turn = 0]) => {
 
 /** Drawings that do not fit the dish, tool or ingredient builders. */
 export const custom = {
-  mushroom: () => [
-    fill(path("M46 66L42 108Q44 124 64 124Q84 124 86 108L82 66Z"), color.butter.light, [
-      fill(path("M72 60Q80 96 66 128L100 128L96 60Z"), color.butter.shade),
-    ]),
-    fill(
-      path("M4 62C4 26 32 6 64 6C96 6 124 26 124 62C124 76 100 82 64 82C28 82 4 76 4 62Z"),
-      color.brown.light,
-      [
-        fill(path("M100 6C108 40 96 66 60 84L132 90L132 6Z"), color.brown.main),
-        fill(ellipse(38, 36, 11, 8, -30), color.butter.main),
-        fill(ellipse(70, 24, 8, 5.5, 5), color.butter.main),
-        fill(ellipse(64, 54, 9, 6.5, 0), color.butter.main),
-      ]
-    ),
-  ],
+  mushroom: () => mushroom((shape) => place(shape, 64, 63.5, 5.5), true),
 };

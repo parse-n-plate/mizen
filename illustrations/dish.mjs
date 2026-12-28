@@ -10,7 +10,7 @@ export const foodTones = { liquid: "yolk", noodles: "yolk", rice: "cream", salad
 
 /** Where each tool stands when it is first added: head, x, y, size, turn. */
 export const toolPlacements = Object.fromEntries(
-  ["whisk", "spoon", "ladle", "spatula", "fork"].map((head) => [head, [head, 119, 70, 0.54, 180]])
+  ["whisk", "spoon", "spatula", "fork"].map((head) => [head, [head, 119, 70, 0.54, 180]])
 );
 
 /** Puts a tool into a vessel, standing in the food. */
