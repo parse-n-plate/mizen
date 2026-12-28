@@ -13,6 +13,8 @@ import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
 import {
   peekStickerArt,
   requestStickerArt,
+  savedStickerArt,
+  STICKER_STROKE_RATIO as STROKE_RATIO,
   stickerArtKey,
   stickerArtPadding,
   subscribeStickerArt,
@@ -26,9 +28,6 @@ import { cn } from "@/lib/utils";
  *
  * Purely decorative. Render inside a `relative` box the size of the note card.
  */
-
-/** Outline width ÷ artwork height, shared by every sticker so each icon bakes once. */
-const STROKE_RATIO = 0.09;
 
 /** Strong ease-out for the pop-in, matching the X post. */
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -89,7 +88,7 @@ function Sticker({
   const art = useSyncExternalStore(
     subscribeStickerArt,
     () => peekStickerArt(key),
-    () => undefined
+    () => savedStickerArt(key)
   );
   useEffect(() => {
     requestStickerArt(icon.src, STROKE_RATIO);
@@ -221,7 +220,7 @@ export function InlineSticker({
   const art = useSyncExternalStore(
     subscribeStickerArt,
     () => peekStickerArt(key),
-    () => undefined
+    () => savedStickerArt(key)
   );
   useEffect(() => {
     requestStickerArt(icon.src, strokeRatio);

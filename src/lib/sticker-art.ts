@@ -1,13 +1,55 @@
+import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
+
 /**
  * Bakes a brand icon into a die-cut sticker: the artwork on a white outline
  * that follows its alpha. Baked once per icon and stroke into a PNG data URL,
  * so each sticker is a single <img> (cheap to animate and to export per frame).
+ *
+ * The stickers the site uses are saved in `public/assets/stickers`, already baked, so
+ * their outlines never depend on the browser. Anything else is baked on the fly.
  */
 
 const ART_HEIGHT = 320; // px the artwork is baked at
 const OUTLINE_STEPS = 32;
 
-const cache = new Map<string, string>();
+/** Stroke width ÷ artwork height shared by most stickers. */
+export const STICKER_STROKE_RATIO = 0.09;
+
+/**
+ * Saved stickers, as icon and stroke ratio in thousandths: the file is `<icon>-<ratio>.webp`.
+ * If an icon's artwork changes, its file here has to be baked again.
+ */
+export const SAVED_STICKERS: [BrandIconId, string][] = [
+  ["book", "090"],
+  ["cutting-board", "090"],
+  ["egg", "090"],
+  ["egg-timer", "090"],
+  ["fish", "090"],
+  ["knife", "059"],
+  ["knife", "090"],
+  ["measuring-cup", "090"],
+  ["negi-studio", "067"],
+  ["pan", "090"],
+  ["plate", "090"],
+  ["pop-up-ad", "083"],
+  ["pot", "090"],
+  ["rolling-pin", "090"],
+  ["ruler", "090"],
+  ["saucepan", "090"],
+  ["skillet-eggs", "090"],
+  ["tomato", "090"],
+  ["whisk", "090"],
+  ["wooden-spoon", "090"],
+];
+
+const saved = new Map(
+  SAVED_STICKERS.map(([icon, ratio]) => [
+    `${BRAND_ICONS_BY_ID[icon].src}|0.${ratio}`,
+    `/assets/stickers/${icon}-${ratio}.webp`,
+  ])
+);
+
+const cache = new Map<string, string>(saved);
 const pending = new Set<string>();
 const listeners = new Set<() => void>();
 
@@ -25,6 +67,11 @@ export function subscribeStickerArt(listener: () => void) {
   return () => {
     listeners.delete(listener);
   };
+}
+
+/** The saved sticker only, so the server and the first render agree. */
+export function savedStickerArt(key: string) {
+  return saved.get(key);
 }
 
 export function peekStickerArt(key: string) {
