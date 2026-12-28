@@ -5,7 +5,14 @@ import { color } from "./palette.mjs";
 import { buildTool } from "./tool.mjs";
 
 /** The colors a vessel or food uses when a dish does not name one. */
-export const vesselTones = { bowl: "blue", plate: "cream", skillet: "blue", saucepan: "blue" };
+export const vesselTones = {
+  bowl: "blue",
+  shallowBowl: "blue",
+  plate: "cream",
+  skillet: "blue",
+  saucepan: "blue",
+  steamer: "orange",
+};
 export const foodTones = { liquid: "yolk", noodles: "yolk", rice: "cream", salad: "green" };
 
 /** Where each tool stands when it is first added: head, x, y, size, turn. */
@@ -45,12 +52,14 @@ export function reviewDish({ vessel, tone, food, accents = [] }) {
   if (form === "salad" && (vessel === "saucepan" || vessel === "skillet")) {
     notes.push("Salad belongs in a bowl or on a plate.");
   }
-  if (form === "liquid" && vessel === "plate") {
+  if (form === "liquid" && (vessel === "plate" || vessel === "steamer")) {
     notes.push("Liquids need a bowl or a pan.");
   }
   if (accents.length > 7) notes.push("More than seven toppings turns to noise at 24px.");
-  if (new Set(accents.map(([name]) => name)).size > 3) {
-    notes.push("Use three kinds of topping at most.");
+  // A shallow bowl shows more of the food, so it can hold more variety.
+  const [most, word] = vessel === "shallowBowl" ? [5, "five"] : [3, "three"];
+  if (new Set(accents.map(([name]) => name)).size > most) {
+    notes.push(`Use ${word} kinds of topping at most.`);
   }
   return notes;
 }

@@ -49,6 +49,58 @@ export const vessels = {
       opening: openingAbove(inner),
     };
   },
+  shallowBowl: (c = color.blue, depth = 1) => {
+    const down = deepen(56, depth);
+    const inner = { cx: 64, cy: 52.5, rx: 51, ry: 26 };
+    return {
+      back: [
+        fill(
+          path(
+            `M3 54C4 ${down(84)} 24 ${down(108)} 64 ${down(108)}C104 ${down(108)} 124 ${down(84)} 125 54Z`
+          ),
+          c.main,
+          [
+            fill(
+              path(`M126 58C116 ${down(92)} 88 ${down(100)} 52 ${down(110)}L130 ${down(116)}Z`),
+              c.shade
+            ),
+          ]
+        ),
+        fill(ellipse(64, 54, 61, 32), c.light),
+        fill(ellipse(inner.cx, inner.cy, inner.rx, inner.ry), c.deep),
+      ],
+      surface: { cx: 64, cy: 56, rx: 48.5, ry: 21.5 },
+      opening: openingAbove(inner),
+    };
+  },
+  steamer: (c = color.orange, depth = 1) => {
+    const down = deepen(48, depth);
+    const inner = { cx: 64, cy: 42, rx: 51, ry: 21.5 };
+    const seam = (y) => `M0 ${down(y)}C8 ${down(y + 34)} 120 ${down(y + 34)} 128 ${down(y)}`;
+    return {
+      back: [
+        fill(
+          path(`M3 44L3 ${down(84)}C6 ${down(121)} 122 ${down(121)} 125 ${down(84)}L125 44Z`),
+          c.main,
+          [
+            fill(
+              path(
+                `M118 50C116 ${down(84)} 108 ${down(98)} 84 ${down(124)}L130 ${down(124)}L130 40Z`
+              ),
+              c.shade
+            ),
+            fill(line(seam(56), 3.6), c.deep),
+            fill(line(seam(72), 3.6), c.deep),
+            ...[78, 94, 107].map((y) => fill(line(`M58 ${down(y)}L68 ${down(y)}`, 5.5), c.deep)),
+          ]
+        ),
+        fill(ellipse(64, 44, 61, 28), c.light),
+        fill(ellipse(inner.cx, inner.cy, inner.rx, inner.ry), color.brown.main),
+      ],
+      surface: { cx: 64, cy: 45, rx: 46, ry: 17 },
+      opening: openingAbove(inner),
+    };
+  },
   plate: (c = color.cream, depth = 1) => ({
     back: [
       fill(ellipse(64, 72 + 6 * depth, 60, 31), c.shade),
@@ -138,8 +190,8 @@ export const foods = {
     fill(
       ellipse(s.cx, s.cy, s.rx, s.ry),
       c.main,
-      patches.map(([u, v, paint = c.shade]) =>
-        fill(ellipse(...on(s, u, v), s.rx * 0.18, s.ry * 0.28), paint)
+      patches.map(([u, v, paint = c.shade, size = 1]) =>
+        fill(ellipse(...on(s, u, v), s.rx * 0.18 * size, s.ry * 0.28 * size), paint)
       )
     ),
   ],
@@ -259,6 +311,125 @@ const accentShapes = {
   scallion: (at) => [
     fill(at(ellipse(0, 0, 4.4, 3.6)), color.green.light),
     fill(at(ellipse(0, 0, 1.9, 1.5)), color.green.deep),
+  ],
+  basil: (at) => [
+    fill(at(path("M-12 3C-13 -8 0 -18 13 -18C14 -8 5 1 -12 3Z")), color.forest.light, [
+      fill(at(path("M-12 3Q2 -6 13 -18C14 -8 5 1 -12 3Z")), color.forest.main),
+    ]),
+    fill(at(path("M-12 3C-2 -7 13 -6 21 2C13 9 -4 9 -12 3Z")), color.forest.light, [
+      fill(at(path("M-12 3Q4 3 21 2C13 9 -4 9 -12 3Z")), color.forest.main),
+    ]),
+  ],
+  sauce: (at) => [
+    fill(
+      at(
+        path(
+          "M-37 2C-36 -6 -28 -8 -24 -12C-20 -18 -8 -18 -4 -13C4 -14 14 -10 20 -8C32 -8 39 0 38 6C37 14 26 17 18 16C8 15 2 16 -8 15C-16 13 -20 14 -21 20C-22 26 -27 25 -27 18C-27 12 -36 10 -37 2Z"
+        )
+      ),
+      color.red.main,
+      [
+        fill(at(path("M-40 6C-20 12 16 12 40 2L40 30L-40 30Z")), color.red.shade),
+        ...[
+          [-19, -5, 40],
+          [-4, 3, 0],
+          [9, 5, 20],
+          [24, 0, -30],
+        ].map(([x, y, turn]) => fill(at(ellipse(x, y, 3.6, 2.6, turn)), color.butter.main)),
+      ]
+    ),
+  ],
+  cucumber: (at) => [
+    fill(at(path("M-19 -4L-16 10C-10 18 10 18 16 10L19 -4Z")), color.butter.main, [
+      ...[-10, -2, 7].map((x) => fill(at(line(`M${x} 6L${x * 0.9} 16`, 2)), color.green.light)),
+    ]),
+    fill(at(ellipse(0, -4, 19, 11)), color.butter.light),
+    fill(at(ellipse(0, -4, 11.5, 6.4)), color.green.light),
+    fill(at(ellipse(0.5, -4, 5.5, 2.6)), color.butter.light),
+  ],
+  tomatoWedge: (at) => [
+    fill(
+      at(path("M-18 17C-20 -6 -6 -20 14 -18C22 -10 24 6 18 18C6 22 -8 22 -18 17Z")),
+      color.red.shade,
+      [
+        fill(at(path("M-11 22C-14 -2 0 -16 18 -16L30 26Z")), color.red.main),
+        ...["M-2 14Q-3 4 4 -4", "M7 15Q6 7 12 1"].map((d) =>
+          fill(at(line(d, 3.6)), color.orange.main)
+        ),
+      ]
+    ),
+  ],
+  olive: (at) => [
+    fill(at(ellipse(0, 0, 11, 9.5)), color.charcoal.main, [
+      fill(at(ellipse(-1.5, -1.5, 10.5, 8.5)), color.charcoal.light),
+    ]),
+    fill(at(ellipse(-0.5, -1, 4, 3.4)), color.charcoal.deep),
+  ],
+  rice: (at) => [
+    fill(
+      at(
+        path("M-18 6C-20 -4 -12 -8 -8 -12C0 -16 10 -12 13 -6C20 -2 20 8 14 12C4 17 -14 15 -18 6Z")
+      ),
+      color.cream.light,
+      [
+        fill(at(path("M-20 6C-6 10 10 6 18 -6L26 20L-20 20Z")), color.cream.shade),
+        ...[
+          [-8, -4, 30],
+          [2, -8, -30],
+          [5, 1, 20],
+          [-5, 6, -10],
+        ].map(([x, y, turn]) => fill(at(ellipse(x, y, 2.8, 1.4, turn)), color.cream.deep)),
+      ]
+    ),
+  ],
+  cubes: (at) =>
+    [
+      [-13, -6, 8],
+      [3, -9, -10],
+      [16, -3, 14],
+      [-5, 5, -6],
+      [10, 9, 10],
+    ].flatMap(([x, y, turn]) => {
+      const cube = (d) => at(place(path(d), x, y, 1, turn));
+      return [
+        fill(cube("M-8 -5L6 -7L9 5L-5 8Z"), color.red.main, [
+          fill(cube("M-9 3L10 0L10 12L-9 12Z"), color.red.shade),
+        ]),
+        fill(cube("M-3 -4L2 -4L2 -1L-3 0Z"), color.orange.light),
+      ];
+    }),
+  mango: (at) =>
+    [
+      [-12, -3, -8],
+      [3, -7, 10],
+      [12, 4, -4],
+    ].flatMap(([x, y, turn]) => {
+      const cube = (d) => at(place(path(d), x, y, 1, turn));
+      return [
+        fill(cube("M-10 -5L4 -9L11 -2L10 7L-4 10L-11 4Z"), color.yolk.main, [
+          fill(cube("M-10 -5L4 -9L11 -2L-3 2Z"), color.lemon.main),
+        ]),
+      ];
+    }),
+  strips: (at) =>
+    ["butter", "orange", "butter", "orange", "butter", "orange"].map((tone, i) => {
+      const x = -20 + i * 8;
+      return fill(
+        at(line(`M${x * 0.55} -10Q${x * 1.15} -3 ${x} 11`, 7.5)),
+        tone === "butter" ? color.butter.light : color.orange.main
+      );
+    }),
+  dumpling: (at) => [
+    fill(
+      at(path("M-20 8C-21 -6 -12 -17 1 -18C14 -17 21 -6 20 8C14 16 -14 16 -20 8Z")),
+      color.shell.main,
+      [
+        fill(at(path("M-22 8C-4 12 14 6 17 -14L30 -14L30 22L-22 22Z")), color.shell.shade),
+        ...["M0 -17Q-6 -12 -8 -6", "M1 -17Q2 -11 1 -5", "M2 -17Q9 -12 10 -7"].map((d) =>
+          fill(at(line(d, 2.4)), color.shell.deep)
+        ),
+      ]
+    ),
   ],
   onion: (at) => [fill(at(line("M-8 3Q0 -8 8 3", 3.2)), color.purple.main)],
   cream: (at) => [

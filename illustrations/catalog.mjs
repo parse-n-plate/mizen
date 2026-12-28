@@ -1,4 +1,6 @@
 import { illustrate } from "./illustrate.mjs";
+import { foods } from "./foods.mjs";
+import { color } from "./palette.mjs";
 import { custom } from "./parts.mjs";
 
 /**
@@ -400,6 +402,173 @@ const entries = [
       centerDown: 0.5,
       lean: 0,
     },
+  },
+
+  // Redrawn from the reference sheets in Figma, frame 1607:1958 (dishes).
+  {
+    id: "pasta-marinara",
+    name: "Pasta marinara",
+    group: "dish",
+    figma: "1607:1958",
+    dish: {
+      vessel: "plate",
+      tone: "shell",
+      food: ["noodles", "yolk", 16],
+      accents: [
+        ["sauce", 0.04, -0.95, 0.88],
+        ["basil", 0.04, -1.8, 1.05],
+      ],
+    },
+  },
+  { id: "taco", name: "Taco", group: "dish", figma: "1607:1958", layers: foods.taco() },
+  {
+    id: "greek-salad",
+    name: "Greek salad",
+    group: "dish",
+    figma: "1607:1958",
+    dish: {
+      vessel: "shallowBowl",
+      food: ["salad", "green", 14],
+      accents: [
+        ["rice", -0.52, -0.75, 0.95],
+        ["tomatoWedge", -0.3, 0.12, 1.05],
+        ["cucumber", 0.36, -0.55, 1.05],
+        ["olive", 0.18, 0.5, 1.05],
+        ["olive", 0.66, 0.28, 0.95],
+      ],
+    },
+  },
+  {
+    id: "croissant",
+    name: "Croissant",
+    group: "ingredient",
+    figma: "1607:1958",
+    layers: foods.croissant(),
+  },
+  {
+    id: "potato-soup",
+    name: "Potato soup",
+    group: "dish",
+    figma: "1607:1958",
+    dish: {
+      vessel: "shallowBowl",
+      food: [
+        "liquid",
+        "orange",
+        [
+          [-0.42, 0.05, color.butter.main, 1],
+          [0.42, 0.0, color.butter.main, 0.95],
+          [0.06, 0.45, color.butter.main, 1],
+          [-0.72, -0.25, color.butter.main, 0.7],
+          [0.3, -0.72, color.butter.main, 0.75],
+          [0.75, -0.3, color.butter.main, 0.6],
+          [-0.7, 0.25, color.red.shade, 0.45],
+          [-0.28, 0.65, color.red.shade, 0.45],
+          [0.45, 0.6, color.red.shade, 0.5],
+          [-0.1, 0.12, color.red.shade, 0.42],
+          [0.78, 0.2, color.red.shade, 0.42],
+          [-0.55, -0.5, color.red.shade, 0.42],
+        ],
+      ],
+      accents: [
+        ["basil", -0.25, -0.42, 0.95, -25],
+        ["tomato", 0.12, -0.4, 1.45],
+      ],
+    },
+  },
+  {
+    id: "salmon-nigiri",
+    name: "Salmon nigiri",
+    group: "dish",
+    figma: "1607:1958",
+    layers: foods.nigiri(),
+  },
+  {
+    id: "bibimbap",
+    name: "Bibimbap",
+    group: "dish",
+    figma: "1607:1958",
+    dish: {
+      vessel: "shallowBowl",
+      tone: "charcoal",
+      depth: 0.94,
+      accents: [
+        ["rice", -0.68, -0.15, 1],
+        ["herb", -0.3, -0.5, 1.7, 45],
+        ["chunk", 0.12, -0.72, 1.2, 10],
+        ["herb", 0.5, -0.4, 1.8, -40],
+        ["herb", 0.62, 0.22, 2, 5],
+        ["strips", -0.12, 0.4, 1.3],
+        ["sauce", 0.22, -0.14, 0.52, 15],
+      ],
+    },
+  },
+  {
+    id: "dumplings",
+    name: "Steamed dumplings",
+    group: "dish",
+    figma: "1607:1958",
+    dish: {
+      vessel: "steamer",
+      accents: [
+        ["dumpling", -0.46, -0.3, 1],
+        ["dumpling", 0.5, -0.25, 1],
+        ["dumpling", 0, 0.6, 1],
+      ],
+    },
+  },
+  {
+    id: "poke-bowl",
+    name: "Poke bowl",
+    group: "dish",
+    figma: "1607:1958",
+    dish: {
+      vessel: "shallowBowl",
+      tone: "red",
+      accents: [
+        ["cubes", -0.45, -0.45, 1],
+        ["mango", 0.42, -0.6, 1.15],
+        ["rice", -0.6, 0.2, 1.1],
+        ["cubes", 0.62, 0.15, 1.05, 15],
+        ["cubes", 0.08, 0.4, 1.1, -5],
+        ["basil", -0.12, -0.45, 0.9, -10],
+      ],
+    },
+  },
+
+  // Redrawn from the reference sheets in Figma, frame 1607:1960 (ingredients).
+  { id: "eggs", name: "Eggs", group: "ingredient", figma: "1607:1960", layers: foods.eggs() },
+  { id: "steak", name: "Steak", group: "ingredient", figma: "1607:1960", layers: foods.steak() },
+  {
+    id: "drumstick",
+    name: "Drumstick",
+    group: "ingredient",
+    figma: "1607:1960",
+    layers: foods.drumstick(),
+  },
+  { id: "fish", name: "Fish", group: "ingredient", figma: "1607:1960", layers: foods.fish() },
+  {
+    id: "noodle-nest",
+    name: "Noodle nest",
+    group: "ingredient",
+    figma: "1607:1960",
+    layers: foods.noodleNest(),
+  },
+  { id: "crab", name: "Crab", group: "ingredient", figma: "1607:1960", layers: foods.crab() },
+  {
+    id: "potatoes",
+    name: "Potatoes",
+    group: "ingredient",
+    figma: "1607:1960",
+    layers: foods.potatoes(),
+  },
+  { id: "shrimp", name: "Shrimp", group: "ingredient", figma: "1607:1960", layers: foods.shrimp() },
+  {
+    id: "salt-shaker",
+    name: "Salt shaker",
+    group: "ingredient",
+    figma: "1607:1960",
+    layers: foods.saltShaker(),
   },
 
   // Custom drawings.
