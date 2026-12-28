@@ -1,5 +1,5 @@
 import { EDGE } from "../../illustrations/geometry.mjs";
-import { catalog, variants } from "../../illustrations/catalog.mjs";
+import { catalog, shelves, variants } from "../../illustrations/catalog.mjs";
 import { buildDish, foodTones, reviewDish, toolPlacements } from "../../illustrations/dish.mjs";
 import {
   buildDrawing,
@@ -515,6 +515,11 @@ export const STARTERS: Starter[] = (
   const { id, name, group } = entry;
   return { from: id, name, group, variant: variantOf(id), kind, data: entry[kind] } as Starter;
 });
+
+/** Every icon under the heading it is listed under. */
+export const SHELVES: { title: string; icons: Starter[] }[] = Object.entries(shelves).map(
+  ([title, ids]) => ({ title, icons: ids.map((id) => STARTERS.find(({ from }) => from === id)!) })
+);
 
 /** The icons that are versions of the same thing as this one, itself included. */
 export const variantsOf = (id: string): Starter[] => {

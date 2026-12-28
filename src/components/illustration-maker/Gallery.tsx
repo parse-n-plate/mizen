@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import {
+  SHELVES,
   STARTERS,
   TABS,
   drawDraft,
@@ -34,7 +35,7 @@ type View = { random: boolean; infinite: boolean };
 
 const mixed = () => shuffled(STARTERS, Math.random);
 
-/** Every saved icon, in the order of the catalog or a random one. */
+/** Every saved icon, under headings or in a random order. */
 export function Gallery({
   drafts,
   marks,
@@ -71,6 +72,16 @@ export function Gallery({
     writeDraft(VIEW_KEY, next);
   };
   const icons = (view.random ? order : STARTERS).filter(({ group }) => !filter || group === filter);
+  const shelves = SHELVES.filter(({ icons: [first] }) => !filter || first.group === filter);
+  const grid = (members: Starter[]) => (
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))]">
+      {members.map((icon) => (
+        <li key={icon.from} className="aspect-square">
+          <IconTile named icon={icon} marked={marked.has(icon.from)} onOpen={() => onOpen(icon)} />
+        </li>
+      ))}
+    </ul>
+  );
   const open = drafts.filter(({ id }) => !filter || id === filter);
 
   return (
@@ -161,13 +172,23 @@ export function Gallery({
               ))}
             </section>
           )}
-          <ul className="mx-auto grid max-w-[1160px] grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2 px-4 pb-10 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))] lg:px-6">
-            {icons.map((icon) => (
-              <li key={icon.from} className="aspect-square">
-                <IconTile icon={icon} marked={marked.has(icon.from)} onOpen={() => onOpen(icon)} />
-              </li>
-            ))}
-          </ul>
+          {/* A random order has no use for headings. */}
+          {view.random ? (
+            <div className="mx-auto max-w-[1160px] px-4 pb-10 lg:px-6">{grid(icons)}</div>
+          ) : (
+            shelves.map(({ title, icons: members }) => (
+              <section
+                key={title}
+                aria-label={title}
+                className="mx-auto max-w-[1160px] px-4 pb-6 last:pb-10 lg:px-6"
+              >
+                <h2 className="sticky top-0 z-10 bg-white py-2 font-sans text-sm font-medium text-stone-500 dark:bg-stone-900 dark:text-stone-400">
+                  {title}
+                </h2>
+                {grid(members)}
+              </section>
+            ))
+          )}
         </div>
       )}
     </main>

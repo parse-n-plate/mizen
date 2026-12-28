@@ -6,13 +6,13 @@ Interface icons are separate and come from Solar.
 
 ## Add an illustration
 
-1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. It opens on every saved icon, and shows a name when you point at one. **Random** mixes their order, and **Infinite grid** repeats them in every direction. Pick one to start from, or carry on with a changed one under **Continue**.
+1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. It opens on every saved icon, grouped under headings. **Random** mixes their order, and **Infinite grid** repeats them in every direction and shows a name when you point at one. Pick one to start from, or carry on with a changed one under **Continue**.
    - Go through its parts, such as Vessel, Food and Toppings, and tap the colors and pictures. Each picture shows your drawing with that change. Drag toppings and outline points on the drawing itself.
    - **Randomize** in the top bar makes a new illustration. The one under a part, such as **Randomize vessel**, changes only that part. **Fine-tune** swaps the pictures for sliders with exact measurements.
    - **Annotate** puts pens over the drawing for marking what to fix. **Copy image** copies the drawing with its marks. Marks are saved in your browser, icons that have them get a blue dot, and the **annotated** menu on the first page copies them all as one image or clears them.
    - **Undo** takes back one change at a time.
    - The drawing is also shown at 24 and 48px, with a note on it for any composition rule it breaks.
-2. Choose **Export**, then **Copy catalog entry**, which is only there when you run the app locally, and paste it into `illustrations/catalog.mjs`.
+2. Choose **Export**, then **Copy catalog entry**, which is only there when you run the app locally, and paste it into `illustrations/catalog.mjs`. Add its id to `shelves` in the same file, under the heading it belongs to.
 3. Run `npm run illustrations`.
 4. Look at the result at 24px and at full size, on light and dark.
 5. Commit the entry and the exported SVG together. The tests fail if an export is out of date or a shape runs off the canvas.
