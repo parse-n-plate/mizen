@@ -16,7 +16,7 @@ import {
 import { Section, Swatches, Tile, Tiles } from "./Picker";
 import { OnStage } from "./Stage";
 import { StageHandle } from "./StageHandle";
-import { useSpecDials } from "./useSpecDials";
+import { TuneSlider, TuneSwitch } from "./Tune";
 
 const tenths = (value: number) => Math.round(value * 10) / 10;
 const clamp = (value: number) => Math.min(126, Math.max(2, value));
@@ -27,34 +27,28 @@ const clamp = (value: number) => Math.min(126, Math.max(2, value));
  */
 export function SpecEditor({
   kind,
-  title,
   spec,
   base,
-  session,
   part,
+  tuning,
   onChange,
 }: {
   kind: SpecKind;
-  title: string;
   spec: Spec;
   /** The approved illustration it started as. */
   base: Spec;
-  session: number;
   part: Part;
+  /** Shows exact measurements instead of the pictures. */
+  tuning: boolean;
   onChange: (change: (spec: Spec) => Spec) => void;
 }) {
-  const [start] = useState({ title });
   const [selected, setSelected] = useState<number | null>(null);
   const points = useMemo(() => specHandles(kind, spec), [kind, spec]);
-  const [dials] = useState(() => specDials(kind, spec));
-  const turn = useSpecDials({
-    title: start.title,
-    panelId: `illustration-${kind}-${session}`,
-    dials,
-    onChange: (values) => onChange((current) => ({ ...current, ...values })),
-  });
+  const dials = specDials(kind, spec);
+  const turn = (key: string, value: string | number | boolean) =>
+    onChange((current) => ({ ...current, [key]: value }));
   const shown = useDeferredValue(spec);
-  const values = Object.fromEntries(specDials(kind, spec).map((dial) => [dial.key, dial.value]));
+  const values = Object.fromEntries(dials.map((dial) => [dial.key, dial.value]));
   const reshaped = spec.nudges?.some(([x, y]) => x || y);
 
   /** Moves a point by storing how far it sits from where the dials put it. */
@@ -71,28 +65,69 @@ export function SpecEditor({
       return { ...current, nudges };
     });
 
+  const stage = (
+    <OnStage onDeselect={() => setSelected(null)}>
+      {part === "shape" &&
+        points.map(([x, y], index) => (
+          <StageHandle
+            key={index}
+            solid
+            label={`Outline point ${index + 1}`}
+            x={x}
+            y={y}
+            size={9}
+            selected={selected === index}
+            onSelect={() => setSelected(index)}
+            onMove={(nextX, nextY) => nudge(index, [nextX, nextY])}
+            onRemove={() => nudge(index, null)}
+          />
+        ))}
+    </OnStage>
+  );
+
+  if (tuning) {
+    // Colors and kinds are already offered in full as pictures.
+    const measured = dials.filter((dial) => !("options" in dial));
+    const groups = [...new Set(measured.map(({ group }) => group))];
+    return (
+      <>
+        {stage}
+        {groups.map((group) => (
+          <Section key={group} title={toLabel(group)}>
+            {measured
+              .filter((dial) => dial.group === group)
+              .map((dial) =>
+                "range" in dial ? (
+                  <TuneSlider
+                    key={dial.key}
+                    label={toLabel(dial.label)}
+                    value={dial.value}
+                    range={dial.range}
+                    unit={dial.key === "lean" ? "°" : ""}
+                    onChange={(value) => turn(dial.key, value)}
+                  />
+                ) : (
+                  typeof dial.value === "boolean" && (
+                    <TuneSwitch
+                      key={dial.key}
+                      label={toLabel(dial.label)}
+                      value={dial.value}
+                      onChange={(value) => turn(dial.key, value)}
+                    />
+                  )
+                )
+              )}
+          </Section>
+        ))}
+      </>
+    );
+  }
+
   return (
     <>
-      <OnStage onDeselect={() => setSelected(null)}>
-        {part === "shape" &&
-          points.map(([x, y], index) => (
-            <StageHandle
-              key={index}
-              solid
-              label={`Outline point ${index + 1}`}
-              x={x}
-              y={y}
-              size={9}
-              selected={selected === index}
-              onSelect={() => setSelected(index)}
-              onMove={(nextX, nextY) => nudge(index, [nextX, nextY])}
-              onRemove={() => nudge(index, null)}
-            />
-          ))}
-      </OnStage>
-
+      {stage}
       {part === "color" &&
-        specDials(kind, spec).map(
+        dials.map(
           (dial) =>
             dial.group === "color" &&
             "options" in dial && (

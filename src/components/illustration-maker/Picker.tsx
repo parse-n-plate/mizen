@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { TONES, swatch, toLabel } from "@/lib/illustration-maker";
 import { cn } from "@/lib/utils";
 
@@ -11,9 +11,18 @@ const choice = (selected: boolean) =>
       : "bg-stone-100/70 hover:bg-stone-100 dark:bg-stone-800/60 dark:hover:bg-stone-800"
   );
 
-export const Drawing = ({ svg, className }: { svg: string; className?: string }) => (
+export const Drawing = ({
+  svg,
+  className,
+  style,
+}: {
+  svg: string;
+  className?: string;
+  style?: CSSProperties;
+}) => (
   <div
     aria-hidden
+    style={style}
     className={cn("[&>svg]:block [&>svg]:size-full", className)}
     dangerouslySetInnerHTML={{ __html: svg }}
   />
