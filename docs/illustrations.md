@@ -6,8 +6,8 @@ Interface icons are separate and come from Solar.
 
 ## Add an illustration
 
-1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. Choose **Dishes**, **Food** or **Kitchen**, start from an existing one, and turn the dials. A number on a tile means it has variants, which you can switch above the drawing. Toppings and ingredient outlines can be dragged. The drawing is shown at 24, 48 and 96px, and the page lists any composition rule it breaks.
-2. Press **Copy catalog entry** and paste it into `illustrations/catalog.mjs`.
+1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. Choose **Dishes**, **Food** or **Kitchen** and pick one to start from. Then go through its parts, such as Vessel, Food and Toppings, and tap the swatches and pictures. Each picture shows your drawing with that change. Drag toppings and outline points on the drawing itself. **Fine-tune with dials** has everything else. The drawing is also shown at 24 and 48px, and the page lists any composition rule it breaks.
+2. Choose **Export**, then **Copy catalog entry**, and paste it into `illustrations/catalog.mjs`.
 3. Run `npm run illustrations`.
 4. Look at the result at 24px and at full size, on light and dark.
 5. Commit the entry and the exported SVG together. The tests fail if an export is out of date or a shape runs off the canvas.

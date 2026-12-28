@@ -92,6 +92,12 @@ export const vesselDefaults = (shape: string): VesselDials => {
   return { color: tone, ...rest };
 };
 
+/** A food's usual color and height. */
+export const foodDefaults = (kind: string) => ({
+  color: defaultFoodTones[kind] ?? "yolk",
+  height: HEIGHTS[kind] ?? 14,
+});
+
 export const toLabel = (name: string) => {
   const words = name.replace(/([A-Z])/g, " $1").toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
@@ -121,8 +127,8 @@ export function toDials(dish: Dish): DishDials {
     },
     food: {
       kind,
-      color: tone ?? defaultFoodTones[kind] ?? "yolk",
-      height: typeof height === "number" ? height : (HEIGHTS[kind] ?? 14),
+      color: tone ?? foodDefaults(kind).color,
+      height: typeof height === "number" ? height : foodDefaults(kind).height,
     },
     tool: { kind: dish.tool ? toolKind : NONE, across: x, down: y, size, turn: turn - 180 },
     edge: { roughness: dish.edge ?? EDGE },
@@ -140,10 +146,26 @@ export const toppingTone = (name: string) => {
   return toppingTones[kind][variant];
 };
 
-/** What to call a topping: "Tomato wedge" for a lone variant, or "Leaf, basil". */
+const TOPPING_LABELS: Record<string, string> = {
+  "ball/plain": "Ball",
+  "ball/shiny": "Meatball",
+  "cubes/one": "Cube",
+  "cubes/three": "Three cubes",
+  "cubes/five": "Five cubes",
+  "egg/half": "Half egg",
+  "egg/fried": "Fried egg",
+  "sauce/chunky": "Sauce",
+  "sauce/swirl": "Cream",
+  "strips/fan": "Strips",
+  "strips/single": "Onion",
+  "wedge/tomato": "Tomato wedge",
+};
+
+/** What to call a topping. Variants are named after the food they usually are. */
 export const toppingLabel = (name: string) => {
   const [kind, variant] = splitTopping(name);
-  return toppingKinds(kind).length > 1 ? `${toLabel(kind)}, ${variant}` : toLabel(kind);
+  const label = TOPPING_LABELS[`${kind}/${variant}`];
+  return label ?? toLabel(toppingKinds(kind).length > 1 ? variant : kind);
 };
 
 export const toToppings = (dish: Dish): Topping[] =>
@@ -212,18 +234,34 @@ export const surfaceOf = (dish: Dish) => {
   return closed ? null : surface;
 };
 
+const TOPPING_NAMES = TOPPINGS.flatMap((kind) =>
+  toppingKinds(kind).map((variant) => `${kind}/${variant}`)
+);
+
+const drawnTopping = (name: string, size = 1) =>
+  topping({ cx: 64, cy: 64, rx: 1, ry: 1 }, [name, 0, 0, size] as never) as {
+    shape: number[][];
+  }[];
+
 /** How wide each topping is at size 1, so its handle can fit around it. */
 export const TOPPING_WIDTHS: Record<string, number> = Object.fromEntries(
-  TOPPINGS.flatMap((kind) => toppingKinds(kind).map((variant) => `${kind}/${variant}`)).map(
-    (name) => {
-      const layers = topping({ cx: 0, cy: 0, rx: 1, ry: 1 }, [name, 0, 0] as never) as {
-        shape: number[][];
-      }[];
-      const reach = layers.flatMap(({ shape }) => shape.map(([x, y]) => Math.hypot(x, y)));
-      return [name, Math.max(...reach) * 2];
-    }
-  )
+  TOPPING_NAMES.map((name) => {
+    const reach = drawnTopping(name).flatMap(({ shape }) =>
+      shape.map(([x, y]) => Math.hypot(x - 64, y - 64))
+    );
+    return [name, Math.max(...reach) * 2];
+  })
 );
+
+/** Every topping drawn large on its own, to pick from. */
+export const TOPPING_CHOICES = TOPPING_NAMES.map((name) => ({
+  name,
+  label: toppingLabel(name),
+  svg: renderSvg({
+    id: `topping-${name.replace("/", "-")}`,
+    layers: drawnTopping(name, 108 / TOPPING_WIDTHS[name]),
+  } as never),
+}));
 
 /** Text to paste into illustrations/catalog.mjs. */
 function entryText(name: string, kind: string, data: object, group: string): string {
@@ -354,6 +392,85 @@ export function specDials(kind: SpecKind, spec: Spec): SpecDial[] {
   });
 }
 
+const PICTURE_LABELS: Record<string, string> = { calyx: "Tomato top", fronds: "Carrot top" };
+
+type Choice = { label: string; value: SpecValue };
+export type SpecChoices = { key: string; label: string; options: Choice[] };
+
+const steps = (labels: string[], values: SpecValue[]): Choice[] =>
+  labels.map((label, i) => ({ label, value: values[i] }));
+
+/**
+ * The few changes worth offering as pictures. Everything finer is on the dials.
+ * Sizes are relative to `base`, the approved illustration this one started as.
+ */
+export function specChoices(kind: SpecKind, spec: Spec, base: Spec): SpecChoices[] {
+  const start = { ...templateOf(kind, spec), ...base };
+  const scaled = (key: string, factors: number[]) =>
+    factors.map((factor) => {
+      const [min, max, step] = KINDS[kind].ranges[key];
+      const value = Number(start[key]) * factor;
+      return Math.min(max, Math.max(min, factor === 1 ? value : Math.round(value / step) * step));
+    });
+  const tilt: SpecChoices = {
+    key: "lean",
+    label: "Tilt",
+    options: steps(
+      ["Left", "As drawn", "Right"],
+      [Number(start.lean) - 25, Number(start.lean), Number(start.lean) + 25]
+    ),
+  };
+  const pictures = (key: string, label: string, options: string[]): SpecChoices => ({
+    key,
+    label,
+    options: options.map((value) => ({ value, label: PICTURE_LABELS[value] ?? toLabel(value) })),
+  });
+  const count = (key: string, label: string, [min, max]: number[]): SpecChoices => ({
+    key,
+    label,
+    options: Array.from({ length: max - min + 1 }, (_, i) => ({
+      label: String(min + i),
+      value: min + i,
+    })),
+  });
+
+  if (kind === "drawing") {
+    return ["count" in start ? count("count", "Marks", drawingRanges.count) : [], tilt].flat();
+  }
+  if (kind === "tool") {
+    const detail = (toolDetails as unknown as Record<string, [string, ...Range] | null>)[
+      typeOf(kind, spec)
+    ];
+    return [
+      {
+        key: "length",
+        label: "Handle",
+        options: steps(["Short", "Regular", "Long"], scaled("length", [0.6, 1, 1.45])),
+      },
+      // A step of 1 means it counts something, such as the tines of a fork.
+      detail?.[3] === 1 ? count("detail", toLabel(detail[0]), [detail[1], detail[2]]) : [],
+    ].flat();
+  }
+  const width: SpecChoices = {
+    key: "width",
+    label: "Width",
+    options: steps(["Narrow", "Regular", "Wide"], scaled("width", [0.8, 1, 1.2])),
+  };
+  const family = typeOf(kind, spec);
+  if (family === "half") return [pictures("center", "Center", ingredientCenters), width];
+  const top = pictures("topper", "Top", ingredientTops);
+  if (family === "long") {
+    const bend = {
+      key: "bend",
+      label: "Bend",
+      options: steps(["Left", "Straight", "Right"], [-24, 0, 24]),
+    };
+    return [top, bend, width];
+  }
+  const skin = { key: "spots", label: "Spots", options: steps(["None", "Few", "Many"], [0, 3, 6]) };
+  return [top, skin, width];
+}
+
 export const specSvg = (kind: SpecKind, id: string, spec: Spec): string =>
   renderSvg({ id, edge: spec.edge, layers: KINDS[kind].build(spec as never) } as never);
 
@@ -421,6 +538,27 @@ export const tilesFor = (tab: Tab) =>
       heading: tab === "kitchen" ? KITCHEN_HEADINGS[starter.kind] : "",
     };
   });
+
+/** The approved illustration a draft started as, without later changes. */
+export const originalOf = (id: string) => STARTERS.find(({ from }) => from === id);
+
+/** The parts of an illustration, in the order the maker offers them. */
+export const PARTS = {
+  start: { label: "Start", icon: "recipe-book" },
+  vessel: { label: "Vessel", icon: "pot" },
+  food: { label: "Food", icon: "noodle-nest" },
+  toppings: { label: "Toppings", icon: "tomato" },
+  tool: { label: "Tool", icon: "whisk" },
+  color: { label: "Color", icon: "orange-half" },
+  shape: { label: "Shape", icon: "ruler" },
+} as const;
+export type Part = keyof typeof PARTS;
+
+export const partsOf = (kind: Starter["kind"]): Part[] =>
+  kind === "dish" ? ["start", "vessel", "food", "toppings", "tool"] : ["start", "color", "shape"];
+
+/** The color shown on a swatch. */
+export const swatch = (tone: string) => (color as Record<string, { main: string }>)[tone].main;
 
 export const drawDraft = (id: string, draft: Pick<Starter, "kind" | "data">): string =>
   draft.kind === "dish"

@@ -1,26 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
+  specChoices,
   specDials,
   specHandles,
+  specSvg,
+  toLabel,
+  type Part,
   type Point,
   type Spec,
   type SpecKind,
 } from "@/lib/illustration-maker";
-import { SpecDials } from "./SpecDials";
+import { Section, Swatches, Tile, Tiles } from "./Picker";
+import { OnStage } from "./Stage";
 import { StageHandle } from "./StageHandle";
-import type { Stage } from "./Workbench";
+import { useSpecDials } from "./useSpecDials";
 
 const tenths = (value: number) => Math.round(value * 10) / 10;
 const clamp = (value: number) => Math.min(126, Math.max(2, value));
-
-const HINTS: Record<SpecKind, string> = {
-  tool: "Turn the dials to change the handle and the head.",
-  ingredient: "Drag the points to reshape the outline. The dials set everything else.",
-  drawing: "The outline is fixed. Turn the dials to change everything else.",
-};
 
 /**
  * Edits a tool, a drawing, or an ingredient whose outline can also be dragged.
@@ -30,20 +29,32 @@ export function SpecEditor({
   kind,
   title,
   spec,
+  base,
   session,
-  stage,
+  part,
   onChange,
 }: {
   kind: SpecKind;
   title: string;
   spec: Spec;
+  /** The approved illustration it started as. */
+  base: Spec;
   session: number;
-  stage: Stage;
+  part: Part;
   onChange: (change: (spec: Spec) => Spec) => void;
 }) {
-  const [start] = useState({ title, spec });
+  const [start] = useState({ title });
   const [selected, setSelected] = useState<number | null>(null);
   const points = useMemo(() => specHandles(kind, spec), [kind, spec]);
+  const [dials] = useState(() => specDials(kind, spec));
+  const turn = useSpecDials({
+    title: start.title,
+    panelId: `illustration-${kind}-${session}`,
+    dials,
+    onChange: (values) => onChange((current) => ({ ...current, ...values })),
+  });
+  const shown = useDeferredValue(spec);
+  const values = Object.fromEntries(specDials(kind, spec).map((dial) => [dial.key, dial.value]));
   const reshaped = spec.nudges?.some(([x, y]) => x || y);
 
   /** Moves a point by storing how far it sits from where the dials put it. */
@@ -62,41 +73,73 @@ export function SpecEditor({
 
   return (
     <>
-      {stage(
-        points.map(([x, y], index) => (
-          <StageHandle
-            key={index}
-            solid
-            label={`Outline point ${index + 1}`}
-            x={x}
-            y={y}
-            size={9}
-            selected={selected === index}
-            onSelect={() => setSelected(index)}
-            onMove={(nextX, nextY) => nudge(index, [nextX, nextY])}
-            onRemove={() => nudge(index, null)}
-          />
-        )),
-        () => setSelected(null)
-      )}
-      <div className="mt-3 flex min-h-8 flex-wrap items-center gap-3">
-        <p className="text-sm text-stone-500 dark:text-stone-400">{HINTS[kind]}</p>
-        {reshaped && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => onChange((current) => ({ ...current, nudges: undefined }))}
-          >
-            Reset outline
-          </Button>
+      <OnStage onDeselect={() => setSelected(null)}>
+        {part === "shape" &&
+          points.map(([x, y], index) => (
+            <StageHandle
+              key={index}
+              solid
+              label={`Outline point ${index + 1}`}
+              x={x}
+              y={y}
+              size={9}
+              selected={selected === index}
+              onSelect={() => setSelected(index)}
+              onMove={(nextX, nextY) => nudge(index, [nextX, nextY])}
+              onRemove={() => nudge(index, null)}
+            />
+          ))}
+      </OnStage>
+
+      {part === "color" &&
+        specDials(kind, spec).map(
+          (dial) =>
+            dial.group === "color" &&
+            "options" in dial && (
+              <Section key={dial.key} title={toLabel(dial.label)}>
+                <Swatches value={dial.value} onPick={(tone) => turn(dial.key, tone)} />
+              </Section>
+            )
         )}
-      </div>
-      <SpecDials
-        title={start.title}
-        panelId={`illustration-${kind}-${session}`}
-        dials={specDials(kind, start.spec)}
-        onChange={(values) => onChange((current) => ({ ...current, ...values }))}
-      />
+
+      {part === "shape" && (
+        <>
+          {points.length > 0 && (
+            <div className="mb-5 flex min-h-8 items-center justify-between gap-3">
+              <p className="text-sm text-stone-600 dark:text-stone-300">
+                Drag the points on the drawing to reshape it.
+              </p>
+              {reshaped && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onChange((current) => ({ ...current, nudges: undefined }))}
+                >
+                  Reset outline
+                </Button>
+              )}
+            </div>
+          )}
+          {specChoices(kind, spec, base).map(({ key, label, options }) => (
+            <Section key={key} title={label}>
+              <Tiles>
+                {options.map((option) => (
+                  <Tile
+                    key={option.label}
+                    label={option.label}
+                    svg={specSvg(kind, `tile-${key}-${option.label.replace(/ /g, "")}`, {
+                      ...shown,
+                      [key]: option.value,
+                    })}
+                    selected={values[key] === option.value}
+                    onPick={() => turn(key, option.value)}
+                  />
+                ))}
+              </Tiles>
+            </Section>
+          ))}
+        </>
+      )}
     </>
   );
 }
