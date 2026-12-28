@@ -14,7 +14,6 @@ const place = ({ x, y, w, h }: Box) => ({
   width: percent(w),
   height: percent(h),
 });
-const between = (value: number) => Math.min(BOARD, Math.max(0, value));
 
 /** Click a part of the drawing, or drag over an area, to say what is wrong with it. */
 export function CommentLayer({
@@ -39,8 +38,8 @@ export function CommentLayer({
   const toBoard = (clientX: number, clientY: number) => {
     const box = layer.current!.getBoundingClientRect();
     return {
-      x: between(((clientX - box.left) / box.width) * BOARD),
-      y: between(((clientY - box.top) / box.height) * BOARD),
+      x: ((clientX - box.left) / box.width) * BOARD,
+      y: ((clientY - box.top) / box.height) * BOARD,
     };
   };
   const toClient = (x: number, y: number): [number, number] => {
@@ -134,10 +133,11 @@ export function CommentLayer({
   const above = open && open.y + open.h > BOARD * 0.6;
 
   return (
+    // Reaches past the drawing's square to the edges of the page, which cuts off the rest.
     <div
       ref={layer}
       className={cn(
-        "absolute inset-0",
+        "absolute inset-0 before:absolute before:-inset-x-[200%] before:-inset-y-full before:content-['']",
         active ? "cursor-crosshair touch-none" : "pointer-events-none"
       )}
       onPointerDown={(event) => {

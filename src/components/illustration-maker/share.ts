@@ -1,6 +1,9 @@
 import { toast } from "sonner";
 import { marksImage, type Marks } from "./marks";
 
+/** Clear of the pens, which are at the bottom. */
+export const ABOVE = { position: "top-center" } as const;
+
 export const saveFile = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -16,13 +19,13 @@ export async function shareMarks(all: Marks[]) {
   try {
     // Given as a promise, since Safari only allows copying right after the press.
     await navigator.clipboard.write([new ClipboardItem({ "image/png": picture })]);
-    toast.success("Image copied. Paste it into the chat.");
+    toast.success("Image copied. Paste it into the chat.", ABOVE);
   } catch {
     try {
       saveFile(await picture, "illustration-notes.png");
-      toast.success("Image downloaded. Attach it in the chat.");
+      toast.success("Image downloaded. Attach it in the chat.", ABOVE);
     } catch {
-      toast.error("Couldn't make the image. Try again.");
+      toast.error("Couldn't make the image. Try again.", ABOVE);
     }
   }
 }
@@ -30,8 +33,8 @@ export async function shareMarks(all: Marks[]) {
 export async function copyText(text: string, message: string) {
   try {
     await navigator.clipboard.writeText(text);
-    toast.success(message);
+    toast.success(message, ABOVE);
   } catch {
-    toast.error("Couldn't copy. Allow clipboard access and try again.");
+    toast.error("Couldn't copy. Allow clipboard access and try again.", ABOVE);
   }
 }

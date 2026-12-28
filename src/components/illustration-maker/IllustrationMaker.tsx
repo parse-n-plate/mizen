@@ -97,7 +97,7 @@ export default function IllustrationMaker() {
     draft,
     `${tab}-${gallery}`,
     (earlier) => setOpen(opened(tab, earlier)),
-    annotating
+    annotating || gallery
   );
 
   /** Shows a draft in the editor. Back returns to the icons. */

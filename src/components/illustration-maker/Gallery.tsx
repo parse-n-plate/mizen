@@ -78,7 +78,6 @@ export function Gallery({
       {annotating && (
         <div className="fixed inset-0 z-40">
           <Annotator
-            key={annotating.from}
             draft={annotating}
             marks={marks}
             onMarks={onMarks}
