@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { TONES, swatch, toLabel } from "@/lib/illustration-maker";
 import { cn } from "@/lib/utils";
+import { ColorTip } from "./ColorTip";
 
 /** Selected choices get a ring. Everything else stays quiet so the drawing stands out. */
 const choice = (selected: boolean) =>
@@ -51,28 +52,31 @@ export function Section({
   );
 }
 
+/** Matches `grid-cols-9`. */
+const COLUMNS = 9;
+
 export function Swatches({ value, onPick }: { value: string; onPick: (tone: string) => void }) {
   return (
     <div className="-mx-1 grid grid-cols-9">
-      {TONES.map((tone) => (
-        <button
-          key={tone}
-          type="button"
-          title={toLabel(tone)}
-          aria-label={toLabel(tone)}
-          aria-pressed={tone === value}
-          onClick={() => onPick(tone)}
-          className="group flex aspect-square items-center justify-center rounded-full outline-none"
-        >
-          <span
-            className={cn(
-              "block size-[74%] rounded-full border border-black/10 transition-[scale] duration-150 ease-out group-hover:scale-110 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[var(--color-blue)] motion-reduce:transition-none dark:border-white/15",
-              tone === value &&
-                "ring-2 ring-[var(--color-blue)] ring-offset-2 ring-offset-white dark:ring-offset-stone-900"
-            )}
-            style={{ background: swatch(tone) }}
-          />
-        </button>
+      {TONES.map((tone, index) => (
+        <ColorTip key={tone} name={toLabel(tone)} side={index < COLUMNS ? "top" : "bottom"}>
+          <button
+            type="button"
+            aria-label={toLabel(tone)}
+            aria-pressed={tone === value}
+            onClick={() => onPick(tone)}
+            className="group flex aspect-square items-center justify-center rounded-full outline-none"
+          >
+            <span
+              className={cn(
+                "block size-[74%] rounded-full border border-black/10 transition-[scale] duration-150 ease-out group-hover:scale-110 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[var(--color-blue)] motion-reduce:transition-none dark:border-white/15",
+                tone === value &&
+                  "ring-2 ring-[var(--color-blue)] ring-offset-2 ring-offset-white dark:ring-offset-stone-900"
+              )}
+              style={{ background: swatch(tone) }}
+            />
+          </button>
+        </ColorTip>
       ))}
     </div>
   );
