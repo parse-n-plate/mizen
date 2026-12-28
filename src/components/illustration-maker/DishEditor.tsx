@@ -1,70 +1,69 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDialKitController } from "dialkit";
 import { Button } from "@/components/ui/button";
 import {
   FOODS,
+  HANDLES,
   NONE,
-  STARTERS,
   TONES,
   TOOLS,
   TOPPINGS,
   TOPPING_WIDTHS,
   VESSELS,
   review,
-  toCatalogEntry,
+  surfaceOf,
   toDials,
   toDish,
   toLabel,
-  toSvg,
   toToppings,
+  toppingKinds,
+  toppingLabel,
+  toppingTone,
+  vesselDefaults,
   type Dish,
   type Topping,
 } from "@/lib/illustration-maker";
-import { vessels } from "../../../illustrations/parts.mjs";
-import { readDraft, writeDraft } from "./draft";
 import { StageHandle } from "./StageHandle";
 import { ToppingDials } from "./ToppingDials";
-import { Workbench } from "./Workbench";
-
-type Draft = { name: string; dish: Dish };
-type Surface = { cx: number; cy: number; rx: number; ry: number };
-
-const DRAFT_KEY = "mizen-illustration-draft";
-const starters = STARTERS.map((item) => ({
-  ...item,
-  group: "",
-  svg: toSvg(`starter-${item.id}`, item.dish),
-}));
-
-const firstDraft = (): Draft =>
-  readDraft<Draft>(DRAFT_KEY, ({ dish }) => toSvg("draft", dish)) ??
-  STARTERS.find(({ id }) => id === "ramen") ??
-  STARTERS[0];
+import type { Stage } from "./Workbench";
 
 const options = (values: string[]) => values.map((value) => ({ value, label: toLabel(value) }));
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const hundredths = (value: number) => Math.round(value * 100) / 100;
 const patchesOf = (dish: Dish) => (dish.food?.[0] === "liquid" ? dish.food[2] : undefined);
 
-export function DishEditor({ tabs }: { tabs: ReactNode }) {
-  const [start] = useState(firstDraft);
-  const [name, setName] = useState(start.name);
-  const [toppings, setToppings] = useState(() => toToppings(start.dish));
-  const [patches, setPatches] = useState(() => patchesOf(start.dish));
+/** Edits a vessel and what is in it. Remount it with a new key to open another one. */
+export function DishEditor({
+  start,
+  session,
+  stage,
+  onChange,
+}: {
+  start: Dish;
+  session: number;
+  stage: Stage;
+  onChange: (dish: Dish) => void;
+}) {
+  const [toppings, setToppings] = useState(() => toToppings(start));
+  const [patches] = useState(() => patchesOf(start));
   const [selected, setSelected] = useState<number | null>(null);
   // Keys are never reused, so a new topping cannot pick up an old one's dials.
   const nextKey = useRef(toppings.length);
 
-  const [initial] = useState(() => toDials(start.dish));
+  const [initial] = useState(() => toDials(start));
   const dials = useDialKitController(
     "Dish",
     {
       vessel: {
         shape: { type: "select", options: options(VESSELS), default: initial.vessel.shape },
         color: { type: "select", options: options(TONES), default: initial.vessel.color },
+        width: [initial.vessel.width, 0.7, 1.15, 0.01],
         depth: [initial.vessel.depth, 0.6, 1.15, 0.01],
+        handles: { type: "select", options: options(HANDLES), default: initial.vessel.handles },
+        lid: initial.vessel.lid,
+        fire: initial.vessel.fire,
       },
       food: {
         kind: { type: "select", options: options([NONE, ...FOODS]), default: initial.food.kind },
@@ -81,18 +80,31 @@ export function DishEditor({ tabs }: { tabs: ReactNode }) {
       },
       edge: { roughness: [initial.edge.roughness, 0, 1.2, 0.02] },
     },
-    { id: "illustration-dish" }
+    { id: `illustration-dish-${session}` }
   );
 
   const { values } = dials;
   const dish = useMemo(() => toDish(values, toppings, patches), [values, toppings, patches]);
-  const draw = useCallback((id: string) => toSvg(id, dish), [dish]);
   const notes = review(dish);
+  const surface = surfaceOf(dish);
 
-  useEffect(() => writeDraft(DRAFT_KEY, { name, dish }), [name, dish]);
+  const latest = useRef(onChange);
+  useEffect(() => {
+    latest.current = onChange;
+  });
+  useEffect(() => latest.current(dish), [dish]);
 
-  const vessel = vessels[values.vessel.shape as keyof typeof vessels];
-  const surface = vessel().surface as Surface;
+  // A new shape starts with its own proportions, handles and lid. It keeps the chosen color.
+  const { shape } = values.vessel;
+  const lastShape = useRef(shape);
+  const { setValues } = dials;
+  useEffect(() => {
+    if (lastShape.current === shape) return;
+    lastShape.current = shape;
+    const { width, depth, handles, lid, fire } = vesselDefaults(shape);
+    setValues({ vessel: { width, depth, handles, lid, fire } });
+  }, [shape, setValues]);
+
   const active = toppings.find(({ key }) => key === selected);
 
   const change = (key: number, update: Partial<Topping>) =>
@@ -123,50 +135,38 @@ export function DishEditor({ tabs }: { tabs: ReactNode }) {
       return next;
     });
 
-  const open = (draft: Draft) => {
-    dials.setValues(toDials(draft.dish));
-    setName(draft.name);
-    setPatches(patchesOf(draft.dish));
-    setToppings(toToppings(draft.dish).map((item) => ({ ...item, key: nextKey.current++ })));
-    setSelected(null);
-  };
-
   return (
-    <Workbench
-      tabs={tabs}
-      name={name}
-      onName={setName}
-      draw={draw}
-      entry={() => toCatalogEntry(name, dish)}
-      starters={starters}
-      onOpen={open}
-      onDeselect={() => setSelected(null)}
-      handles={toppings.map((topping) => (
-        <StageHandle
-          key={topping.key}
-          label={toLabel(topping.name)}
-          x={surface.cx + topping.across * surface.rx}
-          y={surface.cy + topping.back * surface.ry}
-          size={Math.max(12, TOPPING_WIDTHS[topping.name] * topping.size + 3)}
-          selected={topping.key === selected}
-          onSelect={() => setSelected(topping.key)}
-          onMove={(x, y) =>
-            move(topping.key, (x - surface.cx) / surface.rx, (y - surface.cy) / surface.ry)
-          }
-          onRemove={() => remove(topping.key)}
-        />
-      ))}
-    >
+    <>
+      {stage(
+        surface &&
+          toppings.map((topping) => (
+            <StageHandle
+              key={topping.key}
+              label={toppingLabel(topping.name)}
+              x={surface.cx + topping.across * surface.rx}
+              y={surface.cy + topping.back * surface.ry}
+              size={Math.max(12, TOPPING_WIDTHS[topping.name] * topping.size + 3)}
+              selected={topping.key === selected}
+              onSelect={() => setSelected(topping.key)}
+              onMove={(x, y) =>
+                move(topping.key, (x - surface.cx) / surface.rx, (y - surface.cy) / surface.ry)
+              }
+              onRemove={() => remove(topping.key)}
+            />
+          )),
+        () => setSelected(null)
+      )}
       <div className="mt-3 flex min-h-8 flex-wrap items-center gap-2">
         {active ? (
           <>
-            <span className="mr-1 text-sm font-medium">{toLabel(active.name)}</span>
+            <span className="mr-1 text-sm font-medium">{toppingLabel(active.name)}</span>
             <Button
               size="sm"
               variant="outline"
               onClick={() =>
                 add({
                   name: active.name,
+                  tone: active.tone,
                   size: active.size,
                   turn: active.turn,
                   across: hundredths(clamp(active.across + 0.2, -1.1, 1.1)),
@@ -191,7 +191,7 @@ export function DishEditor({ tabs }: { tabs: ReactNode }) {
         ) : (
           <p className="text-sm text-stone-500 dark:text-stone-400">
             {toppings.length
-              ? "Drag a topping to move it. Select one to change its size."
+              ? "Drag a topping to move it. Select one to change its size, color or variant."
               : "Add a topping below."}
           </p>
         )}
@@ -204,7 +204,16 @@ export function DishEditor({ tabs }: { tabs: ReactNode }) {
             key={topping}
             size="sm"
             variant="outline"
-            onClick={() => add({ name: topping, across: 0, back: 0, size: 1, turn: 0 })}
+            onClick={() =>
+              add({
+                name: `${topping}/${toppingKinds(topping)[0]}`,
+                tone: toppingTone(topping),
+                across: 0,
+                back: 0,
+                size: 1,
+                turn: 0,
+              })
+            }
           >
             {toLabel(topping)}
           </Button>
@@ -219,11 +228,11 @@ export function DishEditor({ tabs }: { tabs: ReactNode }) {
       {active && (
         <ToppingDials
           key={active.key}
-          panelId={`illustration-topping-${active.key}`}
+          panelId={`illustration-topping-${session}-${active.key}`}
           topping={active}
           onChange={(update) => change(active.key, update)}
         />
       )}
-    </Workbench>
+    </>
   );
 }

@@ -1,23 +1,60 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import {
+  STARTERS,
+  TABS,
+  drawDraft,
+  draftEntry,
+  type Draft,
+  type Spec,
+  type Tab,
+} from "@/lib/illustration-maker";
 import { cn } from "@/lib/utils";
 import { DishEditor } from "./DishEditor";
+import { readDraft, writeDraft } from "./draft";
 import { SpecEditor } from "./SpecEditor";
+import { Workbench } from "./Workbench";
 
-const MODES = [
-  { id: "dish", label: "Dish" },
-  { id: "tool", label: "Tool" },
-  { id: "ingredient", label: "Ingredient" },
-  { id: "drawing", label: "Drawings" },
-] as const;
-type Mode = (typeof MODES)[number]["id"];
+const FIRST: Record<Tab, string> = { dish: "ramen", food: "tomato", kitchen: "saucepan" };
+/** Links from before the tabs were named after what they hold. */
+const OLD_TABS: Record<string, Tab> = { tool: "kitchen", ingredient: "food", drawing: "food" };
 
-const modeFromUrl = (): Mode =>
-  MODES.find(({ id }) => id === new URLSearchParams(location.search).get("make"))?.id ?? "dish";
+const tabFromUrl = (): Tab => {
+  const make = new URLSearchParams(location.search).get("make") ?? "";
+  return TABS.find(({ id }) => id === make)?.id ?? OLD_TABS[make] ?? "dish";
+};
+
+const draftKey = (tab: Tab) => `mizen-illustration-draft-${tab}`;
+// The key was used by an earlier version, so check the shape as well as the drawing.
+const loadDraft = (tab: Tab): Draft =>
+  readDraft<Draft>(draftKey(tab), (draft) => {
+    if (typeof draft.name !== "string" || typeof draft.from !== "string") throw new Error();
+    drawDraft("draft", draft);
+  }) ?? STARTERS.find(({ from }) => from === FIRST[tab])!;
+
+// Counts across tabs, so a panel never picks up values from an earlier one.
+let sessions = 0;
+const opened = (tab: Tab, { from, name, kind, data }: Draft) => ({
+  tab,
+  session: ++sessions,
+  draft: { from, name, kind, data } as Draft,
+});
 
 export default function IllustrationMaker() {
-  const [mode, setMode] = useState(modeFromUrl);
+  const [{ tab, session, draft }, setOpen] = useState(() => {
+    const first = tabFromUrl();
+    return opened(first, loadDraft(first));
+  });
+  const { kind, data } = draft;
+
+  useEffect(() => writeDraft(draftKey(tab), draft), [tab, draft]);
+
+  /** Ignores a late update from an editor that has since been replaced. */
+  const update = (change: (draft: Draft) => Draft) =>
+    setOpen((open) => (open.session === session ? { ...open, draft: change(open.draft) } : open));
+
+  const draw = useCallback((id: string) => drawDraft(id, { kind, data } as Draft), [kind, data]);
 
   const tabs = (
     <div
@@ -25,18 +62,19 @@ export default function IllustrationMaker() {
       aria-label="What to make"
       className="flex rounded-lg bg-stone-100 p-0.5 dark:bg-stone-800"
     >
-      {MODES.map(({ id, label }) => (
+      {TABS.map(({ id, label }) => (
         <button
           key={id}
           type="button"
-          aria-pressed={mode === id}
+          aria-pressed={tab === id}
           onClick={() => {
-            setMode(id);
+            if (id === tab) return;
+            setOpen(opened(id, loadDraft(id)));
             history.replaceState(null, "", `?make=${id}`);
           }}
           className={cn(
             "h-8 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)]",
-            mode === id
+            tab === id
               ? "bg-white text-stone-900 shadow-sm dark:bg-stone-950 dark:text-stone-100"
               : "text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
           )}
@@ -47,9 +85,40 @@ export default function IllustrationMaker() {
     </div>
   );
 
-  return mode === "dish" ? (
-    <DishEditor tabs={tabs} />
-  ) : (
-    <SpecEditor key={mode} kind={mode} tabs={tabs} />
+  return (
+    <Workbench
+      tabs={tabs}
+      tab={tab}
+      from={draft.from}
+      name={draft.name}
+      onName={(name) => update((current) => ({ ...current, name }))}
+      draw={draw}
+      entry={() => draftEntry(draft, tab)}
+      onOpen={(starter) => setOpen(opened(tab, starter))}
+    >
+      {(stage) =>
+        draft.kind === "dish" ? (
+          <DishEditor
+            key={session}
+            session={session}
+            start={draft.data}
+            stage={stage}
+            onChange={(dish) => update((current) => ({ ...current, data: dish }) as Draft)}
+          />
+        ) : (
+          <SpecEditor
+            key={session}
+            session={session}
+            kind={draft.kind}
+            title={draft.name}
+            spec={draft.data}
+            stage={stage}
+            onChange={(change) =>
+              update((current) => ({ ...current, data: change(current.data as Spec) }) as Draft)
+            }
+          />
+        )
+      }
+    </Workbench>
   );
 }

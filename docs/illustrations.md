@@ -6,7 +6,7 @@ Interface icons are separate and come from Solar.
 
 ## Add an illustration
 
-1. Open `/illustration-maker` in the app. Choose **Dish**, **Tool**, **Ingredient** or **Drawings**, start from an existing one, and turn the dials. Toppings and ingredient outlines can be dragged. The drawing is shown at 24, 48 and 96px, and the page lists any composition rule it breaks.
+1. Open `/illustration-maker` in the app. Choose **Dishes**, **Food** or **Kitchen**, start from an existing one, and turn the dials. A number on a tile means it has variants, which you can switch above the drawing. Toppings and ingredient outlines can be dragged. The drawing is shown at 24, 48 and 96px, and the page lists any composition rule it breaks.
 2. Press **Copy catalog entry** and paste it into `illustrations/catalog.mjs`.
 3. Run `npm run illustrations`.
 4. Look at the result at 24px and at full size, on light and dark.
@@ -18,8 +18,8 @@ Interface icons are separate and come from Solar.
   dish: {
     vessel: "bowl", tone: "green",
     food: ["liquid", "yolk"],
-    // name, across, front to back, size, turn
-    accents: [["chickpea", -0.6, -0.1, 1.2], ["herb", 0.18, 0.5, 1, 10]],
+    // name, across, front to back, size, turn, color
+    accents: [["ball", -0.6, -0.1, 0.86, 0, "butter"], ["leaf/herb", 0.18, 0.5, 1, 10]],
   },
 }
 ```
@@ -29,6 +29,13 @@ Changing a shared part updates every illustration that uses it. Check `git diff 
 A tool or ingredient entry lists only what differs from its template, so `tool: { head: "whisk", length: 34 }` is a whisk with a shorter handle. Changing a template updates every entry built on it.
 
 Dials that do not apply have no effect, such as the food height of a liquid. DialKit versions store the dials but not the toppings or dragged points.
+
+## Shared parts
+
+- **Cookware:** `vessels.mjs` draws the bowl, shallow bowl, steamer, skillet, saucepan and pot with one builder. Each takes a color, width, depth, handles (`none`, `long` or `loops`), `lid` and `fire`. The plate is separate and only takes a color, width and depth.
+- **Toppings:** `toppings.mjs` has 11 kinds: ball, cubes, leaf, egg, ring, sauce, strips, rice, wedge, mushroom and dumpling. Name a variant after a slash, such as `leaf/basil`, and change the color to get another food. A ball is a cherry tomato in red and a chickpea in butter.
+- **Variants:** foods that come in several forms, such as tomato and egg, are listed together in `variants` in `catalog.mjs`. Add a new form there so it shares a tile in the maker. Small forms such as basil and the fried egg are the topping drawn large, so both change together.
+- **Colors:** `palette.mjs` has 17. Use one of them before adding another.
 
 ## Style rules
 
@@ -77,14 +84,11 @@ The **Wobble** dial makes a round or halved food less even. Use it on anything t
 
 ## Drawings
 
-Things with their own outline are drawn one at a time in `illustrations/drawings.mjs`.
+Things with their own outline are drawn one at a time in `illustrations/drawings.mjs`, such as the ruler, recipe book, fish and croissant.
 
-- **Kitchen:** ruler, measuring cup, egg timer, recipe book, pot and cutting board. These follow the original artwork.
-- **Food:** eggs, steak, drumstick, fish, noodle nest, crab, potatoes, shrimp, salt shaker, taco, croissant, nigiri and mushroom.
+Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a dial for the number of marks. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
 
-Their outlines are fixed, but the **Drawings** tab can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a dial for the number of marks, and the pot has a switch for the fire. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
-
-The foods other than the mushroom, and several of the dishes, follow two reference sheets in the Mizen Designs Figma file. They are marked `figma` in the catalog. Other packaged foods, such as milk and cans, have no builder yet.
+Some foods and dishes follow two reference sheets in the Mizen Designs Figma file. They are marked `figma` in the catalog. Other packaged foods, such as milk and cans, have no builder yet.
 
 ## Rebuilt originals
 
@@ -104,26 +108,29 @@ The foods other than the mushroom, and several of the dishes, follow two referen
 | Recipe book     | <img src="../public/assets/hero-book.svg" height="56" alt="">                 | <img src="../public/assets/illustrations/recipe-book.svg" height="56" alt="">     |
 | Pot on the fire | <img src="../public/assets/hero-pot.svg" height="56" alt="">                  | <img src="../public/assets/illustrations/pot-on-the-fire.svg" height="56" alt=""> |
 | Cutting board   | <img src="../public/assets/brand-icons/cutting-board.png" height="56" alt=""> | <img src="../public/assets/illustrations/cutting-board.svg" height="56" alt="">   |
+| Frying pan      | <img src="../public/assets/icon-cook.svg" height="56" alt="">                 | <img src="../public/assets/illustrations/frying-pan.svg" height="56" alt="">      |
 
 ## New illustrations
 
-|                                                                                                    |                                                                                                  |                                                                                                      |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| <img src="../public/assets/illustrations/pot.svg" height="72" alt=""><br>Pot                       | <img src="../public/assets/illustrations/spatula.svg" height="72" alt=""><br>Spatula             | <img src="../public/assets/illustrations/fork.svg" height="72" alt=""><br>Fork                       |
-| <img src="../public/assets/illustrations/tomato-soup.svg" height="72" alt=""><br>Tomato soup       | <img src="../public/assets/illustrations/ramen.svg" height="72" alt=""><br>Ramen                 | <img src="../public/assets/illustrations/rice-bowl.svg" height="72" alt=""><br>Rice bowl             |
-| <img src="../public/assets/illustrations/chickpea-curry.svg" height="72" alt=""><br>Chickpea curry | <img src="../public/assets/illustrations/green-salad.svg" height="72" alt=""><br>Green salad     | <img src="../public/assets/illustrations/spaghetti.svg" height="72" alt=""><br>Spaghetti with tomato |
-| <img src="../public/assets/illustrations/meatballs.svg" height="72" alt=""><br>Meatballs in sauce  | <img src="../public/assets/illustrations/fried-eggs.svg" height="72" alt=""><br>Fried eggs       | <img src="../public/assets/illustrations/vegetable-stew.svg" height="72" alt=""><br>Vegetable stew   |
-| <img src="../public/assets/illustrations/pancake-batter.svg" height="72" alt=""><br>Pancake batter | <img src="../public/assets/illustrations/red-onion.svg" height="72" alt=""><br>Red onion         | <img src="../public/assets/illustrations/garlic.svg" height="72" alt=""><br>Garlic                   |
-| <img src="../public/assets/illustrations/lemon.svg" height="72" alt=""><br>Lemon                   | <img src="../public/assets/illustrations/apple.svg" height="72" alt=""><br>Apple                 | <img src="../public/assets/illustrations/pear.svg" height="72" alt=""><br>Pear                       |
-| <img src="../public/assets/illustrations/potato.svg" height="72" alt=""><br>Potato                 | <img src="../public/assets/illustrations/carrot.svg" height="72" alt=""><br>Carrot               | <img src="../public/assets/illustrations/cucumber.svg" height="72" alt=""><br>Cucumber               |
-| <img src="../public/assets/illustrations/chili.svg" height="72" alt=""><br>Chili                   | <img src="../public/assets/illustrations/avocado.svg" height="72" alt=""><br>Avocado half        | <img src="../public/assets/illustrations/orange-half.svg" height="72" alt=""><br>Orange half         |
-| <img src="../public/assets/illustrations/pasta-marinara.svg" height="72" alt=""><br>Pasta marinara | <img src="../public/assets/illustrations/taco.svg" height="72" alt=""><br>Taco                   | <img src="../public/assets/illustrations/greek-salad.svg" height="72" alt=""><br>Greek salad         |
-| <img src="../public/assets/illustrations/croissant.svg" height="72" alt=""><br>Croissant           | <img src="../public/assets/illustrations/potato-soup.svg" height="72" alt=""><br>Potato soup     | <img src="../public/assets/illustrations/salmon-nigiri.svg" height="72" alt=""><br>Salmon nigiri     |
-| <img src="../public/assets/illustrations/bibimbap.svg" height="72" alt=""><br>Bibimbap             | <img src="../public/assets/illustrations/dumplings.svg" height="72" alt=""><br>Steamed dumplings | <img src="../public/assets/illustrations/poke-bowl.svg" height="72" alt=""><br>Poke bowl             |
-| <img src="../public/assets/illustrations/eggs.svg" height="72" alt=""><br>Eggs                     | <img src="../public/assets/illustrations/steak.svg" height="72" alt=""><br>Steak                 | <img src="../public/assets/illustrations/drumstick.svg" height="72" alt=""><br>Drumstick             |
-| <img src="../public/assets/illustrations/fish.svg" height="72" alt=""><br>Fish                     | <img src="../public/assets/illustrations/noodle-nest.svg" height="72" alt=""><br>Noodle nest     | <img src="../public/assets/illustrations/crab.svg" height="72" alt=""><br>Crab                       |
-| <img src="../public/assets/illustrations/potatoes.svg" height="72" alt=""><br>Potatoes             | <img src="../public/assets/illustrations/shrimp.svg" height="72" alt=""><br>Shrimp               | <img src="../public/assets/illustrations/salt-shaker.svg" height="72" alt=""><br>Salt shaker         |
-| <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             |                                                                                                  |                                                                                                      |
+|                                                                                                    |                                                                                                    |                                                                                                    |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| <img src="../public/assets/illustrations/pot.svg" height="72" alt=""><br>Pot                       | <img src="../public/assets/illustrations/spatula.svg" height="72" alt=""><br>Spatula               | <img src="../public/assets/illustrations/fork.svg" height="72" alt=""><br>Fork                     |
+| <img src="../public/assets/illustrations/tomato-soup.svg" height="72" alt=""><br>Tomato soup       | <img src="../public/assets/illustrations/ramen.svg" height="72" alt=""><br>Ramen                   | <img src="../public/assets/illustrations/rice-bowl.svg" height="72" alt=""><br>Rice bowl           |
+| <img src="../public/assets/illustrations/chickpea-curry.svg" height="72" alt=""><br>Chickpea curry | <img src="../public/assets/illustrations/green-salad.svg" height="72" alt=""><br>Green salad       | <img src="../public/assets/illustrations/meatballs.svg" height="72" alt=""><br>Meatballs in sauce  |
+| <img src="../public/assets/illustrations/fried-eggs.svg" height="72" alt=""><br>Fried eggs         | <img src="../public/assets/illustrations/vegetable-stew.svg" height="72" alt=""><br>Vegetable stew | <img src="../public/assets/illustrations/pancake-batter.svg" height="72" alt=""><br>Pancake batter |
+| <img src="../public/assets/illustrations/red-onion.svg" height="72" alt=""><br>Red onion           | <img src="../public/assets/illustrations/garlic.svg" height="72" alt=""><br>Garlic                 | <img src="../public/assets/illustrations/lemon.svg" height="72" alt=""><br>Lemon                   |
+| <img src="../public/assets/illustrations/apple.svg" height="72" alt=""><br>Apple                   | <img src="../public/assets/illustrations/pear.svg" height="72" alt=""><br>Pear                     | <img src="../public/assets/illustrations/potato.svg" height="72" alt=""><br>Potato                 |
+| <img src="../public/assets/illustrations/carrot.svg" height="72" alt=""><br>Carrot                 | <img src="../public/assets/illustrations/cucumber.svg" height="72" alt=""><br>Cucumber             | <img src="../public/assets/illustrations/chili.svg" height="72" alt=""><br>Chili                   |
+| <img src="../public/assets/illustrations/avocado.svg" height="72" alt=""><br>Avocado half          | <img src="../public/assets/illustrations/orange-half.svg" height="72" alt=""><br>Orange half       | <img src="../public/assets/illustrations/pasta-marinara.svg" height="72" alt=""><br>Pasta marinara |
+| <img src="../public/assets/illustrations/taco.svg" height="72" alt=""><br>Taco                     | <img src="../public/assets/illustrations/greek-salad.svg" height="72" alt=""><br>Greek salad       | <img src="../public/assets/illustrations/croissant.svg" height="72" alt=""><br>Croissant           |
+| <img src="../public/assets/illustrations/potato-soup.svg" height="72" alt=""><br>Potato soup       | <img src="../public/assets/illustrations/salmon-nigiri.svg" height="72" alt=""><br>Salmon nigiri   | <img src="../public/assets/illustrations/bibimbap.svg" height="72" alt=""><br>Bibimbap             |
+| <img src="../public/assets/illustrations/dumplings.svg" height="72" alt=""><br>Steamed dumplings   | <img src="../public/assets/illustrations/poke-bowl.svg" height="72" alt=""><br>Poke bowl           | <img src="../public/assets/illustrations/eggs.svg" height="72" alt=""><br>Eggs                     |
+| <img src="../public/assets/illustrations/steak.svg" height="72" alt=""><br>Steak                   | <img src="../public/assets/illustrations/drumstick.svg" height="72" alt=""><br>Drumstick           | <img src="../public/assets/illustrations/fish.svg" height="72" alt=""><br>Fish                     |
+| <img src="../public/assets/illustrations/noodle-nest.svg" height="72" alt=""><br>Noodle nest       | <img src="../public/assets/illustrations/crab.svg" height="72" alt=""><br>Crab                     | <img src="../public/assets/illustrations/potatoes.svg" height="72" alt=""><br>Potatoes             |
+| <img src="../public/assets/illustrations/shrimp.svg" height="72" alt=""><br>Shrimp                 | <img src="../public/assets/illustrations/salt-shaker.svg" height="72" alt=""><br>Salt shaker       | <img src="../public/assets/illustrations/whole-egg.svg" height="72" alt=""><br>Whole egg           |
+| <img src="../public/assets/illustrations/fried-egg.svg" height="72" alt=""><br>Fried egg           | <img src="../public/assets/illustrations/cherry-tomato.svg" height="72" alt=""><br>Cherry tomato   | <img src="../public/assets/illustrations/tomato-wedge.svg" height="72" alt=""><br>Tomato wedge     |
+| <img src="../public/assets/illustrations/basil.svg" height="72" alt=""><br>Basil                   | <img src="../public/assets/illustrations/herb.svg" height="72" alt=""><br>Herb leaf                | <img src="../public/assets/illustrations/lettuce.svg" height="72" alt=""><br>Lettuce               |
+| <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             |                                                                                                    |                                                                                                    |
 
 ## Original artwork
 

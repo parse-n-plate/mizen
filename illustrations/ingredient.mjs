@@ -254,6 +254,34 @@ export const ingredientTemplates = {
     lean: 14,
   },
 };
+/** Ingredients that other drawings are also made from. */
+export const commonIngredients = {
+  egg: {
+    family: "round",
+    color: "shell",
+    width: 79,
+    fullness: 1.95,
+    belly: 0.12,
+    shade: 13,
+    mark: 0,
+    topper: "none",
+    lean: 6,
+  },
+  potato: {
+    family: "round",
+    color: "orange",
+    width: 78,
+    height: 116,
+    belly: 0.06,
+    wobble: 0.08,
+    shade: 9,
+    mark: 0,
+    spots: 5,
+    topper: "none",
+    lean: 58,
+  },
+};
+
 export const ingredientFamilies = Object.keys(ingredientTemplates);
 
 export const ingredientRanges = {

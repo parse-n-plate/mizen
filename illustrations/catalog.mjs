@@ -1,8 +1,10 @@
 import { illustrate } from "./illustrate.mjs";
+import { commonIngredients } from "./ingredient.mjs";
 import { color } from "./palette.mjs";
 
 /**
- * Every approved illustration. `original` marks a rebuild of existing artwork.
+ * Every approved illustration. `original` marks a rebuild of existing artwork, and
+ * `group` is the maker tab it appears in.
  * Dishes, tools, ingredients and drawings can be made at /illustration-maker and pasted in.
  */
 const entries = [
@@ -10,56 +12,56 @@ const entries = [
   {
     id: "tomato",
     name: "Tomato",
-    group: "ingredient",
+    group: "food",
     original: "brand-icons/tomato.png",
     ingredient: { family: "round" },
   },
   {
     id: "egg",
     name: "Egg",
-    group: "ingredient",
+    group: "food",
     original: "brand-icons/egg.png",
     ingredient: { family: "half" },
   },
   {
     id: "plate",
     name: "Plate",
-    group: "vessel",
+    group: "kitchen",
     original: "brand-icons/plate.png",
     dish: { vessel: "plate" },
   },
   {
     id: "saucepan",
     name: "Saucepan",
-    group: "vessel",
+    group: "kitchen",
     original: "brand-icons/saucepan.png",
     dish: { vessel: "saucepan" },
   },
   {
     id: "wooden-spoon",
     name: "Wooden spoon",
-    group: "tool",
+    group: "kitchen",
     original: "brand-icons/wooden-spoon.png",
     tool: { head: "spoon" },
   },
   {
     id: "whisk",
     name: "Whisk",
-    group: "tool",
+    group: "kitchen",
     original: "brand-icons/whisk.png",
     tool: { head: "whisk" },
   },
   {
     id: "knife",
     name: "Prep knife",
-    group: "tool",
+    group: "kitchen",
     original: "icon-prep.png",
     tool: { head: "knife" },
   },
   {
     id: "rolling-pin",
     name: "Rolling pin",
-    group: "tool",
+    group: "kitchen",
     original: "brand-icons/rolling-pin.png",
     tool: { head: "rollingPin" },
   },
@@ -67,50 +69,58 @@ const entries = [
   {
     id: "ruler",
     name: "Ruler",
-    group: "tool",
+    group: "kitchen",
     original: "brand-icons/ruler.png",
     drawing: { shape: "ruler" },
   },
   {
     id: "measuring-cup",
     name: "Measuring cup",
-    group: "tool",
+    group: "kitchen",
     original: "brand-icons/measuring-cup.png",
     drawing: { shape: "measuringCup" },
   },
   {
     id: "egg-timer",
     name: "Egg timer",
-    group: "tool",
+    group: "kitchen",
     original: "brand-icons/egg-timer.png",
     drawing: { shape: "eggTimer" },
   },
   {
     id: "recipe-book",
     name: "Recipe book",
-    group: "tool",
+    group: "kitchen",
     original: "hero-book.svg",
     drawing: { shape: "recipeBook" },
   },
   {
     id: "pot-on-the-fire",
     name: "Pot on the fire",
-    group: "tool",
+    group: "kitchen",
     original: "hero-pot.svg",
-    drawing: { shape: "pot" },
+    dish: { vessel: "pot", fire: true },
   },
   {
     id: "cutting-board",
     name: "Cutting board",
-    group: "tool",
+    group: "kitchen",
     original: "brand-icons/cutting-board.png",
     drawing: { shape: "cuttingBoard" },
   },
 
+  {
+    id: "frying-pan",
+    name: "Frying pan",
+    group: "kitchen",
+    original: "icon-cook.svg",
+    dish: { vessel: "shallowBowl", width: 0.9, handles: "long" },
+  },
+
   // Tools.
-  { id: "pot", name: "Pot", group: "tool", drawing: { shape: "pot", fire: false } },
-  { id: "spatula", name: "Spatula", group: "tool", tool: { head: "spatula" } },
-  { id: "fork", name: "Fork", group: "tool", tool: { head: "fork" } },
+  { id: "pot", name: "Pot", group: "kitchen", dish: { vessel: "pot" } },
+  { id: "spatula", name: "Spatula", group: "kitchen", tool: { head: "spatula" } },
+  { id: "fork", name: "Fork", group: "kitchen", tool: { head: "fork" } },
 
   // Dishes.
   {
@@ -122,9 +132,9 @@ const entries = [
       tone: "sky",
       food: ["liquid", "red"],
       accents: [
-        ["cream", -0.1, -0.1, 1.2],
-        ["herb", 0.32, 0.25, 1, -20],
-        ["herb", -0.5, 0.3, 0.9, 25],
+        ["sauce/swirl", -0.1, -0.1, 1.2],
+        ["leaf/herb", 0.32, 0.25, 1, -20],
+        ["leaf/herb", -0.5, 0.3, 0.9, 25],
       ],
     },
   },
@@ -137,11 +147,11 @@ const entries = [
       tone: "red",
       food: ["noodles", "yolk", 6],
       accents: [
-        ["egg", 0.46, -0.45, 1.25],
+        ["egg/half", 0.46, -0.45, 1.25],
         ["mushroom", -0.52, -0.55, 1.05, -12],
-        ["scallion", -0.12, 0.15, 1.2],
-        ["scallion", 0.12, 0.6, 1.2],
-        ["scallion", -0.38, 0.55, 1.2],
+        ["ring/scallion", -0.12, 0.15, 1.2],
+        ["ring/scallion", 0.12, 0.6, 1.2],
+        ["ring/scallion", -0.38, 0.55, 1.2],
       ],
     },
   },
@@ -160,13 +170,13 @@ const entries = [
       tone: "green",
       food: ["liquid", "yolk"],
       accents: [
-        ["chickpea", -0.6, -0.1, 1.2],
-        ["chickpea", -0.28, 0.4, 1.2],
-        ["chickpea", -0.15, -0.4, 1.2],
-        ["chickpea", 0.28, -0.1, 1.2],
-        ["chickpea", 0.62, 0.15, 1.2],
-        ["herb", 0.18, 0.5, 1, 10],
-        ["herb", 0.5, -0.5, 0.9, -30],
+        ["ball", -0.6, -0.1, 0.86, 0, "butter"],
+        ["ball", -0.28, 0.4, 0.86, 0, "butter"],
+        ["ball", -0.15, -0.4, 0.86, 0, "butter"],
+        ["ball", 0.28, -0.1, 0.86, 0, "butter"],
+        ["ball", 0.62, 0.15, 0.86, 0, "butter"],
+        ["leaf/herb", 0.18, 0.5, 1, 10],
+        ["leaf/herb", 0.5, -0.5, 0.9, -30],
       ],
     },
   },
@@ -179,24 +189,9 @@ const entries = [
       tone: "orange",
       food: ["salad"],
       accents: [
-        ["tomato", -0.2, -0.25, 1],
-        ["tomato", 0.55, -0.35, 0.9],
-        ["onion", 0.15, 0.35, 1.1, 12],
-      ],
-    },
-  },
-  {
-    id: "spaghetti",
-    name: "Spaghetti with tomato",
-    group: "dish",
-    dish: {
-      vessel: "plate",
-      food: ["noodles", "yolk", 22],
-      accents: [
-        ["tomato", -0.3, -0.7, 1.05],
-        ["tomato", 0.32, -0.25, 1.1],
-        ["herb", 0.1, -1.4, 1.2, -20],
-        ["herb", -0.1, 0.3, 1.1, 20],
+        ["ball", -0.2, -0.25, 1],
+        ["ball", 0.55, -0.35, 0.9],
+        ["strips/single", 0.15, 0.35, 1.1, 12],
       ],
     },
   },
@@ -208,11 +203,11 @@ const entries = [
       vessel: "skillet",
       food: ["liquid", "red"],
       accents: [
-        ["meatball", -0.45, -0.35, 1.05],
-        ["meatball", 0.3, -0.45, 1.05],
-        ["meatball", -0.1, 0.35, 1.1],
-        ["meatball", 0.62, 0.2, 1],
-        ["herb", -0.05, -0.3, 0.9, -20],
+        ["ball/shiny", -0.45, -0.35, 1.28],
+        ["ball/shiny", 0.3, -0.45, 1.28],
+        ["ball/shiny", -0.1, 0.35, 1.34],
+        ["ball/shiny", 0.62, 0.2, 1.22],
+        ["leaf/herb", -0.05, -0.3, 0.9, -20],
       ],
     },
   },
@@ -223,8 +218,8 @@ const entries = [
     dish: {
       vessel: "skillet",
       accents: [
-        ["friedEgg", -0.38, -0.36, 1.35, -8],
-        ["friedEgg", 0.36, 0.3, 1.35, 14],
+        ["egg/fried", -0.38, -0.36, 1.35, -8],
+        ["egg/fried", 0.36, 0.3, 1.35, 14],
       ],
     },
   },
@@ -236,11 +231,11 @@ const entries = [
       vessel: "saucepan",
       food: ["liquid", "brown"],
       accents: [
-        ["chunk", -0.55, -0.1, 0.8],
-        ["chunk", 0.1, 0.25, 0.85, 40],
-        ["chickpea", -0.2, -0.35, 1],
-        ["chunk", 0.6, -0.1, 0.75, 15],
-        ["herb", 0.32, -0.45, 0.75, -15],
+        ["cubes/one", -0.55, -0.1, 0.8],
+        ["cubes/one", 0.1, 0.25, 0.85, 40],
+        ["ball", -0.2, -0.35, 0.72, 0, "butter"],
+        ["cubes/one", 0.6, -0.1, 0.75, 15],
+        ["leaf/herb", 0.32, -0.45, 0.75, -15],
       ],
     },
   },
@@ -260,7 +255,7 @@ const entries = [
   {
     id: "red-onion",
     name: "Red onion",
-    group: "ingredient",
+    group: "food",
     ingredient: {
       family: "round",
       color: "purple",
@@ -280,7 +275,7 @@ const entries = [
   {
     id: "garlic",
     name: "Garlic",
-    group: "ingredient",
+    group: "food",
     ingredient: {
       family: "round",
       color: "cream",
@@ -300,7 +295,7 @@ const entries = [
   {
     id: "lemon",
     name: "Lemon",
-    group: "ingredient",
+    group: "food",
     ingredient: {
       family: "round",
       color: "lemon",
@@ -321,7 +316,7 @@ const entries = [
   {
     id: "apple",
     name: "Apple",
-    group: "ingredient",
+    group: "food",
     ingredient: {
       family: "round",
       width: 108,
@@ -337,7 +332,7 @@ const entries = [
   {
     id: "pear",
     name: "Pear",
-    group: "ingredient",
+    group: "food",
     ingredient: {
       family: "round",
       color: "green",
@@ -354,26 +349,14 @@ const entries = [
   {
     id: "potato",
     name: "Potato",
-    group: "ingredient",
-    ingredient: {
-      family: "round",
-      color: "tan",
-      width: 78,
-      height: 116,
-      belly: 0.06,
-      wobble: 0.08,
-      shade: 9,
-      mark: 0,
-      spots: 5,
-      topper: "none",
-      lean: 58,
-    },
+    group: "food",
+    ingredient: commonIngredients.potato,
   },
-  { id: "carrot", name: "Carrot", group: "ingredient", ingredient: { family: "long" } },
+  { id: "carrot", name: "Carrot", group: "food", ingredient: { family: "long" } },
   {
     id: "cucumber",
     name: "Cucumber",
-    group: "ingredient",
+    group: "food",
     ingredient: {
       family: "long",
       color: "green",
@@ -392,7 +375,7 @@ const entries = [
   {
     id: "chili",
     name: "Chili",
-    group: "ingredient",
+    group: "food",
     ingredient: {
       family: "long",
       color: "red",
@@ -410,7 +393,7 @@ const entries = [
   {
     id: "avocado",
     name: "Avocado half",
-    group: "ingredient",
+    group: "food",
     ingredient: {
       family: "half",
       rimColor: "green",
@@ -429,7 +412,7 @@ const entries = [
   {
     id: "orange-half",
     name: "Orange half",
-    group: "ingredient",
+    group: "food",
     ingredient: {
       family: "half",
       rimColor: "orange",
@@ -458,7 +441,7 @@ const entries = [
       food: ["noodles", "yolk", 16],
       accents: [
         ["sauce", 0.04, -0.95, 0.88],
-        ["basil", 0.04, -1.8, 1.05],
+        ["leaf/basil", 0.04, -1.8, 1.05],
       ],
     },
   },
@@ -473,17 +456,17 @@ const entries = [
       food: ["salad", "green", 14],
       accents: [
         ["rice", -0.52, -0.75, 0.95],
-        ["tomatoWedge", -0.3, 0.12, 1.05],
-        ["cucumber", 0.36, -0.55, 1.05],
-        ["olive", 0.18, 0.5, 1.05],
-        ["olive", 0.66, 0.28, 0.95],
+        ["wedge", -0.3, 0.12, 1.05],
+        ["ring/cucumber", 0.36, -0.55, 1.05],
+        ["ring/olive", 0.18, 0.5, 1.05],
+        ["ring/olive", 0.66, 0.28, 0.95],
       ],
     },
   },
   {
     id: "croissant",
     name: "Croissant",
-    group: "ingredient",
+    group: "food",
     figma: "1607:1958",
     drawing: { shape: "croissant" },
   },
@@ -513,8 +496,8 @@ const entries = [
         ],
       ],
       accents: [
-        ["basil", -0.25, -0.42, 0.95, -25],
-        ["tomato", 0.12, -0.4, 1.45],
+        ["leaf/basil", -0.25, -0.42, 0.95, -25],
+        ["ball", 0.12, -0.4, 1.45],
       ],
     },
   },
@@ -536,10 +519,10 @@ const entries = [
       depth: 0.94,
       accents: [
         ["rice", -0.68, -0.15, 1],
-        ["herb", -0.3, -0.5, 1.7, 45],
-        ["chunk", 0.12, -0.72, 1.2, 10],
-        ["herb", 0.5, -0.4, 1.8, -40],
-        ["herb", 0.62, 0.22, 2, 5],
+        ["leaf/herb", -0.3, -0.5, 1.7, 45],
+        ["cubes/one", 0.12, -0.72, 1.2, 10],
+        ["leaf/herb", 0.5, -0.4, 1.8, -40],
+        ["leaf/herb", 0.62, 0.22, 2, 5],
         ["strips", -0.12, 0.4, 1.3],
         ["sauce", 0.22, -0.14, 0.52, 15],
       ],
@@ -568,64 +551,86 @@ const entries = [
       vessel: "shallowBowl",
       tone: "red",
       accents: [
-        ["cubes", -0.45, -0.45, 1],
-        ["mango", 0.42, -0.6, 1.15],
+        ["cubes/five", -0.45, -0.45, 1],
+        ["cubes/three", 0.42, -0.6, 1.15],
         ["rice", -0.6, 0.2, 1.1],
-        ["cubes", 0.62, 0.15, 1.05, 15],
-        ["cubes", 0.08, 0.4, 1.1, -5],
-        ["basil", -0.12, -0.45, 0.9, -10],
+        ["cubes/five", 0.62, 0.15, 1.05, 15],
+        ["cubes/five", 0.08, 0.4, 1.1, -5],
+        ["leaf/basil", -0.12, -0.45, 0.9, -10],
       ],
     },
   },
 
   // Redrawn from the reference sheets in Figma, frame 1607:1960 (ingredients).
-  { id: "eggs", name: "Eggs", group: "ingredient", figma: "1607:1960", drawing: { shape: "eggs" } },
+  { id: "eggs", name: "Eggs", group: "food", figma: "1607:1960", drawing: { shape: "eggs" } },
   {
     id: "steak",
     name: "Steak",
-    group: "ingredient",
+    group: "food",
     figma: "1607:1960",
     drawing: { shape: "steak" },
   },
   {
     id: "drumstick",
     name: "Drumstick",
-    group: "ingredient",
+    group: "food",
     figma: "1607:1960",
     drawing: { shape: "drumstick" },
   },
-  { id: "fish", name: "Fish", group: "ingredient", figma: "1607:1960", drawing: { shape: "fish" } },
+  { id: "fish", name: "Fish", group: "food", figma: "1607:1960", drawing: { shape: "fish" } },
   {
     id: "noodle-nest",
     name: "Noodle nest",
-    group: "ingredient",
+    group: "food",
     figma: "1607:1960",
     drawing: { shape: "noodleNest" },
   },
-  { id: "crab", name: "Crab", group: "ingredient", figma: "1607:1960", drawing: { shape: "crab" } },
+  { id: "crab", name: "Crab", group: "food", figma: "1607:1960", drawing: { shape: "crab" } },
   {
     id: "potatoes",
     name: "Potatoes",
-    group: "ingredient",
+    group: "food",
     figma: "1607:1960",
     drawing: { shape: "potatoes" },
   },
   {
     id: "shrimp",
     name: "Shrimp",
-    group: "ingredient",
+    group: "food",
     figma: "1607:1960",
     drawing: { shape: "shrimp" },
   },
   {
     id: "salt-shaker",
     name: "Salt shaker",
-    group: "ingredient",
+    group: "kitchen",
     figma: "1607:1960",
     drawing: { shape: "saltShaker" },
   },
 
-  { id: "mushroom", name: "Mushroom", group: "ingredient", drawing: { shape: "mushroom" } },
+  // Variants that share a drawing with a topping or another food.
+  { id: "whole-egg", name: "Whole egg", group: "food", ingredient: commonIngredients.egg },
+  { id: "fried-egg", name: "Fried egg", group: "food", drawing: { shape: "friedEgg" } },
+  {
+    id: "cherry-tomato",
+    name: "Cherry tomato",
+    group: "food",
+    drawing: { shape: "cherryTomato" },
+  },
+  { id: "tomato-wedge", name: "Tomato wedge", group: "food", drawing: { shape: "tomatoWedge" } },
+  { id: "basil", name: "Basil", group: "food", drawing: { shape: "basil" } },
+  { id: "herb", name: "Herb leaf", group: "food", drawing: { shape: "herb" } },
+  { id: "lettuce", name: "Lettuce", group: "food", drawing: { shape: "lettuce" } },
+  { id: "mushroom", name: "Mushroom", group: "food", drawing: { shape: "mushroom" } },
 ];
+
+/** Icons that are versions of one thing. The maker shows them as one tile. */
+export const variants = {
+  Tomato: { tomato: "Whole", "cherry-tomato": "Cherry", "tomato-wedge": "Wedge" },
+  Egg: { egg: "Half", "whole-egg": "Whole", eggs: "Pair", "fried-egg": "Fried" },
+  Potato: { potato: "Single", potatoes: "Pair" },
+  Leaves: { basil: "Basil", herb: "Herb", lettuce: "Lettuce" },
+  Pot: { pot: "Plain", "pot-on-the-fire": "On the fire" },
+};
 
 export const catalog = entries.map(illustrate);

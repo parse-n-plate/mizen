@@ -63,7 +63,7 @@ export function ellipse(cx, cy, rx, ry = rx, turn = 0) {
 
 /** Points along SVG path data. Supports absolute M, L, Q, C and Z in one subpath. */
 export function path(d) {
-  const tokens = d.match(/[A-Za-z]|-?\d*\.?\d+/g);
+  const tokens = d.match(/-?\d*\.?\d+(?:e[-+]?\d+)?|[A-Za-z]/g);
   const points = [];
   let command = "";
   let i = 0;

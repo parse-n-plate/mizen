@@ -1,7 +1,8 @@
 import { ellipse, line, path, place } from "./geometry.mjs";
 import { fill, reshape } from "./layers.mjs";
 import { color } from "./palette.mjs";
-import { mushroom } from "./parts.mjs";
+import { buildIngredient, commonIngredients } from "./ingredient.mjs";
+import { drawTopping, mushroom } from "./toppings.mjs";
 
 const { cream } = color;
 
@@ -12,19 +13,39 @@ const dots = (list, paint) =>
 
 const leg = (d, paint, width = 9) => stroke(d, width, paint, width * 0.85);
 
-const mirrored = (shape) => shape.map(([x, y]) => [128 - x, y]);
 const spread = (count, from, to) =>
   Array.from({ length: count }, (_, i) => from + ((to - from) * i) / Math.max(1, count - 1));
 
 /**
  * Foods and kitchen things with an outline of their own. `colors` names each
- * material so it can be changed, and `settings` holds any other dials. The kitchen
+ * material so it can be changed, and `settings` holds any other dials. Foods that
+ * also appear on dishes, such as herbs, reuse the topping. The kitchen
  * things follow the original artwork. The foods, apart from the mushroom, follow the
  * reference sheets in the Mizen Designs Figma file (1607:1960 and 1607:1958).
  */
+const small = (name, x, y, size, turn, tone) =>
+  drawTopping(name, (shape) => place(shape, x, y, size, turn), tone);
+
+/** A topping as a food of its own, filling the canvas. */
+const alone = (name, part, tone, size, x = 64, y = 64, turn = 0) => ({
+  colors: { [part]: tone },
+  draw: ({ names }) => small(name, x, y, size, turn, names[part]),
+});
+
+/** A whole ingredient, made smaller so two can sit together. */
+const beside = (spec, x, y, size, turn = 0) =>
+  reshape(buildIngredient(spec), (shape) =>
+    place(
+      shape.map(([px, py]) => [px - 64, py - 64]),
+      x,
+      y,
+      size,
+      turn
+    )
+  );
+
 const drawings = {
   ruler: {
-    group: "tool",
     colors: { ruler: "yolk", marks: "charcoal" },
     settings: { count: 5 },
     draw: ({ ruler, marks, count }) => [
@@ -42,7 +63,6 @@ const drawings = {
   },
 
   measuringCup: {
-    group: "tool",
     colors: { cup: "sky", handle: "blue", marks: "red" },
     settings: { count: 4 },
     draw: ({ cup, handle, marks, count }) => [
@@ -64,7 +84,6 @@ const drawings = {
   },
 
   eggTimer: {
-    group: "tool",
     colors: { base: "blue", top: "butter", picture: "red" },
     draw: ({ base, top, picture }) => [
       area(
@@ -96,7 +115,6 @@ const drawings = {
   },
 
   recipeBook: {
-    group: "tool",
     colors: { cover: "red", paper: "butter", print: "orange" },
     draw: ({ cover, paper, print }) => [
       area(
@@ -119,52 +137,7 @@ const drawings = {
     ],
   },
 
-  pot: {
-    group: "tool",
-    colors: { pot: "blue", flame: "yolk" },
-    settings: { fire: true },
-    draw: ({ pot, flame, fire }) => {
-      const handle = line("M26 50C12 48 7 53 7 58C7 65 14 66 26 66", 7.4);
-      const leg = line("M40 94C34 98 31 103 30 107", 7);
-      const layers = [
-        fill(handle, pot.deep),
-        fill(mirrored(handle), pot.deep),
-        ...(fire ? [fill(leg, pot.deep), fill(mirrored(leg), pot.deep)] : []),
-        area("M21 42L21 76C24 90 36 97 50 97L80 97C96 96 104 88 106 76L107 42Z", pot.light, [
-          area("M84 38C85 60 87 76 73 85C64 91 58 94 50 100L112 100L112 38Z", pot.main),
-        ]),
-        stroke("M64 21L64 30", 10.5, pot.deep),
-        area("M20 42C24 32 42 25 64 25C86 25 104 32 109 42L109 50L20 50Z", pot.light, [
-          area("M90 22C92 34 88 40 80 42C72 43 70 47 68 56L114 56L114 22Z", pot.main),
-        ]),
-        stroke("M64 24L64 29", 9.5, pot.deep),
-        stroke("M22 42C40 54 88 54 107 43", 6.8, pot.deep),
-        area(
-          "M52 19C52 14 58 13 64 13C70 13 76 14 76 19C76 24 70 26 64 26C58 26 52 24 52 19Z",
-          pot.deep
-        ),
-      ];
-      if (!fire) return reshape(layers, (shape) => shape.map(([x, y]) => [x, y + 9]));
-      return [
-        ...layers,
-        area(
-          "M52 106C46 98 42 92 44 84C50 86 54 88 56 91C58 82 60 78 64 74C68 78 72 84 73 91C76 88 80 85 84 84C86 92 82 100 78 106Z",
-          flame.main
-        ),
-        area(
-          "M44 108C44 102 54 102 64 103C74 102 84 102 84 108C84 113 74 114 64 114C54 114 44 113 44 108Z",
-          flame.main
-        ),
-        area(
-          "M58 108C54 104 52 100 53 97C56 97 58 98 60 100C60 95 62 92 64 89C67 92 69 95 69 100C71 98 74 97 77 97C77 101 75 105 71 108Z",
-          color.lemon.main
-        ),
-      ];
-    },
-  },
-
   cuttingBoard: {
-    group: "tool",
     colors: { board: "orange" },
     draw: ({ board }) => {
       // The loop is a real hole, so the background shows through it.
@@ -191,12 +164,8 @@ const drawings = {
 
   eggs: {
     colors: { shell: "shell", yolk: "yolk" },
-    draw: ({ shell, yolk }) => [
-      area(
-        "M3 64C3 40 18 21 36 21C52 21 64 42 64 62C64 84 54 101 34 101C16 101 3 88 3 64Z",
-        shell.main,
-        [area("M2 87C30 92 46 76 66 44L74 110L2 110Z", shell.shade)]
-      ),
+    draw: ({ shell, yolk, names }) => [
+      ...beside({ ...commonIngredients.egg, color: names.shell }, 34, 61, 0.655),
       area(
         "M49 76C49 52 76 31 100 32C116 33 125 48 124 66C123 90 106 106 84 107C62 107 49 94 49 76Z",
         shell.shade,
@@ -216,7 +185,7 @@ const drawings = {
   },
 
   steak: {
-    colors: { meat: "coral", fat: "peach" },
+    colors: { meat: "coral", fat: "shell" },
     draw: ({ meat, fat }) => [
       area(
         "M3 64C2 50 14 36 24 30C42 22 64 21 84 27C108 32 122 42 125 56C126 66 126 74 123 81C116 92 96 93 84 98C66 105 46 107 28 104C10 101 3 92 3 76Z",
@@ -354,45 +323,31 @@ const drawings = {
 
   potatoes: {
     colors: { skin: "orange" },
-    draw: ({ skin }) => [
+    draw: ({ names }) => {
+      const potato = { ...commonIngredients.potato, color: names.skin, shade: 14 };
+      // The lit one goes in front, so its shaded edge separates the two.
+      return [...beside(potato, 83, 77, 0.66, 12), ...beside(potato, 46, 56, 0.72)];
+    },
+  },
+
+  cherryTomato: {
+    colors: { skin: "red", stem: "green" },
+    draw: ({ stem, names }) => [
+      ...small("ball", 63, 70, 6.6, 0, names.skin),
       area(
-        "M3 66C4 44 28 21 54 21C72 21 84 34 84 46C82 70 62 91 40 91C18 91 3 84 3 66Z",
-        skin.main,
-        [
-          area("M2 82C22 83 34 76 44 62C54 48 72 46 82 30L92 50L60 100L2 100Z", skin.shade),
-          ...dots(
-            [
-              [16, 58, 3.4],
-              [37, 31, 3],
-              [58, 34, 4.2],
-              [40, 53, 2.6],
-            ],
-            skin.shade
-          ),
-        ]
-      ),
-      area(
-        "M41 84C42 62 64 41 90 40C112 40 125 52 124 66C123 92 96 106 70 106C52 106 41 98 41 84Z",
-        skin.main,
-        [
-          area("M40 93C76 97 112 80 118 48L132 50L132 112L40 112Z", skin.shade),
-          ...dots(
-            [
-              [54, 82, 4.4],
-              [63, 60, 3.2],
-              [81, 50, 3],
-              [80, 83, 3],
-              [100, 63, 4],
-            ],
-            skin.shade
-          ),
-        ]
+        "M61 32C59 23 61 13 68 8C73 6 76 10 73 14C69 18 69 24 70 30C77 27 85 27 91 31C87 38 78 41 71 39C70 45 67 49 61 51C57 48 56 43 57 39C49 42 40 40 36 35C42 29 53 28 61 32Z",
+        stem.main
       ),
     ],
   },
+  tomatoWedge: alone("wedge", "flesh", "red", 2.9, 58, 60),
+  friedEgg: alone("egg/fried", "white", "cream", 3.2, 63, 65),
+  herb: alone("leaf/herb", "leaf", "green", 6.4, 64, 64, -30),
+  basil: alone("leaf/basil", "leaf", "forest", 3.6, 49, 81),
+  lettuce: alone("leaf/lettuce", "leaf", "green", 3.6, 67, 72),
 
   shrimp: {
-    colors: { meat: "prawn", belly: "shell" },
+    colors: { meat: "coral", belly: "shell" },
     draw: ({ meat, belly }) => [
       area("M30 54C40 46 54 45 62 50L58 68L30 76Z", belly.main),
       area(
@@ -455,9 +410,8 @@ const drawings = {
   },
 
   taco: {
-    group: "dish",
     colors: { tortilla: "yolk", tomato: "red", lettuce: "green", meat: "brown" },
-    draw: ({ tortilla, tomato, lettuce, meat }) => [
+    draw: ({ tortilla, lettuce, meat, names }) => [
       area(
         "M4 96C3 66 18 34 40 22C58 12 78 13 88 20L76 60L36 114C18 118 5 112 4 96Z",
         tortilla.light,
@@ -470,28 +424,20 @@ const drawings = {
       ),
       stroke("M26 58C27 42 38 30 56 25", 8, lettuce.light),
       ...[
-        ["tomato", 63, 28, 9],
-        ["leaf", 86, 23, 15, -8],
-        ["olive", 48, 37, 7],
-        ["tomato", 42, 49, 9],
-        ["corn", 55, 40, 4],
-        ["leaf", 25, 72, 11, -30],
-        ["tomato", 22, 64, 9],
-        ["corn", 34, 59, 5],
-        ["leaf", 36, 70, 9, 60],
-        ["tomato", 18, 92, 10],
-        ["corn", 22, 79, 4],
-        ["leaf", 14, 80, 8, 20],
-        ["tomato", 26, 101, 9],
-      ].flatMap(([kind, x, y, size, turn = 0]) => {
-        if (kind === "leaf") {
-          return [fill(ellipse(x, y, size, size * 0.5, turn), lettuce.main)];
-        }
-        const paint = { tomato: tomato.main, olive: color.charcoal.main, corn: color.butter.main }[
-          kind
-        ];
-        return [fill(ellipse(x, y, size, size * 0.85, -30), paint)];
-      }),
+        ["ball", 63, 28, 1.1, 0, names.tomato],
+        ["leaf/herb", 86, 23, 1.7, -8, names.lettuce],
+        ["ring/olive", 48, 37, 0.65, 0],
+        ["ball", 42, 49, 1.1, 0, names.tomato],
+        ["ball", 55, 40, 0.5, 0, "butter"],
+        ["leaf/herb", 25, 72, 1.2, -30, names.lettuce],
+        ["ball", 22, 64, 1.1, 0, names.tomato],
+        ["ball", 34, 59, 0.6, 0, "butter"],
+        ["leaf/herb", 36, 70, 1, 60, names.lettuce],
+        ["ball", 18, 92, 1.2, 0, names.tomato],
+        ["ball", 22, 79, 0.5, 0, "butter"],
+        ["leaf/herb", 14, 80, 0.9, 20, names.lettuce],
+        ["ball", 26, 101, 1.1, 0, names.tomato],
+      ].flatMap((item) => small(...item)),
       area(
         "M30 115C32 90 42 60 62 42C78 26 96 22 108 30C120 40 126 58 124 70C116 82 84 90 62 102C50 108 40 115 30 115Z",
         tortilla.light,
@@ -538,8 +484,7 @@ const drawings = {
   },
 
   nigiri: {
-    group: "dish",
-    colors: { fish: "salmon", rice: "shell", nori: "forest" },
+    colors: { fish: "orange", rice: "shell", nori: "forest" },
     draw: ({ fish, rice, nori }) => [
       area("M9 74L16 103C30 112 56 110 76 101L112 89C122 80 122 58 118 46L60 50Z", rice.main, [
         area("M8 98C40 106 90 92 124 64L124 118L8 118Z", rice.shade),
@@ -586,9 +531,6 @@ export const drawingTemplates = Object.fromEntries(
     { ...colors, ...settings, size: 1, lean: 0 },
   ])
 );
-export const drawingGroups = Object.fromEntries(
-  Object.entries(drawings).map(([shape, { group = "ingredient" }]) => [shape, group])
-);
 export const drawingRanges = { count: [2, 7, 1], size: [0.5, 1, 0.01], lean: [-45, 45, 1] };
 
 export function buildDrawing(spec) {
@@ -596,7 +538,7 @@ export function buildDrawing(spec) {
   if (!drawing) throw new Error(`Unknown drawing "${spec.shape}"`);
   const s = { ...drawingTemplates[spec.shape], ...spec };
   const tones = Object.keys(drawing.colors).map((name) => [name, color[s[name]]]);
-  const layers = drawing.draw({ ...s, ...Object.fromEntries(tones) });
+  const layers = drawing.draw({ ...s, ...Object.fromEntries(tones), names: s });
   if (s.size === 1 && !s.lean) return layers;
 
   // Turn around the middle, then shrink or shift only as much as the canvas needs.

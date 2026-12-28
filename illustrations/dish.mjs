@@ -1,18 +1,12 @@
 import { place } from "./geometry.mjs";
 import { cut, reshape } from "./layers.mjs";
-import { accent, foods, vessels } from "./parts.mjs";
+import { fillings } from "./fillings.mjs";
 import { color } from "./palette.mjs";
 import { buildTool } from "./tool.mjs";
+import { topping } from "./toppings.mjs";
+import { buildVessel, vesselTemplates } from "./vessels.mjs";
 
-/** The colors a vessel or food uses when a dish does not name one. */
-export const vesselTones = {
-  bowl: "blue",
-  shallowBowl: "blue",
-  plate: "cream",
-  skillet: "blue",
-  saucepan: "blue",
-  steamer: "orange",
-};
+/** The color a filling uses when a dish does not name one. */
 export const foodTones = { liquid: "yolk", noodles: "yolk", rice: "cream", salad: "green" };
 
 /** Where each tool stands when it is first added: head, x, y, size, turn. */
@@ -26,24 +20,30 @@ const standing = ([head, x, y, size, turn = 0]) =>
 
 /**
  * Builds a dish: vessel, then food, tool and accents, all kept inside the rim.
- * `depth` stretches the vessel below its rim. `edge` is read by the renderer.
+ * `width`, `depth`, `handles`, `lid` and `fire` are read by the vessel, and
+ * `edge` by the renderer.
  */
-export function buildDish({ vessel, tone, depth, food, accents = [], tool }) {
-  const { back, surface, opening } = vessels[vessel](tone && color[tone], depth);
+export function buildDish(dish) {
+  const { food, accents = [], tool } = dish;
+  const { back, front, surface, opening, closed } = buildVessel(dish);
+  if (closed) return [...back, ...front];
   const [form, foodTone, height] = food ?? [];
   const contents = [
-    ...(form ? foods[form](surface, color[foodTone ?? foodTones[form]], height) : []),
+    ...(form ? fillings[form](surface, color[foodTone ?? foodTones[form]], height) : []),
     ...(tool ? standing(tool) : []),
-    ...accents.flatMap((item) => accent(surface, item)),
+    ...accents.flatMap((item) => topping(surface, item)),
   ];
-  return [...back, ...(opening && contents.length ? [cut(opening, contents)] : contents)];
+  return [...back, ...(opening && contents.length ? [cut(opening, contents)] : contents), ...front];
 }
 
 /** Composition rules a dish breaks, in words. Empty when it follows them all. */
-export function reviewDish({ vessel, tone, food, accents = [] }) {
+export function reviewDish({ vessel, tone, food, accents = [], lid }) {
   const [form, foodTone] = food ?? [];
   const notes = [];
-  if (form && (tone ?? vesselTones[vessel]) === (foodTone ?? foodTones[form])) {
+  if ((lid ?? vesselTemplates[vessel].lid) && (form || accents.length)) {
+    notes.push("The lid hides the food. Turn it off to show what is inside.");
+  }
+  if (form && (tone ?? vesselTemplates[vessel].tone) === (foodTone ?? foodTones[form])) {
     notes.push("The food and the vessel are the same color, so they blend together.");
   }
   if (vessel === "saucepan" && (form === "noodles" || form === "rice")) {

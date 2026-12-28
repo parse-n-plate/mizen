@@ -1,20 +1,14 @@
 import { EDGE } from "../../illustrations/geometry.mjs";
-import { catalog } from "../../illustrations/catalog.mjs";
-import {
-  buildDish,
-  foodTones,
-  reviewDish,
-  toolPlacements,
-  vesselTones,
-} from "../../illustrations/dish.mjs";
+import { catalog, variants } from "../../illustrations/catalog.mjs";
+import { buildDish, foodTones, reviewDish, toolPlacements } from "../../illustrations/dish.mjs";
 import {
   buildDrawing,
   drawingShapes,
-  drawingGroups,
   drawingRanges,
   drawingTemplates,
 } from "../../illustrations/drawings.mjs";
-import { accent, accents } from "../../illustrations/parts.mjs";
+import { topping, toppingName, toppingVariants } from "../../illustrations/toppings.mjs";
+import { buildVessel, vesselHandles, vesselTemplates } from "../../illustrations/vessels.mjs";
 import { color } from "../../illustrations/palette.mjs";
 import {
   buildIngredient,
@@ -36,7 +30,9 @@ import {
 
 export type Topping = {
   key: number;
+  /** The kind and its variant, such as "leaf/basil". */
   name: string;
+  tone: string;
   across: number;
   back: number;
   size: number;
@@ -46,48 +42,55 @@ type Tool = [name: string, x: number, y: number, size: number, turn: number];
 export type Dish = {
   vessel: string;
   tone?: string;
+  width?: number;
   depth?: number;
+  handles?: string;
+  lid?: boolean;
+  fire?: boolean;
   edge?: number;
   food?: [form: string, tone?: string, heightOrPatches?: unknown];
   tool?: Tool;
   accents?: (string | number)[][];
 };
 
+type VesselDials = {
+  color: string;
+  width: number;
+  depth: number;
+  handles: string;
+  lid: boolean;
+  fire: boolean;
+};
+
 /** The values shown on the dials. Every one always has a value, even when it is unused. */
 export type DishDials = {
-  vessel: { shape: string; color: string; depth: number };
+  vessel: { shape: string } & VesselDials;
   food: { kind: string; color: string; height: number };
   tool: { kind: string; across: number; down: number; size: number; turn: number };
   edge: { roughness: number };
 };
 
-export const VESSELS = Object.keys(vesselTones);
+export const VESSELS = Object.keys(vesselTemplates);
+export const HANDLES = vesselHandles;
 export const FOODS = Object.keys(foodTones);
 export const TONES = Object.keys(color);
-export const TOPPINGS = accents;
+const toppingTones = toppingVariants as Record<string, Record<string, string>>;
+export const TOPPINGS = Object.keys(toppingTones);
 export const TOOLS = Object.keys(toolPlacements);
 export const NONE = "none";
 
-/** Food height when a dish does not set one, matching the defaults in parts.mjs. */
+/** Food height when a dish does not set one, matching the defaults in fillings.mjs. */
 const HEIGHTS: Record<string, number> = { liquid: 14, noodles: 14, rice: 18, salad: 15 };
 
-const defaultTones: Record<string, string> = { ...vesselTones, ...foodTones };
+const defaultFoodTones: Record<string, string> = foodTones;
+const templates = vesselTemplates as Record<string, { tone: string } & Omit<VesselDials, "color">>;
 const placements = toolPlacements as unknown as Record<string, Tool>;
 
-type Entry = {
-  id: string;
-  name: string;
-  dish?: Dish;
-  tool?: Spec;
-  ingredient?: Spec;
-  drawing?: Spec;
+/** How a vessel looks before any dial is turned. */
+export const vesselDefaults = (shape: string): VesselDials => {
+  const { tone, ...rest } = templates[shape];
+  return { color: tone, ...rest };
 };
-const entries = catalog as unknown as Entry[];
-
-/** Approved dishes that can be opened in the maker. */
-export const STARTERS = entries.filter((entry): entry is Entry & { dish: Dish } =>
-  Boolean(entry.dish)
-);
 
 export const toLabel = (name: string) => {
   const words = name.replace(/([A-Z])/g, " $1").toLowerCase();
@@ -103,17 +106,22 @@ export const toId = (name: string) =>
     .replace(/^-|-$/g, "") || "untitled";
 
 export function toDials(dish: Dish): DishDials {
+  const base = vesselDefaults(dish.vessel);
   const [kind = NONE, tone, height] = dish.food ?? [];
   const [toolKind, x, y, size, turn] = dish.tool ?? placements.whisk;
   return {
     vessel: {
       shape: dish.vessel,
-      color: dish.tone ?? defaultTones[dish.vessel],
-      depth: dish.depth ?? 1,
+      color: dish.tone ?? base.color,
+      width: dish.width ?? base.width,
+      depth: dish.depth ?? base.depth,
+      handles: dish.handles ?? base.handles,
+      lid: dish.lid ?? base.lid,
+      fire: dish.fire ?? base.fire,
     },
     food: {
       kind,
-      color: tone ?? defaultTones[kind] ?? "yolk",
+      color: tone ?? defaultFoodTones[kind] ?? "yolk",
       height: typeof height === "number" ? height : (HEIGHTS[kind] ?? 14),
     },
     tool: { kind: dish.tool ? toolKind : NONE, across: x, down: y, size, turn: turn - 180 },
@@ -121,10 +129,28 @@ export function toDials(dish: Dish): DishDials {
   };
 }
 
+/** A kind's variants, starting with the one used when none is named. */
+export const toppingKinds = (kind: string) => Object.keys(toppingTones[kind]);
+
+export const splitTopping = (name: string) => toppingName(name) as [kind: string, variant: string];
+
+/** The color a topping has unless it is changed. */
+export const toppingTone = (name: string) => {
+  const [kind, variant] = splitTopping(name);
+  return toppingTones[kind][variant];
+};
+
+/** What to call a topping: "Tomato wedge" for a lone variant, or "Leaf, basil". */
+export const toppingLabel = (name: string) => {
+  const [kind, variant] = splitTopping(name);
+  return toppingKinds(kind).length > 1 ? `${toLabel(kind)}, ${variant}` : toLabel(kind);
+};
+
 export const toToppings = (dish: Dish): Topping[] =>
-  (dish.accents ?? []).map(([name, across, back, size = 1, turn = 0], key) => ({
+  (dish.accents ?? []).map(([name, across, back, size = 1, turn = 0, tone], key) => ({
     key,
-    name: String(name),
+    name: splitTopping(String(name)).join("/"),
+    tone: String(tone ?? toppingTone(String(name))),
     across: Number(across),
     back: Number(back),
     size: Number(size),
@@ -138,8 +164,13 @@ export function toDish(
   patches?: unknown
 ): Dish {
   const dish: Dish = { vessel: vessel.shape };
-  if (vessel.color !== defaultTones[vessel.shape]) dish.tone = vessel.color;
-  if (vessel.depth !== 1) dish.depth = vessel.depth;
+  const base = vesselDefaults(vessel.shape);
+  if (vessel.color !== base.color) dish.tone = vessel.color;
+  if (vessel.width !== base.width) dish.width = vessel.width;
+  if (vessel.depth !== base.depth) dish.depth = vessel.depth;
+  if (vessel.handles !== base.handles) dish.handles = vessel.handles;
+  if (vessel.lid !== base.lid) dish.lid = vessel.lid;
+  if (vessel.fire !== base.fire) dish.fire = vessel.fire;
   if (food.kind !== NONE) {
     dish.food = [food.kind, food.color];
     if (food.kind !== "liquid") dish.food.push(food.height);
@@ -149,13 +180,19 @@ export function toDish(
     dish.tool = [tool.kind, tool.across, tool.down, tool.size, tool.turn + 180];
   }
   if (toppings.length) {
-    dish.accents = toppings.map(({ name, across, back, size, turn }) => [
-      name,
-      across,
-      back,
-      size,
-      ...(turn ? [turn] : []),
-    ]);
+    dish.accents = toppings.map(({ name, tone, across, back, size, turn }) => {
+      const [kind, variant] = splitTopping(name);
+      const short = variant === toppingKinds(kind)[0] ? kind : name;
+      const recolored = tone !== toppingTone(name);
+      return [
+        short,
+        across,
+        back,
+        size,
+        ...(turn || recolored ? [turn] : []),
+        ...(recolored ? [tone] : []),
+      ];
+    });
   }
   if (edge.roughness !== EDGE) dish.edge = edge.roughness;
   return dish;
@@ -166,23 +203,30 @@ export const toSvg = (id: string, dish: Dish): string =>
 
 export const review = (dish: Dish): string[] => reviewDish(dish as never);
 
+/** The surface toppings are placed on, or null when a lid covers it. */
+export const surfaceOf = (dish: Dish) => {
+  const { surface, closed } = buildVessel(dish as never) as {
+    surface: { cx: number; cy: number; rx: number; ry: number };
+    closed?: boolean;
+  };
+  return closed ? null : surface;
+};
+
 /** How wide each topping is at size 1, so its handle can fit around it. */
 export const TOPPING_WIDTHS: Record<string, number> = Object.fromEntries(
-  accents.map((name) => {
-    const layers = accent({ cx: 0, cy: 0, rx: 1, ry: 1 }, [name, 0, 0]) as {
-      shape: number[][];
-    }[];
-    const reach = layers.flatMap(({ shape }) => shape.map(([x, y]) => Math.hypot(x, y)));
-    return [name, Math.max(...reach) * 2];
-  })
+  TOPPINGS.flatMap((kind) => toppingKinds(kind).map((variant) => `${kind}/${variant}`)).map(
+    (name) => {
+      const layers = topping({ cx: 0, cy: 0, rx: 1, ry: 1 }, [name, 0, 0] as never) as {
+        shape: number[][];
+      }[];
+      const reach = layers.flatMap(({ shape }) => shape.map(([x, y]) => Math.hypot(x, y)));
+      return [name, Math.max(...reach) * 2];
+    }
+  )
 );
 
 /** Text to paste into illustrations/catalog.mjs. */
-export function toCatalogEntry(name: string, dish: Dish): string {
-  return entryText(name, "dish", dish);
-}
-
-function entryText(name: string, kind: string, data: object, group = kind): string {
+function entryText(name: string, kind: string, data: object, group: string): string {
   const inline = (value: unknown): string =>
     Array.isArray(value) ? `[${value.map(inline).join(", ")}]` : JSON.stringify(value);
   const lines = Object.entries(data).map(([key, value]) =>
@@ -272,35 +316,12 @@ const LABELS: Record<string, string> = {
   count: "markCount",
 };
 
-export const FAMILY_LABELS: Record<string, string> = {
-  round: "Round",
-  long: "Long",
-  half: "Cut in half",
-  kitchen: "Kitchen",
-  food: "Food",
-};
-
 const typeOf = (kind: SpecKind, spec: Spec) => String(spec[KINDS[kind].type]);
 
 const templateOf = (kind: SpecKind, spec: Spec): Record<string, SpecValue> => ({
   ...KINDS[kind].templates[typeOf(kind, spec)],
   edge: EDGE,
 });
-
-const drawingGroup = (spec: Spec) =>
-  (drawingGroups as Record<string, string>)[typeOf("drawing", spec)];
-
-/** The heading a starter sits under in the maker. */
-const starterGroup = (kind: SpecKind, spec: Spec) => {
-  if (kind === "ingredient") return typeOf(kind, spec);
-  if (kind === "drawing") return drawingGroup(spec) === "tool" ? "kitchen" : "food";
-  return "";
-};
-
-export const specStarters = (kind: SpecKind) =>
-  entries.flatMap(({ id, name, [kind]: spec }) =>
-    spec ? [{ id, name, spec, group: starterGroup(kind, spec) }] : []
-  );
 
 /** Every dial that does something for this type of tool, ingredient or drawing. */
 export function specDials(kind: SpecKind, spec: Spec): SpecDial[] {
@@ -339,15 +360,73 @@ export const specSvg = (kind: SpecKind, id: string, spec: Spec): string =>
 export const specHandles = (kind: SpecKind, spec: Spec): Point[] =>
   kind === "ingredient" ? (ingredientHandles(spec as never) as Point[]) : [];
 
-/** The entry without anything that matches the template. */
-export function specEntry(kind: SpecKind, name: string, spec: Spec): string {
+/** The spec without anything that matches the template. */
+function trimSpec(kind: SpecKind, spec: Spec) {
   const template = templateOf(kind, spec);
-  const data = Object.fromEntries(
+  return Object.fromEntries(
     Object.entries(spec).filter(([key, value]) =>
       key === "nudges"
         ? (value as Point[] | undefined)?.some(([x, y]) => x || y)
         : value !== undefined && value !== template[key]
     )
   );
-  return entryText(name, kind, data, kind === "drawing" ? drawingGroup(spec) : kind);
 }
+
+/* ----------------------------------------------------------- the maker */
+
+export const TABS = [
+  { id: "dish", label: "Dishes" },
+  { id: "food", label: "Food" },
+  { id: "kitchen", label: "Kitchen" },
+] as const;
+export type Tab = (typeof TABS)[number]["id"];
+
+/** An illustration being edited. `from` is the approved one it started as. */
+export type Draft = { from: string; name: string } & (
+  | { kind: "dish"; data: Dish }
+  | { kind: SpecKind; data: Spec }
+);
+export type Starter = Draft & { group: Tab; variant?: string };
+
+const families = Object.entries(variants as Record<string, Record<string, string>>);
+const variantOf = (id: string) => families.find(([, members]) => id in members)?.[1][id];
+
+export const STARTERS: Starter[] = (
+  catalog as unknown as ({ id: string; name: string; group: Tab } & Record<string, unknown>)[]
+).map((entry) => {
+  const kind = (["dish", "tool", "ingredient", "drawing"] as const).find((key) => entry[key])!;
+  const { id, name, group } = entry;
+  return { from: id, name, group, variant: variantOf(id), kind, data: entry[kind] } as Starter;
+});
+
+/** The icons that are versions of the same thing as this one, itself included. */
+export const variantsOf = (id: string): Starter[] => {
+  const members = families.find(([, ids]) => id in ids)?.[1] ?? {};
+  return Object.keys(members).map((member) => STARTERS.find(({ from }) => from === member)!);
+};
+
+const KITCHEN_HEADINGS = { dish: "Cookware", tool: "Tools", drawing: "Other", ingredient: "Other" };
+
+/** One tile per icon, or per set of variants, under the heading it belongs to. */
+export const tilesFor = (tab: Tab) =>
+  STARTERS.filter(({ from, group }) => {
+    const set = variantsOf(from);
+    return group === tab && (!set.length || set[0].from === from);
+  }).map((starter) => {
+    const count = variantsOf(starter.from).length;
+    return {
+      starter,
+      count,
+      label: families.find(([, ids]) => starter.from in ids)?.[0] ?? starter.name,
+      heading: tab === "kitchen" ? KITCHEN_HEADINGS[starter.kind] : "",
+    };
+  });
+
+export const drawDraft = (id: string, draft: Pick<Starter, "kind" | "data">): string =>
+  draft.kind === "dish"
+    ? toSvg(id, draft.data as Dish)
+    : specSvg(draft.kind, id, draft.data as Spec);
+
+/** Text to paste into illustrations/catalog.mjs. */
+export const draftEntry = ({ name, kind, data }: Draft, tab: Tab): string =>
+  entryText(name, kind, kind === "dish" ? data : trimSpec(kind, data), tab);
