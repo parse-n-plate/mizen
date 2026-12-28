@@ -1,0 +1,102 @@
+# Illustrations
+
+Mizen's food illustrations are assembled from shared parts, in the style of the original kitchen artwork. The editable source is in `illustrations/`. The files in `public/assets/illustrations/` are exports, so do not edit them by hand.
+
+Interface icons are separate and come from Solar.
+
+## Add an illustration
+
+1. Add an entry to `illustrations/catalog.mjs`. A dish names a vessel, a food form, and its accents.
+2. Run `npm run illustrations`.
+3. Look at the result at 24px and at full size, on light and dark.
+4. Commit the entry and the exported SVG together. The tests fail if an export is out of date or a shape runs off the canvas.
+
+```js
+{
+  id: "chickpea-curry", name: "Chickpea curry", group: "dish",
+  layers: dish({
+    vessel: "bowl", tone: "green",
+    food: ["liquid", "yolk"],
+    // name, across, front to back, size, turn
+    accents: [["chickpea", -0.6, -0.1, 1.2], ["herb", 0.18, 0.5, 1, 10]],
+  }),
+}
+```
+
+Changing a shared part updates every illustration that uses it. Check `git diff --stat public/assets/illustrations` to see which ones moved.
+
+## Style rules
+
+These come from the original artwork.
+
+- **Canvas:** 128 x 128. The subject reaches close to the edge on its longest side.
+- **Edges:** no outlines. Shapes look cut from paper, with a small uneven edge that the build adds.
+- **Tones:** each material has a main tone and one shade. Use a third tone only for a rim, an inside wall, or a small detail. No gradients.
+- **Light:** comes from the upper left. The shade sits on the right, or as a short curved mark at the lower right of a round shape.
+- **View:** vessels are seen from slightly above, so the rim is an ellipse and the inside back wall is the darkest tone.
+- **Tools:** run from lower left to upper right with the working end on top.
+- **Color:** cookware is blue, plates are cream, wood is orange. Bowls can be any palette color.
+
+## Composition rules
+
+- **Layer order:** handle, vessel, food form, tool, accents. Accents run back to front.
+- **Placement:** accents use positions from -1 to 1 on the food surface, so they still fit if the vessel changes.
+- **Clipping:** food is cut by the front rim of a bowl or pan. It can rise above the back rim. Plates do not cut food.
+- **Density:** three to seven accents, of at most three kinds. More turns to noise at 24px.
+- **Contrast:** the bowl must differ from the food. Do not put red soup in a red bowl or rice on a cream plate.
+- **Optical fixes:** adjust the size or position of one accent in the catalog entry. If the shared part looks wrong everywhere, change the part.
+
+| Food form | Bowl | Plate                 | Skillet | Saucepan   |
+| --------- | ---- | --------------------- | ------- | ---------- |
+| Liquid    | Yes  | No                    | Yes     | Yes        |
+| Noodles   | Yes  | Yes                   | Yes     | Too narrow |
+| Rice      | Yes  | Needs a colored plate | Yes     | Too narrow |
+| Salad     | Yes  | Yes                   | No      | No         |
+
+Draw a custom illustration when the food has its own outline, such as a taco, pie, loaf, or whole fish. Single ingredients are also drawn whole, because an accent enlarged to full size looks empty.
+
+## Rebuilt originals
+
+|                   | Original                                                                     | Rebuilt                                                                        |
+| ----------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Tomato            | <img src="../public/assets/brand-icons/tomato.png" height="56" alt="">       | <img src="../public/assets/illustrations/tomato.svg" height="56" alt="">       |
+| Egg               | <img src="../public/assets/brand-icons/egg.png" height="56" alt="">          | <img src="../public/assets/illustrations/egg.svg" height="56" alt="">          |
+| Plate             | <img src="../public/assets/brand-icons/plate.png" height="56" alt="">        | <img src="../public/assets/illustrations/plate.svg" height="56" alt="">        |
+| Saucepan          | <img src="../public/assets/brand-icons/saucepan.png" height="56" alt="">     | <img src="../public/assets/illustrations/saucepan.svg" height="56" alt="">     |
+| Skillet with eggs | <img src="../public/assets/brand-icons/skillet-eggs.png" height="56" alt=""> | <img src="../public/assets/illustrations/skillet-eggs.svg" height="56" alt=""> |
+| Wooden spoon      | <img src="../public/assets/brand-icons/wooden-spoon.png" height="56" alt=""> | <img src="../public/assets/illustrations/wooden-spoon.svg" height="56" alt=""> |
+| Whisk             | <img src="../public/assets/brand-icons/whisk.png" height="56" alt="">        | <img src="../public/assets/illustrations/whisk.svg" height="56" alt="">        |
+
+## Pilot set
+
+|                                                                                                    |                                                                                              |                                                                                                      |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| <img src="../public/assets/illustrations/tomato-soup.svg" height="72" alt=""><br>Tomato soup       | <img src="../public/assets/illustrations/ramen.svg" height="72" alt=""><br>Ramen             | <img src="../public/assets/illustrations/rice-bowl.svg" height="72" alt=""><br>Rice bowl             |
+| <img src="../public/assets/illustrations/chickpea-curry.svg" height="72" alt=""><br>Chickpea curry | <img src="../public/assets/illustrations/green-salad.svg" height="72" alt=""><br>Green salad | <img src="../public/assets/illustrations/spaghetti.svg" height="72" alt=""><br>Spaghetti with tomato |
+| <img src="../public/assets/illustrations/meatballs.svg" height="72" alt=""><br>Meatballs in sauce  | <img src="../public/assets/illustrations/fried-eggs.svg" height="72" alt=""><br>Fried eggs   | <img src="../public/assets/illustrations/vegetable-stew.svg" height="72" alt=""><br>Vegetable stew   |
+| <img src="../public/assets/illustrations/pancake-batter.svg" height="72" alt=""><br>Pancake batter | <img src="../public/assets/illustrations/red-onion.svg" height="72" alt=""><br>Red onion     | <img src="../public/assets/illustrations/garlic.svg" height="72" alt=""><br>Garlic                   |
+| <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             | <img src="../public/assets/illustrations/carrot.svg" height="72" alt=""><br>Carrot           | <img src="../public/assets/illustrations/lemon.svg" height="72" alt=""><br>Lemon                     |
+
+## Original artwork
+
+The 12 files in `brand-icons/` were cut from the splash screen images in `splash/`. No layered design file is in the repository. `src/lib/brand-icons.ts` is the list the app reads.
+
+|                                                                               | Name              | File in `public/assets/`        | Format                    | Family             | Used in                                                                        |
+| ----------------------------------------------------------------------------- | ----------------- | ------------------------------- | ------------------------- | ------------------ | ------------------------------------------------------------------------------ |
+| <img src="../public/assets/hero-book.svg" height="40" alt="">                 | Recipe book       | `hero-book.svg`                 | SVG, 244 x 173            | Custom             | Homepage heading, homepage stickers, empty states                              |
+| <img src="../public/assets/hero-pot.svg" height="40" alt="">                  | Pot               | `hero-pot.svg`                  | SVG, 248 x 204            | Vessel, custom     | Homepage heading, homepage stickers, empty states. Same file in `get-started/` |
+| <img src="../public/assets/icon-prep.png" height="40" alt="">                 | Prep knife        | `icon-prep.png`                 | PNG, 360 x 360            | Tool               | Prep tab at 24px, homepage stickers. Same file in `get-started/`               |
+| <img src="../public/assets/icon-cook.svg" height="40" alt="">                 | Cook pan          | `icon-cook.svg`                 | SVG, 2048 x 2048          | Vessel             | Cook tab at 24px, empty states. Same file in `get-started/`                    |
+| <img src="../public/assets/icons/Fish%20Logo.svg" height="40" alt="">         | Mizen fish        | `icons/Fish Logo.svg`           | SVG, 387 x 338 (also PNG) | Custom, brand mark | App icon mark                                                                  |
+| <img src="../public/assets/brand-icons/cutting-board.png" height="40" alt=""> | Cutting board     | `brand-icons/cutting-board.png` | PNG, 259 x 264            | Tool               | Listed for stickers, not placed on a page                                      |
+| <img src="../public/assets/brand-icons/egg-timer.png" height="40" alt="">     | Egg timer         | `brand-icons/egg-timer.png`     | PNG, 212 x 262            | Custom             | Listed for stickers, not placed on a page                                      |
+| <img src="../public/assets/brand-icons/egg.png" height="40" alt="">           | Egg               | `brand-icons/egg.png`           | PNG, 289 x 360            | Ingredient         | Homepage stickers                                                              |
+| <img src="../public/assets/brand-icons/measuring-cup.png" height="40" alt=""> | Measuring cup     | `brand-icons/measuring-cup.png` | PNG, 267 x 208            | Tool               | Listed for stickers, not placed on a page                                      |
+| <img src="../public/assets/brand-icons/plate.png" height="40" alt="">         | Plate             | `brand-icons/plate.png`         | PNG, 360 x 188            | Vessel             | Listed for stickers, not placed on a page                                      |
+| <img src="../public/assets/brand-icons/rolling-pin.png" height="40" alt="">   | Rolling pin       | `brand-icons/rolling-pin.png`   | PNG, 270 x 247            | Tool               | Homepage stickers                                                              |
+| <img src="../public/assets/brand-icons/ruler.png" height="40" alt="">         | Ruler             | `brand-icons/ruler.png`         | PNG, 130 x 360            | Tool               | Listed for stickers, not placed on a page                                      |
+| <img src="../public/assets/brand-icons/saucepan.png" height="40" alt="">      | Saucepan          | `brand-icons/saucepan.png`      | PNG, 285 x 214            | Vessel             | Homepage stickers                                                              |
+| <img src="../public/assets/brand-icons/skillet-eggs.png" height="40" alt="">  | Skillet with eggs | `brand-icons/skillet-eggs.png`  | PNG, 263 x 250            | Dish               | Listed for stickers, not placed on a page                                      |
+| <img src="../public/assets/brand-icons/tomato.png" height="40" alt="">        | Tomato            | `brand-icons/tomato.png`        | PNG, 340 x 360            | Ingredient         | Homepage stickers                                                              |
+| <img src="../public/assets/brand-icons/whisk.png" height="40" alt="">         | Whisk             | `brand-icons/whisk.png`         | PNG, 244 x 271            | Tool               | Homepage stickers                                                              |
+| <img src="../public/assets/brand-icons/wooden-spoon.png" height="40" alt="">  | Wooden spoon      | `brand-icons/wooden-spoon.png`  | PNG, 259 x 271            | Tool               | Listed for stickers, not placed on a page                                      |

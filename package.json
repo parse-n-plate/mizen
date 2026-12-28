@@ -14,6 +14,8 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "illustrations": "node illustrations/build.mjs",
+    "illustrations:check": "node illustrations/build.mjs --check",
     "prepare": "husky"
   },
   "dependencies": {
