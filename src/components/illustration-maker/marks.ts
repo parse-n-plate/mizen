@@ -30,6 +30,13 @@ export type Comment = {
 export type Marks = { draft: Draft; backdrop: string; strokes: Stroke[]; comments: Comment[] };
 export type AllMarks = Record<string, Marks>;
 
+/** Strokes shifted by a distance. */
+export const moveStrokes = (strokes: Stroke[], x: number, y: number): Stroke[] =>
+  strokes.map((stroke) => ({
+    ...stroke,
+    points: stroke.points.map(([px, py, force]) => [px + x, py + y, force]),
+  }));
+
 const KEY = "mizen-illustration-marks";
 
 export const readMarks = (): AllMarks =>
@@ -108,6 +115,22 @@ const load = async (svg: string) => {
   return image;
 };
 
+/** The square to show: the usual one, or larger when something was marked outside it. */
+const frameOf = ({ strokes, comments }: Marks) => {
+  const spots = [
+    ...strokes
+      .filter(({ erase }) => !erase)
+      .flatMap(({ points, size }) => points.map(([x, y]) => ({ x, y, w: 0, h: 0, room: size }))),
+    ...comments.map((comment) => ({ ...comment, room: 20 })),
+  ];
+  const left = Math.min(0, ...spots.map(({ x, room }) => x - room));
+  const top = Math.min(0, ...spots.map(({ y, room }) => y - room));
+  const width = Math.max(BOARD, ...spots.map(({ x, w, room }) => x + w + room)) - left;
+  const height = Math.max(BOARD, ...spots.map(({ y, h, room }) => y + h + room)) - top;
+  const side = Math.max(width, height);
+  return { x: left - (side - width) / 2, y: top - (side - height) / 2, side };
+};
+
 /** One picture of every annotated illustration, each with its name underneath. */
 export async function marksImage(all: Marks[]): Promise<Blob> {
   const columns = Math.min(4, Math.ceil(Math.sqrt(all.length)));
@@ -122,27 +145,34 @@ export async function marksImage(all: Marks[]): Promise<Blob> {
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.font = "500 24px system-ui, sans-serif";
-  const inset = (tile * MARGIN) / BOARD;
-  for (const [index, { draft, backdrop, strokes, comments }] of all.entries()) {
+  for (const [index, marked] of all.entries()) {
+    const { draft, backdrop, strokes, comments } = marked;
+    const frame = frameOf(marked);
+    const unit = tile / frame.side;
     const x = (index % columns) * tile;
     const y = Math.floor(index / columns) * (tile + caption);
     // Large enough to stay sharp, as some browsers draw an SVG at its own size first.
-    const size = tile - inset * 2;
+    const size = (BOARD - MARGIN * 2) * unit;
     const svg = drawDraft("marks", draft).replace(
       /width="\d+" height="\d+"/,
       `width="${size}" height="${size}"`
     );
     const [drawing, marks] = await Promise.all([
       load(svg),
-      load(toSvg(strokes, BOARD, BOARD, null)),
+      load(toSvg(moveStrokes(strokes, -frame.x, -frame.y), frame.side, frame.side, null)),
     ]);
     context.fillStyle = backdrop;
     context.fillRect(x, y, tile, tile);
-    context.drawImage(drawing, x + inset, y + inset, size, size);
+    context.drawImage(
+      drawing,
+      x + (MARGIN - frame.x) * unit,
+      y + (MARGIN - frame.y) * unit,
+      size,
+      size
+    );
     context.drawImage(marks, x, y, tile, tile);
-    const unit = tile / BOARD;
     comments.forEach(({ x: left, y: top, w, h }, i) => {
-      const [cx, cy] = [x + left * unit, y + top * unit];
+      const [cx, cy] = [x + (left - frame.x) * unit, y + (top - frame.y) * unit];
       context.strokeStyle = context.fillStyle = "#18a1f7";
       context.lineWidth = 3;
       if (w || h) context.strokeRect(cx, cy, w * unit, h * unit);
