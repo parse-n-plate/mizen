@@ -6,7 +6,7 @@ Interface icons are separate and come from Solar.
 
 ## Add an illustration
 
-1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. Choose **Dishes**, **Food** or **Kitchen** and pick one to start from. Then go through its parts, such as Vessel, Food and Toppings, and tap the swatches and pictures. Each picture shows your drawing with that change. Drag toppings and outline points on the drawing itself. **Fine-tune with dials** has everything else. The drawing is also shown at 24 and 48px, and the page lists any composition rule it breaks.
+1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. Choose **Dishes**, **Food** or **Kitchen** and pick one to start from. Then go through its parts, such as Vessel, Food and Toppings, and tap the swatches and pictures. Each picture shows your drawing with that change. Drag toppings and outline points on the drawing itself. **Randomize** in the top bar makes a new one for the open tab. The button inside a part, such as **Randomize vessel**, changes only that part. Both can be undone. **Fine-tune with dials** has everything else. The drawing is also shown at 24 and 48px, and the page lists any composition rule it breaks.
 2. Choose **Export**, then **Copy catalog entry**, and paste it into `illustrations/catalog.mjs`.
 3. Run `npm run illustrations`.
 4. Look at the result at 24px and at full size, on light and dark.

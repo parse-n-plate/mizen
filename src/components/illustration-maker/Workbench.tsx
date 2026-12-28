@@ -3,6 +3,7 @@
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { DialRoot } from "dialkit";
 import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
+import Shuffle from "@solar-icons/react/csr/video/Shuffle";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -110,6 +111,7 @@ export function Workbench({
   draw,
   entry,
   onOpen,
+  onRandomize,
   children,
 }: {
   tabs: ReactNode;
@@ -126,6 +128,8 @@ export function Workbench({
   draw: (id: string) => string;
   entry: () => string;
   onOpen: (starter: Starter) => void;
+  /** Randomizes one part, or everything when none is given. */
+  onRandomize: (part?: Part) => void;
   /** The editor for the open illustration. It shows nothing of its own on the first part. */
   children: ReactNode;
 }) {
@@ -162,9 +166,13 @@ export function Workbench({
       <header className="mx-auto flex max-w-[1160px] flex-wrap items-center gap-3 px-4 py-4 lg:px-6">
         <h1 className="sr-only">Illustration maker</h1>
         {tabs}
+        <Button variant="outline" className="ml-auto" onClick={() => onRandomize()}>
+          <Shuffle aria-hidden />
+          <span className="max-sm:sr-only">Randomize</span>
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="primary-blue" className="ml-auto">
+            <Button variant="primary-blue">
               Export
               <AltArrowDown aria-hidden />
             </Button>
@@ -284,6 +292,17 @@ export function Workbench({
           </div>
           <div className="p-4 lg:p-5">
             {part === "start" && <StartPicker tab={tab} from={from} onOpen={onOpen} />}
+            {part !== "start" && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="mb-5"
+                onClick={() => onRandomize(part)}
+              >
+                <Shuffle aria-hidden />
+                Randomize {PARTS[part].label.toLowerCase()}
+              </Button>
+            )}
             <StageSlot value={slot}>{children}</StageSlot>
           </div>
         </div>
