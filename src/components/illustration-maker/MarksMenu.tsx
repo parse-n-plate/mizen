@@ -19,7 +19,7 @@ import { ABOVE, copyText, shareMarks } from "./share";
 const KEY = "mizen-illustration-copy";
 type Format = "text" | "image";
 
-/** Copies every annotation so far, as text or as an image. Shows nothing until there is one. */
+/** Copies every annotation so far, as text or as an image. Disabled until there is one. */
 export function MarksMenu({
   marks,
   onMarks,
@@ -29,7 +29,7 @@ export function MarksMenu({
 }) {
   const [format, setFormat] = useState<Format>(() => readDraft<Format>(KEY, () => {}) ?? "text");
   const all = Object.values(marks);
-  if (!all.length) return null;
+  const empty = !all.length;
   const keep = (next: AllMarks) => {
     onMarks(next);
     writeMarks(next);
@@ -47,7 +47,13 @@ export function MarksMenu({
         );
   return (
     <div className="flex">
-      <Button size="sm" variant="outline" className="rounded-r-none" onClick={copy}>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={empty}
+        className="rounded-r-none"
+        onClick={copy}
+      >
         Copy
       </Button>
       <DropdownMenu>
@@ -55,6 +61,7 @@ export function MarksMenu({
           <Button
             size="sm"
             variant="outline"
+            disabled={empty}
             aria-label="Copy options"
             className="-ml-px rounded-l-none px-2"
           >
