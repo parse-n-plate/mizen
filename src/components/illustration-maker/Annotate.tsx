@@ -8,11 +8,14 @@ import { BOARD } from "./marks";
 export function Annotate({
   strokes,
   dark,
+  drawing,
   onChange,
 }: {
   strokes: Stroke[];
   /** Whether the drawing is on a dark background, which needs light ink. */
   dark: boolean;
+  /** Whether the pens are out. What was drawn stays in view either way. */
+  drawing: boolean;
   onChange: (strokes: Stroke[]) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -22,8 +25,8 @@ export function Annotate({
 
   // The pens' shortcuts work once something in here has focus.
   useEffect(() => {
-    (box.current?.firstElementChild as HTMLElement | null)?.focus();
-  }, []);
+    if (drawing) (box.current?.firstElementChild as HTMLElement | null)?.focus();
+  }, [drawing]);
 
   return (
     <div ref={box} className="absolute inset-0">
@@ -33,6 +36,8 @@ export function Annotate({
         theme={dark ? "dark" : "light"}
         initialStrokes={start}
         onChange={onChange}
+        chrome={drawing}
+        shortcuts={drawing}
         inset={-100}
         style={{ overflow: "visible", outline: "none" }}
         tools={narrow ? ["pen", "highlighter"] : ["pencil", "pen", "marker", "highlighter"]}

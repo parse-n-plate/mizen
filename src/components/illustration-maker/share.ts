@@ -26,3 +26,12 @@ export async function shareMarks(all: Marks[]) {
     }
   }
 }
+
+export async function copyText(text: string, message: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast.success(message);
+  } catch {
+    toast.error("Couldn't copy. Allow clipboard access and try again.");
+  }
+}
