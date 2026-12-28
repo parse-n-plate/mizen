@@ -3,9 +3,9 @@ import { Domine, Albert_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Agentation } from "agentation";
-import { DialRoot } from "dialkit";
 import { AppShell } from "@/components/AppShell";
 import { PUBLIC_PAGE_PATHS } from "@/lib/public-pages";
+import { FloatingDials } from "@/components/FloatingDials";
 import { developerFeedbackToolsEnabled } from "@/lib/features";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeSync } from "@/components/ThemeSync";
@@ -126,7 +126,7 @@ export default function RootLayout({
           developerFeedbackToolsEnabled && (
             // Gated above; productionEnabled keeps the panel on preview builds,
             // where NODE_ENV is "production" and DialKit 3 would hide it.
-            <DialRoot position="bottom-right" productionEnabled />
+            <FloatingDials />
           )}
       </body>
     </html>

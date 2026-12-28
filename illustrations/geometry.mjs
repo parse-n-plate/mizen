@@ -7,7 +7,7 @@
  */
 
 const STEP = 2.8;
-const EDGE = 0.42;
+export const EDGE = 0.42;
 
 const hash = (points) => {
   let h = 2166136261;
@@ -132,7 +132,7 @@ export function place(points, x, y, scale = 1, turn = 0) {
 }
 
 /** SVG path data with the hand-cut edge applied. */
-export function toPathData(shape) {
+export function toPathData(shape, roughness = EDGE) {
   const points = resample(shape, true);
   const rand = random(hash(shape));
   const n = points.length;
@@ -140,7 +140,7 @@ export function toPathData(shape) {
   const ys = points.map((p) => p[1]);
   const size = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
   // Small details get a calmer edge, or they turn into lumps.
-  const edge = EDGE * Math.min(1, size / 14);
+  const edge = roughness * Math.min(1, size / 14);
   const cut = points.map((p, i) => {
     const a = points[(i + n - 1) % n];
     const b = points[(i + 1) % n];

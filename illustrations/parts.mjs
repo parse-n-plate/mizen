@@ -34,14 +34,29 @@ const openingAbove = ({ cx, cy, rx, ry }) => {
   );
 };
 
+/** Stretches the part of a vessel below its rim. */
+const deepen = (rim, depth) => (y) => rim + (y - rim) * depth;
+
 export const vessels = {
-  bowl: (c = color.blue) => {
+  bowl: (c = color.blue, depth = 1) => {
+    const down = deepen(50, depth);
     const inner = { cx: 64, cy: 50, rx: 47, ry: 18.5 };
     return {
       back: [
-        fill(path("M9 50C9 88 32 116 64 116C96 116 119 88 119 50Z"), c.main, [
-          fill(path("M122 44C118 76 104 98 66 119L130 130L130 44Z"), c.shade),
-        ]),
+        fill(
+          path(
+            `M9 50C9 ${down(88)} 32 ${down(116)} 64 ${down(116)}C96 ${down(116)} 119 ${down(88)} 119 50Z`
+          ),
+          c.main,
+          [
+            fill(
+              path(
+                `M122 44C118 ${down(76)} 104 ${down(98)} 66 ${down(119)}L130 ${down(130)}L130 44Z`
+              ),
+              c.shade
+            ),
+          ]
+        ),
         fill(ellipse(64, 50, 55, 24), c.light),
         fill(ellipse(inner.cx, inner.cy, inner.rx, inner.ry), c.deep),
       ],
@@ -49,20 +64,20 @@ export const vessels = {
       opening: openingAbove(inner),
     };
   },
-  plate: (c = color.cream) => ({
+  plate: (c = color.cream, depth = 1) => ({
     back: [
-      fill(ellipse(64, 78, 60, 31), c.shade),
+      fill(ellipse(64, 72 + 6 * depth, 60, 31), c.shade),
       fill(ellipse(64, 72, 60, 31), c.light),
       fill(ellipse(64, 72, 47, 22), c.shade, [fill(ellipse(64, 75, 46, 21), c.main)]),
     ],
     surface: { cx: 64, cy: 69, rx: 40, ry: 17 },
   }),
-  skillet: (c = color.blue) => {
+  skillet: (c = color.blue, depth = 1) => {
     const inner = { cx: 55, cy: 71, rx: 44.5, ry: 33 };
     return {
       back: [
         fill(line("M90 42L117 13", 17), c.main),
-        fill(ellipse(55, 84, 53, 41), c.shade),
+        fill(ellipse(55, 74 + 10 * depth, 53, 41), c.shade),
         fill(ellipse(55, 74, 53, 42), c.main),
         fill(ellipse(inner.cx, inner.cy, inner.rx, inner.ry), c.deep),
       ],
@@ -70,15 +85,23 @@ export const vessels = {
       opening: openingAbove(inner),
     };
   },
-  saucepan: (c = color.blue) => {
+  saucepan: (c = color.blue, depth = 1) => {
+    const down = deepen(43, depth);
     const inner = { cx: 48, cy: 44, rx: 37.5, ry: 15 };
     return {
       back: [
         fill(line("M88 42L118 23", 14.5), c.dark),
         fill(
-          path("M3 43C3 62 3 76 7 90C11 105 26 109 48 109C70 109 84 105 88 90C93 76 93 62 93 43Z"),
+          path(
+            `M3 43C3 ${down(62)} 3 ${down(76)} 7 ${down(90)}C11 ${down(105)} 26 ${down(109)} 48 ${down(109)}C70 ${down(109)} 84 ${down(105)} 88 ${down(90)}C93 ${down(76)} 93 ${down(62)} 93 43Z`
+          ),
           c.main,
-          [fill(path("M80 40C82 74 74 92 52 112L100 116L100 36Z"), c.shade)]
+          [
+            fill(
+              path(`M80 40C82 ${down(74)} 74 ${down(92)} 52 ${down(112)}L100 ${down(116)}L100 36Z`),
+              c.shade
+            ),
+          ]
         ),
         fill(ellipse(48, 43, 45.5, 21), c.main),
         fill(ellipse(inner.cx, inner.cy, inner.rx, inner.ry), c.dark),

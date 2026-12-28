@@ -1,20 +1,12 @@
-import { accent, cut, foods, ingredients, standing, tools, vessels } from "./parts.mjs";
+import { buildDish } from "./dish.mjs";
+import { ingredients, tools } from "./parts.mjs";
 import { color } from "./palette.mjs";
 
-/** Builds a dish: vessel, then food, then accents, all kept inside the rim. */
-function dish({ vessel, tone, food, accents = [], tool }) {
-  const { back, surface, opening } = vessels[vessel](tone && color[tone]);
-  const [form, foodTone, height] = food ?? [];
-  const contents = [
-    ...(form ? foods[form](surface, foodTone && color[foodTone], height) : []),
-    ...(tool ? standing(...tool) : []),
-    ...accents.flatMap((item) => accent(surface, item)),
-  ];
-  return [...back, ...(opening && contents.length ? [cut(opening, contents)] : contents)];
-}
-
-/** Every approved illustration. `original` marks a rebuild of existing artwork. */
-export const catalog = [
+/**
+ * Every approved illustration. `original` marks a rebuild of existing artwork.
+ * Dishes can be composed at /illustration-maker and pasted in here.
+ */
+const entries = [
   // Rebuilds of the original artwork, used to check that the parts match it.
   {
     id: "tomato",
@@ -35,21 +27,21 @@ export const catalog = [
     name: "Plate",
     group: "vessel",
     original: "brand-icons/plate.png",
-    layers: dish({ vessel: "plate" }),
+    dish: { vessel: "plate" },
   },
   {
     id: "saucepan",
     name: "Saucepan",
     group: "vessel",
     original: "brand-icons/saucepan.png",
-    layers: dish({ vessel: "saucepan" }),
+    dish: { vessel: "saucepan" },
   },
   {
     id: "skillet-eggs",
     name: "Skillet with eggs",
     group: "dish",
     original: "brand-icons/skillet-eggs.png",
-    layers: dish({
+    dish: {
       vessel: "skillet",
       food: [
         "liquid",
@@ -64,7 +56,7 @@ export const catalog = [
           [0.5, 0.55, color.yolk.deep],
         ],
       ],
-    }),
+    },
   },
   {
     id: "wooden-spoon",
@@ -86,7 +78,7 @@ export const catalog = [
     id: "tomato-soup",
     name: "Tomato soup",
     group: "dish",
-    layers: dish({
+    dish: {
       vessel: "bowl",
       tone: "sky",
       food: ["liquid", "red"],
@@ -95,13 +87,13 @@ export const catalog = [
         ["herb", 0.32, 0.25, 1, -20],
         ["herb", -0.5, 0.3, 0.9, 25],
       ],
-    }),
+    },
   },
   {
     id: "ramen",
     name: "Ramen",
     group: "dish",
-    layers: dish({
+    dish: {
       vessel: "bowl",
       tone: "red",
       food: ["noodles", "yolk", 6],
@@ -112,19 +104,19 @@ export const catalog = [
         ["scallion", 0.12, 0.6, 1.2],
         ["scallion", -0.38, 0.55, 1.2],
       ],
-    }),
+    },
   },
   {
     id: "rice-bowl",
     name: "Rice bowl",
     group: "dish",
-    layers: dish({ vessel: "bowl", tone: "blue", food: ["rice", "cream", 20], accents: [] }),
+    dish: { vessel: "bowl", tone: "blue", food: ["rice", "cream", 20], accents: [] },
   },
   {
     id: "chickpea-curry",
     name: "Chickpea curry",
     group: "dish",
-    layers: dish({
+    dish: {
       vessel: "bowl",
       tone: "green",
       food: ["liquid", "yolk"],
@@ -137,13 +129,13 @@ export const catalog = [
         ["herb", 0.18, 0.5, 1, 10],
         ["herb", 0.5, -0.5, 0.9, -30],
       ],
-    }),
+    },
   },
   {
     id: "green-salad",
     name: "Green salad",
     group: "dish",
-    layers: dish({
+    dish: {
       vessel: "bowl",
       tone: "orange",
       food: ["salad"],
@@ -152,13 +144,13 @@ export const catalog = [
         ["tomato", 0.55, -0.35, 0.9],
         ["onion", 0.15, 0.35, 1.1, 12],
       ],
-    }),
+    },
   },
   {
     id: "spaghetti",
     name: "Spaghetti with tomato",
     group: "dish",
-    layers: dish({
+    dish: {
       vessel: "plate",
       food: ["noodles", "yolk", 22],
       accents: [
@@ -167,13 +159,13 @@ export const catalog = [
         ["herb", 0.1, -1.4, 1.2, -20],
         ["herb", -0.1, 0.3, 1.1, 20],
       ],
-    }),
+    },
   },
   {
     id: "meatballs",
     name: "Meatballs in sauce",
     group: "dish",
-    layers: dish({
+    dish: {
       vessel: "skillet",
       food: ["liquid", "red"],
       accents: [
@@ -183,25 +175,25 @@ export const catalog = [
         ["meatball", 0.62, 0.2, 1],
         ["herb", -0.05, -0.3, 0.9, -20],
       ],
-    }),
+    },
   },
   {
     id: "fried-eggs",
     name: "Fried eggs",
     group: "dish",
-    layers: dish({
+    dish: {
       vessel: "skillet",
       accents: [
         ["friedEgg", -0.38, -0.36, 1.35, -8],
         ["friedEgg", 0.36, 0.3, 1.35, 14],
       ],
-    }),
+    },
   },
   {
     id: "vegetable-stew",
     name: "Vegetable stew",
     group: "dish",
-    layers: dish({
+    dish: {
       vessel: "saucepan",
       food: ["liquid", "brown"],
       accents: [
@@ -211,18 +203,18 @@ export const catalog = [
         ["chunk", 0.6, -0.1, 0.75, 15],
         ["herb", 0.32, -0.45, 0.75, -15],
       ],
-    }),
+    },
   },
   {
     id: "pancake-batter",
     name: "Pancake batter",
     group: "dish",
-    layers: dish({
+    dish: {
       vessel: "bowl",
       tone: "blue",
       food: ["liquid", "butter"],
       tool: ["whisk", 119, 70, 0.54, 180],
-    }),
+    },
   },
 
   // Pilot ingredients.
@@ -232,3 +224,7 @@ export const catalog = [
   { id: "carrot", name: "Carrot", group: "ingredient", layers: ingredients.carrot() },
   { id: "lemon", name: "Lemon", group: "ingredient", layers: ingredients.lemon() },
 ];
+
+export const catalog = entries.map((entry) =>
+  entry.dish ? { ...entry, layers: buildDish(entry.dish) } : entry
+);

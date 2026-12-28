@@ -1,10 +1,10 @@
 import { toPathData } from "./geometry.mjs";
 
 /** One illustration as a standalone SVG file. */
-export function renderSvg({ id, layers }) {
+export function renderSvg({ id, layers, dish }) {
   const clips = [];
   const draw = ({ shape, paint, inside = [] }) => {
-    const d = toPathData(shape);
+    const d = toPathData(shape, dish?.edge);
     if (!inside.length) return `<path fill="${paint}" d="${d}"/>`;
     const clip = `${id}-${clips.length + 1}`;
     clips.push(

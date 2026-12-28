@@ -6,24 +6,29 @@ Interface icons are separate and come from Solar.
 
 ## Add an illustration
 
-1. Add an entry to `illustrations/catalog.mjs`. A dish names a vessel, a food form, and its accents.
-2. Run `npm run illustrations`.
-3. Look at the result at 24px and at full size, on light and dark.
-4. Commit the entry and the exported SVG together. The tests fail if an export is out of date or a shape runs off the canvas.
+1. Open `/illustration-maker` in the app. Start from an existing dish, turn the dials, and drag the toppings into place. The drawing is shown at 24, 48 and 96px, and the page lists any composition rule it breaks.
+2. Press **Copy catalog entry** and paste it into `illustrations/catalog.mjs`.
+3. Run `npm run illustrations`.
+4. Look at the result at 24px and at full size, on light and dark.
+5. Commit the entry and the exported SVG together. The tests fail if an export is out of date or a shape runs off the canvas.
 
 ```js
 {
   id: "chickpea-curry", name: "Chickpea curry", group: "dish",
-  layers: dish({
+  dish: {
     vessel: "bowl", tone: "green",
     food: ["liquid", "yolk"],
     // name, across, front to back, size, turn
     accents: [["chickpea", -0.6, -0.1, 1.2], ["herb", 0.18, 0.5, 1, 10]],
-  }),
+  },
 }
 ```
 
 Changing a shared part updates every illustration that uses it. Check `git diff --stat public/assets/illustrations` to see which ones moved.
+
+The maker composes dishes. Whole ingredients, tools and new parts are drawn in `illustrations/parts.mjs`.
+
+Dials that do not apply have no effect, such as the food height of a liquid. DialKit versions store the dials but not the toppings.
 
 ## Style rules
 
