@@ -1,18 +1,11 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
 import UndoLeftRound from "@solar-icons/react/csr/arrows-action/UndoLeftRound";
 import Pen from "@solar-icons/react/csr/messages/Pen2";
 import Tuning from "@solar-icons/react/csr/settings/Tuning2";
 import Shuffle from "@solar-icons/react/csr/video/Shuffle";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   PARTS,
   drawDraft,
@@ -25,8 +18,8 @@ import {
 import { cn } from "@/lib/utils";
 import { BACKDROPS, Backdrops } from "./Backdrops";
 import { Breadcrumb } from "./Breadcrumb";
+import { ExportMenu } from "./ExportMenu";
 import { Drawing, Section, Tile, Tiles } from "./Picker";
-import { copyText, saveFile } from "./share";
 import { StageSlot } from "./Stage";
 
 const drawings = new Map<string, string>();
@@ -56,9 +49,6 @@ function VariantPicker({ from, onOpen }: { from: string; onOpen: (starter: Start
     </Section>
   );
 }
-
-/** Text to paste into the source is only useful to whoever is working on the set. */
-const forDevelopers = process.env.NODE_ENV === "development";
 
 /** The page around an editor: the drawing fills the space, with its parts in a panel beside it. */
 export function Workbench({
@@ -124,7 +114,7 @@ export function Workbench({
 
   return (
     <main className="flex h-dvh flex-col bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100">
-      <header className="flex h-14 shrink-0 items-center gap-2 px-2 lg:px-3">
+      <header className="flex h-14 shrink-0 items-center px-2 sm:gap-2 lg:px-3">
         <h1 className="sr-only">Illustration maker</h1>
         <Breadcrumb onHome={onClose}>
           <input
@@ -163,29 +153,7 @@ export function Workbench({
             </span>
           )}
         </Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="primary-blue">
-              Export
-              <AltArrowDown aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              onSelect={() => saveFile(new Blob([svg], { type: "image/svg+xml" }), `${id}.svg`)}
-            >
-              Download SVG
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => copyText(svg, "SVG copied")}>
-              Copy SVG
-            </DropdownMenuItem>
-            {forDevelopers && (
-              <DropdownMenuItem onSelect={() => copyText(entry(), "Catalog entry copied")}>
-                Copy catalog entry
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ExportMenu id={id} svg={svg} entry={entry} />
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">

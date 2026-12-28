@@ -12,7 +12,7 @@ Interface icons are separate and come from Solar.
    - **Annotate** is for noting what to fix. Turn it on above the icons and pick one, or use the button in the editor. Draw on it with the pens, or press **Comment** and click a part or drag over an area. The left and right arrow keys move between icons. Notes are saved in your browser. **Copy** takes every comment as text, naming the icon, the part, its color and where it is on the canvas. The arrow beside it switches to one image of all the marked icons.
    - **Undo** takes back one change at a time.
    - The drawing is also shown at 24 and 48px, with a note on it for any composition rule it breaks.
-2. Choose **Export**, then **Copy catalog entry**, which is only there when you run the app locally, and paste it into `illustrations/catalog.mjs`. Add its id to `shelves` in the same file, under the heading it belongs to.
+2. Open the arrow beside **Export** and choose **Copy catalog entry**, which is only there when you run the app locally. Then press **Export** and paste it into `illustrations/catalog.mjs`. Add its id to `shelves` in the same file, under the heading it belongs to.
 3. Run `npm run illustrations`.
 4. Look at the result at 24px and at full size, on light and dark.
 5. Commit the entry and the exported SVG together. The tests fail if an export is out of date or a shape runs off the canvas.
