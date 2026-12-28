@@ -20,16 +20,39 @@ const ADS: {
   inner?: string;
   /** Blue header instead of red. On the warm icons, so the two contrast. */
   blue?: boolean;
+  /** A larger window, for the longer lines. */
+  big?: boolean;
 }[] = [
   { text: "Wait! Don\u2019t go!", Icon: DangerTriangle, color: "#f5a300", blue: true },
   { text: "Hot pans near you", Icon: Fire, color: "#ff4d1c", inner: "#ffc21a" },
   { text: "You won a whisk!", Icon: Whisk, color: "#3b8ff3" },
-  { text: "My life story, part 9", Icon: Book, color: "#8b5cf6" },
-  { text: "Chefs hate this trick", Icon: ChefHat, color: "#0fa3a3" },
+  {
+    text: "Before the recipe, here\u2019s my whole life story. Part 9 of 32.",
+    Icon: Book,
+    color: "#8b5cf6",
+    big: true,
+  },
+  {
+    text: "Chefs hate this one weird trick for boiling water",
+    Icon: ChefHat,
+    color: "#0fa3a3",
+    big: true,
+  },
   { text: "Free tomato inside", Icon: Gift, color: "#e8352b", blue: true },
-  { text: "Join 47 newsletters", Icon: Letter, color: "#2f7df6" },
+  {
+    text: "Join all 47 of our newsletters to see the ingredients",
+    Icon: Letter,
+    color: "#2f7df6",
+    big: true,
+  },
   { text: "This fish is on sale", Icon: Sale, color: "#ec4899", blue: true },
-  { text: "Accept all cookies?", Icon: DonutBitten, color: "#b8713a", blue: true },
+  {
+    text: "We use cookies. Sadly, not the kind you can eat.",
+    Icon: DonutBitten,
+    color: "#b8713a",
+    blue: true,
+    big: true,
+  },
   { text: "Only 3 forks left!", Icon: Alarm, color: "#e8352b", blue: true },
   { text: "Recipe in 9,000 words", Icon: DocumentText, color: "#6366f1" },
   { text: "Spin to win a ladle", Icon: Ladle, color: "#4f9a0c" },
@@ -79,13 +102,23 @@ export function placeAds(
   const { top: startY, height } = screenBand(viewport.height, clickY);
   const edge = 8;
 
-  const texts = shuffle(ADS, random);
+  // About a third are big, on any screen.
+  const count = columns * rows;
+  const bigCount = Math.round(count / 3);
+  const pick = (big: boolean, amount: number) =>
+    shuffle(
+      ADS.filter((ad) => Boolean(ad.big) === big),
+      random
+    ).slice(0, amount);
+  const ads = shuffle([...pick(true, bigCount), ...pick(false, count - bigCount)], random);
   const cells = shuffle(
-    Array.from({ length: columns * rows }, (_, i) => i),
+    Array.from({ length: count }, (_, i) => i),
     random
   );
   return cells.map((cell, i) => {
-    const width = small ? between(148, 172, random) : between(180, 236, random);
+    const ad = ads[i];
+    const [min, max] = ad.big ? (small ? [206, 232] : [276, 316]) : small ? [146, 168] : [164, 212];
+    const width = between(min, max, random);
     const maxLeft = viewport.width - width - edge;
     const maxTop = height - adHeight(width) - edge;
     const column = cell % columns;
@@ -94,7 +127,7 @@ export function placeAds(
     const spot = (index: number, count: number, max: number) =>
       edge + ((index + between(0.1, 0.9, random)) / count) * (max - edge);
     return {
-      ...texts[i],
+      ...ad,
       width,
       left: spot(column, columns, maxLeft),
       top: startY + spot(row, rows, maxTop),

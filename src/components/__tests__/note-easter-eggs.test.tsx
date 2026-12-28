@@ -105,7 +105,10 @@ it.each([
 ])("keeps every ad on a %i by %i screen, near the click", (width, height) => {
   const clickY = height * 0.8;
   for (let run = 0; run < 50; run++) {
-    for (const ad of placeAds({ width, height }, clickY)) {
+    const ads = placeAds({ width, height }, clickY);
+    expect(new Set(ads.map((ad) => ad.text)).size).toBe(ads.length);
+    expect(ads.filter((ad) => ad.big)).toHaveLength(Math.round(ads.length / 3));
+    for (const ad of ads) {
       expect(ad.left).toBeGreaterThanOrEqual(0);
       expect(ad.left + ad.width).toBeLessThanOrEqual(width);
       expect(ad.top).toBeGreaterThanOrEqual(0);

@@ -89,17 +89,30 @@ export function PopUpAdSticker(props: Omit<ComponentProps<typeof InlineSticker>,
                       />
                     </svg>
                   </div>
-                  <div className="flex items-center gap-2.5 p-3 sm:p-3.5">
+                  <div
+                    className={cn(
+                      "flex items-center",
+                      ad.big ? "gap-3 p-3.5 sm:gap-3.5 sm:p-4.5" : "gap-2.5 p-3 sm:p-3.5"
+                    )}
+                  >
                     <ad.Icon
                       weight={ad.inner ? "BoldDuotone" : "Bold"}
                       color={ad.color}
                       className={cn(
-                        "size-7 shrink-0",
+                        "shrink-0",
+                        ad.big ? "size-8 sm:size-10" : "size-7",
                         ad.inner && "[&>path]:opacity-100 [&>path:last-child]:fill-(--inner)"
                       )}
                       style={{ "--inner": ad.inner } as CSSProperties}
                     />
-                    <p className="text-sm text-stone-500 leading-[1.2] font-semibold text-balance sm:text-[15px]">
+                    <p
+                      className={cn(
+                        "font-semibold text-balance text-stone-500",
+                        ad.big
+                          ? "text-[15px] leading-tight sm:text-[17px]"
+                          : "text-sm leading-[1.2] sm:text-[15px]"
+                      )}
+                    >
                       {ad.text}
                     </p>
                   </div>
