@@ -12,18 +12,19 @@ function frame(layers, crop) {
   return [left, top, right - left, bottom - top];
 }
 
-/** One illustration as a standalone SVG file. */
-export function renderSvg({ id, layers, edge, crop }) {
+/** One illustration as a standalone SVG file. `named` labels the shapes of each part. */
+export function renderSvg({ id, layers, edge, crop, named }) {
   const clips = [];
-  const draw = ({ shape, paint, inside = [] }) => {
+  const draw = ({ shape, paint, inside = [], part }) => {
+    const label = named && part ? ` data-part="${part}"` : "";
     const d = toPathData(shape, edge);
-    if (!inside.length) return `<path fill="${paint}" d="${d}"/>`;
+    if (!inside.length) return `<path${label} fill="${paint}" d="${d}"/>`;
     const clip = `${id}-${clips.length + 1}`;
     clips.push(
       `<path id="${clip}-shape" d="${d}"/><clipPath id="${clip}"><use href="#${clip}-shape"/></clipPath>`
     );
-    const base = paint ? `<use href="#${clip}-shape" fill="${paint}"/>` : "";
-    return `${base}<g clip-path="url(#${clip})">${inside.map(draw).join("")}</g>`;
+    const base = paint ? `<use${label} href="#${clip}-shape" fill="${paint}"/>` : "";
+    return `${base}<g${label} clip-path="url(#${clip})">${inside.map(draw).join("")}</g>`;
   };
   const body = layers.map(draw).join("");
   const defs = clips.length ? `<defs>${clips.join("")}</defs>` : "";

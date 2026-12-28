@@ -1,6 +1,9 @@
 /** A filled shape. Anything in `inside` is cut to the shape's own edge. */
 export const fill = (shape, paint, inside = []) => ({ shape, paint, inside });
 
+/** Says which part of an illustration some layers belong to. */
+export const named = (part, layers) => layers.map((layer) => ({ ...layer, part }));
+
 /** Layers cut to an area that is not itself drawn. */
 export const cut = (shape, inside) => ({ shape, inside });
 

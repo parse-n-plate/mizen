@@ -1,5 +1,5 @@
 import { place } from "./geometry.mjs";
-import { cut, reshape } from "./layers.mjs";
+import { cut, named, reshape } from "./layers.mjs";
 import { fillings } from "./fillings.mjs";
 import { color } from "./palette.mjs";
 import { buildTool } from "./tool.mjs";
@@ -25,13 +25,16 @@ const standing = ([head, x, y, size, turn = 0]) =>
  */
 export function buildDish(dish) {
   const { food, accents = [], tool } = dish;
-  const { back, front, surface, opening, closed } = buildVessel(dish);
+  const { surface, opening, closed, ...vessel } = buildVessel(dish);
+  const [back, front] = [vessel.back, vessel.front].map((layers) => named("vessel", layers));
   if (closed) return [...back, ...front];
   const [form, foodTone, height] = food ?? [];
   const contents = [
-    ...(form ? fillings[form](surface, color[foodTone ?? foodTones[form]], height) : []),
-    ...(tool ? standing(tool) : []),
-    ...accents.flatMap((item) => topping(surface, item)),
+    ...(form
+      ? named("food", fillings[form](surface, color[foodTone ?? foodTones[form]], height))
+      : []),
+    ...(tool ? named("tool", standing(tool)) : []),
+    ...accents.flatMap((item, i) => named(`accent ${i + 1} ${item[0]}`, topping(surface, item))),
   ];
   return [...back, ...(opening && contents.length ? [cut(opening, contents)] : contents), ...front];
 }

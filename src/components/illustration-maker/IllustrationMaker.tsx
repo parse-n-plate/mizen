@@ -18,10 +18,11 @@ import {
   type Tab,
 } from "@/lib/illustration-maker";
 import { randomDraft, randomPart } from "@/lib/illustration-random";
+import { Annotator } from "./Annotator";
 import { DishEditor } from "./DishEditor";
 import { readDraft, writeDraft } from "./draft";
 import { Gallery } from "./Gallery";
-import { readMarks } from "./marks";
+import { marksKey, readMarks } from "./marks";
 import { SpecEditor } from "./SpecEditor";
 import { useUndo } from "./useUndo";
 import { Workbench } from "./Workbench";
@@ -156,6 +157,19 @@ export default function IllustrationMaker() {
     return <Gallery drafts={drafts} marks={marks} onMarks={setMarks} onOpen={openIcon} />;
   }
 
+  if (annotating) {
+    return (
+      <main>
+        <Annotator
+          draft={draft}
+          marks={marks}
+          onMarks={setMarks}
+          onDone={() => setAnnotating(false)}
+        />
+      </main>
+    );
+  }
+
   return (
     <Workbench
       onClose={close}
@@ -165,10 +179,8 @@ export default function IllustrationMaker() {
       onPart={setPart}
       tuning={tuning}
       onTuning={setTuning}
-      annotating={annotating}
-      onAnnotating={setAnnotating}
-      marks={marks}
-      onMarks={setMarks}
+      annotated={marksKey(draft) in marks}
+      onAnnotate={() => setAnnotating(true)}
       notes={kind === "dish" ? review(data as Dish) : []}
       onName={(name) => update((current) => ({ ...current, name }))}
       draw={draw}

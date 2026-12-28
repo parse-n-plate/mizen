@@ -220,8 +220,9 @@ export function toDish(
   return dish;
 }
 
-export const toSvg = (id: string, dish: Dish): string =>
-  renderSvg({ id, edge: dish.edge, layers: buildDish(dish as never) } as never);
+/** `named` labels the shapes of each part, to look up what was clicked. */
+export const toSvg = (id: string, dish: Dish, named = false): string =>
+  renderSvg({ id, edge: dish.edge, layers: buildDish(dish as never), named } as never);
 
 export const review = (dish: Dish): string[] => reviewDish(dish as never);
 
@@ -553,10 +554,26 @@ export const partsOf = (kind: Starter["kind"], from = ""): Part[] => [
 /** The color shown on a swatch. */
 export const swatch = (tone: string) => (color as Record<string, { main: string }>)[tone].main;
 
-export const drawDraft = (id: string, draft: Pick<Starter, "kind" | "data">): string =>
+export const drawDraft = (
+  id: string,
+  draft: Pick<Starter, "kind" | "data">,
+  named = false
+): string =>
   draft.kind === "dish"
-    ? toSvg(id, draft.data as Dish)
+    ? toSvg(id, draft.data as Dish, named)
     : specSvg(draft.kind, id, draft.data as Spec);
+
+const PAINTS = Object.fromEntries(
+  Object.entries(color as Record<string, Record<string, string>>)
+    .reverse()
+    .flatMap(([tone, shades]) =>
+      Object.entries(shades)
+        .reverse()
+        .map(([shade, hex]) => [hex, `${tone} ${shade}`])
+    )
+);
+/** The palette name of a color in a drawing, such as "blue shade". */
+export const paintName = (hex: string) => PAINTS[hex] ?? hex;
 
 /** Text to paste into illustrations/catalog.mjs. */
 export const draftEntry = ({ name, kind, data }: Draft, tab: Tab): string =>
