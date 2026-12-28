@@ -6,7 +6,7 @@ Interface icons are separate and come from Solar.
 
 ## Add an illustration
 
-1. Open `/illustration-maker` in the app. Choose **Dishes**, **Food** or **Kitchen**, start from an existing one, and turn the dials. A number on a tile means it has variants, which you can switch above the drawing. Toppings and ingredient outlines can be dragged. The drawing is shown at 24, 48 and 96px, and the page lists any composition rule it breaks.
+1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. Choose **Dishes**, **Food** or **Kitchen**, start from an existing one, and turn the dials. A number on a tile means it has variants, which you can switch above the drawing. Toppings and ingredient outlines can be dragged. The drawing is shown at 24, 48 and 96px, and the page lists any composition rule it breaks.
 2. Press **Copy catalog entry** and paste it into `illustrations/catalog.mjs`.
 3. Run `npm run illustrations`.
 4. Look at the result at 24px and at full size, on light and dark.
@@ -35,7 +35,7 @@ Dials that do not apply have no effect, such as the food height of a liquid. Dia
 - **Cookware:** `vessels.mjs` draws the bowl, shallow bowl, steamer, skillet, saucepan and pot with one builder. Each takes a color, width, depth, handles (`none`, `long` or `loops`), `lid` and `fire`. The plate is separate and only takes a color, width and depth.
 - **Toppings:** `toppings.mjs` has 11 kinds: ball, cubes, leaf, egg, ring, sauce, strips, rice, wedge, mushroom and dumpling. Name a variant after a slash, such as `leaf/basil`, and change the color to get another food. A ball is a cherry tomato in red and a chickpea in butter.
 - **Variants:** foods that come in several forms, such as tomato and egg, are listed together in `variants` in `catalog.mjs`. Add a new form there so it shares a tile in the maker. Small forms such as basil and the fried egg are the topping drawn large, so both change together.
-- **Colors:** `palette.mjs` has 17. Use one of them before adding another.
+- **Colors:** `palette.mjs` has 18. Use one of them before adding another.
 
 ## Style rules
 

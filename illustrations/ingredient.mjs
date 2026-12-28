@@ -269,7 +269,7 @@ export const commonIngredients = {
   },
   potato: {
     family: "round",
-    color: "orange",
+    color: "tan",
     width: 78,
     height: 116,
     belly: 0.06,
