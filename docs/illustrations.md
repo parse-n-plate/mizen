@@ -6,7 +6,7 @@ Interface icons are separate and come from Solar.
 
 ## Add an illustration
 
-1. Open `/illustration-maker` in the app. Start from an existing dish, turn the dials, and drag the toppings into place. The drawing is shown at 24, 48 and 96px, and the page lists any composition rule it breaks.
+1. Open `/illustration-maker` in the app. Choose **Dish**, **Tool** or **Ingredient**, start from an existing one, and turn the dials. Toppings and ingredient outlines can be dragged. The drawing is shown at 24, 48 and 96px, and the page lists any composition rule it breaks.
 2. Press **Copy catalog entry** and paste it into `illustrations/catalog.mjs`.
 3. Run `npm run illustrations`.
 4. Look at the result at 24px and at full size, on light and dark.
@@ -26,9 +26,9 @@ Interface icons are separate and come from Solar.
 
 Changing a shared part updates every illustration that uses it. Check `git diff --stat public/assets/illustrations` to see which ones moved.
 
-The maker composes dishes. Whole ingredients, tools and new parts are drawn in `illustrations/parts.mjs`.
+A tool or ingredient entry lists only what differs from its template, so `tool: { head: "whisk", length: 34 }` is a whisk with a shorter handle. Changing a template updates every entry built on it.
 
-Dials that do not apply have no effect, such as the food height of a liquid. DialKit versions store the dials but not the toppings.
+Dials that do not apply have no effect, such as the food height of a liquid. DialKit versions store the dials but not the toppings or dragged points.
 
 ## Style rules
 
@@ -58,7 +58,17 @@ These come from the original artwork.
 | Rice      | Yes  | Needs a colored plate | Yes     | Too narrow |
 | Salad     | Yes  | Yes                   | No      | No         |
 
-Draw a custom illustration when the food has its own outline, such as a taco, pie, loaf, or whole fish. Single ingredients are also drawn whole, because an accent enlarged to full size looks empty.
+## Tools and ingredients
+
+**Tools** are a handle plus a head: spoon, whisk, knife, rolling pin, spatula, ladle or fork. Only proportions matter, so a longer handle makes the head smaller. The outlines were measured from the original spoon, whisk, knife and rolling pin.
+
+**Ingredients** come from three families. The shade, skin lines and center follow the outline when it changes.
+
+- **Round:** tomato, onion, garlic, lemon, apple, pear, potato.
+- **Long:** carrot, cucumber, chili.
+- **Cut in half:** egg, avocado, orange.
+
+Draw a custom illustration in `illustrations/parts.mjs` when the food has its own outline, such as a mushroom, taco, pie, loaf or whole fish. Packaged foods such as milk and cans have no builder yet.
 
 ## Rebuilt originals
 
@@ -71,16 +81,22 @@ Draw a custom illustration when the food has its own outline, such as a taco, pi
 | Skillet with eggs | <img src="../public/assets/brand-icons/skillet-eggs.png" height="56" alt=""> | <img src="../public/assets/illustrations/skillet-eggs.svg" height="56" alt=""> |
 | Wooden spoon      | <img src="../public/assets/brand-icons/wooden-spoon.png" height="56" alt=""> | <img src="../public/assets/illustrations/wooden-spoon.svg" height="56" alt=""> |
 | Whisk             | <img src="../public/assets/brand-icons/whisk.png" height="56" alt="">        | <img src="../public/assets/illustrations/whisk.svg" height="56" alt="">        |
+| Prep knife        | <img src="../public/assets/icon-prep.png" height="56" alt="">                | <img src="../public/assets/illustrations/knife.svg" height="56" alt="">        |
+| Rolling pin       | <img src="../public/assets/brand-icons/rolling-pin.png" height="56" alt="">  | <img src="../public/assets/illustrations/rolling-pin.svg" height="56" alt="">  |
 
-## Pilot set
+## New illustrations
 
 |                                                                                                    |                                                                                              |                                                                                                      |
 | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| <img src="../public/assets/illustrations/spatula.svg" height="72" alt=""><br>Spatula               | <img src="../public/assets/illustrations/ladle.svg" height="72" alt=""><br>Ladle             | <img src="../public/assets/illustrations/fork.svg" height="72" alt=""><br>Fork                       |
 | <img src="../public/assets/illustrations/tomato-soup.svg" height="72" alt=""><br>Tomato soup       | <img src="../public/assets/illustrations/ramen.svg" height="72" alt=""><br>Ramen             | <img src="../public/assets/illustrations/rice-bowl.svg" height="72" alt=""><br>Rice bowl             |
 | <img src="../public/assets/illustrations/chickpea-curry.svg" height="72" alt=""><br>Chickpea curry | <img src="../public/assets/illustrations/green-salad.svg" height="72" alt=""><br>Green salad | <img src="../public/assets/illustrations/spaghetti.svg" height="72" alt=""><br>Spaghetti with tomato |
 | <img src="../public/assets/illustrations/meatballs.svg" height="72" alt=""><br>Meatballs in sauce  | <img src="../public/assets/illustrations/fried-eggs.svg" height="72" alt=""><br>Fried eggs   | <img src="../public/assets/illustrations/vegetable-stew.svg" height="72" alt=""><br>Vegetable stew   |
 | <img src="../public/assets/illustrations/pancake-batter.svg" height="72" alt=""><br>Pancake batter | <img src="../public/assets/illustrations/red-onion.svg" height="72" alt=""><br>Red onion     | <img src="../public/assets/illustrations/garlic.svg" height="72" alt=""><br>Garlic                   |
-| <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             | <img src="../public/assets/illustrations/carrot.svg" height="72" alt=""><br>Carrot           | <img src="../public/assets/illustrations/lemon.svg" height="72" alt=""><br>Lemon                     |
+| <img src="../public/assets/illustrations/lemon.svg" height="72" alt=""><br>Lemon                   | <img src="../public/assets/illustrations/apple.svg" height="72" alt=""><br>Apple             | <img src="../public/assets/illustrations/pear.svg" height="72" alt=""><br>Pear                       |
+| <img src="../public/assets/illustrations/potato.svg" height="72" alt=""><br>Potato                 | <img src="../public/assets/illustrations/carrot.svg" height="72" alt=""><br>Carrot           | <img src="../public/assets/illustrations/cucumber.svg" height="72" alt=""><br>Cucumber               |
+| <img src="../public/assets/illustrations/chili.svg" height="72" alt=""><br>Chili                   | <img src="../public/assets/illustrations/avocado.svg" height="72" alt=""><br>Avocado half    | <img src="../public/assets/illustrations/orange-half.svg" height="72" alt=""><br>Orange half         |
+| <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             |                                                                                              |                                                                                                      |
 
 ## Original artwork
 

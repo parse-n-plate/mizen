@@ -1,21 +1,6 @@
 import { ellipse, line, path, place } from "./geometry.mjs";
+import { fill } from "./layers.mjs";
 import { color } from "./palette.mjs";
-
-/** A filled shape. Anything in `inside` is cut to the shape's own edge. */
-export const fill = (shape, paint, inside = []) => ({ shape, paint, inside });
-
-/** Layers cut to an area that is not itself drawn. */
-export const cut = (shape, inside) => ({ shape, inside });
-
-/** The curved dark mark on the lower right of round things. */
-const mark = (cx, cy, r, paint, width = r * 0.24) =>
-  fill(
-    line(
-      `M${cx + r * 0.94} ${cy - r * 0.05}Q${cx + r * 0.84} ${cy + r * 0.62} ${cx + r * 0.2} ${cy + r * 0.86}`,
-      width
-    ),
-    paint
-  );
 
 /* ------------------------------------------------------------- vessels --- */
 
@@ -277,102 +262,10 @@ export const accent = (s, [name, u, v, size = 1, turn = 0]) => {
   return accentShapes[name]((shape) => place(shape, ...on(s, u, v), size, turn));
 };
 
-/* --------------------------------------------------------------- tools --- */
+/* ------------------------------------------------------- custom art ------ */
 
-/** Tools run from lower left to upper right with the working end on top. */
-export const tools = {
-  woodenSpoon: (at = (p) => p) => [
-    fill(at(line("M14 113L78 49", 23, 19)), color.wood.main, [
-      fill(at(path("M8 128L84 52L100 62L20 142Z")), color.wood.shade),
-    ]),
-    fill(
-      at(
-        path(
-          "M70 54C68 38 76 16 94 6C108 -2 126 10 122 30C119 48 104 62 86 60Q74 64 66 68L60 60Q70 56 70 54Z"
-        )
-      ),
-      color.wood.main,
-      [fill(at(path("M126 10C116 40 104 50 78 56L84 74L134 60Z")), color.wood.shade)]
-    ),
-    fill(at(ellipse(96, 28, 14, 20, 38)), color.wood.shade),
-  ],
-  whisk: (at = (p) => p) => {
-    const wire = color.blue.main;
-    return [
-      ...[
-        "M56 72C50 34 72 2 96 5C122 8 122 50 60 76",
-        "M57 73C62 44 80 18 96 7",
-        "M59 75C92 52 104 24 97 7",
-      ].map((d) => fill(at(line(d, 7)), wire)),
-      fill(at(line("M17 111L53 75", 26, 17)), color.orange.main, [
-        fill(at(path("M42 74L56 90L66 76L52 62Z")), color.orange.shade),
-      ]),
-    ];
-  },
-};
-
-/** Puts a tool into a vessel, standing in the food. */
-export const standing = (tool, x, y, size, turn = 0) =>
-  tools[tool]((shape) => place(shape, x, y, size, turn));
-
-/* -------------------------------------------------- whole ingredients ---- */
-
-export const ingredients = {
-  tomato: () => [
-    fill(
-      path("M64 25C98 22 124 44 124 76C124 108 98 126 64 126C30 126 4 108 4 76C4 44 30 22 64 25Z"),
-      color.red.main
-    ),
-    mark(64, 74, 48, color.red.shade, 11),
-    fill(
-      path(
-        "M60 2Q65 0 70 3L70 22Q82 11 100 16Q92 30 74 31Q84 38 86 48Q72 44 64 36Q54 46 40 49Q42 38 52 31Q34 30 27 17Q46 11 59 22Z"
-      ),
-      color.green.main
-    ),
-  ],
-  egg: () => [
-    fill(
-      path("M80 3C104 4 114 40 113 72C112 106 92 125 62 125C32 125 13 104 14 78C15 44 50 1 80 3Z"),
-      color.butter.main
-    ),
-    fill(ellipse(63, 73, 28.5, 32.5, 6), color.yolk.main),
-    mark(63, 75, 25, color.yolk.shade, 7),
-  ],
-  onion: () => [
-    fill(
-      path(
-        "M60 3Q66 0 68 6C70 22 78 28 94 36C114 46 124 60 124 78C124 104 98 120 64 120C30 120 4 104 4 78C4 60 14 46 34 36C50 28 58 22 60 3Z"
-      ),
-      color.purple.main,
-      [
-        fill(
-          path("M68 0C72 26 100 40 102 74C103 98 90 112 66 124L132 128L132 0Z"),
-          color.purple.shade
-        ),
-        fill(line("M52 40C34 54 26 74 32 98", 4.6), color.purple.light),
-        fill(line("M64 34C56 56 54 80 60 108", 4.6), color.purple.light),
-      ]
-    ),
-    fill(path("M50 116Q64 122 78 116L74 126Q64 129 54 126Z"), color.butter.deep),
-  ],
-  garlic: () => [
-    fill(
-      path(
-        "M58 5Q64 1 70 5C70 24 80 32 94 42C114 56 124 70 122 90C120 112 96 122 64 122C32 122 8 112 6 90C4 70 14 56 34 42C48 32 58 24 58 5Z"
-      ),
-      color.cream.main,
-      [
-        fill(
-          path("M70 0C72 28 104 48 104 84C104 104 94 114 76 126L132 128L132 0Z"),
-          color.cream.shade
-        ),
-        fill(line("M58 32C40 52 34 80 44 116", 4), color.cream.deep),
-        fill(line("M68 32C82 54 88 82 80 116", 4), color.cream.deep),
-      ]
-    ),
-    fill(path("M46 116Q64 123 82 116L77 126Q64 129 51 126Z"), color.butter.deep),
-  ],
+/** Drawings that do not fit the dish, tool or ingredient builders. */
+export const custom = {
   mushroom: () => [
     fill(path("M46 66L42 108Q44 124 64 124Q84 124 86 108L82 66Z"), color.butter.light, [
       fill(path("M72 60Q80 96 66 128L100 128L96 60Z"), color.butter.shade),
@@ -385,33 +278,6 @@ export const ingredients = {
         fill(ellipse(38, 36, 11, 8, -30), color.butter.main),
         fill(ellipse(70, 24, 8, 5.5, 5), color.butter.main),
         fill(ellipse(64, 54, 9, 6.5, 0), color.butter.main),
-      ]
-    ),
-  ],
-  carrot: () => [
-    fill(line("M88 42C90 26 96 14 104 6", 9), color.green.main),
-    fill(line("M90 42C102 38 114 34 123 24", 9), color.green.shade),
-    fill(line("M86 40C80 28 78 18 80 8", 9), color.green.light),
-    fill(
-      path("M70 34C82 26 104 46 96 60C84 84 44 114 12 124Q4 126 6 118C16 86 46 48 70 34Z"),
-      color.orange.main,
-      [
-        fill(path("M104 48C92 76 52 102 4 122L20 134L112 90Z"), color.orange.shade),
-        fill(line("M54 52L66 60", 4.6), color.orange.shade),
-        fill(line("M36 76L50 86", 4.6), color.orange.deep),
-        fill(line("M70 72L80 78", 4.6), color.orange.deep),
-      ]
-    ),
-  ],
-  lemon: () => [
-    fill(
-      path(
-        "M20 100C4 76 14 40 44 24C64 13 86 14 100 22Q110 24 120 16Q125 15 124 21Q118 32 118 42C122 72 104 100 78 110C58 117 40 114 30 108Q20 108 10 116Q4 117 5 111Q14 106 20 100Z"
-      ),
-      "#fdd421",
-      [
-        fill(path("M126 26C118 72 82 104 26 108L60 134L132 100Z"), color.yolk.main),
-        fill(line("M30 70C32 54 42 42 56 36", 6), color.butter.light),
       ]
     ),
   ],

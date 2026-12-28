@@ -1,10 +1,10 @@
-import { buildDish } from "./dish.mjs";
-import { ingredients, tools } from "./parts.mjs";
+import { illustrate } from "./illustrate.mjs";
+import { custom } from "./parts.mjs";
 import { color } from "./palette.mjs";
 
 /**
  * Every approved illustration. `original` marks a rebuild of existing artwork.
- * Dishes can be composed at /illustration-maker and pasted in here.
+ * Dishes, tools and ingredients can be made at /illustration-maker and pasted in.
  */
 const entries = [
   // Rebuilds of the original artwork, used to check that the parts match it.
@@ -13,14 +13,14 @@ const entries = [
     name: "Tomato",
     group: "ingredient",
     original: "brand-icons/tomato.png",
-    layers: ingredients.tomato(),
+    ingredient: { family: "round" },
   },
   {
     id: "egg",
     name: "Egg",
     group: "ingredient",
     original: "brand-icons/egg.png",
-    layers: ingredients.egg(),
+    ingredient: { family: "half" },
   },
   {
     id: "plate",
@@ -63,17 +63,36 @@ const entries = [
     name: "Wooden spoon",
     group: "tool",
     original: "brand-icons/wooden-spoon.png",
-    layers: tools.woodenSpoon(),
+    tool: { head: "spoon" },
   },
   {
     id: "whisk",
     name: "Whisk",
     group: "tool",
     original: "brand-icons/whisk.png",
-    layers: tools.whisk(),
+    tool: { head: "whisk" },
+  },
+  {
+    id: "knife",
+    name: "Prep knife",
+    group: "tool",
+    original: "icon-prep.png",
+    tool: { head: "knife" },
+  },
+  {
+    id: "rolling-pin",
+    name: "Rolling pin",
+    group: "tool",
+    original: "brand-icons/rolling-pin.png",
+    tool: { head: "rollingPin" },
   },
 
-  // Pilot dishes.
+  // Tools.
+  { id: "spatula", name: "Spatula", group: "tool", tool: { head: "spatula" } },
+  { id: "ladle", name: "Ladle", group: "tool", tool: { head: "ladle" } },
+  { id: "fork", name: "Fork", group: "tool", tool: { head: "fork" } },
+
+  // Dishes.
   {
     id: "tomato-soup",
     name: "Tomato soup",
@@ -217,14 +236,195 @@ const entries = [
     },
   },
 
-  // Pilot ingredients.
-  { id: "red-onion", name: "Red onion", group: "ingredient", layers: ingredients.onion() },
-  { id: "garlic", name: "Garlic", group: "ingredient", layers: ingredients.garlic() },
-  { id: "mushroom", name: "Mushroom", group: "ingredient", layers: ingredients.mushroom() },
-  { id: "carrot", name: "Carrot", group: "ingredient", layers: ingredients.carrot() },
-  { id: "lemon", name: "Lemon", group: "ingredient", layers: ingredients.lemon() },
+  // Ingredients.
+  {
+    id: "red-onion",
+    name: "Red onion",
+    group: "ingredient",
+    ingredient: {
+      family: "round",
+      color: "purple",
+      width: 104,
+      height: 88,
+      fullness: 2.1,
+      belly: 0.02,
+      top: 28,
+      tipWidth: 0.23,
+      shade: 20,
+      mark: 0,
+      lines: 2,
+      topper: "none",
+      root: true,
+    },
+  },
+  {
+    id: "garlic",
+    name: "Garlic",
+    group: "ingredient",
+    ingredient: {
+      family: "round",
+      color: "cream",
+      width: 104,
+      height: 84,
+      fullness: 2.1,
+      belly: 0.1,
+      top: 32,
+      tipWidth: 0.25,
+      shade: 16,
+      mark: 0,
+      lines: 2,
+      topper: "none",
+      root: true,
+    },
+  },
+  {
+    id: "lemon",
+    name: "Lemon",
+    group: "ingredient",
+    ingredient: {
+      family: "round",
+      color: "lemon",
+      width: 84,
+      height: 104,
+      fullness: 2,
+      belly: 0,
+      top: 13,
+      bottom: 13,
+      tipWidth: 0.16,
+      shade: 11,
+      mark: 0,
+      lines: 1,
+      topper: "none",
+      lean: 48,
+    },
+  },
+  {
+    id: "apple",
+    name: "Apple",
+    group: "ingredient",
+    ingredient: {
+      family: "round",
+      width: 108,
+      height: 98,
+      fullness: 2.4,
+      belly: -0.1,
+      top: -13,
+      bottom: -6,
+      mark: 0.5,
+      topper: "leaf",
+    },
+  },
+  {
+    id: "pear",
+    name: "Pear",
+    group: "ingredient",
+    ingredient: {
+      family: "round",
+      color: "green",
+      width: 88,
+      height: 112,
+      fullness: 2,
+      belly: 0.22,
+      waist: 0.18,
+      mark: 0.45,
+      topper: "stem",
+      lean: 8,
+    },
+  },
+  {
+    id: "potato",
+    name: "Potato",
+    group: "ingredient",
+    ingredient: {
+      family: "round",
+      color: "tan",
+      width: 78,
+      height: 116,
+      belly: 0.06,
+      shade: 9,
+      mark: 0,
+      spots: 5,
+      topper: "none",
+      lean: 58,
+    },
+  },
+  { id: "carrot", name: "Carrot", group: "ingredient", ingredient: { family: "long" } },
+  {
+    id: "cucumber",
+    name: "Cucumber",
+    group: "ingredient",
+    ingredient: {
+      family: "long",
+      color: "green",
+      width: 33,
+      height: 122,
+      taper: 0.05,
+      bend: 5,
+      shade: 7,
+      notches: 0,
+      stripes: 2,
+      cutEnd: true,
+      topper: "none",
+      lean: 45,
+    },
+  },
+  {
+    id: "chili",
+    name: "Chili",
+    group: "ingredient",
+    ingredient: {
+      family: "long",
+      color: "red",
+      width: 24,
+      height: 116,
+      taper: 0.9,
+      bend: 17,
+      shade: 6,
+      notches: 0,
+      stripes: 1,
+      topper: "greenStem",
+      lean: 48,
+    },
+  },
+  {
+    id: "avocado",
+    name: "Avocado half",
+    group: "ingredient",
+    ingredient: {
+      family: "half",
+      rimColor: "green",
+      rim: 6,
+      width: 80,
+      height: 110,
+      belly: 0.2,
+      waist: 0.1,
+      center: "pit",
+      centerColor: "brown",
+      centerSize: 20,
+      centerDown: 0.62,
+    },
+  },
+  {
+    id: "orange-half",
+    name: "Orange half",
+    group: "ingredient",
+    ingredient: {
+      family: "half",
+      rimColor: "orange",
+      rim: 5,
+      width: 100,
+      fullness: 2,
+      belly: 0,
+      center: "segments",
+      centerColor: "orange",
+      centerSize: 40,
+      centerDown: 0.5,
+      lean: 0,
+    },
+  },
+
+  // Custom drawings.
+  { id: "mushroom", name: "Mushroom", group: "ingredient", layers: custom.mushroom() },
 ];
 
-export const catalog = entries.map((entry) =>
-  entry.dish ? { ...entry, layers: buildDish(entry.dish) } : entry
-);
+export const catalog = entries.map(illustrate);

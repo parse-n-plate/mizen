@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   STARTERS,
   review,
+  specDials,
+  specEntry,
+  specHandles,
+  specStarters,
+  specSvg,
   toCatalogEntry,
   toDials,
   toDish,
@@ -37,5 +42,51 @@ describe("illustration maker", () => {
   it("makes safe file names", () => {
     expect(toId("  Crème brûlée! ")).toBe("creme-brulee");
     expect(toId("???")).toBe("untitled");
+  });
+});
+
+describe.each(["tool", "ingredient"] as const)("%s maker", (kind) => {
+  const starters = specStarters(kind);
+
+  it.each(starters.map((item) => [item.id, item] as const))(
+    "opens %s and copies it without changing the drawing",
+    (id, { name, spec }) => {
+      const values = Object.fromEntries(
+        specDials(kind, spec).map(({ key, value }) => [key, value])
+      );
+      const edited = { ...spec, ...values };
+      expect(specSvg(kind, id, edited)).toBe(specSvg(kind, id, spec));
+
+      const [entry] = new Function(`return [${specEntry(kind, name, edited)}]`)();
+      expect(entry[kind]).toEqual(spec);
+    }
+  );
+
+  it.each(starters.map((item) => [item.id, item] as const))(
+    "draws %s at both ends of every dial",
+    (id, { spec }) => {
+      for (const dial of specDials(kind, spec)) {
+        const values =
+          "range" in dial
+            ? dial.range.slice(0, 2)
+            : "options" in dial
+              ? dial.options
+              : [true, false];
+        for (const value of values) {
+          expect(specSvg(kind, id, { ...spec, [dial.key]: value })).not.toMatch(/NaN|undefined/);
+        }
+      }
+    }
+  );
+});
+
+it("moves only the dragged part of an outline", () => {
+  const spec = { family: "round" };
+  const before = specHandles("ingredient", spec);
+  const nudges = before.map((_, i): [number, number] => (i === 3 ? [-10, 4] : [0, 0]));
+  const after = specHandles("ingredient", { ...spec, nudges });
+  after.forEach(([x, y], i) => {
+    expect(x - before[i][0]).toBeCloseTo(i === 3 ? -10 : 0);
+    expect(y - before[i][1]).toBeCloseTo(i === 3 ? 4 : 0);
   });
 });

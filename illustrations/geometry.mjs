@@ -95,9 +95,34 @@ export function path(d) {
   return points;
 }
 
-/** A round-ended line, drawn as a filled shape. `end` tapers the far end. */
+/** A smooth curve through points. */
+export function smooth(points, closed = true) {
+  const n = points.length;
+  const at = (i) => (closed ? points[(i + n) % n] : points[Math.min(n - 1, Math.max(0, i))]);
+  const out = [];
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    for (let s = 0; s < 8; s++) {
+      const t = s / 8;
+      out.push(
+        [0, 1].map(
+          (k) =>
+            0.5 *
+            (2 * b[k] +
+              (c[k] - a[k]) * t +
+              (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t +
+              (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)
+        )
+      );
+    }
+  }
+  if (!closed) out.push(points[n - 1]);
+  return out;
+}
+
+/** A round-ended line along path data or points. `end` tapers the far end. */
 export function line(d, width, end = width) {
-  const spine = resample(path(d), false);
+  const spine = resample(typeof d === "string" ? path(d) : d, false);
   const last = spine.length - 1;
   const normal = (i) => {
     const a = spine[Math.max(0, i - 1)];

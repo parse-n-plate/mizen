@@ -9,7 +9,23 @@ import {
 } from "../../illustrations/dish.mjs";
 import { accent, accents } from "../../illustrations/parts.mjs";
 import { color } from "../../illustrations/palette.mjs";
+import {
+  buildIngredient,
+  ingredientCenters,
+  ingredientFamilies,
+  ingredientHandles,
+  ingredientRanges,
+  ingredientTemplates,
+  ingredientTops,
+} from "../../illustrations/ingredient.mjs";
 import { renderSvg } from "../../illustrations/render.mjs";
+import {
+  buildTool,
+  toolDetails,
+  toolHeads,
+  toolRanges,
+  toolTemplates,
+} from "../../illustrations/tool.mjs";
 
 export type Topping = {
   key: number;
@@ -51,11 +67,12 @@ const HEIGHTS: Record<string, number> = { liquid: 14, noodles: 14, rice: 18, sal
 const defaultTones: Record<string, string> = { ...vesselTones, ...foodTones };
 const placements = toolPlacements as unknown as Record<string, Tool>;
 
-type Entry = { id: string; name: string; dish?: Dish };
+type Entry = { id: string; name: string; dish?: Dish; tool?: Spec; ingredient?: Spec };
+const entries = catalog as unknown as Entry[];
 
 /** Approved dishes that can be opened in the maker. */
-export const STARTERS = (catalog as unknown as Entry[]).filter(
-  (entry): entry is Entry & { dish: Dish } => Boolean(entry.dish)
+export const STARTERS = entries.filter((entry): entry is Entry & { dish: Dish } =>
+  Boolean(entry.dish)
 );
 
 export const toLabel = (name: string) => {
@@ -131,7 +148,7 @@ export function toDish(
 }
 
 export const toSvg = (id: string, dish: Dish): string =>
-  renderSvg({ id, dish, layers: buildDish(dish as never) } as never);
+  renderSvg({ id, edge: dish.edge, layers: buildDish(dish as never) } as never);
 
 export const review = (dish: Dish): string[] => reviewDish(dish as never);
 
@@ -148,12 +165,150 @@ export const TOPPING_WIDTHS: Record<string, number> = Object.fromEntries(
 
 /** Text to paste into illustrations/catalog.mjs. */
 export function toCatalogEntry(name: string, dish: Dish): string {
+  return entryText(name, "dish", dish);
+}
+
+function entryText(name: string, kind: string, data: object): string {
   const inline = (value: unknown): string =>
     Array.isArray(value) ? `[${value.map(inline).join(", ")}]` : JSON.stringify(value);
-  const lines = Object.entries(dish).map(([key, value]) =>
+  const lines = Object.entries(data).map(([key, value]) =>
     key === "accents"
       ? `    accents: [\n${(value as unknown[]).map((item) => `      ${inline(item)},`).join("\n")}\n    ],`
       : `    ${key}: ${inline(value)},`
   );
-  return `{\n  id: ${JSON.stringify(toId(name))},\n  name: ${JSON.stringify(name.trim() || "Untitled")},\n  group: "dish",\n  dish: {\n${lines.join("\n")}\n  },\n},\n`;
+  return `{\n  id: ${JSON.stringify(toId(name))},\n  name: ${JSON.stringify(name.trim() || "Untitled")},\n  group: ${JSON.stringify(kind)},\n  ${kind}: {\n${lines.join("\n")}\n  },\n},\n`;
+}
+
+/* ------------------------------------------- tools and ingredients ------- */
+
+type SpecValue = string | number | boolean;
+export type Point = [x: number, y: number];
+/** A tool or ingredient: its type, plus whatever differs from that type's template. */
+export type Spec = { [key: string]: SpecValue | Point[] | undefined; nudges?: Point[] };
+export type SpecKind = "tool" | "ingredient";
+
+type Range = [min: number, max: number, step: number];
+export type SpecDial =
+  | { key: string; label: string; group: string; range: Range; value: number }
+  | { key: string; label: string; group: string; options: string[]; value: string }
+  | { key: string; label: string; group: string; value: boolean };
+
+const KINDS = {
+  tool: {
+    type: "head",
+    types: toolHeads,
+    templates: toolTemplates as Record<string, Record<string, SpecValue>>,
+    ranges: toolRanges as unknown as Record<string, Range>,
+    build: buildTool,
+  },
+  ingredient: {
+    type: "family",
+    types: ingredientFamilies,
+    templates: ingredientTemplates as Record<string, Record<string, SpecValue>>,
+    ranges: ingredientRanges as unknown as Record<string, Range>,
+    build: buildIngredient,
+  },
+};
+
+/** Which folder a dial sits in. Anything not listed goes in Shape. */
+const GROUPS: Record<string, string> = {
+  color: "color",
+  headColor: "color",
+  rimColor: "color",
+  centerColor: "color",
+  shade: "details",
+  mark: "details",
+  lines: "details",
+  spots: "details",
+  notches: "details",
+  stripes: "details",
+  cutEnd: "details",
+  topper: "details",
+  root: "details",
+  rim: "center",
+  center: "center",
+  centerSize: "center",
+  centerDown: "center",
+};
+
+/** Dial labels that read better than the name used in the catalog. */
+const LABELS: Record<string, string> = {
+  color: "main",
+  headColor: "head",
+  rimColor: "rim",
+  centerColor: "center",
+  length: "handleLength",
+  width: "width",
+  top: "topPoint",
+  bottom: "bottomPoint",
+  tipWidth: "pointWidth",
+  topper: "top",
+  center: "kind",
+  centerSize: "size",
+  centerDown: "position",
+};
+
+export const FAMILY_LABELS: Record<string, string> = {
+  round: "Round",
+  long: "Long",
+  half: "Cut in half",
+};
+
+const typeOf = (kind: SpecKind, spec: Spec) => String(spec[KINDS[kind].type]);
+
+const templateOf = (kind: SpecKind, spec: Spec): Record<string, SpecValue> => ({
+  ...KINDS[kind].templates[typeOf(kind, spec)],
+  edge: EDGE,
+});
+
+export const specStarters = (kind: SpecKind) =>
+  entries.flatMap(({ id, name, [kind]: spec }) =>
+    spec ? [{ id, name, spec, group: kind === "ingredient" ? typeOf(kind, spec) : "" }] : []
+  );
+
+/** Every dial that does something for this type of tool or ingredient. */
+export function specDials(kind: SpecKind, spec: Spec): SpecDial[] {
+  const detail = (toolDetails as unknown as Record<string, [string, ...Range] | null>)[
+    typeOf(kind, spec)
+  ];
+  return Object.entries(templateOf(kind, spec)).flatMap(([key, fallback]): SpecDial[] => {
+    const value = (spec[key] ?? fallback) as SpecValue;
+    const base = {
+      key,
+      label: LABELS[key] ?? key,
+      group: key === "edge" ? "edge" : (GROUPS[key] ?? "shape"),
+    };
+    if (key === "edge") {
+      return [{ ...base, label: "roughness", range: [0, 1.2, 0.02], value: Number(value) }];
+    }
+    if (key === "detail") {
+      if (!detail) return [];
+      const [label, ...range] = detail;
+      return [{ ...base, label, group: "details", range, value: Number(value) }];
+    }
+    if (typeof value === "boolean") return [{ ...base, value }];
+    if (typeof value === "number") return [{ ...base, range: KINDS[kind].ranges[key], value }];
+    const choices =
+      key === "topper" ? ingredientTops : key === "center" ? ingredientCenters : TONES;
+    return [{ ...base, options: choices, value }];
+  });
+}
+
+export const specSvg = (kind: SpecKind, id: string, spec: Spec): string =>
+  renderSvg({ id, edge: spec.edge, layers: KINDS[kind].build(spec as never) } as never);
+
+export const specHandles = (kind: SpecKind, spec: Spec): Point[] =>
+  kind === "ingredient" ? (ingredientHandles(spec as never) as Point[]) : [];
+
+/** The entry without anything that matches the template. */
+export function specEntry(kind: SpecKind, name: string, spec: Spec): string {
+  const template = templateOf(kind, spec);
+  const data = Object.fromEntries(
+    Object.entries(spec).filter(([key, value]) =>
+      key === "nudges"
+        ? (value as Point[] | undefined)?.some(([x, y]) => x || y)
+        : value !== undefined && value !== template[key]
+    )
+  );
+  return entryText(name, kind, data);
 }

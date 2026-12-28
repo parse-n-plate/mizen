@@ -1,15 +1,21 @@
-import { accent, cut, foods, standing, vessels } from "./parts.mjs";
+import { place } from "./geometry.mjs";
+import { cut, reshape } from "./layers.mjs";
+import { accent, foods, vessels } from "./parts.mjs";
 import { color } from "./palette.mjs";
+import { buildTool } from "./tool.mjs";
 
 /** The colors a vessel or food uses when a dish does not name one. */
 export const vesselTones = { bowl: "blue", plate: "cream", skillet: "blue", saucepan: "blue" };
 export const foodTones = { liquid: "yolk", noodles: "yolk", rice: "cream", salad: "green" };
 
-/** Where each tool stands when it is first added: name, x, y, size, turn. */
-export const toolPlacements = {
-  whisk: ["whisk", 119, 70, 0.54, 180],
-  woodenSpoon: ["woodenSpoon", 119, 72, 0.54, 180],
-};
+/** Where each tool stands when it is first added: head, x, y, size, turn. */
+export const toolPlacements = Object.fromEntries(
+  ["whisk", "spoon", "ladle", "spatula", "fork"].map((head) => [head, [head, 119, 70, 0.54, 180]])
+);
+
+/** Puts a tool into a vessel, standing in the food. */
+const standing = ([head, x, y, size, turn = 0]) =>
+  reshape(buildTool({ head }), (shape) => place(shape, x, y, size, turn));
 
 /**
  * Builds a dish: vessel, then food, tool and accents, all kept inside the rim.
@@ -20,7 +26,7 @@ export function buildDish({ vessel, tone, depth, food, accents = [], tool }) {
   const [form, foodTone, height] = food ?? [];
   const contents = [
     ...(form ? foods[form](surface, color[foodTone ?? foodTones[form]], height) : []),
-    ...(tool ? standing(...tool) : []),
+    ...(tool ? standing(tool) : []),
     ...accents.flatMap((item) => accent(surface, item)),
   ];
   return [...back, ...(opening && contents.length ? [cut(opening, contents)] : contents)];
