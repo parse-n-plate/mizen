@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { Search } from "@/components/Search";
 import { CookbookList } from "@/components/CookbookList";
 import { LibrarySkeleton } from "@/components/LibrarySkeleton";
+import { OnboardingTour } from "@/components/OnboardingTour";
 import { MOBILE_NAV_CONTENT_BOTTOM_PAD } from "@/components/MobileBottomNav";
 import { useRecipe } from "@/context/RecipeContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -104,13 +105,15 @@ function HomeCollection() {
       <section
         aria-label="Saved recipes"
         className={cn(
-          "-mx-3 flex min-h-0 min-w-0 flex-1 flex-col gap-5 overflow-x-hidden overflow-y-auto overscroll-y-contain px-3",
+          // The top padding leaves room for the tour's outline, which this container would clip.
+          "-mx-3 -mt-2 flex min-h-0 min-w-0 flex-1 flex-col gap-5 overflow-x-hidden overflow-y-auto overscroll-y-contain px-3 pt-2",
           MOBILE_NAV_CONTENT_BOTTOM_PAD,
           "sm:pb-12"
         )}
       >
         <nav
           aria-label="Recipe filters"
+          data-tour="library"
           className="flex w-full gap-6 border-b border-stone-200 dark:border-stone-800"
         >
           {[
@@ -149,6 +152,7 @@ function HomeCollection() {
           <CookbookList initialRecipes={recipes} onlyFavorites={onlyFavorites} />
         )}
       </section>
+      {recipes?.length === 0 && !isLoading && <OnboardingTour />}
     </div>
   );
 }
