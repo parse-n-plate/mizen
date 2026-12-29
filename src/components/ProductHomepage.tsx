@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type Ref } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AnimatePresence, motion, useScroll, useTransform, type MotionStyle } from "motion/react";
@@ -57,6 +57,12 @@ const SECTION_HEADING =
 
 const PRIMARY_CTA =
   "inline-flex h-11 items-center justify-center rounded-full bg-stone-900 px-6 font-sans text-[15px] font-semibold text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue transition-none";
+
+/** The same button in white, for on the blue. */
+const PRIMARY_CTA_ON_SKY = "bg-white text-stone-900 hover:bg-stone-100 focus-visible:outline-white";
+/** Switches the corner button to white by what is behind it (see useSunsetEdgeColors). */
+const CORNER_CTA =
+  "pointer-events-auto shadow-[0_4px_14px_-4px_rgb(28_25_23/0.35)] transition-colors duration-200 group-data-on-sky/corner:bg-white group-data-on-sky/corner:text-stone-900 group-data-on-sky/corner:hover:bg-stone-100 group-data-on-sky/corner:focus-visible:outline-white";
 
 // The closing section stays white throughout; the sky fades in behind it.
 // The footer text below still blends from dark to white with the sky
@@ -131,14 +137,23 @@ function HeroCta({
 }
 
 /** The button again at the top right, from when the hero's scrolls away to the end of the page. */
-function CornerCta({ show, onSignIn }: { show: boolean; onSignIn: () => void }) {
+function CornerCta({
+  ref,
+  show,
+  onSignIn,
+}: {
+  ref: Ref<HTMLDivElement>;
+  show: boolean;
+  onSignIn: () => void;
+}) {
   const reduceMotion = useReducedMotionSetting();
   const hidden = { opacity: 0, y: reduceMotion ? 0 : -12 };
   return (
     <div
+      ref={ref}
       data-corner-cta
       className={cn(
-        "pointer-events-none fixed inset-x-0 top-0 z-20 mx-auto flex w-full max-w-[1200px] justify-end pt-[max(1.5rem,env(safe-area-inset-top))]",
+        "group/corner pointer-events-none fixed inset-x-0 top-0 z-20 mx-auto flex w-full max-w-[1200px] justify-end pt-[max(1.5rem,env(safe-area-inset-top))]",
         PAGE_X
       )}
     >
@@ -149,10 +164,7 @@ function CornerCta({ show, onSignIn }: { show: boolean; onSignIn: () => void }) 
             animate={{ opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.23, 1, 0.32, 1] } }}
             exit={{ ...hidden, transition: { duration: 0.15, ease: [0.25, 0.46, 0.45, 0.94] } }}
           >
-            <PrimaryCta
-              onSignIn={onSignIn}
-              className="pointer-events-auto shadow-[0_4px_14px_-4px_rgb(28_25_23/0.35)]"
-            />
+            <PrimaryCta onSignIn={onSignIn} className={CORNER_CTA} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -237,6 +249,7 @@ export function ProductHomepage() {
   const pageRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const skyRef = useRef<HTMLDivElement>(null);
+  const cornerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotionSetting();
   const { scrollYProgress: bottomProgress } = useScroll({
@@ -245,7 +258,7 @@ export function ProductHomepage() {
   });
   const skyOpacity = useTransform(bottomProgress, [0, 1], [0, 1]);
   useLightOnly();
-  useSunsetEdgeColors({ page: pageRef, hero: heroRef, sky: skyRef });
+  useSunsetEdgeColors({ page: pageRef, hero: heroRef, sky: skyRef, corner: cornerRef });
 
   return (
     <div
@@ -277,7 +290,7 @@ export function ProductHomepage() {
           </nav>
         </div>
       </header>
-      <CornerCta show={!heroCtaInView} onSignIn={openAuth} />
+      <CornerCta ref={cornerRef} show={!heroCtaInView} onSignIn={openAuth} />
 
       {/* Content sits above the sky layer. */}
       <div className="relative flex flex-1 flex-col">
@@ -337,7 +350,7 @@ export function ProductHomepage() {
                 <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
                   {PRODUCT_COPY.closingHeading}
                 </h2>
-                <PrimaryCta className="mt-8" onSignIn={openAuth} />
+                <PrimaryCta className={cn("mt-8", PRIMARY_CTA_ON_SKY)} onSignIn={openAuth} />
               </div>
             </section>
           )}

@@ -138,6 +138,14 @@ export function computeSunsetEdgeColors(input: EdgeColorInput): EdgeColors {
   };
 }
 
+/** Red falls as the sky deepens: 255 on the white page, 178 at skyMid. This is halfway. */
+const BLUE_BELOW_RED = 216;
+
+/** Whether the page behind this height in the viewport reads as blue sky, not white. */
+export function isOverSky(y: number, input: EdgeColorInput): boolean {
+  return colorAt(y, input)[0] < BLUE_BELOW_RED;
+}
+
 /**
  * Edge colors for a typical phone at the top of the page, used before the
  * page has been measured (first paint), so Safari picks the right bar colors

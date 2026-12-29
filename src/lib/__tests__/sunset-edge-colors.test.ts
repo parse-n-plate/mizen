@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   computeSunsetEdgeColors,
   HERO_SKY,
+  isOverSky,
   SUNSET_FIRST_PAINT_COLORS,
   SUNSET_PALETTE,
 } from "../sunset-edge-colors";
@@ -82,5 +83,29 @@ describe("computeSunsetEdgeColors over the hero", () => {
 
   it("starts on the hero's blue before the page is measured", () => {
     expect(SUNSET_FIRST_PAINT_COLORS.top).toBe(HERO_SKY[0][0]);
+  });
+});
+
+describe("isOverSky", () => {
+  const input = {
+    viewportHeight: 844,
+    page: { top: 0, height: 5000, width: 390 },
+    hero: { top: 0, height: 1000, width: 390 },
+    sky: { top: 3620, height: 1380, width: 390 },
+  };
+
+  it("is true on the hero's blue and false once it has faded to white", () => {
+    expect(isOverSky(100, input)).toBe(true);
+    expect(isOverSky(900, input)).toBe(false);
+  });
+
+  it("is false on the white page and true on the closing sky", () => {
+    expect(isOverSky(2000, input)).toBe(false);
+    expect(isOverSky(3700, input)).toBe(false);
+    expect(isOverSky(4200, input)).toBe(true);
+  });
+
+  it("is false while the closing sky is still hidden", () => {
+    expect(isOverSky(4200, { ...input, skyOpacity: 0 })).toBe(false);
   });
 });
