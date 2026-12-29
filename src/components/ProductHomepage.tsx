@@ -58,8 +58,6 @@ const SECTION_HEADING =
 const PRIMARY_CTA =
   "inline-flex h-11 items-center justify-center rounded-full bg-stone-900 px-6 font-sans text-[15px] font-semibold text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mizen-blue transition-none";
 
-/** The same button in white, for on the blue. */
-const PRIMARY_CTA_ON_SKY = "bg-white text-stone-900 hover:bg-stone-100 focus-visible:outline-white";
 /** Switches the corner button to white by what is behind it (see useSunsetEdgeColors). */
 const CORNER_CTA =
   "pointer-events-auto shadow-[0_4px_14px_-4px_rgb(28_25_23/0.35)] transition-colors duration-200 group-data-on-sky/corner:bg-white group-data-on-sky/corner:text-stone-900 group-data-on-sky/corner:hover:bg-stone-100 group-data-on-sky/corner:focus-visible:outline-white";
@@ -348,7 +346,7 @@ export function ProductHomepage() {
                 <h2 id="try-heading" className={SECTION_HEADING}>
                   {PRODUCT_COPY.closingHeading}
                 </h2>
-                <PrimaryCta className={cn("mt-8", PRIMARY_CTA_ON_SKY)} onSignIn={openAuth} />
+                <PrimaryCta className="mt-8" onSignIn={openAuth} />
               </div>
             </section>
           )}
