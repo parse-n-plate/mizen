@@ -173,13 +173,10 @@ export function HomepageHero({
   return (
     <section ref={ref} className="hd-sky relative overflow-hidden pb-8 pt-[132px] sm:pt-[148px]">
       <div className="flex flex-col items-center px-6 text-center">
-        <h1 className="font-serif text-[clamp(26px,8.3vw,68px)] font-semibold leading-[1.2] tracking-[-0.02em] text-stone-950">
+        <h1 className="font-serif text-[clamp(26px,7.8vw,54px)] font-semibold leading-[1.2] tracking-[-0.02em] text-stone-950">
           <span className="sr-only">{PRODUCT_COPY.heroHeading}</span>
           <span aria-hidden>
-            The free {/* On phones the line breaks before the book, not after it. */}
-            <span className="whitespace-nowrap">
-              <InlineSticker icon="book" rotate={-6} size={1.05} align={-0.22} /> recipe app
-            </span>
+            The <InlineSticker icon="book" rotate={-6} size={1.05} align={-0.22} /> recipe app
             <br />
             made for <InlineSticker icon="pot" rotate={6} size={1.15} align={-0.3} /> cooking
           </span>

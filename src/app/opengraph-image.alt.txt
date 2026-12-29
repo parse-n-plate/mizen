@@ -1,1 +1,1 @@
-Mizen: the free recipe app made for cooking. A recipe open on its Cook tab, showing the first step.
+Mizen: the recipe app made for cooking. A recipe open on its Cook tab, showing the first step.
