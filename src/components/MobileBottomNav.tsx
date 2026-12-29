@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import type { TourTarget } from "@/lib/onboarding";
 import { cn } from "@/lib/utils";
 import Home from "@solar-icons/react/csr/ui/Home";
 import Magnifer from "@solar-icons/react/csr/search/Magnifer";
@@ -15,6 +16,7 @@ type BaseMobileNavItem = {
   icon: ReactNode;
   active?: boolean;
   disabled?: boolean;
+  tourTarget?: TourTarget;
 };
 
 type MobileNavLinkItem = BaseMobileNavItem & {
@@ -37,6 +39,7 @@ type MobileNavAction = {
   onClick?: () => void;
   active?: boolean;
   disabled?: boolean;
+  tourTarget?: TourTarget;
 };
 
 type MobileNavShellProps = {
@@ -76,6 +79,7 @@ function NavIconButton({
       <Link
         href={item.href}
         aria-label={item.label}
+        data-tour={item.tourTarget}
         aria-current={item.active ? "page" : undefined}
         className={sharedClassName}
       >
@@ -124,7 +128,12 @@ function MobileNavPrimaryAction({ action }: { action: MobileNavAction }) {
 
   if (action.href) {
     return (
-      <Link href={action.href} aria-label={action.label} className={className}>
+      <Link
+        href={action.href}
+        aria-label={action.label}
+        data-tour={action.tourTarget}
+        className={className}
+      >
         {action.icon}
       </Link>
     );
@@ -231,6 +240,7 @@ export function MobileBottomNav({ searchHref }: { searchHref?: string }) {
       type: "link",
       href: "/profile",
       label: "Settings",
+      tourTarget: "settings",
       active: pathname === "/profile",
       icon: <User size={22} aria-hidden="true" />,
     },
@@ -243,6 +253,7 @@ export function MobileBottomNav({ searchHref }: { searchHref?: string }) {
         searchHref
           ? {
               label: "Search",
+              tourTarget: "search",
               icon: <Magnifer size={22} aria-hidden="true" />,
               href: searchHref,
             }
