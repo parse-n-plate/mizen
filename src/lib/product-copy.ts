@@ -26,7 +26,7 @@ export const PRODUCT_COPY = {
 } as const;
 
 /** One section each, in the order people do them. A heading that says enough has no body. */
-export const STEPS_COPY: Record<"save" | "prep" | "cook", { heading: string; body?: string }> = {
+export const STEPS_COPY: Record<"save" | "prep" | "cook", { heading: string }> = {
   save: {
     heading: "Save any recipe, cook it step by step",
   },
@@ -35,7 +35,6 @@ export const STEPS_COPY: Record<"save" | "prep" | "cook", { heading: string; bod
   },
   cook: {
     heading: "Cook without losing your place",
-    body: "Switch to Cook when you\u2019re ready, and follow the steps one at a time.",
   },
 };
 

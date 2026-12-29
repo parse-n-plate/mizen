@@ -16,7 +16,7 @@ const text = (segments: CopySegment[]) =>
 
 const allCopy = [
   ...Object.values(PRODUCT_COPY),
-  ...Object.values(STEPS_COPY).flatMap(({ heading, body }) => [heading, body]),
+  ...Object.values(STEPS_COPY).map(({ heading }) => heading),
   ...Object.values(EXAMPLES_COPY),
   ...ABOUT_NOTE.map(text),
 ].join(" ");

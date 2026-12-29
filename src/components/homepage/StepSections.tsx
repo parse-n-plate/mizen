@@ -200,11 +200,6 @@ export function StepSections({ className, headingClassName }: SectionProps) {
         <span className="sr-only">{copy.heading}</span>
         <span aria-hidden>{heading}</span>
       </h2>
-      {copy.body && (
-        <p className="mx-auto mt-4 max-w-[28rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500">
-          {copy.body}
-        </p>
-      )}
       <div className="mx-auto mt-10 max-w-[1120px] sm:mt-12">{picture}</div>
     </section>
   ));

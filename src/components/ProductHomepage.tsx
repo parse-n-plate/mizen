@@ -297,12 +297,13 @@ export function ProductHomepage() {
           id={ABOUT_SECTION_ID}
           aria-labelledby="about-heading"
           className={cn(
-            "scroll-mt-6 py-[calc(5rem*var(--home-spacing,1))] sm:py-[calc(7rem*var(--home-spacing,1))]",
+            // A screen of its own, so the note is read before the sky and the button arrive.
+            "flex min-h-svh flex-col justify-center py-[calc(8rem*var(--home-spacing,1))]",
             PAGE_X
           )}
         >
           {/* The block is the animated unit; the section (and its #about anchor) never moves. */}
-          <div ref={noteRef} className="mx-auto max-w-[544px]">
+          <div ref={noteRef} className="mx-auto w-full max-w-[544px]">
             <h2 id="about-heading" className="sr-only">
               {PRODUCT_COPY.aboutHeading}
             </h2>

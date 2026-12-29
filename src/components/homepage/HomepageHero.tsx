@@ -26,7 +26,7 @@ const TOKENS = {
   "--ss-text-strong": "#1c1917",
   "--ss-text": "#78716c",
   "--ss-line": "#f0eeec",
-  "--ss-radius-window": "32px",
+  "--ss-radius-window": "24px",
 };
 
 function Tick({ on, size = 20 }: { on: boolean; size?: number }) {
@@ -228,7 +228,7 @@ export function HomepageHero({
               <Sticker
                 src={BRAND_ICONS_BY_ID.tomato.src}
                 className={cn(
-                  "absolute rotate-12",
+                  "hd-float absolute rotate-12",
                   layout === "compact"
                     ? "right-0 top-0 h-[76px]"
                     : "right-[6px] top-[-6px] h-[112px]"
@@ -237,7 +237,7 @@ export function HomepageHero({
               {layout === "wide" && (
                 <Sticker
                   src={BRAND_ICONS_BY_ID.whisk.src}
-                  className="absolute left-[6px] top-[230px] h-[132px] -rotate-12"
+                  className="hd-float absolute left-[6px] top-[230px] h-[132px] -rotate-12"
                 />
               )}
             </>
