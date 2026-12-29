@@ -48,7 +48,7 @@ export default function HomepageDial({
       // The recipe window in the hero, sized in px. The rest start folded, so the panel is
       // short enough to see the window's top corner above it.
       window: {
-        cornerRadius: [24, 0, 40, 1],
+        cornerRadius: [16, 0, 40, 1],
         barHeight: [40, 24, 64, 1],
         barLine: false,
         colorLights: true,
