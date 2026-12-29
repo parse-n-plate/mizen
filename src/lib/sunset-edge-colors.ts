@@ -19,7 +19,7 @@ export type Rgb = readonly [number, number, number];
 export const SUNSET_PALETTE = {
   base: "#ffffff",
   skyMid: "#b2e3fe",
-  // Deep enough at the bottom for the closing section's white text.
+  // Deep enough at the bottom for the footer's white text.
   skyEnd: "#2f8fe8",
 } as const;
 

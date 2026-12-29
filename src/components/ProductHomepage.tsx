@@ -64,10 +64,8 @@ const PRIMARY_CTA_ON_SKY = "bg-white text-stone-900 hover:bg-stone-100 focus-vis
 const CORNER_CTA =
   "pointer-events-auto shadow-[0_4px_14px_-4px_rgb(28_25_23/0.35)] transition-colors duration-200 group-data-on-sky/corner:bg-white group-data-on-sky/corner:text-stone-900 group-data-on-sky/corner:hover:bg-stone-100 group-data-on-sky/corner:focus-visible:outline-white";
 
-// The closing section stays white throughout; the sky fades in behind it.
-// The footer text below still blends from dark to white with the sky
+// The footer text blends from dark to white as the sky fades in behind it
 // (--sky-fade runs 0 → 1), so it reads on the white page mid-scroll.
-const ON_SKY_HEADING = "text-white";
 const FOOTER_TEXT =
   "font-sans text-sm font-medium text-[color:color-mix(in_srgb,rgb(255_255_255/0.9)_calc(var(--sky-fade,1)*100%),#57534e)]";
 
@@ -347,7 +345,7 @@ export function ProductHomepage() {
               {/* Stickers scatter around this box, as they do around the note on prod. */}
               <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center py-16 text-center sm:py-28">
                 <NoteStickers key={run} />
-                <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
+                <h2 id="try-heading" className={SECTION_HEADING}>
                   {PRODUCT_COPY.closingHeading}
                 </h2>
                 <PrimaryCta className={cn("mt-8", PRIMARY_CTA_ON_SKY)} onSignIn={openAuth} />
