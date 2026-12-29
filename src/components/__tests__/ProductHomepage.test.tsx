@@ -62,7 +62,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("shows the corner button only while neither of the page's own is on screen", async () => {
+it("shows the corner button whenever the hero's own is off screen", async () => {
   await act(async () =>
     root.render(
       <TooltipProvider>
@@ -71,7 +71,7 @@ it("shows the corner button only while neither of the page's own is on screen", 
     )
   );
   const corner = () => host.querySelectorAll("[data-corner-cta] a").length;
-  const [hero, closing] = [...host.querySelectorAll("[data-page-cta]")];
+  const hero = host.querySelector("[data-hero-cta]")!;
   const report = (cta: Element, visible: boolean) =>
     act(async () => {
       observers.get(cta)!(visible);
@@ -79,12 +79,7 @@ it("shows the corner button only while neither of the page's own is on screen", 
     });
 
   expect(corner()).toBe(0);
-  await report(closing, false);
   await report(hero, false);
-  expect(corner()).toBe(1);
-  await report(closing, true);
-  expect(corner()).toBe(0);
-  await report(closing, false);
   expect(corner()).toBe(1);
   await report(hero, true);
   expect(corner()).toBe(0);

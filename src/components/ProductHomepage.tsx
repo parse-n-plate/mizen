@@ -103,8 +103,8 @@ function PrimaryCta({ className, onSignIn }: { className?: string; onSignIn: () 
   );
 }
 
-/** The primary button in the page itself. Says when it is on screen, so the corner one can wait. */
-function PageCta({
+/** The hero's button. Says when it is on screen, so the corner one can wait. */
+function HeroCta({
   className,
   onSignIn,
   onInView,
@@ -124,13 +124,13 @@ function PageCta({
     return () => observer.disconnect();
   }, [onInView]);
   return (
-    <div ref={ref} data-page-cta className={className}>
+    <div ref={ref} data-hero-cta className={className}>
       <PrimaryCta onSignIn={onSignIn} />
     </div>
   );
 }
 
-/** The button again at the top right, for while neither of the page's own is on screen. */
+/** The button again at the top right, from when the hero's scrolls away to the end of the page. */
 function CornerCta({ show, onSignIn }: { show: boolean; onSignIn: () => void }) {
   const reduceMotion = useReducedMotionSetting();
   const hidden = { opacity: 0, y: reduceMotion ? 0 : -12 };
@@ -216,7 +216,6 @@ export function ProductHomepage() {
   const [authOpen, setAuthOpen] = useState(false);
   const openAuth = useCallback(() => setAuthOpen(true), []);
   const [heroCtaInView, setHeroCtaInView] = useState(true);
-  const [closingCtaInView, setClosingCtaInView] = useState(false);
   const noteRef = useRef<HTMLDivElement>(null);
   const noteConfigRef = useRef<NoteEntranceConfig>(NOTE_ENTRANCE_DEFAULTS);
   const getNoteConfig = useCallback(() => noteConfigRef.current, []);
@@ -278,7 +277,7 @@ export function ProductHomepage() {
           </nav>
         </div>
       </header>
-      <CornerCta show={!heroCtaInView && !closingCtaInView} onSignIn={openAuth} />
+      <CornerCta show={!heroCtaInView} onSignIn={openAuth} />
 
       {/* Content sits above the sky layer. */}
       <div className="relative flex flex-1 flex-col">
@@ -286,7 +285,7 @@ export function ProductHomepage() {
           <Fragment key={run}>
             <HomepageHero
               ref={heroRef}
-              action={<PageCta className="mt-8" onSignIn={openAuth} onInView={setHeroCtaInView} />}
+              action={<HeroCta className="mt-8" onSignIn={openAuth} onInView={setHeroCtaInView} />}
             />
             <StepSections className={PAGE_X} headingClassName={SECTION_HEADING} />
             <ExampleRecipesSection className={PAGE_X} headingClassName={SECTION_HEADING} />
@@ -338,7 +337,7 @@ export function ProductHomepage() {
                 <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
                   {PRODUCT_COPY.closingHeading}
                 </h2>
-                <PageCta className="mt-8" onSignIn={openAuth} onInView={setClosingCtaInView} />
+                <PrimaryCta className="mt-8" onSignIn={openAuth} />
               </div>
             </section>
           )}
