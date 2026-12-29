@@ -184,6 +184,9 @@ export function HomepageHero({
             made for <InlineSticker icon="pot" rotate={6} size={1.15} align={-0.3} /> cooking
           </span>
         </h1>
+        <p className="mt-5 max-w-[29rem] text-balance font-sans text-lg leading-8 text-[#234d6e]">
+          {PRODUCT_COPY.heroBody}
+        </p>
         {action}
       </div>
       <div aria-hidden className="mx-auto mt-4 max-w-[1040px] sm:mt-3">

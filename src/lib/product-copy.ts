@@ -12,8 +12,9 @@ export const MIZEN_SELF_HOST_GUIDE_URL = `${MIZEN_REPO_URL}#host-your-own-copy`;
 export const MIZEN_LICENSE_URL = `${MIZEN_REPO_URL}/blob/main/LICENSE.md`;
 
 export const PRODUCT_COPY = {
-  /** Stands alone, with no line under it, so it has to say what Mizen is. */
   heroHeading: "The free recipe app made for cooking",
+  heroBody:
+    "Save recipes from links, photos, or texts. Mizen turns them into a prep list and steps you can follow.",
   aboutHeading: "About Mizen",
   ctaHeading: "Try Mizen now",
   ctaBody:
@@ -24,21 +25,19 @@ export const PRODUCT_COPY = {
   storageNoticeDetail: "Clearing site data deletes them.",
 } as const;
 
-/** One section each, in the order people do them. */
-export const STEPS_COPY = {
+/** One section each, in the order people do them. A heading that says enough has no body. */
+export const STEPS_COPY: Record<"save" | "prep" | "cook", { heading: string; body?: string }> = {
   save: {
-    heading: "Save anything",
-    body: "Found it in a link, a message, or a cookbook? Paste it in or snap a photo.",
+    heading: "Save any recipe, cook it step by step",
   },
   prep: {
-    heading: "Prep everything first",
-    body: "See every ingredient and how much you need. Check each one off as you set it out.",
+    heading: "A home for the recipes you cook",
   },
   cook: {
     heading: "Cook without losing your place",
     body: "Switch to Cook when you\u2019re ready, and follow the steps one at a time.",
   },
-} as const;
+};
 
 export const EXAMPLES_COPY = {
   heading: "Weeknight dinners, Sunday baking",

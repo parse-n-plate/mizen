@@ -146,7 +146,9 @@ const STEP_SECTIONS = [
     copy: STEPS_COPY.save,
     heading: (
       <>
-        Save <InlineSticker icon="book" rotate={-6} align={-0.22} /> anything
+        Save any <InlineSticker icon="book" rotate={-6} align={-0.22} /> recipe,
+        <br />
+        cook it step by step
       </>
     ),
     picture: <ImportShot className={WIDE} />,
@@ -156,8 +158,16 @@ const STEP_SECTIONS = [
     copy: STEPS_COPY.prep,
     heading: (
       <>
-        Prep <InlineSticker icon="knife" rotate={-6} size={1.25} align={-0.4} gap={-0.04} />{" "}
-        everything first
+        A home for the
+        <br />
+        recipes you <InlineSticker
+          icon="knife"
+          rotate={-6}
+          size={1.25}
+          align={-0.4}
+          gap={-0.04}
+        />{" "}
+        cook
       </>
     ),
     picture: <PrepShot className={cn(WIDE, "bg-[linear-gradient(#e4f5ec,#c3e6d3)]")} />,
@@ -190,9 +200,11 @@ export function StepSections({ className, headingClassName }: SectionProps) {
         <span className="sr-only">{copy.heading}</span>
         <span aria-hidden>{heading}</span>
       </h2>
-      <p className="mx-auto mt-4 max-w-[28rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500">
-        {copy.body}
-      </p>
+      {copy.body && (
+        <p className="mx-auto mt-4 max-w-[28rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500">
+          {copy.body}
+        </p>
+      )}
       <div className="mx-auto mt-10 max-w-[1120px] sm:mt-12">{picture}</div>
     </section>
   ));
