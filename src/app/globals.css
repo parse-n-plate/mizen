@@ -1368,6 +1368,15 @@ body {
      SMART BAR — Morphing container transitions
   ═══════════════════════════════════════════════════════════════════════════ */
 
+  [data-tour-active] {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+
+  [data-tour="library"][data-tour-active] {
+    border-radius: 6px;
+  }
+
   .smart-bar {
     transition:
       height 200ms var(--ease-out-quart),

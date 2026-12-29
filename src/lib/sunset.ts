@@ -39,22 +39,8 @@ export const SUNSET_NOTE_SIGNATURE: SunsetNoteSegment[] = [
 export const SUNSET_COPY = {
   heading: "Mizen so far",
   tryItHeading: "Try Mizen yourself",
-  whatHappensNowHeading: "Try it yourself",
-  whatHappensNow: [
-    [
-      "Grab the code on ",
-      { text: "GitHub", href: MIZEN_REPO_URL },
-      " and follow the ",
-      { text: "setup guide", href: MIZEN_SELF_HOST_GUIDE_URL },
-      ". All you need is a free Supabase project and a Groq API key.",
-    ],
-    ["Run it on your own computer, or deploy it to Vercel to use it anywhere."],
-    [
-      "It\u2019s free for personal and other noncommercial use under the ",
-      { text: "PolyForm Noncommercial License", href: MIZEN_LICENSE_URL },
-      ".",
-    ],
-  ] satisfies SunsetNoteSegment[][],
+  ctaHeading: "Try Mizen now",
+  ctaBody: "It\u2019s free, and there\u2019s nothing to sign up for.",
   scrollCue: "Read Our Note",
   homepageSub: "One place for every recipe you find online. Clean ingredients, clear steps.",
   sidebarSummary: "The code is free to try for personal use.",

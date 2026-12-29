@@ -266,15 +266,17 @@ export function SunsetHomepage() {
               </div>
 
               <h3 className="mt-10 font-serif text-2xl font-semibold text-stone-950 dark:text-stone-50">
-                {SUNSET_COPY.whatHappensNowHeading}
+                {SUNSET_COPY.ctaHeading}
               </h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 font-sans text-base leading-7 text-stone-600 dark:text-stone-400">
-                {SUNSET_COPY.whatHappensNow.map((item, i) => (
-                  <li key={i}>
-                    <NoteSegments segments={item} />
-                  </li>
-                ))}
-              </ul>
+              {!accountsEnabled && (
+                <p className="mt-2 font-sans text-base leading-7 text-stone-600 dark:text-stone-400">
+                  {SUNSET_COPY.ctaBody}
+                </p>
+              )}
+              <LandingAuthCta
+                onSignIn={() => setAuthOpen(true)}
+                className="mt-5 inline-flex h-11 items-center rounded-[10px] bg-stone-900 px-5 text-base text-white hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200"
+              />
             </div>
           </section>
         </div>

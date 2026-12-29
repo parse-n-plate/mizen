@@ -231,6 +231,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
           {/* Search bar */}
           <button
             type="button"
+            data-tour="search"
             className="flex items-center justify-between rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-2 gap-2 w-full hover:border-stone-300 dark:hover:border-stone-600 transition-none"
             onClick={inApp ? onOpenSearch : () => setAuthOpen(true)}
           >
@@ -444,6 +445,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
+                  data-tour="settings"
                   className="group/user mt-2 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-stone-200/60 dark:hover:bg-stone-700/35 transition-none"
                   aria-label="Open account menu"
                 >
@@ -523,6 +525,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
             <>
               <button
                 type="button"
+                data-tour="settings"
                 onClick={() => setSettingsOpen(true)}
                 className="mt-1 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-sans text-sm text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800/50 hover:text-stone-700 dark:hover:text-stone-300 transition-none"
               >

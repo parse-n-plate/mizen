@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  MIZEN_LICENSE_URL,
-  MIZEN_REPO_URL,
-  MIZEN_SELF_HOST_GUIDE_URL,
   SUNSET_COPY,
   SUNSET_NOTE,
   SUNSET_NOTE_SIGNATURE,
@@ -40,14 +37,10 @@ describe("SUNSET_NOTE", () => {
 });
 
 describe("SUNSET_COPY", () => {
-  it("points people to self-hosting instead of a hosted service", () => {
-    const all = [SUNSET_COPY.heading, ...SUNSET_COPY.whatHappensNow.map(text)].join(" ");
+  it("invites people into the app instead of listing setup steps", () => {
+    const all = Object.values(SUNSET_COPY).join(" ");
+    expect(SUNSET_COPY.ctaHeading).toBe("Try Mizen now");
     expect(all).not.toMatch(/shut down|sunsetting|beta|open source|stopped hosting/i);
-
-    const links = SUNSET_COPY.whatHappensNow
-      .flat()
-      .filter((s) => typeof s !== "string")
-      .map(({ href }) => href);
-    expect(links).toEqual([MIZEN_REPO_URL, MIZEN_SELF_HOST_GUIDE_URL, MIZEN_LICENSE_URL]);
+    expect(all).not.toMatch(/supabase|groq|vercel|github/i);
   });
 });

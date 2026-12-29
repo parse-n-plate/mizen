@@ -683,6 +683,7 @@ export function Search({
     <div className={`w-full flex flex-col items-center ${fullWidth ? "" : "max-w-xl"}`}>
       <form ref={formRef} onSubmit={handleSubmit} className="w-full">
         <div
+          data-tour="add-recipe"
           className={`smart-bar w-full antialiased ${
             isDragging
               ? "rounded-[20px] border-2 border-dashed border-[var(--color-blue)] bg-[var(--color-blue-light)] dark:bg-blue-950/20"
@@ -812,6 +813,7 @@ export function Search({
                   <>
                     <button
                       type="button"
+                      data-tour="add-photo"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={isLoading}
                       className="flex items-center justify-center rounded-[10px] shrink-0 size-9 hover:bg-stone-100 dark:hover:bg-stone-800 transition-none disabled:opacity-50"
