@@ -22,14 +22,15 @@ export function ExampleRecipesSection({
       <h2 id="examples-heading" className={headingClassName}>
         <span className="sr-only">{EXAMPLES_COPY.heading}</span>
         <span aria-hidden>
-          Weeknight <InlineSticker icon="skillet-eggs" rotate={-8} size={1.1} /> dinners,
-          <br />
-          Sunday <InlineSticker icon="rolling-pin" rotate={8} size={1.1} /> baking
+          {/* Two lines, or three on phones, so "bread" is never left on its own. */}
+          Keep everything <br className="sm:hidden" />
+          from <br className="hidden sm:inline" />
+          tacos to <br className="sm:hidden" />
+          <span className="whitespace-nowrap">
+            <InlineSticker icon="rolling-pin" rotate={8} size={1.1} /> banana bread
+          </span>
         </span>
       </h2>
-      <p className="mx-auto mt-5 max-w-[30rem] text-balance text-center font-sans text-[17px] leading-7 text-stone-500">
-        {EXAMPLES_COPY.body}
-      </p>
       <RecipeWall className="-mx-6 mt-12 sm:-mx-8 sm:mt-16" />
     </section>
   );

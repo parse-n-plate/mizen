@@ -39,8 +39,7 @@ export const STEPS_COPY: Record<"save" | "prep" | "cook", { heading: string }> =
 };
 
 export const EXAMPLES_COPY = {
-  heading: "Weeknight dinners, Sunday baking",
-  body: "Save what you like to cook. Mizen keeps the ingredients and the steps together.",
+  heading: "Keep everything from tacos to banana bread",
 } as const;
 
 export const ABOUT_NOTE: CopySegment[][] = [
