@@ -48,9 +48,9 @@ type StickerPlacement = {
 };
 
 /**
- * lg and up: scattered along both sides like the X post. Distances from the
+ * Desktop: scattered along both sides like the X post. Distances from the
  * card, sizes and tilts all vary, and a few brush its sides. Outward offsets
- * stay within the ~176px of room beside the card at lg.
+ * stay within the ~190px of room beside the card at 1060px.
  */
 const WIDE: StickerPlacement[] = [
   // Left side
@@ -65,12 +65,41 @@ const WIDE: StickerPlacement[] = [
   { icon: "saucepan", edge: "right", dx: -104, top: 81, size: 64, rotate: -10 },
 ];
 
-/** Below lg the card fills the width, so a few stickers peek over its corners. */
-const COMPACT: StickerPlacement[] = [
-  { icon: "book", edge: "left", dx: 26, top: 0, dy: -10, size: 40, rotate: -10 },
-  { icon: "pot", edge: "right", dx: 20, top: 0, dy: -6, size: 50, rotate: 6 },
-  { icon: "saucepan", edge: "left", dx: 22, top: 100, dy: 2, size: 40, rotate: -8 },
-  { icon: "tomato", edge: "right", dx: 14, top: 100, dy: 0, size: 38, rotate: 8 },
+/** Tablets: a loose ring, close in, as there is little room beside the text. */
+const MEDIUM: StickerPlacement[] = [
+  // Above
+  { icon: "book", edge: "left", dx: 72, top: 4, size: 78, rotate: -12 },
+  { icon: "whisk", edge: "left", dx: 222, top: -13, size: 78, rotate: 14 },
+  { icon: "pot", edge: "right", dx: 196, top: -8, size: 92, rotate: 6 },
+  { icon: "tomato", edge: "right", dx: 52, top: 9, size: 68, rotate: 12 },
+  // Beside
+  { icon: "knife", edge: "left", dx: 30, top: 52, size: 78, rotate: 18 },
+  { icon: "rolling-pin", edge: "right", dx: 30, top: 50, size: 68, rotate: 24 },
+  // Below
+  { icon: "egg", edge: "left", dx: 116, top: 94, size: 66, rotate: -8 },
+  { icon: "skillet-eggs", edge: "left", dx: 262, top: 111, size: 88, rotate: 6 },
+  { icon: "saucepan", edge: "right", dx: 104, top: 96, size: 74, rotate: -10 },
+];
+
+/** Phones: the text fills the width, so they sit in an arc above it and another below. */
+const SMALL: StickerPlacement[] = [
+  // Above
+  { icon: "book", edge: "left", dx: 26, top: -3, size: 52, rotate: -12 },
+  { icon: "whisk", edge: "left", dx: 100, top: -21, size: 52, rotate: 14 },
+  { icon: "pot", edge: "right", dx: 92, top: -7, size: 64, rotate: 6 },
+  { icon: "tomato", edge: "right", dx: 12, top: 9, size: 46, rotate: 12 },
+  // Below
+  { icon: "saucepan", edge: "left", dx: 32, top: 101, size: 52, rotate: -10 },
+  { icon: "egg", edge: "left", dx: 110, top: 123, size: 48, rotate: 8 },
+  { icon: "rolling-pin", edge: "right", dx: 94, top: 116, size: 56, rotate: 22 },
+  { icon: "knife", edge: "right", dx: 18, top: 97, size: 58, rotate: -14 },
+];
+
+/** One arrangement shows at a time, by screen width. */
+const LAYOUTS = [
+  { className: "hidden min-[1060px]:contents", placements: WIDE },
+  { className: "hidden sm:max-[1060px]:contents", placements: MEDIUM },
+  { className: "contents sm:hidden", placements: SMALL },
 ];
 
 function Sticker({
@@ -156,28 +185,19 @@ export function NoteStickers({ className }: { className?: string }) {
       aria-hidden
       className={cn("pointer-events-none absolute inset-0 z-10", className)}
     >
-      <div className="hidden lg:contents">
-        {WIDE.map((placement, i) => (
-          <Sticker
-            key={placement.icon}
-            placement={placement}
-            index={i}
-            show={inView}
-            reduceMotion={reduceMotion}
-          />
-        ))}
-      </div>
-      <div className="contents lg:hidden">
-        {COMPACT.map((placement, i) => (
-          <Sticker
-            key={placement.icon}
-            placement={placement}
-            index={i}
-            show={inView}
-            reduceMotion={reduceMotion}
-          />
-        ))}
-      </div>
+      {LAYOUTS.map(({ className: shown, placements }) => (
+        <div key={shown} className={shown}>
+          {placements.map((placement, i) => (
+            <Sticker
+              key={placement.icon}
+              placement={placement}
+              index={i}
+              show={inView}
+              reduceMotion={reduceMotion}
+            />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
