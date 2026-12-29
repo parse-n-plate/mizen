@@ -43,10 +43,10 @@ export function initThemeListener() {
 }
 
 /**
- * For inline <head> scripts: whether this visit opens on the homepage. That is `/about`, or
- * `/` with no Supabase session cookie in a browser that hasn't opened the app.
+ * For inline <head> scripts: whether this visit opens on the homepage. That is `/about`,
+ * `/homepage`, or `/` with no Supabase session cookie in a browser that hasn't opened the app.
  */
-export const SHOWS_HOMEPAGE_CHECK = `location.pathname==="/about"||(location.pathname==="/"&&!/(?:^|;\\s*)sb-[^=]*-auth-token/.test(document.cookie)&&localStorage.getItem("mizen:core-app-seen")!=="true")`;
+export const SHOWS_HOMEPAGE_CHECK = `location.pathname==="/about"||location.pathname==="/homepage"||(location.pathname==="/"&&!/(?:^|;\\s*)sb-[^=]*-auth-token/.test(document.cookie)&&localStorage.getItem("mizen:core-app-seen")!=="true")`;
 
 /** Inline <head> script: turns dark mode on before first paint, except on the light-only homepage. */
 export const themeHeadScript = `(function(){try{if(${SHOWS_HOMEPAGE_CHECK})return;var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}})()`;

@@ -33,6 +33,7 @@ it("stays light while held, then puts the visitor's theme back", () => {
 it.each([
   ["/", null, false],
   ["/about", "true", false],
+  ["/homepage", "true", false],
   ["/", "true", true],
   ["/faq", null, true],
 ])("on first paint of %s with app seen %s, dark is %s", (path, seen, dark) => {

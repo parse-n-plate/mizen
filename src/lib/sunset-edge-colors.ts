@@ -169,8 +169,8 @@ export const SUNSET_FIRST_PAINT_COLORS = firstPaintColors();
 export const SUNSET_EDGES_ATTRIBUTE = "data-sunset-edges";
 
 /**
- * Inline <head> script. On `/` for visitors who see the product page (no
- * Supabase session cookie, and this browser hasn't opened the app), it turns
+ * Inline <head> script. On `/homepage`, and on `/` for visitors who see the product page
+ * (no Supabase session cookie, and this browser hasn't opened the app), it turns
  * the edge system on before first paint: edge strips visible,
  * html/body backgrounds, theme-color and viewport-fit=cover. Original meta
  * values are kept in `data-original-content` so leaving the page can restore
@@ -178,7 +178,7 @@ export const SUNSET_EDGES_ATTRIBUTE = "data-sunset-edges";
  * stale, the hook turns the system on once the sunset page mounts.
  */
 export const sunsetEdgesHeadScript = `(function(){try{
-if(location.pathname!=="/"||!(${SHOWS_HOMEPAGE_CHECK}))return;
+if(location.pathname==="/about"||!(${SHOWS_HOMEPAGE_CHECK}))return;
 var d=document.documentElement,c=${JSON.stringify(SUNSET_FIRST_PAINT_COLORS)};
 d.setAttribute("${SUNSET_EDGES_ATTRIBUTE}","true");
 d.style.setProperty("--edge-top-background",c.top);

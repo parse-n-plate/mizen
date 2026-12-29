@@ -1,5 +1,6 @@
 export const PUBLIC_PAGE_PATHS = [
   "/about",
+  "/homepage",
   "/privacy",
   "/terms",
   "/faq",
