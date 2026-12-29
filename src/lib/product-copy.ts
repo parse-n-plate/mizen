@@ -44,7 +44,7 @@ export const EXAMPLES_COPY = {
 
 export const ABOUT_NOTE: CopySegment[][] = [
   [
-    "Mizen started to improve our frustrations with the online recipe experience, which has devolved into intentionally long reads to allow cooks to be bombarded with ",
+    "Mizen started out as a way to improve our frustrations with the online recipe experience, which has devolved into intentionally long reads to allow cooks to be bombarded with ",
     { text: "pop-up ads", sticker: "pop-up-ad" },
     ".",
   ],
