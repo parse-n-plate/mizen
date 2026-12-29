@@ -44,12 +44,12 @@ export const EXAMPLES_COPY = {
 
 export const ABOUT_NOTE: CopySegment[][] = [
   [
-    "Mizen started out as a way to improve our frustrations with the online recipe experience, which has devolved into intentionally long reads to allow cooks to be bombarded with ",
+    "Mizen started out as a way to fix our own frustration with online recipes. Finding one usually means scrolling through a long story, written mostly to fit in more ",
     { text: "pop-up ads", sticker: "pop-up-ad" },
     ".",
   ],
   [
-    "We set out to create a better cooking experience for home cooks. The name comes from ",
+    "So we made the app we wanted to cook with. We named it after ",
     {
       text: "mise en place",
       href: "https://en.wikipedia.org/wiki/Mise_en_place",
@@ -57,14 +57,14 @@ export const ABOUT_NOTE: CopySegment[][] = [
     },
     " and ",
     { text: "zen", href: "https://en.wikipedia.org/wiki/Zen" },
-    ", which pretty much sums up how we wanted cooking at home to feel.",
+    ", which pretty much sums up how we want cooking at home to feel.",
   ],
   [
-    "Mizen is ",
+    "This is ",
     { text: "Negi Studio", href: NEGI_STUDIO_URL, sticker: "negi-studio" },
-    "\u2019s first project, built with help from friends and family who tested it along the way. It\u2019s free to use, and the code is ",
+    "\u2019s first project, and our friends and family tested it along the way. It\u2019s free, and the code is ",
     { text: "public", href: MIZEN_REPO_URL },
-    ", so you can also host your own copy, as long as you ",
+    ", so you can host your own copy, as long as you ",
     { text: "don\u2019t use it to make money", href: MIZEN_LICENSE_URL },
     ".",
   ],
