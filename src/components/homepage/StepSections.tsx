@@ -47,7 +47,7 @@ type PictureProps = { className?: string };
 
 function RecipeCard({ tab, children }: { tab: "prep" | "cook"; children: ReactNode }) {
   return (
-    <Surface className="inset-x-5 top-7 h-[560px] overflow-hidden pt-5 md:inset-x-[17%] md:top-10 md:[zoom:1.15] min-[1120px]:inset-x-[14%] min-[1120px]:[zoom:1.42]">
+    <Surface className="inset-x-5 top-7 h-[560px] overflow-hidden pt-5 md:inset-x-[17%] md:top-10 md:[zoom:1.15] min-[1120px]:inset-x-[14%] min-[1120px]:[@media(min-height:900px)]:[zoom:1.42]">
       <p className="px-6 font-serif text-[23px] font-bold leading-[1.15] tracking-tight md:text-[28px]">
         {TITLE}
       </p>
@@ -138,8 +138,14 @@ function CookShot({ className }: PictureProps) {
 
 type SectionProps = { className?: string; headingClassName?: string };
 
-/** One verb, one line and one broad picture. Each has its own ground, so the three don't blur together. */
-const WIDE = "h-[400px] rounded-[20px] md:h-[480px] min-[1120px]:h-[620px]";
+/**
+ * One title and one broad picture each, on its own ground so the three don't blur together.
+ * The pictures take the height the title leaves, so each section is one screen. They stop
+ * growing before the recipe cards inside them would end in view,
+ * and those cards are drawn smaller on short, wide screens so a whole step still shows.
+ */
+const WIDE =
+  "h-[clamp(380px,100svh_-_17rem,500px)] rounded-[20px] md:h-[clamp(420px,100svh_-_18.5rem,600px)] min-[1120px]:h-[clamp(420px,100svh_-_18.5rem,720px)]";
 const STEP_SECTIONS = [
   {
     id: "save-heading",
@@ -192,7 +198,7 @@ export function StepSections({ className, headingClassName }: SectionProps) {
       key={id}
       aria-labelledby={id}
       className={cn(
-        "py-[calc(3rem*var(--home-spacing,1))] sm:py-[calc(5rem*var(--home-spacing,1))]",
+        "flex min-h-svh flex-col justify-center py-[calc(5rem*var(--home-spacing,1))] sm:py-[calc(4rem*var(--home-spacing,1))]",
         className
       )}
     >
@@ -200,7 +206,7 @@ export function StepSections({ className, headingClassName }: SectionProps) {
         <span className="sr-only">{copy.heading}</span>
         <span aria-hidden>{heading}</span>
       </h2>
-      <div className="mx-auto mt-10 max-w-[1120px] sm:mt-12">{picture}</div>
+      <div className="mx-auto mt-10 w-full max-w-[1120px] sm:mt-12">{picture}</div>
     </section>
   ));
 }

@@ -17,6 +17,7 @@ export const PRODUCT_COPY = {
     "Save recipes from links, photos, or texts. Mizen turns them into a prep list and steps you can follow.",
   aboutHeading: "About Mizen",
   ctaHeading: "Try Mizen now",
+  closingHeading: "So, what\u2019s for dinner?",
   ctaBody:
     "It\u2019s free, and there\u2019s nothing to sign up for. Recipes you add are saved in this browser.",
   ctaButton: "Try it now",

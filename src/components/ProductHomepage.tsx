@@ -322,13 +322,13 @@ export function ProductHomepage() {
         <motion.div
           ref={bottomRef}
           style={{ "--sky-fade": reduceMotion ? 1 : skyOpacity } as unknown as MotionStyle}
-          className="mt-auto flex flex-col"
+          className="mt-auto flex min-h-svh flex-col"
         >
           {!accountsEnabled && (
             <section
               aria-labelledby="try-heading"
               className={cn(
-                "overflow-x-clip py-[calc(3rem*var(--home-spacing,1))] sm:py-[calc(4rem*var(--home-spacing,1))]",
+                "flex flex-1 flex-col justify-center overflow-x-clip py-[calc(3rem*var(--home-spacing,1))] sm:py-[calc(4rem*var(--home-spacing,1))]",
                 PAGE_X
               )}
             >
@@ -336,7 +336,7 @@ export function ProductHomepage() {
               <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center py-16 text-center sm:py-28">
                 <NoteStickers key={run} />
                 <h2 id="try-heading" className={cn(SECTION_HEADING, ON_SKY_HEADING)}>
-                  {PRODUCT_COPY.ctaHeading}
+                  {PRODUCT_COPY.closingHeading}
                 </h2>
                 <PageCta className="mt-8" onSignIn={openAuth} onInView={setClosingCtaInView} />
               </div>

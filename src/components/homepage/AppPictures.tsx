@@ -329,7 +329,7 @@ export function ImportShot({ className }: { className?: string }) {
         const current = IMPORTS[Math.ceil(step / 2) % IMPORTS.length];
         const reading = step % 2 === 1;
         return (
-          <div className="absolute inset-0 md:[zoom:1.2] min-[1120px]:[zoom:1.45]">
+          <div className="absolute inset-0 md:[zoom:1.2] min-[1120px]:[@media(min-height:900px)]:[zoom:1.45]">
             <Surface className="inset-x-5 top-7 flex h-[60px] items-center gap-2 pl-2 pr-1.5 md:inset-x-[21%] min-[1120px]:inset-x-[18%]">
               <motion.span
                 key={current.id}

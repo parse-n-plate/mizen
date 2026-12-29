@@ -15,7 +15,7 @@ export function ExampleRecipesSection({
     <section
       aria-labelledby="examples-heading"
       className={cn(
-        "overflow-x-clip py-[calc(4rem*var(--home-spacing,1))] sm:py-[calc(6rem*var(--home-spacing,1))]",
+        "flex min-h-svh flex-col justify-center overflow-x-clip py-[calc(4rem*var(--home-spacing,1))]",
         className
       )}
     >
@@ -31,7 +31,7 @@ export function ExampleRecipesSection({
           </span>
         </span>
       </h2>
-      <RecipeWall className="-mx-6 mt-12 sm:-mx-8 sm:mt-16" />
+      <RecipeWall className="-mx-6 mt-12 sm:-mx-8 sm:mt-14" />
     </section>
   );
 }
