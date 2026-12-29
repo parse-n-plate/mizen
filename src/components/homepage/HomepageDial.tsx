@@ -51,7 +51,7 @@ export default function HomepageDial({
         cornerRadius: [16, 0, 40, 1],
         barHeight: [40, 24, 64, 1],
         barLine: false,
-        colorLights: true,
+        colorLights: false,
         lightSize: [12, 6, 18, 1],
         lightGap: [8, 2, 16, 1],
         lightInset: [16, 6, 40, 1],
@@ -103,8 +103,8 @@ export default function HomepageDial({
     page.style.setProperty("--home-window-light", `${lightSize}px`);
     page.style.setProperty("--home-window-gap", `${lightGap}px`);
     page.style.setProperty("--home-window-inset", `${lightInset}px`);
-    if (colorLights) page.removeAttribute("data-window-lights");
-    else page.setAttribute("data-window-lights", "grey");
+    if (colorLights) page.setAttribute("data-window-lights", "color");
+    else page.removeAttribute("data-window-lights");
   }, [pageRef, cornerRadius, barHeight, barLine, colorLights, lightSize, lightGap, lightInset]);
 
   const { background } = pictures;

@@ -90,7 +90,7 @@
 .hd-sky__window .ss-window__body {
   background: #fff;
 }
-/* The top of a Mac window: 12px lights, 8px apart, in a white bar. The tuning panel sets the variables. */
+/* The top of a Mac window: 12px grey lights, 8px apart, in a white bar. The tuning panel sets the variables. */
 .hd-sky__window .ss-window__bar {
   --ss-dot: var(--home-window-light, 12px);
   height: var(--home-window-bar, 40px);
@@ -101,7 +101,7 @@
 .hd-sky__window .ss-window__lights {
   gap: var(--home-window-gap, 8px);
 }
-[data-window-lights="grey"] .hd-sky__window .ss-window__dot {
+.landing-scroll:not([data-window-lights="color"]) .hd-sky__window .ss-window__dot {
   background: #dcdfe4;
   box-shadow: none;
 }
