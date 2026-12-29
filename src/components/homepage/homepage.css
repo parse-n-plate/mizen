@@ -90,6 +90,21 @@
 .hd-sky__window .ss-window__body {
   background: #fff;
 }
+/* The top of a Mac window: 12px lights, 8px apart, in a white bar. The tuning panel sets the variables. */
+.hd-sky__window .ss-window__bar {
+  --ss-dot: var(--home-window-light, 12px);
+  height: var(--home-window-bar, 40px);
+  padding: 0 var(--home-window-inset, 16px);
+  background: #fff;
+  border-bottom: var(--home-window-line, 0) solid var(--ss-line);
+}
+.hd-sky__window .ss-window__lights {
+  gap: var(--home-window-gap, 8px);
+}
+[data-window-lights="grey"] .hd-sky__window .ss-window__dot {
+  background: #dcdfe4;
+  box-shadow: none;
+}
 
 /* Each step is one fixed height, so the list scrolls a step at a time. The steps have no divider: it would stop against the tab line. */
 .hd-cook .ss-stage {

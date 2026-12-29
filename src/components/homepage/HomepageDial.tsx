@@ -22,20 +22,39 @@ export default function HomepageDial({
   onSpeedChange: (speed: number) => void;
   onNoteChange: (config: NoteEntranceConfig) => void;
 }) {
-  const { motion, pictures, layout, note } = useDialKit(
+  const {
+    motion,
+    pictures,
+    layout,
+    note,
+    window: heroWindow,
+  } = useDialKit(
     "Homepage",
     {
       replayFromTop: { type: "action", label: "Replay from top" },
       replayHere: { type: "action", label: "Replay here" },
       motion: {
+        _collapsed: true,
         speed: [1, 0.1, 2, 0.1],
         recipeWallSeconds: [58, 15, 120, 1],
       },
       // The colored grounds behind the save, prep and cook pictures.
-      pictures: { background: true },
+      pictures: { _collapsed: true, background: true },
       layout: {
+        _collapsed: true,
         sectionSpacing: [1, 0.5, 1.5, 0.05],
         headingSize: [1, 0.75, 1.5, 0.05],
+      },
+      // The recipe window in the hero, sized in px. The rest start folded, so the panel is
+      // short enough to see the window's top corner above it.
+      window: {
+        cornerRadius: [24, 0, 40, 1],
+        barHeight: [40, 24, 64, 1],
+        barLine: false,
+        colorLights: true,
+        lightSize: [12, 6, 18, 1],
+        lightGap: [8, 2, 16, 1],
+        lightInset: [16, 6, 40, 1],
       },
       note: {
         _collapsed: true,
@@ -72,6 +91,21 @@ export default function HomepageDial({
     page.style.setProperty("--home-heading", String(headingSize));
     page.style.setProperty("--home-wall-time", `${recipeWallSeconds}s`);
   }, [pageRef, sectionSpacing, headingSize, recipeWallSeconds]);
+
+  const { cornerRadius, barHeight, barLine, colorLights, lightSize, lightGap, lightInset } =
+    heroWindow;
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+    page.style.setProperty("--home-window-radius", `${cornerRadius}px`);
+    page.style.setProperty("--home-window-bar", `${barHeight}px`);
+    page.style.setProperty("--home-window-line", barLine ? "1px" : "0");
+    page.style.setProperty("--home-window-light", `${lightSize}px`);
+    page.style.setProperty("--home-window-gap", `${lightGap}px`);
+    page.style.setProperty("--home-window-inset", `${lightInset}px`);
+    if (colorLights) page.removeAttribute("data-window-lights");
+    else page.setAttribute("data-window-lights", "grey");
+  }, [pageRef, cornerRadius, barHeight, barLine, colorLights, lightSize, lightGap, lightInset]);
 
   const { background } = pictures;
   useEffect(() => {

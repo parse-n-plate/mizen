@@ -26,7 +26,7 @@ const TOKENS = {
   "--ss-text-strong": "#1c1917",
   "--ss-text": "#78716c",
   "--ss-line": "#f0eeec",
-  "--ss-radius-window": "24px",
+  "--ss-radius-window": "var(--home-window-radius, 24px)",
 };
 
 function Tick({ on, size = 20 }: { on: boolean; size?: number }) {
@@ -203,7 +203,7 @@ export function HomepageHero({
           {(s, _rect, layout) => (
             <>
               <div className="hd-sky__mask">
-                <Window lights="grey" className="hd-sky__window">
+                <Window className="hd-sky__window">
                   <div className="hd-cook__head">
                     <div>
                       <div className="hd-title">Tomato Garlic Spaghetti</div>
