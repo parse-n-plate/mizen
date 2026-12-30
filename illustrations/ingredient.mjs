@@ -215,6 +215,7 @@ export const ingredientTemplates = {
     wobble: 0,
     shade: 0,
     mark: 0.55,
+    shine: 0.5,
     lines: 0,
     spots: 0,
     topper: "calyx",
@@ -269,6 +270,7 @@ export const commonIngredients = {
     belly: 0.12,
     shade: 13,
     mark: 0,
+    shine: 0,
     topper: "none",
     lean: 6,
   },
@@ -303,6 +305,7 @@ export const ingredientRanges = {
   bend: [-40, 40, 1],
   shade: [0, 30, 1],
   mark: [0, 1, 0.01],
+  shine: [0, 1, 0.01],
   lines: [0, 5, 1],
   spots: [0, 3, 1],
   notches: [0, 6, 1],
@@ -375,6 +378,23 @@ function buildOne(spec) {
   /** The outline moved toward the light, which leaves a shaded edge. */
   const lit = (shape) => shape.map(([x, y]) => [x - s.shade * scale, y - s.shade * scale * 0.35]);
 
+  /** A short curve on the side the light comes from, wherever the outline is turned. */
+  const highlight = (reach, by, width, paint) => {
+    const lit = ([x, y]) => {
+      const [dx, dy] = [x - middle[0], y - middle[1]];
+      return (-0.93 * dx - 0.37 * dy) / Math.hypot(dx, dy);
+    };
+    const start = outline.reduce(
+      (best, point, i) => (lit(point) > lit(outline[best]) ? i : best),
+      0
+    );
+    const spine = Array.from({ length: reach + 1 }, (_, k) => {
+      const [x, y] = outline[(start - Math.round(reach / 2) + k + COUNT) % COUNT];
+      return [middle[0] + (x - middle[0]) * by, middle[1] + (y - middle[1]) * by];
+    });
+    return fill(crescent(spine, width * Math.min(1, scale)), paint);
+  };
+
   if (s.family === "half") {
     const rim = color[s.rimColor];
     const flesh = s.rim ? shrink(outline, s.rim * scale) : outline;
@@ -393,6 +413,7 @@ function buildOne(spec) {
         [
           ...(s.rim ? [fill(outline, rim.main)] : []),
           fill(flesh, tone.main),
+          highlight(15, 0.87, 7, color.shell.light),
           ...centers.segments(at, s.centerSize, color[s.centerColor]),
         ],
         [shadow]
@@ -437,16 +458,21 @@ function buildOne(spec) {
     inside.push(fill(line(along(outline, -0.45 + i * 0.35, from, from + 0.28), 4.4), tone.light));
   }
   if (s.mark) {
+    const inset = (points, by) =>
+      points.map((i) =>
+        outline[i].map((value, axis) => middle[axis] + (value - middle[axis]) * by)
+      );
     // The mark follows the lower right edge, as it does on the original tomato.
-    const edge = Array.from(
-      { length: 11 },
-      (_, k) => outline[Math.min(36, Math.round(18 + k * 2.6 * s.mark))]
+    const edge = Array.from({ length: 11 }, (_, k) =>
+      Math.min(36, Math.round(18 + k * 2.6 * s.mark))
     );
-    const inset = edge.map(([x, y]) => [
-      middle[0] + (x - middle[0]) * 0.83,
-      middle[1] + (y - middle[1]) * 0.83,
-    ]);
-    inside.push(fill(crescent(inset, (6 + s.mark * 14) * Math.min(1, scale)), tone.shade));
+    inside.push(
+      fill(crescent(inset(edge, 0.83), (6 + s.mark * 14) * Math.min(1, scale)), tone.shade)
+    );
+  }
+
+  if (s.shine) {
+    inside.push(highlight(Math.round(4 + s.shine * 8), 0.78, 6 + s.shine * 8, tone.light));
   }
 
   const body = [fill(outline, s.shade ? tone.shade : tone.main, inside)];

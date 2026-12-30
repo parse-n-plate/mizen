@@ -47,6 +47,18 @@ const leg = (d, paint, width = 9) => stroke(d, width, paint, width * 0.85);
 const spread = (count, from, to) =>
   Array.from({ length: count }, (_, i) => from + ((to - from) * i) / Math.max(1, count - 1));
 
+const DARK = new Set(["charcoal", "brown", "purple", "forest"]);
+/** Fine grains filling a shaker, in uneven rows. */
+const GRAINS = Array.from({ length: 9 }, (_, row) => {
+  const y = 65 + row * 5.4;
+  const half = 27 + row * 0.9 - (row === 0 ? 7 : 0);
+  const count = Math.round(half / 3.1);
+  return Array.from({ length: count }, (_, i) => [
+    63.5 + ((i + 0.5) / count - 0.5) * 2 * half + 1.5 * Math.sin(i * 2.7 + row * 4.1),
+    y + 1.5 * Math.sin(i * 3.9 + row * 1.7),
+  ]);
+}).flat();
+
 /** What can go on a page of the recipe book. */
 const PAGES = ["text", "list", "picture", "both", "blank"];
 const DISHES = {
@@ -474,8 +486,9 @@ const drawings = {
 
   cherryTomato: {
     colors: { skin: "red", stem: "green" },
-    draw: ({ stem, names }) => [
+    draw: ({ skin, stem, names }) => [
       ...small("ball", 63, 70, 6.6, 0, names.skin),
+      stroke("M22 71Q23 62 29 55", 8, skin.light),
       area(
         "M61 32C59 23 61 13 68 8C73 6 76 10 73 14C69 18 69 24 70 30C77 27 85 27 91 31C87 38 78 41 71 39C70 45 67 49 61 51C57 48 56 43 57 39C49 42 40 40 36 35C42 29 53 28 61 32Z",
         stem.main
@@ -495,58 +508,42 @@ const drawings = {
   },
 
   saltShaker: {
-    colors: { glass: "blue", filling: "cream", grains: "steel", lid: "butter" },
-    draw: ({ glass, filling, grains, lid }) => [
-      area(
-        "M34 40C46 36 84 36 96 40C104 56 112 84 112 108C112 122 88 125 64 125C40 125 17 122 17 108C18 84 26 54 34 40Z",
-        glass.light,
-        [
-          area(
-            "M86 34C98 60 104 90 101 112C80 122 60 124 36 122L36 130L120 130L120 34Z",
-            glass.main
-          ),
-        ]
-      ),
-      area(
-        "M31 68C44 57 84 56 98 68C100 82 104 98 102 109C90 118 42 118 25 109C24 96 28 78 31 68Z",
-        filling.light,
-        [area("M20 88C50 91 80 86 110 78L110 122L20 122Z", filling.main)]
-      ),
-      // Many small grains, as three large dots would not read as salt.
-      ...dots(
-        [
-          [40, 74],
-          [54, 68],
-          [69, 73],
-          [84, 69],
-          [92, 80],
-          [34, 87],
-          [48, 84],
-          [62, 86],
-          [77, 85],
-          [41, 99],
-          [56, 98],
-          [70, 101],
-          [85, 97],
-          [95, 104],
-          [33, 107],
-          [49, 109],
-          [63, 111],
-          [80, 109],
-        ].map(([x, y]) => [x, y, 2.3, 2.1]),
-        grains.main
-      ),
-      area("M34 18L34 36C40 47 88 47 94 36L94 18Z", lid.deep),
-      fill(ellipse(64, 17, 30, 13), lid.light),
-      ...dots(
-        [
-          [51, 17, 3.4],
-          [64, 11.5, 3.4],
-          [77, 17, 3.4],
-        ],
-        lid.deep
-      ),
-    ],
+    colors: { glass: "blue", filling: "cream", lid: "butter" },
+    draw: ({ glass, filling, lid, names }) => {
+      // Grains stay close to the color behind them, so they read as texture.
+      const dark = DARK.has(names.filling);
+      const [top, low, grain] = dark
+        ? [filling.main, filling.shade, filling.light]
+        : [filling.light, filling.main, filling.shade];
+      return [
+        area(
+          "M34 40C46 36 84 36 96 40C104 56 112 84 112 108C112 122 88 125 64 125C40 125 17 122 17 108C18 84 26 54 34 40Z",
+          glass.light,
+          [
+            area(
+              "M86 34C98 60 104 90 101 112C80 122 60 124 36 122L36 130L120 130L120 34Z",
+              glass.main
+            ),
+          ]
+        ),
+        area(
+          "M31 68C44 57 84 56 98 68C100 82 104 98 102 109C90 118 42 118 25 109C24 96 28 78 31 68Z",
+          top,
+          [area("M20 88C50 91 80 86 110 78L110 122L20 122Z", low)]
+        ),
+        ...GRAINS.map(([x, y]) => fill(ellipse(x, y, 1.15), grain)),
+        area("M34 18L34 36C40 47 88 47 94 36L94 18Z", lid.deep),
+        fill(ellipse(64, 17, 30, 13), lid.light),
+        ...dots(
+          [
+            [51, 17, 3.4],
+            [64, 11.5, 3.4],
+            [77, 17, 3.4],
+          ],
+          lid.deep
+        ),
+      ];
+    },
   },
 
   taco: {
