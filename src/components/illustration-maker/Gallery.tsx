@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Shuffle from "@solar-icons/react/csr/video/Shuffle";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -13,7 +12,6 @@ import {
   type Starter,
   type Tab,
 } from "@/lib/illustration-maker";
-import { shuffled } from "@/lib/illustration-random";
 import { cn } from "@/lib/utils";
 import { Annotator } from "./Annotator";
 import { readDraft, writeDraft } from "./draft";
@@ -24,11 +22,9 @@ import { MarksMenu } from "./MarksMenu";
 import { Drawing } from "./Picker";
 
 const VIEW_KEY = "mizen-illustration-gallery";
-type View = { random: boolean; infinite: boolean; annotate: boolean };
+type View = { infinite: boolean; annotate: boolean };
 
-const mixed = () => shuffled(STARTERS, Math.random);
-
-/** Every saved icon, under headings or in a random order. */
+/** Every saved icon, under headings or on an endless grid. */
 export function Gallery({
   drafts,
   marks,
@@ -42,25 +38,23 @@ export function Gallery({
   onOpen: (icon: Starter) => void;
 }) {
   const [view, setView] = useState<View>(() => ({
-    random: false,
     infinite: false,
     annotate: false,
     ...readDraft<View>(VIEW_KEY, () => {}),
   }));
   const [filter, setFilter] = useState<Tab | null>(null);
-  const [order, setOrder] = useState(mixed);
   const marked = useMemo(() => new Set(Object.keys(marks)), [marks]);
   const change = (update: Partial<View>) => {
     const next = { ...view, ...update };
     setView(next);
     writeDraft(VIEW_KEY, next);
   };
-  const icons = (view.random ? order : STARTERS).filter(({ group }) => !filter || group === filter);
+  const icons = STARTERS.filter(({ group }) => !filter || group === filter);
   const shelves = SHELVES.filter(({ icons: [first] }) => !filter || first.group === filter);
   const [annotating, setAnnotating] = useState<Starter | null>(null);
   const pick = view.annotate ? setAnnotating : onOpen;
   // Goes through the icons in the order they are shown.
-  const line = view.random || view.infinite ? icons : shelves.flatMap(({ icons: all }) => all);
+  const line = view.infinite ? icons : shelves.flatMap(({ icons: all }) => all);
   const at = annotating ? line.indexOf(annotating) : 0;
   const grid = (members: Starter[]) => (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))]">
@@ -128,22 +122,6 @@ export function Gallery({
               />
               Annotate
             </label>
-            {view.random && (
-              <Button size="sm" variant="outline" onClick={() => setOrder(mixed())}>
-                <Shuffle aria-hidden />
-                Shuffle
-              </Button>
-            )}
-            <label className="flex items-center gap-2">
-              <Switch
-                checked={view.random}
-                onCheckedChange={(random) => {
-                  if (random) setOrder(mixed());
-                  change({ random });
-                }}
-              />
-              Random
-            </label>
             <label className="flex items-center gap-2">
               <Switch
                 checked={view.infinite}
@@ -176,23 +154,18 @@ export function Gallery({
                 ))}
               </section>
             )}
-            {/* A random order has no use for headings. */}
-            {view.random ? (
-              <div className="mx-auto max-w-[1160px] px-4 pb-10 lg:px-6">{grid(icons)}</div>
-            ) : (
-              shelves.map(({ title, icons: members }) => (
-                <section
-                  key={title}
-                  aria-label={title}
-                  className="mx-auto max-w-[1160px] px-4 pb-6 last:pb-10 lg:px-6"
-                >
-                  <h2 className="sticky top-0 z-10 bg-white py-2 font-sans text-sm font-medium text-stone-500 dark:bg-stone-900 dark:text-stone-400">
-                    {title}
-                  </h2>
-                  {grid(members)}
-                </section>
-              ))
-            )}
+            {shelves.map(({ title, icons: members }) => (
+              <section
+                key={title}
+                aria-label={title}
+                className="mx-auto max-w-[1160px] px-4 pb-6 last:pb-10 lg:px-6"
+              >
+                <h2 className="sticky top-0 z-10 bg-white py-2 font-sans text-sm font-medium text-stone-500 dark:bg-stone-900 dark:text-stone-400">
+                  {title}
+                </h2>
+                {grid(members)}
+              </section>
+            ))}
           </div>
         )}
       </main>
