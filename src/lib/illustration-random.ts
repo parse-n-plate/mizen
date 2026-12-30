@@ -20,7 +20,7 @@ import {
 type Random = () => number;
 const pick = <T>(list: readonly T[], random: Random): T => list[Math.floor(random() * list.length)];
 
-export const shuffled = <T>(list: readonly T[], random: Random): T[] =>
+const shuffled = <T>(list: readonly T[], random: Random): T[] =>
   list
     .map((item) => [random(), item] as const)
     .sort(([a], [b]) => a - b)
