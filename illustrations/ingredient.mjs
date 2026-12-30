@@ -112,9 +112,9 @@ const tops = {
   ],
   stem: () => [fill(line("M0 4Q-1 -8 5 -17", 7, 8), color.brown.main)],
   leaf: () => [
-    fill(line("M0 6Q-1 -8 5 -18", 6.5, 7.5), color.brown.main),
-    fill(path("M3 -8C8 -26 26 -29 40 -24C36 -9 18 0 3 -8Z"), color.green.main, [
-      fill(path("M3 -8Q20 -14 40 -24C36 -9 18 0 3 -8Z"), color.green.shade),
+    fill(line("M0 6Q-1 -3 3 -11", 6.5, 7.5), color.brown.main),
+    fill(path("M2 -4C7 -22 25 -25 39 -20C35 -5 17 4 2 -4Z"), color.green.main, [
+      fill(path("M2 -4Q19 -10 39 -20C35 -5 17 4 2 -4Z"), color.green.shade),
     ]),
   ],
   greenStem: () => [

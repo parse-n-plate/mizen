@@ -38,7 +38,8 @@ A tool or ingredient entry lists only what differs from its template, so `tool: 
 - **Cookware:** `vessels.mjs` draws the bowl, shallow bowl, steamer, skillet, saucepan and pot with one builder. Each takes a color, width, depth, handles (`none`, `long` or `loops`), `lid` and `fire`. The plate is separate and only takes a color, width and depth.
 - **Toppings:** `toppings.mjs` has 11 kinds: ball, cubes, leaf, egg, ring, sauce, strips, rice, wedge, mushroom and dumpling. Name a variant after a slash, such as `leaf/basil`, and change the color to get another food. A ball is a cherry tomato in red and a chickpea in butter.
 - **Variants:** foods that come in several forms, such as tomato and egg, are listed together in `variants` in `catalog.mjs`. Add a new form there so it shares a tile in the maker. Small forms such as basil and the fried egg are the topping drawn large, so both change together.
-- **Colors:** `palette.mjs` has 18. Use one of them before adding another.
+- **Pantry:** `pantry/` has the parts for ingredients, each with a **Form** to choose. `container` covers jars, bottles, cans, cartons, cups and packets. `pile` covers grains, beans, nuts and powders. `leaves` covers leafy greens and herbs. `block` covers cheese, tofu, fish and chocolate. `bunch`, `cluster` and `pod` cover vegetables and berries that grow together. The icons made from them are listed in `pantry/entries.mjs`.
+- **Colors:** `palette.mjs` has 19. Use one of them before adding another.
 
 ## Style rules
 
@@ -54,11 +55,25 @@ These come from the original artwork.
 - **Details:** use three dots, seeds, grains or spots, and make them large enough to see at 24px. Salt and pepper are the exception, as only many tiny grains read as either. Keep those in the next tone of the same color so they blend in. Leave out any line the icon still reads without, such as extra fins, folds and creases.
 - **Shadows:** draw them as an area along the right side that carries on around the bottom, never as a line down the middle. On a blade it follows the cutting edge. On cut fruit it crosses the slices too. Keep them narrow, about a quarter of the width.
 - **Highlights:** fruit and vegetables get one short highlight on the upper left, in the light tone. Skip it where light lines already do the job, such as on an onion, and on cooked meat.
-- **Corners:** round them slightly, including where a curve meets a flat base, such as a mushroom cap.
+- **Corners:** round them slightly, including where a curve meets a flat base, such as a mushroom cap. Fruit does not end in a sharp point.
 - **Thin shapes:** make them thicker than in life so they hold up at 24px and match the rounder foods, such as a chili, carrot or cucumber.
 - **Same food, same color:** every egg white is `shell` and every yolk is `yolk`, in all of its forms.
 - **Telling foods apart:** give each one the feature people know it by, such as the pale rib of a lettuce leaf.
 - **Small parts:** keep them to one tone, such as carrot tops, stems and a spatula handle.
+- **No grids:** nothing in nature lines up. When a piece repeats, such as a kernel, berry, seed, scale or chip, change its size, turn and spacing. Bend straight lines, such as the skin of a pineapple. If you can see rows, columns or a ring, move the pieces.
+- **Pairs:** make one larger than the other, such as cherries.
+- **How many:** draw nuts and chips big and in threes. Draw a dozen grains on a heap, not a full covering. Draw one to three leaves, not a bunch.
+- **Heaps:** low and rounded with an uneven edge, not a cone.
+- **Chunky stems:** no thin or splayed legs. Use three wide stems before five thin ones, and keep roots and stalks short so the food is what you notice.
+- **Lean:** tilt upright produce a little to the right, and give long vegetables a slight curve.
+- **Highlights on groups:** light a few of the pieces, not all of them. On a leaf, keep the highlight against the edge.
+- **Marks stop short:** score lines and grill marks end before the edge, with a little space on both sides.
+- **Lines of one kind:** keep them one color, such as both creases of a pepper.
+- **Liquid:** its surface sits in the wide part of a bottle, below the neck, with space above it. An open glass is tinted inside the rim.
+- **Labels:** bend with the can or jar they are on.
+- **Texture:** plain blocks need one small sign of what they are, such as holes in cheese, dots on tofu, scales on fish skin or a shine on ice.
+- **True colors:** match the food people picture. Raw chicken is pink, peaches are pale with a blush, and pistachios have a tan shell.
+- **Packaging:** when a food has no clear shape, draw the pack people know, such as the foil on cream cheese or the bag around mozzarella.
 - **Tools:** run from lower left to upper right with the working end on top.
 - **Color:** cookware is blue, plates are cream, wood is orange. Bowls can be any palette color.
 
@@ -102,7 +117,15 @@ Things with their own outline are drawn one at a time in `illustrations/drawings
 
 Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a slider for the number of marks. The egg timer has one for its minutes, which sets both the number and the red wedge. The shrimp can be peeled, or whole with an eye. The recipe book can be open or closed. Each page can hold text, a list, a picture, both or nothing, and there are eight pictures to choose from. Pictures are reprinted in the paper and print colors of the book. To add a picture, add it to `DISHES`. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
 
-Some foods and dishes follow two reference sheets in the Mizen Designs Figma file. They are marked `figma` in the catalog. Other packaged foods, such as milk and cans, have no builder yet.
+Some foods and dishes follow two reference sheets in the Mizen Designs Figma file. They are marked `figma` in the catalog.
+
+## Pantry and ingredient names
+
+![Every pantry icon](screenshots/illustrations-pantry.png)
+
+`ingredientIcon(name)` in `src/lib/ingredient-icon.ts` returns the id of the closest icon for an ingredient as a recipe writes it, such as "2 cloves of garlic, minced". It always returns one. An unknown name gets the measuring cup.
+
+If a name picks the wrong icon, add the name to the list of the icon it should have, then add a case to `ingredient-icon.test.ts`. The longest phrase wins, and the last one wins between equals, so "chicken stock" is stock. General words such as "cheese" and "nuts" only count when nothing more exact is in the name. Draw a new icon only when no existing one is close.
 
 ## Rebuilt originals
 

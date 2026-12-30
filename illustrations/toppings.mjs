@@ -122,7 +122,7 @@ const kinds = {
       draw: (at, c) => [
         fill(at(path(LEAF)), c.light, [
           // Lighter than the leaf, which is already the light tone.
-          fill(at(line("M-13 0Q-13 -6 -8 -10", 3, 3)), c.glow ?? c.light),
+          fill(at(line("M-15.6 1Q-15.6 -6 -10.4 -11", 3, 3)), c.glow ?? c.light),
           // A pale rib with veins is what tells lettuce from other leaves.
           ...["M-5 3.5Q-5 -2 -7 -6", "M0 0Q1 -5 0 -10", "M-1 1Q5 3 9 2"].map((d) =>
             fill(at(line(d, 1.8, 1)), c.main)

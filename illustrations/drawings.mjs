@@ -3,6 +3,7 @@ import { amountRange, fill, reshape, several } from "./layers.mjs";
 import { color } from "./palette.mjs";
 import { buildDish } from "./dish.mjs";
 import { buildIngredient, commonIngredients } from "./ingredient.mjs";
+import { pantry, pantryFoods } from "./pantry/index.mjs";
 import { drawTopping, mushroom } from "./toppings.mjs";
 
 const { cream } = color;
@@ -689,6 +690,8 @@ const drawings = {
     colors: { cap: "brown", stem: "cream", gills: "butter" },
     draw: (tones) => mushroom((shape) => place(shape, 64, 63.5, 5.5), tones, true),
   },
+
+  ...pantry,
 };
 
 export const drawingShapes = Object.keys(drawings);
@@ -710,6 +713,7 @@ const FOODS = new Set([
   "herb",
   "basil",
   "lettuce",
+  ...pantryFoods,
 ]);
 
 /** Starting values for each drawing. A catalog entry only lists what it changes. */
@@ -726,6 +730,7 @@ export const drawingUses = (shape, key, spec) => drawings[shape].uses?.(key, spe
 export const drawingRanges = {
   count: [2, 7, 1],
   minutes: [1, 60, 1],
+  full: [0.2, 1, 0.05],
   amount: amountRange,
   size: [0.5, 1, 0.01],
   lean: [-45, 45, 1],

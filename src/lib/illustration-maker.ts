@@ -338,6 +338,14 @@ const GROUPS: Record<string, string> = {
   minutes: "details",
   whole: "details",
   bookmark: "details",
+  label: "details",
+  chunks: "details",
+  straw: "details",
+  full: "details",
+  tied: "details",
+  rind: "details",
+  holes: "details",
+  seeded: "details",
   fire: "details",
   rim: "center",
   center: "center",
@@ -361,6 +369,10 @@ const LABELS: Record<string, string> = {
   centerSize: "size",
   centerDown: "position",
   count: "markCount",
+  chunks: "pieces",
+  full: "filledTo",
+  tied: "band",
+  seeded: "seeds",
 };
 
 const typeOf = (kind: SpecKind, spec: Spec) => String(spec[KINDS[kind].type]);
@@ -375,7 +387,9 @@ export function specDials(kind: SpecKind, spec: Spec): SpecDial[] {
   const detail = (toolDetails as unknown as Record<string, [string, ...Range] | null>)[
     typeOf(kind, spec)
   ];
+  const now = { ...templateOf(kind, spec), ...spec };
   return Object.entries(templateOf(kind, spec)).flatMap(([key, fallback]): SpecDial[] => {
+    if (kind === "drawing" && !drawingUses(typeOf(kind, spec), key, now)) return [];
     const value = (spec[key] ?? fallback) as SpecValue;
     const named = kind === "drawing" && drawingChoices(typeOf(kind, spec))[key];
     if (named) return [{ key, label: key, group: "details", options: named, value: String(value) }];
