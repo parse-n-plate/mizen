@@ -27,6 +27,8 @@ type Setup = {
   sample: string;
   /** Only the examples whose icons were changed. */
   icons: Record<string, string[]>;
+  /** Icons in the text of the directions, not listed under it. */
+  inline: boolean;
 };
 
 const SCREENS: Record<Screen, [number, number]> = { phone: [390, 844], desktop: [1280, 800] };
@@ -53,6 +55,7 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
     screen: "phone",
     sample: "cookies",
     icons: {},
+    inline: false,
     ...readDraft<Setup>(KEY, () => {}),
   }));
   const [group, setGroup] = useState<Scene["group"] | null>(null);
@@ -130,7 +133,7 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
                     dark={setup.dark}
                     className={cn(one.size && "rounded-lg")}
                   >
-                    {one.render({ sample, icons: iconsOf(one, setup) })}
+                    {one.render({ sample, icons: iconsOf(one, setup), inline: setup.inline })}
                   </Frame>
                 </div>
                 <button
@@ -257,7 +260,7 @@ function OpenScene({
             dark={setup.dark}
             className="rounded-2xl shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_12px_32px_rgb(0_0_0/0.1)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]"
           >
-            {scene.render({ sample, icons })}
+            {scene.render({ sample, icons, inline: setup.inline })}
           </Frame>
         </section>
 
@@ -272,6 +275,12 @@ function OpenScene({
                 ? "Swap the icons to see others in their place."
                 : "Built from the app’s own components."}
           </p>
+          {scene.directions && (
+            <label className="mb-5 flex min-h-11 items-center justify-between gap-4 text-sm font-medium">
+              Icons inline with directions
+              <Switch checked={setup.inline} onCheckedChange={(inline) => onChange({ inline })} />
+            </label>
+          )}
           {scene.recipe && (
             <Section title="Recipe">
               <Tiles>

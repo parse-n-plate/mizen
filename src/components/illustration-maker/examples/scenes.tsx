@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useEffect,
   useState,
   useSyncExternalStore,
@@ -15,6 +16,7 @@ import { RecipeHeader } from "@/components/RecipeHeader";
 import { StepList } from "@/components/StepList";
 import { TONES, swatch, toLabel } from "@/lib/illustration-maker";
 import { findIngredientIcon, ingredientIcon } from "@/lib/ingredient-icon";
+import { ingredientMentions } from "@/lib/ingredient-mentions";
 import { SUNSET_COPY } from "@/lib/sunset";
 import { sunsetPaletteStyle } from "@/lib/sunset-edge-colors";
 import {
@@ -67,9 +69,42 @@ const PHONE_TABS = [
   { id: "cook", label: "Cook", src: "/assets/icon-cook.svg" },
 ] as const;
 
+/** The text of a step, with each ingredient's icon in front of its name. */
+function WithIcons({ text, ingredients }: { text: string; ingredients: string[] }) {
+  const mentions = ingredientMentions(text, ingredients);
+  return (
+    <>
+      {mentions.map(({ start, end, icon }, index) => {
+        const [first] = text.slice(start, end).split(/\s/);
+        return (
+          <Fragment key={start}>
+            {text.slice(mentions[index - 1]?.end ?? 0, start)}
+            {/* Keeps the icon on the same line as the word it belongs to. */}
+            <span className="whitespace-nowrap">
+              <Art icon={icon} className="mr-[0.2em] inline size-[1.4em] align-[-0.35em]" />
+              {first}
+            </span>
+            {text.slice(start + first.length, end)}
+          </Fragment>
+        );
+      })}
+      {text.slice(mentions.at(-1)?.end ?? 0)}
+    </>
+  );
+}
+
 /** The recipe page with ingredient icons, without the parts that need a saved recipe. */
-function RecipeScreen({ recipe }: { recipe: ParsedRecipe }) {
+function RecipeScreen({ recipe, inline }: { recipe: ParsedRecipe; inline: boolean }) {
   const [tab, setTab] = useState<RecipeTabValue>("prep");
+  // The switch only changes the directions, so using it goes there.
+  const [was, setWas] = useState(inline);
+  if (was !== inline) {
+    setWas(inline);
+    setTab("cook");
+  }
+  const names = recipe.ingredients.flatMap(({ ingredients }) =>
+    ingredients.map(({ ingredient }) => ingredient)
+  );
   const nothing = () => {};
   return (
     <AppPage>
@@ -98,7 +133,13 @@ function RecipeScreen({ recipe }: { recipe: ParsedRecipe }) {
           {tab === "prep" ? (
             <IngredientList groups={recipe.ingredients} iconFor={iconFor} />
           ) : (
-            <StepList steps={recipe.instructions} iconFor={iconFor} />
+            <StepList
+              steps={recipe.instructions}
+              iconFor={inline ? undefined : iconFor}
+              renderDetail={
+                inline ? (detail) => <WithIcons text={detail} ingredients={names} /> : undefined
+              }
+            />
           )}
         </div>
       </div>
@@ -386,11 +427,13 @@ export type Scene = {
   recipe?: true;
   /** The icons it starts with, where they can be swapped. */
   icons?: string[];
+  /** Has directions, which can have the icons in the text. */
+  directions?: true;
   /** An idea, rather than something the app has now. */
   idea?: true;
   /** A size of its own, for things that are not a page. */
   size?: [width: number, height: number];
-  render: (with_: { sample: Sample; icons: string[] }) => ReactNode;
+  render: (with_: { sample: Sample; icons: string[]; inline: boolean }) => ReactNode;
 };
 
 export const SCENES: Scene[] = [
@@ -432,7 +475,10 @@ export const SCENES: Scene[] = [
     group: "recipes",
     recipe: true,
     idea: true,
-    render: ({ sample }) => <RecipeScreen key={sample.id} recipe={sample.recipe} />,
+    directions: true,
+    render: ({ sample, inline }) => (
+      <RecipeScreen key={sample.id} recipe={sample.recipe} inline={inline} />
+    ),
   },
   {
     id: "saved",
