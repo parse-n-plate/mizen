@@ -9,7 +9,7 @@ Interface icons are separate and come from Solar.
 1. Open `/illustration-maker` in the app. It works locally and on preview links, and is hidden in production. It opens on every saved icon, grouped under headings. **Random** mixes their order, and **Infinite grid** repeats them in every direction and shows a name when you point at one. Pick one to start from, or carry on with a changed one under **Continue**.
    - Go through its parts, such as Vessel, Food and Toppings, and tap the colors and pictures. Each picture shows your drawing with that change. Drag toppings and outline points on the drawing itself.
    - The button under a part, such as **Randomize vessel**, changes only that part. Sliders under the pictures set exact measurements, such as the width and depth of a vessel.
-   - **Annotate** is for noting what to fix. Turn it on above the icons and pick one, or use the button in the editor. Draw on it with the pens, or press **Comment** and click a part or drag over an area. The left and right arrow keys move between icons. Notes are saved in your browser. **Copy** takes every comment as text, naming the icon, the part, its color and where it is on the canvas. The arrow beside it switches to one image of all the marked icons.
+   - **Annotate** is for noting what to fix. Turn it on above the icons and pick one, or use the button in the editor. Draw on it with the pens, or press **Comment** and click a part or drag over an area. The left and right arrow keys move between icons. Notes are saved in your browser. **Copy** takes every comment as text, naming the icon, the part, its color and where it is on the canvas. The arrow beside it switches to one image of all the marked icons. When you run the app locally, both are also saved in `.illustration-notes/`, which Git ignores.
    - **Undo** takes back one change at a time.
    - The drawing is also shown at 24 and 48px, with a note on it for any composition rule it breaks.
 2. Open the arrow beside **Export** and choose **Copy catalog entry**, which is only there when you run the app locally. Then press **Export** and paste it into `illustrations/catalog.mjs`. Add its id to `shelves` in the same file, under the heading it belongs to.
@@ -55,10 +55,10 @@ These come from the original artwork.
 - **View:** vessels are seen from slightly above, so the rim is an ellipse and the inside back wall is the darkest tone.
 - **Shapes:** hand-drawn, not geometric. Avoid perfect ellipses, mirrored halves and square corners, and let shading marks swell in the middle with rounded ends.
 - **Joins:** one part goes cleanly under the other. A knife handle ends under the metal collar. Whisk wires and rolling pin handles tuck in behind.
-- **Details:** use three dots, seeds, grains or spots, and make them large enough to see at 24px. Leave out any line the icon still reads without, such as extra fins, folds and creases.
-- **Shadows:** draw them as an area along the right side that carries on around the bottom, never as a line down the middle. Keep them narrow, about a quarter of the width.
+- **Details:** use three dots, seeds, grains or spots, and make them large enough to see at 24px. Salt and pepper are the exception, as only many small grains read as either. Leave out any line the icon still reads without, such as extra fins, folds and creases.
+- **Shadows:** draw them as an area along the right side that carries on around the bottom, never as a line down the middle. On a blade it follows the cutting edge. On cut fruit it crosses the slices too. Keep them narrow, about a quarter of the width.
 - **Corners:** round them slightly, including where a curve meets a flat base, such as a mushroom cap.
-- **Thin shapes:** make them thicker than in life so they hold up at 24px, such as a chili.
+- **Thin shapes:** make them thicker than in life so they hold up at 24px and match the rounder foods, such as a chili, carrot or cucumber.
 - **Same food, same color:** every egg white is `shell` and every yolk is `yolk`, in all of its forms.
 - **Telling foods apart:** give each one the feature people know it by, such as the pale rib of a lettuce leaf.
 - **Small parts:** keep them to one tone, such as carrot tops, stems and a spatula handle.
@@ -103,7 +103,7 @@ The **Wobble** slider makes a round or halved food less even. Use it on anything
 
 Things with their own outline are drawn one at a time in `illustrations/drawings.mjs`, such as the ruler, recipe book, fish and croissant.
 
-Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a slider for the number of marks. The egg timer has one for its minutes, which sets both the number and the red wedge. The shrimp can be peeled, or whole with an eye. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
+Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a slider for the number of marks. The egg timer has one for its minutes, which sets both the number and the red wedge. The shrimp can be peeled, or whole with an eye. The recipe book can be open or closed. Each page can hold text, a list, a picture, both or nothing, and there are eight pictures to choose from. To add a picture, add it to `DISHES`. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
 
 Some foods and dishes follow two reference sheets in the Mizen Designs Figma file. They are marked `figma` in the catalog. Other packaged foods, such as milk and cans, have no builder yet.
 

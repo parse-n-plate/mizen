@@ -275,7 +275,7 @@ const heads = {
     const left = -w * 0.41;
     const rivets = Math.round(s.detail);
     return [
-      // It ends under the metal collar.
+      // It ends under the blade.
       reshape([handle(s, { ...tone, shade: tone.main })], (shape) =>
         shape.map(([x, y]) => [x - w * 0.1, y])
       )[0],
@@ -295,20 +295,19 @@ const heads = {
         ]),
         headTone.main,
         [
+          // Along the cutting edge, widest at the heel.
           fill(
-            [
-              [-w, base - h * 0.19],
-              [w, base - h * 0.15],
-              [w, 5],
-              [-w, 5],
-            ],
-            headTone.shade
-          ),
-          fill(
-            line(
-              `M${left + w * 0.6} ${base - h * 0.28}L${left + w * 0.5} ${base - h * 0.76}`,
-              w * 0.11
-            ),
+            smooth([
+              [left - w * 0.2, base + h * 0.02],
+              [left + w * 0.3, base - h * 0.02],
+              [left + w * 0.6, base - h * 0.12],
+              [left + w * 0.76, base - h * 0.32],
+              [left + w * 0.8, base - h * 0.56],
+              [left + w * 0.86, base - h * 0.76],
+              [left + w * 1.5, base - h * 0.7],
+              [left + w * 1.5, base + h * 0.3],
+              [left - w * 0.2, base + h * 0.3],
+            ]),
             headTone.shade
           ),
         ]

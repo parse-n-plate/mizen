@@ -4,7 +4,9 @@ import { buildDish, foodTones, reviewDish, toolPlacements } from "../../illustra
 import {
   buildDrawing,
   drawingShapes,
+  drawingChoices as choicesOf,
   drawingRanges,
+  drawingUses as usesOf,
   drawingTemplates,
 } from "../../illustrations/drawings.mjs";
 import { topping, toppingName, toppingVariants } from "../../illustrations/toppings.mjs";
@@ -279,6 +281,8 @@ function entryText(name: string, kind: string, data: object, group: string): str
 /* ------------------------------------------- tools, ingredients, drawings */
 
 type SpecValue = string | number | boolean;
+const drawingChoices = choicesOf as (shape: string) => Record<string, string[]>;
+const drawingUses = usesOf as (shape: string, key: string, spec: object) => boolean;
 export type Point = [x: number, y: number];
 /** A tool, ingredient or drawing: its type, plus whatever differs from that type's template. */
 export type Spec = { [key: string]: SpecValue | Point[] | undefined; nudges?: Point[] };
@@ -332,6 +336,7 @@ const GROUPS: Record<string, string> = {
   count: "details",
   minutes: "details",
   whole: "details",
+  bookmark: "details",
   fire: "details",
   rim: "center",
   center: "center",
@@ -371,6 +376,8 @@ export function specDials(kind: SpecKind, spec: Spec): SpecDial[] {
   ];
   return Object.entries(templateOf(kind, spec)).flatMap(([key, fallback]): SpecDial[] => {
     const value = (spec[key] ?? fallback) as SpecValue;
+    const named = kind === "drawing" && drawingChoices(typeOf(kind, spec))[key];
+    if (named) return [{ key, label: key, group: "details", options: named, value: String(value) }];
     if (kind === "drawing" && typeof value === "string") {
       return [{ key, label: key, group: "color", options: TONES, value }];
     }
@@ -395,7 +402,12 @@ export function specDials(kind: SpecKind, spec: Spec): SpecDial[] {
   });
 }
 
-const PICTURE_LABELS: Record<string, string> = { calyx: "Tomato top", fronds: "Carrot top" };
+const PICTURE_LABELS: Record<string, string> = {
+  calyx: "Tomato top",
+  fronds: "Carrot top",
+  both: "Picture and text",
+};
+const CHOICE_LABELS: Record<string, string> = { left: "Left page", right: "Right page" };
 
 type Choice = { label: string; value: SpecValue };
 export type SpecChoices = { key: string; label: string; options: Choice[] };
@@ -442,7 +454,12 @@ export function specChoices(kind: SpecKind, spec: Spec, base: Spec): SpecChoices
 
   const amount = count("amount", "Amount", ingredientRanges.amount);
   if (kind === "drawing") {
+    const shape = typeOf(kind, spec);
+    const now = { ...start, ...spec };
     return [
+      Object.entries(drawingChoices(shape))
+        .filter(([key]) => drawingUses(shape, key, now))
+        .map(([key, options]) => pictures(key, CHOICE_LABELS[key] ?? toLabel(key), options)),
       "count" in start ? count("count", "Marks", drawingRanges.count) : [],
       "amount" in start ? amount : [],
       tilt,
