@@ -1,5 +1,5 @@
 import { ellipse, line, path, place, smooth } from "./geometry.mjs";
-import { fill, fitter } from "./layers.mjs";
+import { amountRange, fill, fitter, several } from "./layers.mjs";
 import { color } from "./palette.mjs";
 
 /**
@@ -169,11 +169,11 @@ const centers = {
   },
   segments: (at, size, tone) => {
     // Uneven slices around a core that sits slightly off center, as in real fruit.
-    const slices = [44, 36, 49, 38, 46, 34, 42, 33, 38];
+    const slices = [62, 55, 66, 56, 64, 57];
     const core = [-size * 0.05, size * 0.04];
     let from = -14;
     return slices.map((sweep, i) => {
-      const [start, end] = [from + 3.2, from + sweep - 3.2];
+      const [start, end] = [from + 4, from + sweep - 4];
       from += sweep;
       const point = (degrees, reach) => {
         const a = (degrees * Math.PI) / 180;
@@ -181,7 +181,7 @@ const centers = {
         return [core[0] * (1 - reach) + Math.sin(a) * r, core[1] * (1 - reach) - Math.cos(a) * r];
       };
       const middle = (start + end) / 2;
-      const outer = [0.97, 0.93, 0.98, 0.95, 0.92, 0.98, 0.94, 0.97, 0.93][i];
+      const outer = [0.97, 0.94, 0.98, 0.94, 0.97, 0.95][i];
       const shape = smooth([
         point(middle, 0.13),
         point(start + 3, 0.4),
@@ -219,6 +219,7 @@ export const ingredientTemplates = {
     spots: 0,
     topper: "calyx",
     root: false,
+    amount: 1,
     lean: 0,
   },
   long: {
@@ -232,6 +233,7 @@ export const ingredientTemplates = {
     stripes: 0,
     cutEnd: false,
     topper: "fronds",
+    amount: 1,
     lean: 43,
   },
   half: {
@@ -251,6 +253,8 @@ export const ingredientTemplates = {
     centerColor: "yolk",
     centerSize: 23,
     centerDown: 0.55,
+    shade: 0,
+    amount: 1,
     lean: 14,
   },
 };
@@ -276,7 +280,7 @@ export const commonIngredients = {
     wobble: 0.08,
     shade: 9,
     mark: 0,
-    spots: 5,
+    spots: 3,
     topper: "none",
     lean: 58,
   },
@@ -299,12 +303,13 @@ export const ingredientRanges = {
   shade: [0, 30, 1],
   mark: [0, 1, 0.01],
   lines: [0, 5, 1],
-  spots: [0, 6, 1],
+  spots: [0, 3, 1],
   notches: [0, 6, 1],
   stripes: [0, 3, 1],
   rim: [0, 14, 0.5],
   centerSize: [5, 48, 0.5],
   centerDown: [0.25, 0.75, 0.01],
+  amount: amountRange,
   lean: [-90, 90, 1],
 };
 
@@ -314,7 +319,7 @@ function cutFace(outline) {
   const half = Math.hypot(right[0] - left[0], right[1] - left[1]) / 2;
   return [...within(outline, 0, 0.17), half];
 }
-const FACE = ellipse(0, 0, 0.98, 0.56);
+const FACE = ellipse(0, 0, 1, 0.66);
 /** Short, uneven rootlets. They sit behind the body. */
 const ROOT = path(
   "M-12 -8C-12 -2 -13 2 -15 5C-12 7 -9 4 -7 1C-7 5 -7 8 -5 10C-2 9 -2 5 -1 2C1 5 2 9 5 9C7 7 5 4 5 1C8 4 11 6 14 4C12 1 12 -3 12 -8Z"
@@ -338,11 +343,15 @@ function plan(spec) {
 
 /** Where the draggable points sit on the canvas. */
 export function ingredientHandles(spec) {
+  if (spec.amount > 1) return [];
   const { outline } = plan(spec);
   return Array.from({ length: HANDLES }, (_, i) => outline[(i * COUNT) / HANDLES]);
 }
 
-export function buildIngredient(spec) {
+export const buildIngredient = (spec) =>
+  several(buildOne(spec), spec.amount, spec.lean ?? ingredientTemplates[spec.family]?.lean);
+
+function buildOne(spec) {
   const { s, growth, outline, scale } = plan(spec);
   const tone = color[s.color];
   const middle = within(outline, 0, 0.5);
@@ -362,6 +371,9 @@ export function buildIngredient(spec) {
     };
   });
 
+  /** The outline moved toward the light, which leaves a shaded edge. */
+  const lit = (shape) => shape.map(([x, y]) => [x - s.shade * scale, y - s.shade * scale * 0.35]);
+
   if (s.family === "half") {
     const rim = color[s.rimColor];
     const flesh = s.rim ? shrink(outline, s.rim * scale) : outline;
@@ -369,20 +381,14 @@ export function buildIngredient(spec) {
     const at = (shape) => place(shape, x, y, scale, s.lean);
     return [
       ...(s.rim ? [fill(outline, rim.main)] : []),
-      fill(flesh, tone.main),
+      fill(flesh, s.shade ? tone.shade : tone.main, s.shade ? [fill(lit(flesh), tone.main)] : []),
       ...centers[s.center](at, s.centerSize, color[s.centerColor]),
     ];
   }
 
   const inside = [];
   if (s.shade) {
-    const by = s.shade * scale;
-    inside.push(
-      fill(
-        outline.map(([x, y]) => [x - by, y - by * 0.35]),
-        tone.main
-      )
-    );
+    inside.push(fill(lit(outline), tone.main));
   }
   for (let i = 0; i < (s.lines ?? 0); i++) {
     const across = s.lines === 1 ? -0.2 : -0.5 + (0.75 * i) / (s.lines - 1);
@@ -393,22 +399,13 @@ export function buildIngredient(spec) {
       )
     );
   }
-  // Three or fewer sit together on the lit side. More are spread over the skin.
-  const few = [
-    [-0.38, 0.42],
-    [0.02, 0.36],
-    [-0.08, 0.56],
+  const spots = [
+    [-0.4, 0.36],
+    [0.12, 0.42],
+    [-0.22, 0.64],
   ];
-  const many = [
-    [-0.45, 0.34],
-    [0.15, 0.24],
-    [0.3, 0.55],
-    [-0.15, 0.6],
-    [-0.55, 0.62],
-    [0.1, 0.8],
-  ];
-  for (const [across, down] of (s.spots > 3 ? many : few).slice(0, s.spots ?? 0)) {
-    inside.push(fill(ellipse(...within(outline, across, down), 4.4, 3, 20), tone.shade));
+  for (const [across, down] of spots.slice(0, s.spots ?? 0)) {
+    inside.push(fill(ellipse(...within(outline, across, down), 4.8, 3.4, 20), tone.shade));
   }
   for (let i = 0; i < (s.notches ?? 0); i++) {
     const down = 0.3 + (0.5 * i) / Math.max(1, s.notches - 1);
@@ -438,9 +435,13 @@ export function buildIngredient(spec) {
     const [x, y, half] = cutFace(outline);
     const face = (shape) => place(shape, x, y, half, s.lean);
     body.push(
-      fill(face(FACE), tone.light),
-      fill(face(ellipse(0, 0, 0.76, 0.4)), color.butter.light),
-      ...[-0.36, 0, 0.36].map((dx) => fill(face(ellipse(dx, 0, 0.07, 0.15, dx * 60)), tone.light))
+      // Skin, a pale ring, then the seeds.
+      fill(face(FACE), tone.shade),
+      fill(face(ellipse(0, 0, 0.84, 0.53)), color.butter.light),
+      fill(face(ellipse(0, 0.01, 0.54, 0.32)), tone.light),
+      ...[-0.26, 0, 0.26].map((dx) =>
+        fill(face(ellipse(dx, 0, 0.075, 0.14, dx * 60)), color.butter.light)
+      )
     );
   }
   if (s.root) {

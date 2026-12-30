@@ -166,21 +166,39 @@ const heads = {
       handle(s, { ...tone, shade: tone.main }),
       fill(
         smooth([
-          [-w * 0.55, start],
-          [-w * 0.74, start - h * 0.02],
-          [-w * 0.82, start - h * 0.08],
+          [-s.width * 0.3, start + h * 0.05],
+          [-w * 0.5, start + h * 0.015],
+          [-w * 0.76, start - h * 0.05],
+          [-w * 0.86, start - h * 0.15],
           [-w * 0.98, base - h * 0.88],
           [-w * 0.95, base - h * 0.97],
           [-w * 0.8, base - h],
           [w * 0.8, base - h],
           [w * 0.95, base - h * 0.97],
           [w * 0.98, base - h * 0.88],
-          [w * 0.82, start - h * 0.08],
-          [w * 0.74, start - h * 0.02],
-          [w * 0.55, start],
+          [w * 0.86, start - h * 0.15],
+          [w * 0.76, start - h * 0.05],
+          [w * 0.5, start + h * 0.015],
+          [s.width * 0.3, start + h * 0.05],
         ]),
         headTone.main,
-        [fill(box(w * 0.55, w * 2, 0, base - h - 5), headTone.shade)]
+        [
+          // Down the right side and around the bottom corner.
+          fill(
+            smooth([
+              [w * 0.8, base - h * 1.1],
+              [w * 0.76, base - h * 0.7],
+              [w * 0.68, start - h * 0.2],
+              [w * 0.5, start - h * 0.09],
+              [w * 0.1, start - h * 0.045],
+              [-w * 0.7, start - h * 0.02],
+              [-w * 0.7, start + h * 0.3],
+              [w * 2, start + h * 0.3],
+              [w * 2, base - h * 1.1],
+            ]),
+            headTone.shade
+          ),
+        ]
       ),
       ...Array.from({ length: slots }, (_, i) => {
         const x = (i - (slots - 1) / 2) * ((w * 1.3) / Math.max(slots, 2));
@@ -215,7 +233,7 @@ const heads = {
       ];
     }).flat();
     return [
-      handle(s, { ...tone, shade: tone.main }),
+      handle(s, tone),
       fill(
         smooth([
           [-neck, base + h * 0.2],
@@ -230,14 +248,24 @@ const heads = {
           [neck, base + h * 0.02],
           [neck, base + h * 0.2],
         ]),
-        headTone.main
-      ),
-      fill(
-        line(
-          `M${s.width * 0.14} ${-s.length * 0.2}L${s.width * 0.1} ${-s.length * 0.72}`,
-          s.width * 0.2
-        ),
-        tone.shade
+        headTone.main,
+        [
+          // The shadow on the handle runs on up the right of the head.
+          fill(
+            smooth([
+              [s.width * 0.16, base + h * 0.3],
+              [s.width * 0.16, base + h * 0.02],
+              [neck * 0.8, base - h * 0.1],
+              [w * 0.55, base - h * 0.24],
+              [w * 0.74, base - h * 0.42],
+              [w - wide * 0.34, tip + h * 0.2],
+              [w - wide * 0.3, tip - h * 0.1],
+              [w * 2, tip - h * 0.1],
+              [w * 2, base + h * 0.3],
+            ]),
+            headTone.shade
+          ),
+        ]
       ),
     ];
   },
@@ -247,6 +275,10 @@ const heads = {
     const left = -w * 0.41;
     const rivets = Math.round(s.detail);
     return [
+      // It ends under the metal collar.
+      reshape([handle(s, { ...tone, shade: tone.main })], (shape) =>
+        shape.map(([x, y]) => [x - w * 0.1, y])
+      )[0],
       fill(
         smooth([
           [left, base + h * 0.07],
@@ -281,9 +313,6 @@ const heads = {
           ),
         ]
       ),
-      reshape([handle(s, { ...tone, shade: tone.main })], (shape) =>
-        shape.map(([x, y]) => [x - w * 0.1, y])
-      )[0],
       ...Array.from({ length: rivets }, (_, i) =>
         fill(
           ellipse(

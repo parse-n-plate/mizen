@@ -148,7 +148,7 @@ export const toppingTone = (name: string) => {
 
 const TOPPING_LABELS: Record<string, string> = {
   "ball/plain": "Ball",
-  "ball/shiny": "Meatball",
+  "ball/meat": "Meatball",
   "cubes/one": "Cube",
   "cubes/three": "Three cubes",
   "cubes/five": "Five cubes",
@@ -330,6 +330,8 @@ const GROUPS: Record<string, string> = {
   topper: "details",
   root: "details",
   count: "details",
+  minutes: "details",
+  whole: "details",
   fire: "details",
   rim: "center",
   center: "center",
@@ -418,7 +420,10 @@ export function specChoices(kind: SpecKind, spec: Spec, base: Spec): SpecChoices
     label: "Tilt",
     options: steps(
       ["Left", "As drawn", "Right"],
-      [Number(start.lean) - 25, Number(start.lean), Number(start.lean) + 25]
+      [-25, 0, 25].map((turn) => {
+        const [min, max] = KINDS[kind].ranges.lean;
+        return Math.min(max, Math.max(min, Number(start.lean) + turn));
+      })
     ),
   };
   const pictures = (key: string, label: string, options: string[]): SpecChoices => ({
@@ -435,8 +440,13 @@ export function specChoices(kind: SpecKind, spec: Spec, base: Spec): SpecChoices
     })),
   });
 
+  const amount = count("amount", "Amount", ingredientRanges.amount);
   if (kind === "drawing") {
-    return ["count" in start ? count("count", "Marks", drawingRanges.count) : [], tilt].flat();
+    return [
+      "count" in start ? count("count", "Marks", drawingRanges.count) : [],
+      "amount" in start ? amount : [],
+      tilt,
+    ].flat();
   }
   if (kind === "tool") {
     const detail = (toolDetails as unknown as Record<string, [string, ...Range] | null>)[
@@ -458,7 +468,7 @@ export function specChoices(kind: SpecKind, spec: Spec, base: Spec): SpecChoices
     options: steps(["Narrow", "Regular", "Wide"], scaled("width", [0.8, 1, 1.2])),
   };
   const family = typeOf(kind, spec);
-  if (family === "half") return [pictures("center", "Center", ingredientCenters), width];
+  if (family === "half") return [pictures("center", "Center", ingredientCenters), width, amount];
   const top = pictures("topper", "Top", ingredientTops);
   if (family === "long") {
     const bend = {
@@ -466,10 +476,9 @@ export function specChoices(kind: SpecKind, spec: Spec, base: Spec): SpecChoices
       label: "Bend",
       options: steps(["Left", "Straight", "Right"], [-24, 0, 24]),
     };
-    return [top, bend, width];
+    return [top, bend, width, amount];
   }
-  const skin = { key: "spots", label: "Spots", options: steps(["None", "Few", "Many"], [0, 3, 6]) };
-  return [top, skin, width];
+  return [top, count("spots", "Spots", ingredientRanges.spots), width, amount];
 }
 
 export const specSvg = (kind: SpecKind, id: string, spec: Spec): string =>

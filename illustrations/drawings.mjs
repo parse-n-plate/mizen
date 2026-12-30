@@ -1,5 +1,5 @@
 import { ellipse, line, path, place } from "./geometry.mjs";
-import { fill, reshape } from "./layers.mjs";
+import { amountRange, fill, reshape, several } from "./layers.mjs";
 import { color } from "./palette.mjs";
 import { buildIngredient, commonIngredients } from "./ingredient.mjs";
 import { drawTopping, mushroom } from "./toppings.mjs";
@@ -10,6 +10,36 @@ const area = (d, paint, inside) => fill(path(d), paint, inside);
 const stroke = (d, width, paint, end) => fill(line(d, width, end), paint);
 const dots = (list, paint) =>
   list.map(([x, y, rx, ry = rx * 0.85, turn = 15]) => fill(ellipse(x, y, rx, ry, turn), paint));
+
+/** Strokes for each digit, on a grid 10 wide and 16 tall. */
+const DIGITS = [
+  "M5 0C1 0 0 3 0 8C0 13 1 16 5 16C9 16 10 13 10 8C10 3 9 0 5 0",
+  "M2 3L6 0L6 16",
+  "M0 4C0 -1 10 -1 10 4C10 8 3 11 0 16L10 16",
+  "M1 1C5 -1 10 0 9 4C9 7 6 8 4 8C8 8 10 10 10 12C10 17 3 17 0 14",
+  "M7 16L7 0L0 11L10 11",
+  "M9 0L2 0L1 7C5 5 10 7 10 11C10 17 3 17 0 14",
+  "M8 0C3 2 0 7 0 11C0 17 10 17 10 11C10 6 3 6 0 10",
+  "M0 0L10 0L4 16",
+  "M5 8C0 7 0 0 5 0C10 0 10 7 5 8C-1 9 -1 16 5 16C11 16 11 9 5 8",
+  "M10 6C10 11 0 11 0 5C0 -1 10 -1 10 5C10 10 8 14 4 16",
+];
+/** A number centered on a point. */
+const number = (value, x, y, size, paint) =>
+  [...String(value)].map((digit, i, { length }) =>
+    fill(
+      line(
+        place(
+          path(DIGITS[digit]),
+          x + (15 * (i - (length - 1) / 2) - 5) * size,
+          y - 8 * size,
+          size
+        ),
+        4
+      ),
+      paint
+    )
+  );
 
 const leg = (d, paint, width = 9) => stroke(d, width, paint, width * 0.85);
 
@@ -84,34 +114,28 @@ const drawings = {
   },
 
   eggTimer: {
-    colors: { base: "blue", top: "butter", picture: "red" },
-    draw: ({ base, top, picture }) => [
-      area(
-        "M64 3C86 3 104 32 110 58C116 92 100 125 64 125C28 125 12 92 16 62C20 34 42 3 64 3Z",
-        top.light,
-        [
-          area("M0 60C30 66 90 66 128 60L128 130L0 130Z", base.main, [
-            area("M103 56C104 84 90 110 24 109L14 130L130 130L130 56Z", base.shade),
-          ]),
-        ]
-      ),
-      area(
-        "M45 49C44 42 48 38 52 33C56 27 60 25 64 26C68 28 69 32 72 36C78 41 80 47 77 50C68 52 54 52 45 49Z",
-        picture.shade
-      ),
-      ...dots(
-        [
-          [33, 76, 4, 4],
-          [46, 75.5, 4, 4],
-          [64, 76, 2.8, 4.4, 0],
-          [80, 75.5, 4, 3.8],
-          [95, 76, 3.8, 4.2],
-        ],
-        top.light
-      ),
-      stroke("M58 92L58 103", 3.4, top.light),
-      stroke("M65 92L71 92L68 96.5C74 97 73 103.5 65 103", 3.2, top.light),
-    ],
+    colors: { body: "blue", face: "butter", time: "red" },
+    settings: { minutes: 15 },
+    draw: ({ body, face, time, minutes }) => {
+      const [x, y, r] = [63, 51, 33];
+      const reach = (minutes / 60) * Math.PI * 2;
+      const wedge = Array.from({ length: 41 }, (_, i) => {
+        const a = (reach * i) / 40;
+        return [x + Math.sin(a) * r * 0.8, y - Math.cos(a) * r * 0.8];
+      });
+      return [
+        area(
+          "M64 3C86 3 104 32 110 58C116 92 100 125 64 125C28 125 12 92 16 62C20 34 42 3 64 3Z",
+          body.main,
+          [area("M96 10C112 60 108 112 26 112L14 130L130 130L130 10Z", body.shade)]
+        ),
+        fill(ellipse(x, y, r, r), face.light),
+        // The time left, as on a kitchen timer that winds down.
+        fill(minutes < 60 ? [[x, y], ...wedge] : wedge, time.main),
+        fill(ellipse(x, y, 4.2), body.dark),
+        ...number(minutes, 63, 101, 1.15, face.light),
+      ];
+    },
   },
 
   recipeBook: {
@@ -236,21 +260,17 @@ const drawings = {
       ),
       area("M42 50C54 35 72 30 82 31C87 36 84 42 85 50Z", back.main),
       area("M72 86C82 84 85 75 90 77C95 87 84 94 72 90Z", back.main),
-      area("M46 96C58 96 64 89 71 92C74 104 58 106 46 98Z", back.main),
       area(
         "M3 84C14 64 36 42 62 41C78 40 98 42 105 52C104 66 88 82 70 90C52 98 24 101 6 96C7 93 10 93 12 91C8 90 4 89 3 84Z",
         belly.light,
         [
           area("M0 86C10 70 24 64 46 64C74 64 96 62 110 46L110 20L0 20Z", back.light),
-          stroke("M29 63C39 72 42 84 40 96", 5, back.light),
           area("M47 82C52 72 66 72 75 74C72 83 56 90 47 82Z", back.main),
           ...dots(
             [
-              [44, 56, 3.6],
-              [59, 61, 3.6],
-              [68, 52, 3.2],
-              [80, 51, 3.4],
-              [58, 49, 1.8],
+              [47, 54, 4.2],
+              [63, 59, 4.2],
+              [76, 51, 4.2],
             ],
             back.deep
           ),
@@ -321,15 +341,6 @@ const drawings = {
     ],
   },
 
-  potatoes: {
-    colors: { skin: "tan" },
-    draw: ({ names }) => {
-      const potato = { ...commonIngredients.potato, color: names.skin, shade: 14 };
-      // The lit one goes in front, so its shaded edge separates the two.
-      return [...beside(potato, 83, 77, 0.66, 12), ...beside(potato, 46, 56, 0.72)];
-    },
-  },
-
   cherryTomato: {
     colors: { skin: "red", stem: "green" },
     draw: ({ stem, names }) => [
@@ -347,38 +358,39 @@ const drawings = {
   lettuce: alone("leaf/lettuce", "leaf", "green", 3.6, 67, 72),
 
   shrimp: {
-    colors: { meat: "coral", belly: "shell" },
-    draw: ({ meat, belly }) => [
-      area("M30 54C40 46 54 45 62 50L58 68L30 76Z", belly.main),
+    colors: { meat: "coral", eye: "charcoal" },
+    settings: { whole: false },
+    draw: ({ meat, eye, whole }) => [
+      ...(whole
+        ? [
+            stroke("M92 30C104 14 114 10 123 14", 3.6, meat.shade, 2.4),
+            stroke("M94 38C108 28 118 30 124 38", 3.6, meat.shade, 2.4),
+            ...["M60 58L70 70", "M50 66L61 78", "M50 78L62 88"].map((d) => leg(d, meat.shade, 6)),
+          ]
+        : []),
       area(
-        "M64 28C70 23 71 14 80 13C85 16 82 22 84 24C94 24 102 30 103 36C94 42 86 38 80 40C91 41 100 44 101 52C90 58 74 48 64 44Z",
-        meat.shade,
-        [stroke("M68 32C80 30 90 30 106 33", 3, meat.light)]
+        "M76 92C88 78 106 70 120 74C125 84 118 93 108 97C118 101 123 110 118 119C102 124 84 116 74 106Z",
+        meat.shade
       ),
       area(
-        "M30 17C40 10 58 12 68 18C73 26 72 38 66 46C54 46 44 46 40 48C32 52 32 60 32 66C32 78 28 92 20 94C4 76 2 56 4 44C8 30 18 20 30 17Z",
+        whole
+          ? "M110 38C100 20 72 8 46 14C18 22 2 46 5 74C8 104 38 120 68 114C80 111 88 106 88 98C86 90 78 88 68 88C50 90 40 80 42 68C44 56 54 50 68 52C86 54 104 50 110 38Z"
+          : "M96 40C98 22 72 8 46 14C18 22 2 46 5 74C8 104 38 120 68 114C80 111 88 106 88 98C86 90 78 88 68 88C50 90 40 80 42 68C44 56 54 50 68 52C84 54 95 50 96 40Z",
         meat.main,
         [
-          stroke("M26 12C30 28 34 38 41 50", 8, meat.light),
-          stroke("M8 32C18 40 26 48 36 56", 6.5, meat.light),
-          stroke("M0 56C12 56 22 60 34 64", 8, meat.light),
-          stroke("M6 80C16 74 24 72 34 68", 5.5, meat.light),
+          area("M0 72C10 100 40 110 92 94L92 130L0 130Z", meat.shade),
+          stroke("M48 6C48 24 52 38 58 56", 6.5, meat.light),
+          stroke("M4 44C20 48 32 56 46 68", 6.5, meat.light),
+          stroke("M20 106C28 96 36 90 46 82", 6.5, meat.light),
         ]
       ),
-      area(
-        "M15 84C22 74 32 74 40 68C47 62 54 55 62 54C70 56 74 62 72 70C82 70 92 72 98 68C104 62 110 60 113 62C114 68 109 72 110 76C116 76 122 72 125 73C124 88 104 112 78 117C54 120 26 112 20 98C17 94 15 90 15 84Z",
-        meat.main,
-        [
-          area("M14 90C40 102 96 104 128 72L128 124L14 124Z", meat.shade),
-          stroke("M66 74C50 78 46 94 58 120", 6, meat.light),
-        ]
-      ),
+      ...(whole ? [fill(ellipse(83, 31, 5.4), eye.deep)] : []),
     ],
   },
 
   saltShaker: {
-    colors: { glass: "blue", salt: "shell", lid: "butter" },
-    draw: ({ glass, salt, lid }) => [
+    colors: { glass: "blue", filling: "shell", lid: "butter" },
+    draw: ({ glass, filling, lid }) => [
       area(
         "M34 40C46 36 84 36 96 40C104 56 112 84 112 108C112 122 88 125 64 125C40 125 17 122 17 108C18 84 26 54 34 40Z",
         glass.light,
@@ -391,18 +403,16 @@ const drawings = {
       ),
       area(
         "M31 68C44 57 84 56 98 68C100 82 104 98 102 109C90 118 42 118 25 109C24 96 28 78 31 68Z",
-        salt.light,
-        [area("M20 88C50 91 80 86 110 78L110 122L20 122Z", salt.main)]
+        filling.light,
+        [area("M20 88C50 91 80 86 110 78L110 122L20 122Z", filling.main)]
       ),
       area("M34 18L34 36C40 47 88 47 94 36L94 18Z", lid.deep),
       fill(ellipse(64, 17, 30, 13), lid.light),
       ...dots(
         [
-          [48, 14, 2.4],
-          [58, 9.5, 2.2],
-          [71, 9.5, 2.2],
-          [80, 14, 2.4],
-          [63, 18, 2.4],
+          [51, 17, 3.4],
+          [64, 11.5, 3.4],
+          [77, 17, 3.4],
         ],
         lid.deep
       ),
@@ -449,12 +459,9 @@ const drawings = {
           area("M36 118C60 98 100 88 128 58L132 120Z", tortilla.shade),
           ...dots(
             [
-              [78, 68, 5.6],
-              [61, 80, 3.6],
-              [70, 52, 3.8],
-              [92, 38, 3.4],
-              [103, 56, 4],
-              [50, 97, 3.4],
+              [96, 46, 5],
+              [72, 60, 5.6],
+              [58, 86, 5],
             ],
             tortilla.shade
           ),
@@ -471,13 +478,10 @@ const drawings = {
         crust.main,
         [
           area("M2 98C30 96 80 84 126 54L130 110L2 110Z", crust.shade),
-          stroke("M8 63C32 56 50 66 56 98", 6.5, creases.main, 4),
-          stroke("M42 34C64 44 74 62 75 92", 4.5, creases.main),
+          stroke("M22 52C46 52 60 68 62 96", 6, creases.main, 4),
           stroke("M76 24C90 36 97 56 95 84", 5.5, creases.main, 4),
-          stroke("M104 36C110 48 112 60 109 76", 4, creases.main),
-          stroke("M16 84C27 83 33 90 29 104", 3.5, creases.main),
-          stroke("M32 52C40 53 47 57 52 63", 3.6, crust.light),
-          stroke("M63 36C70 41 75 47 79 55", 3.6, crust.light),
+          stroke("M8 78C24 76 32 86 30 104", 5, creases.main),
+          stroke("M52 38C64 43 72 51 76 62", 4.4, crust.light),
         ]
       ),
     ],
@@ -488,12 +492,9 @@ const drawings = {
     draw: ({ fish, rice, nori }) => [
       area("M9 74L16 103C30 112 56 110 76 101L112 89C122 80 122 58 118 46L60 50Z", rice.main, [
         area("M8 98C40 106 90 92 124 64L124 118L8 118Z", rice.shade),
-        ...[
-          "M24 88Q30 85 35 89",
-          "M43 94Q50 97 56 92",
-          "M58 86Q63 82 68 85",
-          "M102 62Q107 59 111 62",
-        ].map((d) => stroke(d, 3, rice.shade)),
+        ...["M22 90Q28 86 34 90", "M46 93Q53 96 59 91", "M103 66Q108 62 113 65"].map((d) =>
+          stroke(d, 3, rice.shade)
+        ),
       ]),
       area(
         "M3 72C2 58 16 45 34 40C60 26 84 18 104 21C120 25 126 40 124 50C108 52 90 56 76 62C60 74 40 80 20 80C8 82 4 78 3 72Z",
@@ -524,21 +525,47 @@ const drawings = {
 
 export const drawingShapes = Object.keys(drawings);
 
+/** Foods can be shown two or three at a time. */
+const FOODS = new Set([
+  "steak",
+  "drumstick",
+  "fish",
+  "crab",
+  "shrimp",
+  "croissant",
+  "nigiri",
+  "taco",
+  "mushroom",
+  "cherryTomato",
+  "tomatoWedge",
+  "friedEgg",
+  "herb",
+  "basil",
+  "lettuce",
+]);
+
 /** Starting values for each drawing. A catalog entry only lists what it changes. */
 export const drawingTemplates = Object.fromEntries(
   Object.entries(drawings).map(([shape, { colors, settings }]) => [
     shape,
-    { ...colors, ...settings, size: 1, lean: 0 },
+    { ...colors, ...settings, ...(FOODS.has(shape) && { amount: 1 }), size: 1, lean: 0 },
   ])
 );
-export const drawingRanges = { count: [2, 7, 1], size: [0.5, 1, 0.01], lean: [-45, 45, 1] };
+export const drawingRanges = {
+  count: [2, 7, 1],
+  minutes: [1, 60, 1],
+  amount: amountRange,
+  size: [0.5, 1, 0.01],
+  lean: [-45, 45, 1],
+};
 
 export function buildDrawing(spec) {
   const drawing = drawings[spec.shape];
   if (!drawing) throw new Error(`Unknown drawing "${spec.shape}"`);
   const s = { ...drawingTemplates[spec.shape], ...spec };
   const tones = Object.keys(drawing.colors).map((name) => [name, color[s[name]]]);
-  const layers = drawing.draw({ ...s, ...Object.fromEntries(tones), names: s });
+  const one = drawing.draw({ ...s, ...Object.fromEntries(tones), names: s });
+  const layers = several(one, s.amount);
   if (s.size === 1 && !s.lean) return layers;
 
   // Turn around the middle, then shrink or shift only as much as the canvas needs.

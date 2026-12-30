@@ -118,7 +118,7 @@ export const BRAND_ICONS: readonly BrandIcon[] = [
     id: "ruler",
     name: "Ruler",
     src: "/assets/illustrations/ruler.svg",
-    aspect: 46 / 124,
+    aspect: 90 / 126,
     usage: "Kitchen set",
   },
   {
