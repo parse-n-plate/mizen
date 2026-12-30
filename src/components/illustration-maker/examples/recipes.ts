@@ -4,7 +4,7 @@ import { listSavedRecipes } from "@/lib/recipe-store";
 import { SUNSET_EXAMPLE_RECIPES } from "@/lib/sunset-example-recipe";
 import type { Ingredient, ParsedRecipe } from "@/lib/types";
 
-/** A recipe to try a scenario with. */
+/** A recipe to try an example with. */
 export type Sample = { id: string; label: string; icon: string; recipe: ParsedRecipe };
 
 const list = (...rows: [amount: string, units: string, ingredient: string][]): Ingredient[] =>
@@ -57,6 +57,7 @@ const RAMEN: ParsedRecipe = {
       title: "Finish the bowls",
       detail:
         "Whisk the miso and soy sauce into the broth off the heat. Divide the noodles between two bowls, pour the broth over and add the toppings.",
+      ingredients: ["white miso paste", "soy sauce", "ramen noodles", "nori"],
       tips: "Miso loses its flavor when it boils, so add it last.",
     },
   ],
@@ -83,6 +84,7 @@ const SALAD: ParsedRecipe = {
     {
       title: "Toss and serve",
       detail: "Chop the vegetables, toss with the oil and olives, and lay the feta on top.",
+      ingredients: ["cucumber", "ripe tomatoes", "red onion", "kalamata olives", "feta cheese"],
     },
   ],
 };
@@ -122,8 +124,13 @@ const HARDEST: ParsedRecipe = {
       title: "Soften the squash and let it take on plenty of color before adding anything else",
       detail:
         "Cook the squash in the oil over medium-high heat, turning only when it has browned underneath, for about 15 minutes. Work in batches, since a crowded pan steams.",
+      ingredients: ["neutral high-heat vegetable oil or melted ghee", "butternut squash"],
     },
-    { title: "Simmer", detail: "Add everything else and simmer for 4 hours." },
+    {
+      title: "Simmer",
+      detail: "Add everything else and simmer for 4 hours.",
+      ingredients: ["chickpeas", "full-fat coconut milk", "asafoetida", "shatkora"],
+    },
   ],
 };
 

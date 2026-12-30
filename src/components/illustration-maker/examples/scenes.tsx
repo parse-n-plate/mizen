@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { SAMPLES, type Sample } from "./recipes";
 
 const src = (icon: string) => `/assets/illustrations/${icon}.svg`;
+const iconFor = (ingredient: string) => src(ingredientIcon(ingredient));
 
 function Art({
   icon,
@@ -66,9 +67,9 @@ const PHONE_TABS = [
   { id: "cook", label: "Cook", src: "/assets/icon-cook.svg" },
 ] as const;
 
-/** The recipe page, without the parts that need a saved recipe. */
-function RecipeScreen({ recipe, start }: { recipe: ParsedRecipe; start: RecipeTabValue }) {
-  const [tab, setTab] = useState(start);
+/** The recipe page with ingredient icons, without the parts that need a saved recipe. */
+function RecipeScreen({ recipe }: { recipe: ParsedRecipe }) {
+  const [tab, setTab] = useState<RecipeTabValue>("prep");
   const nothing = () => {};
   return (
     <AppPage>
@@ -95,9 +96,9 @@ function RecipeScreen({ recipe, start }: { recipe: ParsedRecipe; start: RecipeTa
           )}
         >
           {tab === "prep" ? (
-            <IngredientList groups={recipe.ingredients} />
+            <IngredientList groups={recipe.ingredients} iconFor={iconFor} />
           ) : (
-            <StepList steps={recipe.instructions} />
+            <StepList steps={recipe.instructions} iconFor={iconFor} />
           )}
         </div>
       </div>
@@ -173,7 +174,7 @@ const ShareImage = ({ sample: { recipe, icon } }: { sample: Sample }) => (
 const IngredientIcons = ({ recipe }: { recipe: ParsedRecipe }) => (
   <AppPage className="px-6 py-8">
     <div className="mx-auto max-w-2xl">
-      <IngredientList groups={recipe.ingredients} iconFor={(name) => src(ingredientIcon(name))} />
+      <IngredientList groups={recipe.ingredients} iconFor={iconFor} />
     </div>
   </AppPage>
 );
@@ -426,18 +427,12 @@ export const SCENES: Scene[] = [
     render: ({ icons }) => <OnColor icon={icons[0]} />,
   },
   {
-    id: "prep",
-    name: "Recipe, prep",
+    id: "recipe",
+    name: "Recipe",
     group: "recipes",
     recipe: true,
-    render: ({ sample }) => <RecipeScreen key={sample.id} recipe={sample.recipe} start="prep" />,
-  },
-  {
-    id: "cook",
-    name: "Recipe, cook",
-    group: "recipes",
-    recipe: true,
-    render: ({ sample }) => <RecipeScreen key={sample.id} recipe={sample.recipe} start="cook" />,
+    idea: true,
+    render: ({ sample }) => <RecipeScreen key={sample.id} recipe={sample.recipe} />,
   },
   {
     id: "saved",

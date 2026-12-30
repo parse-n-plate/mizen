@@ -18,13 +18,14 @@ import { Frame } from "./Frame";
 import { useSamples, type Sample } from "./recipes";
 import { GROUPS, SCENES, type Scene } from "./scenes";
 
+// Named after what the page was first called, so earlier choices are kept.
 const KEY = "mizen-illustration-scenarios";
 type Screen = "phone" | "desktop";
 type Setup = {
   dark: boolean;
   screen: Screen;
   sample: string;
-  /** Only the scenarios whose icons were changed. */
+  /** Only the examples whose icons were changed. */
   icons: Record<string, string[]>;
 };
 
@@ -40,13 +41,13 @@ const iconsOf = ({ id, icons = [] }: Scene, setup: Setup) =>
   });
 
 const sceneFromUrl = () => {
-  const open = new URLSearchParams(location.search).get("scenario");
+  const open = new URLSearchParams(location.search).get("example");
   return SCENES.find(({ id }) => id === open) ?? null;
 };
-const urlOf = (scene: Scene | null) => `?page=scenarios${scene ? `&scenario=${scene.id}` : ""}`;
+const urlOf = (scene: Scene | null) => `?page=examples${scene ? `&example=${scene.id}` : ""}`;
 
 /** App screens to try the icons, recipes and branding in. */
-export function Scenarios({ onPage }: { onPage: (page: Page) => void }) {
+export function Examples({ onPage }: { onPage: (page: Page) => void }) {
   const [setup, setSetup] = useState<Setup>(() => ({
     dark: false,
     screen: "phone",
@@ -99,7 +100,7 @@ export function Scenarios({ onPage }: { onPage: (page: Page) => void }) {
 
   return (
     <main className="flex h-dvh flex-col bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100">
-      <MakerHeader page="scenarios" onPage={onPage}>
+      <MakerHeader page="examples" onPage={onPage}>
         <DarkSwitch dark={setup.dark} onChange={(dark) => change({ dark })} />
       </MakerHeader>
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -158,7 +159,7 @@ const DarkSwitch = ({ dark, onChange }: { dark: boolean; onChange: (dark: boolea
   </label>
 );
 
-/** One scenario at full size, with what it can be tried with beside it. */
+/** One example at full size, with what it can be tried with beside it. */
 function OpenScene({
   scene,
   setup,
@@ -209,7 +210,7 @@ function OpenScene({
     <main className="flex h-dvh flex-col bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100">
       <header className="flex h-14 shrink-0 items-center gap-2 px-2 lg:px-3">
         <h1 className="sr-only">{scene.name}</h1>
-        <Breadcrumb home="Scenarios" onHome={onClose}>
+        <Breadcrumb home="Examples" onHome={onClose}>
           <span aria-current="page" className="truncate px-2 font-medium">
             {scene.name}
           </span>
@@ -232,12 +233,12 @@ function OpenScene({
         <Button
           size="icon"
           variant="ghost"
-          aria-label="Previous scenario"
+          aria-label="Previous example"
           onClick={() => onStep(-1)}
         >
           <AltArrowLeft aria-hidden />
         </Button>
-        <Button size="icon" variant="ghost" aria-label="Next scenario" onClick={() => onStep(1)}>
+        <Button size="icon" variant="ghost" aria-label="Next example" onClick={() => onStep(1)}>
           <AltArrowRight aria-hidden />
         </Button>
       </header>
@@ -266,7 +267,7 @@ function OpenScene({
         >
           <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
             {scene.idea
-              ? "An idea to try out. The app doesn’t have this yet."
+              ? "An idea to try out. The app doesn’t look like this yet."
               : scene.icons
                 ? "Swap the icons to see others in their place."
                 : "Built from the app’s own components."}

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export const PAGES = [
   { id: "icons", label: "Icons" },
   { id: "review", label: "Review" },
-  { id: "scenarios", label: "Scenarios" },
+  { id: "examples", label: "Examples" },
 ] as const;
 export type Page = (typeof PAGES)[number]["id"];
 

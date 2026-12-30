@@ -25,7 +25,7 @@ import { Gallery } from "./Gallery";
 import { PAGES, type Page } from "./MakerHeader";
 import { marksKey, readMarks } from "./marks";
 import { Review } from "./Review";
-import { Scenarios } from "./scenarios/Scenarios";
+import { Examples } from "./examples/Examples";
 import { useSavedNotes } from "./use-saved-notes";
 import { SpecEditor } from "./SpecEditor";
 import { useUndo } from "./useUndo";
@@ -149,7 +149,7 @@ export default function IllustrationMaker() {
   const close = () => openPage("icons");
 
   if (page === "review") return <Review onPage={openPage} onOpen={openIcon} />;
-  if (page === "scenarios") return <Scenarios onPage={openPage} />;
+  if (page === "examples") return <Examples onPage={openPage} />;
   if (page) {
     // Only drafts with changes are worth coming back to.
     const drafts = TABS.map(({ id }) => ({ id, draft: loadDraft(id) }))
