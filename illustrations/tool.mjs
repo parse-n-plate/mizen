@@ -253,15 +253,17 @@ const heads = {
           // The shadow on the handle runs on up the right of the head.
           fill(
             smooth([
-              [s.width * 0.16, base + h * 0.3],
-              [s.width * 0.16, base + h * 0.02],
-              [neck * 0.8, base - h * 0.1],
+              [s.width * 0.16, base + h],
+              [s.width * 0.16, base + h * 0.5],
+              [s.width * 0.16, base + h * 0.16],
+              [s.width * 0.22, base - h * 0.02],
+              [neck * 0.95, base - h * 0.13],
               [w * 0.55, base - h * 0.24],
               [w * 0.74, base - h * 0.42],
               [w - wide * 0.34, tip + h * 0.2],
               [w - wide * 0.3, tip - h * 0.1],
               [w * 2, tip - h * 0.1],
-              [w * 2, base + h * 0.3],
+              [w * 2, base + h],
             ]),
             headTone.shade
           ),

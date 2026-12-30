@@ -55,8 +55,9 @@ These come from the original artwork.
 - **View:** vessels are seen from slightly above, so the rim is an ellipse and the inside back wall is the darkest tone.
 - **Shapes:** hand-drawn, not geometric. Avoid perfect ellipses, mirrored halves and square corners, and let shading marks swell in the middle with rounded ends.
 - **Joins:** one part goes cleanly under the other. A knife handle ends under the metal collar. Whisk wires and rolling pin handles tuck in behind.
-- **Details:** use three dots, seeds, grains or spots, and make them large enough to see at 24px. Salt and pepper are the exception, as only many small grains read as either. Leave out any line the icon still reads without, such as extra fins, folds and creases.
+- **Details:** use three dots, seeds, grains or spots, and make them large enough to see at 24px. Salt and pepper are the exception, as only many tiny grains read as either. Keep those in the next tone of the same color so they blend in. Leave out any line the icon still reads without, such as extra fins, folds and creases.
 - **Shadows:** draw them as an area along the right side that carries on around the bottom, never as a line down the middle. On a blade it follows the cutting edge. On cut fruit it crosses the slices too. Keep them narrow, about a quarter of the width.
+- **Highlights:** fruit and vegetables get one short highlight on the upper left, in the light tone. Skip it where light lines already do the job, such as on an onion, and on cooked meat.
 - **Corners:** round them slightly, including where a curve meets a flat base, such as a mushroom cap.
 - **Thin shapes:** make them thicker than in life so they hold up at 24px and match the rounder foods, such as a chili, carrot or cucumber.
 - **Same food, same color:** every egg white is `shell` and every yolk is `yolk`, in all of its forms.

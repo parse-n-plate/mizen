@@ -326,6 +326,7 @@ const GROUPS: Record<string, string> = {
   centerColor: "color",
   shade: "details",
   mark: "details",
+  shine: "details",
   lines: "details",
   spots: "details",
   notches: "details",
