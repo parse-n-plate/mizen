@@ -78,8 +78,43 @@ const DISHES = {
 };
 const PICTURES = ["rice", ...Object.keys(DISHES)];
 
-/** A round picture of a food. The rice is the one on the original book. */
-const pictured = (name, x, y, r, plate, print) => {
+const brightness = (hex) =>
+  [0.3, 0.59, 0.11].reduce(
+    (sum, share, i) => sum + share * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16),
+    0
+  );
+
+/**
+ * Reprints a drawing in three inks. Its largest shape gets the middle one, and
+ * whatever is lighter or darker than that gets the first or the last.
+ */
+const printed = (layers, [light, middle, dark]) => {
+  const all = (list) => list.flatMap((layer) => [layer, ...all(layer.inside)]);
+  const extent = ({ shape }) =>
+    [0, 1].reduce((area, axis) => {
+      const values = shape.map((point) => point[axis]);
+      return area * (Math.max(...values) - Math.min(...values));
+    }, 1);
+  // Shading is drawn first and the lit side over it, so a later shape of much the same size wins.
+  const body = all(layers)
+    .filter(({ paint }) => paint)
+    .reduce((best, layer) => (extent(layer) >= extent(best) * 0.95 ? layer : best));
+  const level = brightness(body.paint);
+  const ink = (paint) => {
+    if (paint === body.paint) return middle;
+    return brightness(paint) > level ? light : dark;
+  };
+  const reprint = (list) =>
+    list.map((layer) => ({
+      ...layer,
+      paint: layer.paint && ink(layer.paint),
+      inside: reprint(layer.inside),
+    }));
+  return reprint(layers);
+};
+
+/** A round picture of a food, in the colors of the book. The rice is the one on the original book. */
+const pictured = (name, x, y, r, plate, inks) => {
   const shape = path(
     "M70 46C72 36 80 28 90 28C99 29 107 38 108 47C105 57 98 61 88 60C78 61 73 55 70 46Z"
   );
@@ -89,24 +124,24 @@ const pictured = (name, x, y, r, plate, print) => {
   return [
     fill(at(shape), plate),
     ...(name === "rice"
-      ? [fill(at(mound), print)]
-      : reshape(DISHES[name](), (points) =>
+      ? [fill(at(mound), inks[1])]
+      : reshape(printed(DISHES[name](), inks), (points) =>
           points.map(([px, py]) => [x + ((px - 64) * r) / 68, y + ((py - 64) * r) / 68])
         )),
   ];
 };
 
-const page = (kind, x, picture, ink, plate, print) => {
+const page = (kind, x, picture, ink, plate, inks) => {
   const row = (y, from = -12.5, to = 13, width = 5) =>
     stroke(`M${x + from} ${y}Q${x} ${y - 1.5} ${x + to} ${y + 0.5}`, width, ink);
   if (kind === "text") return [41, 53, 65].map((y) => row(y));
   if (kind === "list") {
     return [41, 54, 67].flatMap((y) => [fill(ellipse(x - 12, y, 3.6), ink), row(y, -3, 14)]);
   }
-  if (kind === "picture") return pictured(picture, x, 56, 21, plate, print);
+  if (kind === "picture") return pictured(picture, x, 56, 21, plate, inks);
   if (kind === "both") {
     return [
-      ...pictured(picture, x - 1, 45, 17, plate, print),
+      ...pictured(picture, x - 1, 45, 17, plate, inks),
       row(69, -13, 14, 4.6),
       row(78, -13, 14, 4.6),
     ];
@@ -265,6 +300,12 @@ const drawings = {
       return [left, right].some((page) => page === "picture" || page === "both");
     },
     draw: ({ cover, paper, print, book, left, right, picture, bookmark }) => {
+      // Inks for a picture on a light and on a darker plate.
+      const [onLight, onShade] = [paper.shade, paper.light].map((light) => [
+        light,
+        print.light,
+        print.shade,
+      ]);
       const ribbon = (d) => (bookmark ? [area(d, cover.deep)] : []);
       if (book === "closed") {
         return [
@@ -281,7 +322,7 @@ const drawings = {
             cover.main,
             [area("M10 0L28 0L28 107L10 118Z", cover.shade)]
           ),
-          ...pictured(picture, 70, 46, 28, paper.light, print.light),
+          ...pictured(picture, 70, 46, 28, paper.light, onLight),
           stroke("M52 88Q70 86 88 88", 5.6, paper.light),
         ];
       }
@@ -296,8 +337,8 @@ const drawings = {
         ),
         area("M11 30C24 19 48 19 63 30L64 94C52 84 30 84 10 88Z", paper.light),
         area("M62 30C78 17 100 19 114 27C115 45 117 70 118 88C100 84 78 84 64 94Z", paper.shade),
-        ...page(left, 38, picture, paper.shade, paper.shade, print.light),
-        ...page(right, 90, picture, print.light, paper.light, print.light),
+        ...page(left, 38, picture, paper.shade, paper.shade, onShade),
+        ...page(right, 90, picture, print.light, paper.light, onLight),
         ...ribbon("M60.5 27L67 27L67.5 112L64 107L60.5 112Z"),
       ];
     },
