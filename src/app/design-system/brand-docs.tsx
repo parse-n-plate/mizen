@@ -336,18 +336,18 @@ const BRAND_DOCS: Record<BrandGuidelinesSlug, BrandGuidelinesDoc> = {
                 className="h-8 w-8 rounded"
               />
             </AssetRow>
-            <AssetRow name="Prep tab icon" path="/assets/icon-prep.png">
+            <AssetRow name="Prep tab icon" path="/assets/illustrations/knife.svg">
               <Image
-                src="/assets/icon-prep.png"
+                src="/assets/illustrations/knife.svg"
                 alt=""
                 width={28}
                 height={28}
                 className="h-7 w-7"
               />
             </AssetRow>
-            <AssetRow name="Cook tab icon" path="/assets/icon-cook.svg">
+            <AssetRow name="Cook tab icon" path="/assets/illustrations/frying-pan.svg">
               <Image
-                src="/assets/icon-cook.svg"
+                src="/assets/illustrations/frying-pan.svg"
                 alt=""
                 width={28}
                 height={28}

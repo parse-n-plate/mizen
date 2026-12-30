@@ -474,7 +474,7 @@ function RecipePageContent() {
       onClick: () => selectTab("prep"),
       icon: (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/assets/icon-prep.png" alt="" className="h-6 w-6" aria-hidden="true" />
+        <img src="/assets/illustrations/knife.svg" alt="" className="h-6 w-6" aria-hidden="true" />
       ),
     },
     {
@@ -486,7 +486,12 @@ function RecipePageContent() {
       onClick: () => selectTab("cook"),
       icon: (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/assets/icon-cook.svg" alt="" className="h-6 w-6" aria-hidden="true" />
+        <img
+          src="/assets/illustrations/frying-pan.svg"
+          alt=""
+          className="h-6 w-6"
+          aria-hidden="true"
+        />
       ),
     },
   ];

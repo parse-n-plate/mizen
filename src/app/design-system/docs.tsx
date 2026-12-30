@@ -469,7 +469,7 @@ import Flag from "@solar-icons/react/csr/ui/Flag";`}</CodeBlock>
               ]}
             />
             <CodeBlock>{`<Image
-  src="/assets/icon-prep.png"
+  src="/assets/illustrations/knife.svg"
   alt=""
   width={24}
   height={24}
