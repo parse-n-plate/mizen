@@ -1,3 +1,6 @@
+import { place } from "./geometry.mjs";
+import { shadeOf } from "./palette.mjs";
+
 /** A filled shape. Anything in `inside` is cut to the shape's own edge. */
 export const fill = (shape, paint, inside = []) => ({ shape, paint, inside });
 
@@ -33,4 +36,63 @@ export function fitter(shapes, lean, margin = 2.5) {
         return [64 + (x - (left + right) / 2) * scale, 64 + (y - (top + bottom) / 2) * scale];
       }),
   };
+}
+
+/** Everything under `shadow` turns one tone darker, except what is already shaded. */
+const shaded = (layers, shadow, under) =>
+  layers.map((layer) => {
+    const lit =
+      layer.paint !== shadeOf(under) &&
+      !layer.inside.some(({ paint }) => shadeOf(paint) === layer.paint);
+    return {
+      ...layer,
+      inside: [
+        ...(lit ? shadow.map((shape) => fill(shape, shadeOf(layer.paint))) : []),
+        ...shaded(layer.inside, shadow, layer.paint),
+      ],
+    };
+  });
+
+export const amountRange = [1, 3, 1];
+
+/**
+ * Two or three of the same thing, side by side with the front one lit. They sit
+ * across the way the thing leans, so long foods lie next to each other.
+ */
+export function several(layers, amount = 1, lean = 0) {
+  if (amount < 2) return layers;
+  const a = ((lean + 12) * Math.PI) / 180;
+  const [across, down] = [
+    [Math.cos(a), Math.sin(a)],
+    [-Math.sin(a), Math.cos(a)],
+  ];
+  const span = ([dx, dy]) => {
+    const values = layers.flatMap(({ shape }) => shape.map(([x, y]) => x * dx + y * dy));
+    return Math.max(...values) - Math.min(...values);
+  };
+  const copy = (right, lower, size, turn) =>
+    reshape(layers, (shape) =>
+      place(
+        shape.map(([x, y]) => [x - 64, y - 64]),
+        across[0] * right + down[0] * lower,
+        across[1] * right + down[1] * lower,
+        size,
+        turn
+      )
+    );
+  const step = span(across) * (amount > 2 ? 0.62 : 0.74);
+  const front = copy(0, amount > 2 ? span(down) * 0.2 : 0, 1, 0);
+  const behind = (side) =>
+    shaded(
+      copy(side * step, 0, 0.94, side * 9),
+      front.map(({ shape }) =>
+        shape.map(([x, y]) => [x + side * across[0] * 4, y + side * across[1] * 4])
+      )
+    );
+  const all = [...(amount > 2 ? behind(-1) : []), ...behind(1), ...front];
+  const { fit } = fitter(
+    all.map(({ shape }) => shape),
+    0
+  );
+  return reshape(all, fit);
 }

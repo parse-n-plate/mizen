@@ -34,3 +34,12 @@ export const color = {
   brown: { light: "#c98a4b", main: "#a65a21", shade: "#84420f", deep: "#6b340a", dark: "#6b340a" },
   purple: { light: "#c763b4", main: "#a5358c", shade: "#7f2170", deep: "#641757", dark: "#641757" },
 };
+
+const TONES = ["light", "main", "shade", "deep", "dark"];
+const darker = new Map(
+  Object.values(color).flatMap((tones) =>
+    TONES.map((name, i) => [tones[name], tones[TONES[i + 1] ?? name]]).reverse()
+  )
+);
+/** The next tone down from a palette color. */
+export const shadeOf = (paint) => darker.get(paint) ?? paint;

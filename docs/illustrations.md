@@ -24,7 +24,7 @@ Interface icons are separate and come from Solar.
     vessel: "bowl", tone: "green",
     food: ["liquid", "yolk"],
     // name, across, front to back, size, turn, color
-    accents: [["ball", -0.6, -0.1, 0.86, 0, "butter"], ["leaf/herb", 0.18, 0.5, 1, 10]],
+    accents: [["ball", -0.62, -0.15, 1, 0, "butter"], ["leaf/herb", 0.68, -0.1, 1.05, -35]],
   },
 }
 ```
@@ -50,7 +50,13 @@ These come from the original artwork.
 - **Light:** comes from the upper left. The shade sits on the right, or as a short curved mark at the lower right of a round shape.
 - **View:** vessels are seen from slightly above, so the rim is an ellipse and the inside back wall is the darkest tone.
 - **Shapes:** hand-drawn, not geometric. Avoid perfect ellipses, mirrored halves and square corners, and let shading marks swell in the middle with rounded ends.
-- **Joins:** a knife handle sits over the metal collar. Whisk wires and rolling pin handles tuck in behind.
+- **Joins:** one part goes cleanly under the other. A knife handle ends under the metal collar. Whisk wires and rolling pin handles tuck in behind.
+- **Details:** use three dots, seeds, grains or spots, and make them large enough to see at 24px. Leave out any line the icon still reads without, such as extra fins, folds and creases.
+- **Shadows:** draw them as an area along the right side that carries on around the bottom, never as a line down the middle. Keep them narrow, about a quarter of the width.
+- **Corners:** round them slightly, including where a curve meets a flat base, such as a mushroom cap.
+- **Thin shapes:** make them thicker than in life so they hold up at 24px, such as a chili.
+- **Same food, same color:** every egg white is `shell` and every yolk is `yolk`, in all of its forms.
+- **Telling foods apart:** give each one the feature people know it by, such as the pale rib of a lettuce leaf.
 - **Small parts:** keep them to one tone, such as carrot tops, stems and a spatula handle.
 - **Tools:** run from lower left to upper right with the working end on top.
 - **Color:** cookware is blue, plates are cream, wood is orange. Bowls can be any palette color.
@@ -61,6 +67,8 @@ These come from the original artwork.
 - **Placement:** accents use positions from -1 to 1 on the food surface, so they still fit if the vessel changes.
 - **Clipping:** food is cut by the front rim of a bowl or pan. It can rise above the back rim. Plates do not cut food.
 - **Density:** three to seven accents, of at most three kinds, or five in a shallow bowl. More turns to noise at 24px.
+- **Variety:** when a topping repeats, change its size, turn and spacing. If most of a dish is one color, add a second one. Meat is matte, so it gets no highlight.
+- **No faces:** two round toppings side by side above a curved strip look like eyes and a mouth. Group them to one side instead.
 - **Contrast:** the bowl must differ from the food. Do not put red soup in a red bowl or rice on a cream plate.
 - **Optical fixes:** adjust the size or position of one accent in the catalog entry. If the shared part looks wrong everywhere, change the part.
 
@@ -81,7 +89,9 @@ A **shallow bowl** takes the same food as a bowl and shows more of it. A **steam
 
 - **Round:** tomato, onion, garlic, lemon, apple, pear, potato.
 - **Long:** carrot, cucumber, chili.
-- **Cut in half:** egg, avocado, orange.
+- **Cut in half:** egg, avocado, orange. Citrus has six segments.
+
+**Amount** shows one, two or three of an ingredient, or of a food in `drawings.mjs`. Use `amount: 2` in an entry instead of drawing a pair as a new icon.
 
 The **Wobble** slider makes a round or halved food less even. Use it on anything that looks like a perfect ellipse.
 
@@ -89,7 +99,7 @@ The **Wobble** slider makes a round or halved food less even. Use it on anything
 
 Things with their own outline are drawn one at a time in `illustrations/drawings.mjs`, such as the ruler, recipe book, fish and croissant.
 
-Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a slider for the number of marks. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
+Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a slider for the number of marks. The egg timer has one for its minutes, which sets both the number and the red wedge. The shrimp can be peeled, or whole with an eye. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
 
 Some foods and dishes follow two reference sheets in the Mizen Designs Figma file. They are marked `figma` in the catalog. Other packaged foods, such as milk and cans, have no builder yet.
 
@@ -129,11 +139,11 @@ Some foods and dishes follow two reference sheets in the Mizen Designs Figma fil
 | <img src="../public/assets/illustrations/potato-soup.svg" height="72" alt=""><br>Potato soup       | <img src="../public/assets/illustrations/salmon-nigiri.svg" height="72" alt=""><br>Salmon nigiri   | <img src="../public/assets/illustrations/bibimbap.svg" height="72" alt=""><br>Bibimbap             |
 | <img src="../public/assets/illustrations/dumplings.svg" height="72" alt=""><br>Steamed dumplings   | <img src="../public/assets/illustrations/poke-bowl.svg" height="72" alt=""><br>Poke bowl           | <img src="../public/assets/illustrations/eggs.svg" height="72" alt=""><br>Eggs                     |
 | <img src="../public/assets/illustrations/steak.svg" height="72" alt=""><br>Steak                   | <img src="../public/assets/illustrations/drumstick.svg" height="72" alt=""><br>Drumstick           | <img src="../public/assets/illustrations/fish.svg" height="72" alt=""><br>Fish                     |
-| <img src="../public/assets/illustrations/noodle-nest.svg" height="72" alt=""><br>Noodle nest       | <img src="../public/assets/illustrations/crab.svg" height="72" alt=""><br>Crab                     | <img src="../public/assets/illustrations/potatoes.svg" height="72" alt=""><br>Potatoes             |
+| <img src="../public/assets/illustrations/noodle-nest.svg" height="72" alt=""><br>Noodle nest       | <img src="../public/assets/illustrations/crab.svg" height="72" alt=""><br>Crab                     | <img src="../public/assets/illustrations/whole-shrimp.svg" height="72" alt=""><br>Whole shrimp     |
 | <img src="../public/assets/illustrations/shrimp.svg" height="72" alt=""><br>Shrimp                 | <img src="../public/assets/illustrations/salt-shaker.svg" height="72" alt=""><br>Salt shaker       | <img src="../public/assets/illustrations/whole-egg.svg" height="72" alt=""><br>Whole egg           |
 | <img src="../public/assets/illustrations/fried-egg.svg" height="72" alt=""><br>Fried egg           | <img src="../public/assets/illustrations/cherry-tomato.svg" height="72" alt=""><br>Cherry tomato   | <img src="../public/assets/illustrations/tomato-wedge.svg" height="72" alt=""><br>Tomato wedge     |
 | <img src="../public/assets/illustrations/basil.svg" height="72" alt=""><br>Basil                   | <img src="../public/assets/illustrations/herb.svg" height="72" alt=""><br>Herb leaf                | <img src="../public/assets/illustrations/lettuce.svg" height="72" alt=""><br>Lettuce               |
-| <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             |                                                                                                    |                                                                                                    |
+| <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             | <img src="../public/assets/illustrations/pepper-shaker.svg" height="72" alt=""><br>Pepper shaker   |                                                                                                    |
 
 ## Original artwork
 

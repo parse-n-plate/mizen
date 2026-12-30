@@ -30,6 +30,11 @@ const MARK = path(
   "M6.6 -.9C7 3 3.6 6.8 -.3 6.6C-1.7 6.5 -1.6 5 -.4 4.7C2.3 4 4.1 2.2 4.9 -.8C5.2 -2 6.5 -2 6.6 -.9Z"
 );
 
+/** Lumpy and matte, as minced meat is. */
+const MEATBALL = path(
+  "M-8 1C-9 -2 -7 -4 -5.6 -6C-3.6 -8.6 -1 -7.4 1 -8.2C4 -8.8 6 -6.4 7.2 -4.4C9 -2 7.8 .6 8 2.6C7.6 5.6 5 6.4 3.4 7.6C1 9 -1.4 7.6 -3.6 7.4C-6.6 6.6 -6.8 3.6 -8 1Z"
+);
+
 /** A ruffled lettuce leaf. `paint` and `rib` let a salad vary its leaves. */
 export const lettuce = (at, paint, rib) => [
   fill(at(path(LEAF)), paint, [fill(at(line("M-9 5Q0 0 8 -7", 2.4, 1.4)), rib)]),
@@ -41,10 +46,18 @@ export const mushroom = (at, { cap, stem, gills }, shaded = false) => [
     stem.light,
     shaded ? [fill(at(path("M1.2 0C2 4 2 8 0.5 12L6 12L6 0Z")), stem.shade)] : []
   ),
-  fill(at(path("M-11 2C-11 -7 -5 -10 0 -10C5 -10 11 -7 11 2C6 4 -6 4 -11 2Z")), cap.light, [
-    ...(shaded ? [fill(at(path("M5 -11C9 -6 9 -1 6 5L13 5L13 -11Z")), cap.main)] : []),
-    fill(at(path("M-7 1.5C-5 -4 5 -4 7 1.5C3 3 -3 3 -7 1.5Z")), gills.light),
-  ]),
+  fill(
+    at(
+      path(
+        "M-10.9 .2C-10.6 -7 -5 -10 0 -10C5 -10 10.6 -7 10.9 .2C11.1 1.9 10.2 2.4 8.8 2.7C4 3.7 -4 3.7 -8.8 2.7C-10.2 2.4 -11.1 1.9 -10.9 .2Z"
+      )
+    ),
+    cap.light,
+    [
+      ...(shaded ? [fill(at(path("M5 -11C9 -6 9 -1 6 5L13 5L13 -11Z")), cap.main)] : []),
+      fill(at(path("M-7 1.5C-5 -4 5 -4 7 1.5C3 3 -3 3 -7 1.5Z")), gills.light),
+    ]
+  ),
 ];
 
 const kinds = {
@@ -53,12 +66,16 @@ const kinds = {
       tone: "red",
       draw: (at, c) => [fill(at(BALL), c.main, [fill(at(MARK), markOf(c))])],
     },
-    shiny: {
+    meat: {
       tone: "brown",
       draw: (at, c) => [
-        fill(at(BALL), c.main, [
-          fill(at(MARK), markOf(c)),
-          fill(at(ellipse(-2.4, -2.4, 1.6, 1.2)), c.light),
+        fill(at(MEATBALL), c.shade, [
+          fill(at(MEATBALL.map(([x, y]) => [x - 1.8, y - 1.3])), c.main),
+          ...[
+            [-3.4, -2.6, 20],
+            [1.8, -4, -25],
+            [-0.4, 2.4, 10],
+          ].map(([x, y, turn]) => fill(at(ellipse(x, y, 1.5, 1.1, turn)), c.shade)),
         ]),
       ],
     },
@@ -100,7 +117,18 @@ const kinds = {
         ]),
       ],
     },
-    lettuce: { tone: "green", draw: (at, c) => lettuce(at, c.light, c.main) },
+    lettuce: {
+      tone: "green",
+      draw: (at, c) => [
+        fill(at(path(LEAF)), c.light, [
+          // A pale rib with veins is what tells lettuce from other leaves.
+          ...["M-5 3.5Q-5 -2 -7 -6", "M0 0Q1 -5 0 -10", "M-1 1Q5 3 9 2"].map((d) =>
+            fill(at(line(d, 1.8, 1)), c.main)
+          ),
+          fill(at(line("M-16 8Q-2 2 8 -7", 5, 1.6)), color.butter.light),
+        ]),
+      ],
+    },
   },
   egg: {
     // The whole ingredient, made small.
@@ -181,11 +209,10 @@ const kinds = {
           [
             fill(at(path("M-40 6C-20 12 16 12 40 2L40 30L-40 30Z")), c.shade),
             ...[
-              [-19, -5, 40],
-              [-4, 3, 0],
-              [9, 5, 20],
-              [24, 0, -30],
-            ].map(([x, y, turn]) => fill(at(ellipse(x, y, 3.6, 2.6, turn)), color.butter.main)),
+              [-19, -4, 40],
+              [2, 4, 10],
+              [23, 0, -30],
+            ].map(([x, y, turn]) => fill(at(ellipse(x, y, 4, 2.9, turn)), color.butter.main)),
           ]
         ),
       ],
@@ -228,11 +255,10 @@ const kinds = {
           [
             fill(at(path("M-20 6C-6 10 10 6 18 -6L26 20L-20 20Z")), c.shade),
             ...[
-              [-8, -4, 30],
-              [2, -8, -30],
-              [5, 1, 20],
-              [-5, 6, -10],
-            ].map(([x, y, turn]) => fill(at(ellipse(x, y, 2.8, 1.4, turn)), c.deep)),
+              [-9, -2, 30],
+              [2, -7, -30],
+              [2, 4, 15],
+            ].map(([x, y, turn]) => fill(at(ellipse(x, y, 3.2, 1.7, turn)), c.deep)),
           ]
         ),
       ],
