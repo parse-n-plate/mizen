@@ -23,6 +23,7 @@ import { DishEditor } from "./DishEditor";
 import { readDraft, writeDraft } from "./draft";
 import { Gallery } from "./Gallery";
 import { marksKey, readMarks } from "./marks";
+import { useSavedNotes } from "./use-saved-notes";
 import { SpecEditor } from "./SpecEditor";
 import { useUndo } from "./useUndo";
 import { Workbench } from "./Workbench";
@@ -74,6 +75,7 @@ export default function IllustrationMaker() {
   const [gallery, setGallery] = useState(galleryFromUrl);
   const [annotating, setAnnotating] = useState(false);
   const [marks, setMarks] = useState(readMarks);
+  useSavedNotes(marks);
   const [chosenPart, setPart] = useState<Part | null>(null);
   const parts = partsOf(kind, draft.from);
   const part = chosenPart && parts.includes(chosenPart) ? chosenPart : parts[0];

@@ -39,7 +39,7 @@ export function fitter(shapes, lean, margin = 2.5) {
 }
 
 /** Everything under `shadow` turns one tone darker, except what is already shaded. */
-const shaded = (layers, shadow, under) =>
+export const shaded = (layers, shadow, under) =>
   layers.map((layer) => {
     const lit =
       layer.paint !== shadeOf(under) &&

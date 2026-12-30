@@ -1,5 +1,5 @@
 import { ellipse, line, path, place, smooth } from "./geometry.mjs";
-import { amountRange, fill, fitter, several } from "./layers.mjs";
+import { amountRange, fill, fitter, several, shaded } from "./layers.mjs";
 import { color } from "./palette.mjs";
 
 /**
@@ -192,7 +192,7 @@ const centers = {
         point(end, outer - 0.14),
         point(end - 3, 0.4),
       ]);
-      return fill(at(shape), middle > 85 && middle < 200 ? tone.shade : tone.main);
+      return fill(at(shape), tone.main);
     });
   },
 };
@@ -260,6 +260,7 @@ export const ingredientTemplates = {
 };
 /** Ingredients that other drawings are also made from. */
 export const commonIngredients = {
+  carrot: { width: 58, height: 104, taper: 0.7, bend: 6, notches: 2, lean: 40 },
   egg: {
     family: "round",
     color: "shell",
@@ -379,6 +380,24 @@ function buildOne(spec) {
     const flesh = s.rim ? shrink(outline, s.rim * scale) : outline;
     const [x, y] = within(outline, 0, s.centerDown);
     const at = (shape) => place(shape, x, y, scale, s.lean);
+    if (s.center === "segments") {
+      // The shadow falls across the whole cut face, slices included.
+      const [across, down] = [0, 1].map((axis) => {
+        const values = outline.map((point) => point[axis]);
+        return (Math.max(...values) - Math.min(...values)) / 2;
+      });
+      const shadow = path(
+        "M1.1 -.5C.75 -.32 .4 -.08 .16 .2C-.04 .44 -.14 .7 -.18 1.1L1.4 1.3Z"
+      ).map(([px, py]) => [middle[0] + px * across, middle[1] + py * down]);
+      return shaded(
+        [
+          ...(s.rim ? [fill(outline, rim.main)] : []),
+          fill(flesh, tone.main),
+          ...centers.segments(at, s.centerSize, color[s.centerColor]),
+        ],
+        [shadow]
+      );
+    }
     return [
       ...(s.rim ? [fill(outline, rim.main)] : []),
       fill(flesh, s.shade ? tone.shade : tone.main, s.shade ? [fill(lit(flesh), tone.main)] : []),
@@ -408,7 +427,7 @@ function buildOne(spec) {
     inside.push(fill(ellipse(...within(outline, across, down), 4.8, 3.4, 20), tone.shade));
   }
   for (let i = 0; i < (s.notches ?? 0); i++) {
-    const down = 0.3 + (0.5 * i) / Math.max(1, s.notches - 1);
+    const down = 0.3 + (0.3 * i) / Math.max(1, s.notches - 1);
     const [from, to] = i % 2 ? [0.2, 0.75] : [-0.75, -0.1];
     const ends = [within(outline, from, down), within(outline, to, down + 0.03)];
     inside.push(fill(line(ends, 4.6), i % 2 ? tone.deep : tone.shade));

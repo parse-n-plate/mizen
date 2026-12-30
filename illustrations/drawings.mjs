@@ -1,6 +1,7 @@
 import { ellipse, line, path, place } from "./geometry.mjs";
 import { amountRange, fill, reshape, several } from "./layers.mjs";
 import { color } from "./palette.mjs";
+import { buildDish } from "./dish.mjs";
 import { buildIngredient, commonIngredients } from "./ingredient.mjs";
 import { drawTopping, mushroom } from "./toppings.mjs";
 
@@ -45,6 +46,102 @@ const leg = (d, paint, width = 9) => stroke(d, width, paint, width * 0.85);
 
 const spread = (count, from, to) =>
   Array.from({ length: count }, (_, i) => from + ((to - from) * i) / Math.max(1, count - 1));
+
+/** What can go on a page of the recipe book. */
+const PAGES = ["text", "list", "picture", "both", "blank"];
+const DISHES = {
+  tomato: () => buildIngredient({ family: "round" }),
+  carrot: () => buildIngredient({ family: "long", ...commonIngredients.carrot }),
+  egg: () => buildDrawing({ shape: "friedEgg" }),
+  fish: () => buildDrawing({ shape: "fish" }),
+  croissant: () => buildDrawing({ shape: "croissant" }),
+  mushroom: () => buildDrawing({ shape: "mushroom" }),
+  soup: () =>
+    buildDish({
+      vessel: "bowl",
+      tone: "blue",
+      food: ["liquid", "red"],
+      accents: [["leaf/basil", 0, 0, 1.6]],
+    }),
+};
+const PICTURES = ["rice", ...Object.keys(DISHES)];
+
+/** A round picture of a food. The rice is the one on the original book. */
+const pictured = (name, x, y, r, plate, print) => {
+  const shape = path(
+    "M70 46C72 36 80 28 90 28C99 29 107 38 108 47C105 57 98 61 88 60C78 61 73 55 70 46Z"
+  );
+  const mound = path("M79 49C79 43 84 37 88 38C94 38 97 44 99 49C94 53 84 52 79 49Z");
+  const at = (points) =>
+    points.map(([px, py]) => [x + ((px - 89) * r) / 17, y + ((py - 45) * r) / 17]);
+  return [
+    fill(at(shape), plate),
+    ...(name === "rice"
+      ? [fill(at(mound), print)]
+      : reshape(DISHES[name](), (points) =>
+          points.map(([px, py]) => [x + ((px - 64) * r) / 68, y + ((py - 64) * r) / 68])
+        )),
+  ];
+};
+
+const page = (kind, x, picture, ink, plate, print) => {
+  const row = (y, from = -12.5, to = 13, width = 5) =>
+    stroke(`M${x + from} ${y}Q${x} ${y - 1.5} ${x + to} ${y + 0.5}`, width, ink);
+  if (kind === "text") return [41, 53, 65].map((y) => row(y));
+  if (kind === "list") {
+    return [41, 54, 67].flatMap((y) => [fill(ellipse(x - 12, y, 3.6), ink), row(y, -3, 14)]);
+  }
+  if (kind === "picture") return pictured(picture, x, 56, 21, plate, print);
+  if (kind === "both") {
+    return [
+      ...pictured(picture, x - 1, 45, 17, plate, print),
+      row(69, -13, 14, 4.6),
+      row(78, -13, 14, 4.6),
+    ];
+  }
+  return [];
+};
+
+const peeledShrimp = (meat) => [
+  area(
+    "M76 92C88 78 106 70 120 74C125 84 118 93 108 97C118 101 123 110 118 119C102 124 84 116 74 106Z",
+    meat.shade
+  ),
+  area(
+    "M96 40C98 22 72 8 46 14C18 22 2 46 5 74C8 104 38 120 68 114C80 111 88 106 88 98C86 90 78 88 68 88C50 90 40 80 42 68C44 56 54 50 68 52C84 54 95 50 96 40Z",
+    meat.main,
+    [
+      area("M0 72C10 100 40 110 92 94L92 130L0 130Z", meat.shade),
+      stroke("M48 6C48 24 52 38 58 56", 6.5, meat.light),
+      stroke("M4 44C20 48 32 56 46 68", 6.5, meat.light),
+      stroke("M20 106C28 96 36 90 46 82", 6.5, meat.light),
+    ]
+  ),
+];
+
+/** Arched, with the head on the right and the legs hanging below. */
+const wholeShrimp = (meat, eye) => [
+  stroke("M108 50C104 30 108 16 124 12", 4.2, meat.shade, 3),
+  ...["M60 60L52 84", "M74 66L68 92", "M88 70L85 94"].map((d) => leg(d, meat.shade, 8)),
+  area(
+    "M20 92C34 92 46 98 54 108C50 116 42 117 36 113C36 121 30 126 22 124C12 116 10 102 14 92Z",
+    meat.shade
+  ),
+  area(
+    "M124 66C116 42 94 20 62 19C28 19 5 44 6 76C7 90 12 98 20 103C28 104 36 100 40 93C35 84 37 74 46 69C56 65 66 70 76 76C92 84 112 80 124 66Z",
+    meat.main,
+    [
+      area(
+        "M0 60C14 88 26 90 38 84C34 60 60 56 78 64C96 72 112 70 128 60L128 110L0 110Z",
+        meat.shade
+      ),
+      stroke("M78 16C70 32 70 52 78 78", 6.5, meat.light),
+      stroke("M42 18C42 34 46 50 54 72", 6.5, meat.light),
+      stroke("M6 52C18 56 30 64 42 78", 6.5, meat.light),
+    ]
+  ),
+  fill(ellipse(98, 50, 5.6), eye.deep),
+];
 
 /**
  * Foods and kitchen things with an outline of their own. `colors` names each
@@ -130,6 +227,13 @@ const drawings = {
           [area("M96 10C112 60 108 112 26 112L14 130L130 130L130 10Z", body.shade)]
         ),
         fill(ellipse(x, y, r, r), face.light),
+        // Eight marks, left out where the time covers them.
+        ...Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2)
+          .filter((a) => a > reach + 0.1 && a > 0)
+          .map((a) => {
+            const at = (reach) => [x + Math.sin(a) * r * reach, y - Math.cos(a) * r * reach];
+            return fill(line([at(0.62), at(0.8)], 3.6), body.deep);
+          }),
         // The time left, as on a kitchen timer that winds down.
         fill(minutes < 60 ? [[x, y], ...wedge] : wedge, time.main),
         fill(ellipse(x, y, 4.2), body.dark),
@@ -140,25 +244,51 @@ const drawings = {
 
   recipeBook: {
     colors: { cover: "red", paper: "butter", print: "orange" },
-    draw: ({ cover, paper, print }) => [
-      area(
-        "M5 32C8 30 12 29 16 28L112 28C118 28 121 32 121 38L125 95C125 101 122 102 117 102C98 97 82 99 72 104C66 108 62 108 56 104C44 98 26 99 14 102C6 102 3 100 3 95Z",
-        cover.main
-      ),
-      area(
-        "M11 40L10 91C12 96 16 95 20 94C36 91 50 92 58 97C62 101 66 101 70 97C82 91 98 92 108 95C114 96 118 94 118 90L114 40Z",
-        print.light
-      ),
-      area("M11 30C24 19 48 19 63 30L64 94C52 84 30 84 10 88Z", paper.light),
-      area("M62 30C78 17 100 19 114 27C115 45 117 70 118 88C100 84 78 84 64 94Z", paper.shade),
-      ...[41, 53, 65].map((y) => stroke(`M26 ${y}Q38 ${y - 1.5} 50 ${y + 0.5}`, 5, paper.shade)),
-      area(
-        "M70 46C72 36 80 28 90 28C99 29 107 38 108 47C105 57 98 61 88 60C78 61 73 55 70 46Z",
-        paper.light
-      ),
-      area("M79 49C79 43 84 37 88 38C94 38 97 44 99 49C94 53 84 52 79 49Z", print.light),
-      ...[69, 78].map((y) => stroke(`M77 ${y}Q90 ${y - 1.5} 104 ${y + 0.5}`, 4.6, print.light)),
-    ],
+    settings: { book: "open", left: "text", right: "both", picture: "rice", bookmark: false },
+    choices: { book: ["open", "closed"], left: PAGES, right: PAGES, picture: PICTURES },
+    /** Whether a setting shows up in the drawing. */
+    uses: (key, { book, left, right }) => {
+      if (key === "left" || key === "right") return book === "open";
+      if (key !== "picture" || book === "closed") return true;
+      return [left, right].some((page) => page === "picture" || page === "both");
+    },
+    draw: ({ cover, paper, print, book, left, right, picture, bookmark }) => {
+      const ribbon = (d) => (bookmark ? [area(d, cover.deep)] : []);
+      if (book === "closed") {
+        return [
+          area(
+            "M24 10L102 8C108 8 111 11 111 17L112 112C112 118 109 121 103 121L28 122C20 122 15 117 15 109L16 20C16 14 19 10 24 10Z",
+            cover.shade
+          ),
+          area("M24 102L106 101L106 115L28 116C20 116 18 104 24 102Z", paper.light, [
+            stroke("M20 109L110 108", 2.6, paper.shade),
+          ]),
+          ...ribbon("M82 98L94 98L94 126L88 120L82 126Z"),
+          area(
+            "M24 6L102 5C108 5 111 8 111 14L111 98C111 103 109 105 104 105L30 106C22 106 18 110 16 114L15 17C15 10 18 6 24 6Z",
+            cover.main,
+            [area("M10 0L28 0L28 107L10 118Z", cover.shade)]
+          ),
+          ...pictured(picture, 70, 46, 28, paper.light, print.light),
+          stroke("M52 88Q70 86 88 88", 5.6, paper.light),
+        ];
+      }
+      return [
+        area(
+          "M5 32C8 30 12 29 16 28L112 28C118 28 121 32 121 38L125 95C125 101 122 102 117 102C98 97 82 99 72 104C66 108 62 108 56 104C44 98 26 99 14 102C6 102 3 100 3 95Z",
+          cover.main
+        ),
+        area(
+          "M11 40L10 91C12 96 16 95 20 94C36 91 50 92 58 97C62 101 66 101 70 97C82 91 98 92 108 95C114 96 118 94 118 90L114 40Z",
+          print.light
+        ),
+        area("M11 30C24 19 48 19 63 30L64 94C52 84 30 84 10 88Z", paper.light),
+        area("M62 30C78 17 100 19 114 27C115 45 117 70 118 88C100 84 78 84 64 94Z", paper.shade),
+        ...page(left, 38, picture, paper.shade, paper.shade, print.light),
+        ...page(right, 90, picture, print.light, paper.light, print.light),
+        ...ribbon("M60.5 27L67 27L67.5 112L64 107L60.5 112Z"),
+      ];
+    },
   },
 
   cuttingBoard: {
@@ -274,6 +404,7 @@ const drawings = {
             ],
             back.deep
           ),
+          stroke("M26 60C32 71 34 84 33 101", 3.8, back.main),
           stroke("M2 91L11 90", 3, back.deep),
         ]
       ),
@@ -360,37 +491,12 @@ const drawings = {
   shrimp: {
     colors: { meat: "coral", eye: "charcoal" },
     settings: { whole: false },
-    draw: ({ meat, eye, whole }) => [
-      ...(whole
-        ? [
-            stroke("M92 30C104 14 114 10 123 14", 3.6, meat.shade, 2.4),
-            stroke("M94 38C108 28 118 30 124 38", 3.6, meat.shade, 2.4),
-            ...["M60 58L70 70", "M50 66L61 78", "M50 78L62 88"].map((d) => leg(d, meat.shade, 6)),
-          ]
-        : []),
-      area(
-        "M76 92C88 78 106 70 120 74C125 84 118 93 108 97C118 101 123 110 118 119C102 124 84 116 74 106Z",
-        meat.shade
-      ),
-      area(
-        whole
-          ? "M110 38C100 20 72 8 46 14C18 22 2 46 5 74C8 104 38 120 68 114C80 111 88 106 88 98C86 90 78 88 68 88C50 90 40 80 42 68C44 56 54 50 68 52C86 54 104 50 110 38Z"
-          : "M96 40C98 22 72 8 46 14C18 22 2 46 5 74C8 104 38 120 68 114C80 111 88 106 88 98C86 90 78 88 68 88C50 90 40 80 42 68C44 56 54 50 68 52C84 54 95 50 96 40Z",
-        meat.main,
-        [
-          area("M0 72C10 100 40 110 92 94L92 130L0 130Z", meat.shade),
-          stroke("M48 6C48 24 52 38 58 56", 6.5, meat.light),
-          stroke("M4 44C20 48 32 56 46 68", 6.5, meat.light),
-          stroke("M20 106C28 96 36 90 46 82", 6.5, meat.light),
-        ]
-      ),
-      ...(whole ? [fill(ellipse(83, 31, 5.4), eye.deep)] : []),
-    ],
+    draw: ({ meat, eye, whole }) => (whole ? wholeShrimp(meat, eye) : peeledShrimp(meat)),
   },
 
   saltShaker: {
-    colors: { glass: "blue", filling: "shell", lid: "butter" },
-    draw: ({ glass, filling, lid }) => [
+    colors: { glass: "blue", filling: "cream", grains: "steel", lid: "butter" },
+    draw: ({ glass, filling, grains, lid }) => [
       area(
         "M34 40C46 36 84 36 96 40C104 56 112 84 112 108C112 122 88 125 64 125C40 125 17 122 17 108C18 84 26 54 34 40Z",
         glass.light,
@@ -405,6 +511,30 @@ const drawings = {
         "M31 68C44 57 84 56 98 68C100 82 104 98 102 109C90 118 42 118 25 109C24 96 28 78 31 68Z",
         filling.light,
         [area("M20 88C50 91 80 86 110 78L110 122L20 122Z", filling.main)]
+      ),
+      // Many small grains, as three large dots would not read as salt.
+      ...dots(
+        [
+          [40, 74],
+          [54, 68],
+          [69, 73],
+          [84, 69],
+          [92, 80],
+          [34, 87],
+          [48, 84],
+          [62, 86],
+          [77, 85],
+          [41, 99],
+          [56, 98],
+          [70, 101],
+          [85, 97],
+          [95, 104],
+          [33, 107],
+          [49, 109],
+          [63, 111],
+          [80, 109],
+        ].map(([x, y]) => [x, y, 2.3, 2.1]),
+        grains.main
       ),
       area("M34 18L34 36C40 47 88 47 94 36L94 18Z", lid.deep),
       fill(ellipse(64, 17, 30, 13), lid.light),
@@ -551,6 +681,10 @@ export const drawingTemplates = Object.fromEntries(
     { ...colors, ...settings, ...(FOODS.has(shape) && { amount: 1 }), size: 1, lean: 0 },
   ])
 );
+/** Settings that are picked by name, such as what is on a page. */
+export const drawingChoices = (shape) => drawings[shape].choices ?? {};
+export const drawingUses = (shape, key, spec) => drawings[shape].uses?.(key, spec) ?? true;
+
 export const drawingRanges = {
   count: [2, 7, 1],
   minutes: [1, 60, 1],
