@@ -26,6 +26,7 @@ export const color = {
   cream: { light: "#fbfaf6", main: "#f2eee4", shade: "#e0dac8", deep: "#cfc7b0", dark: "#cfc7b0" },
   shell: { light: "#fef6e2", main: "#fdeecb", shade: "#f6cf98", deep: "#e6b173", dark: "#e6b173" },
   coral: { light: "#ff8350", main: "#ff5a1c", shade: "#e2330a", deep: "#b81d02", dark: "#b81d02" },
+  pink: { light: "#ffc9b5", main: "#ffab93", shade: "#f58a72", deep: "#dc6550", dark: "#dc6550" },
   charcoal: {
     light: "#655a70",
     main: "#3b3d5a",
