@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { ColorTip } from "./ColorTip";
 
 /** Selected choices get a ring. Everything else stays quiet so the drawing stands out. */
-const choice = (selected: boolean) =>
+export const choice = (selected: boolean) =>
   cn(
     "outline-none transition-[background-color,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-stone-900",
     selected

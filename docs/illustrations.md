@@ -31,6 +31,17 @@ Interface icons are separate and come from Solar.
 
 Changing a shared part updates every illustration that uses it. Check `git diff --stat public/assets/illustrations` to see which ones moved.
 
+## Review and try them out
+
+The maker has two more pages beside **Icons**.
+
+- **Review** goes through the icons one at a time. Swipe right or press the right arrow to accept one. Swipe left or press the left arrow to mark it, with a note on what to change. Filter by batch or section, and open any icon in the editor. An icon that changes after you reviewed it goes back to **To review**, with your note. **Copy notes** copies everything marked in the current filter. When you run the app locally, choices are saved in `.illustration-notes/review.json`. On preview links they stay in your browser.
+- **Scenarios** shows the icons, recipes and branding in place, such as in an ingredient list, on the homepage or as stickers. Open one to switch the recipe, swap its icons, and see it on a phone, on a desktop and in dark. To add one, add an entry to `scenarios/scenes.tsx` in `src/components/illustration-maker/`. Mark it `idea` if the app does not have it yet.
+
+![Scenarios](screenshots/illustration-scenarios.png)
+
+## How entries work
+
 A tool or ingredient entry lists only what differs from its template, so `tool: { head: "whisk", length: 34 }` is a whisk with a shorter handle. Changing a template updates every entry built on it.
 
 ## Shared parts
