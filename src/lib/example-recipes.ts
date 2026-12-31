@@ -1,10 +1,5 @@
-import type { Food } from "@/components/homepage/AppPictures";
-
 /** The dishes with their own artwork. */
-export type Dish = Extract<
-  Food,
-  "taco" | "soup" | "loaf" | "curry" | "salmon" | "pie" | "stew" | "pasta"
->;
+export type Dish = "taco" | "soup" | "loaf" | "curry" | "salmon" | "pie" | "stew" | "pasta";
 export type ExampleIngredient = { name: string; amount: string };
 
 export type ExampleRecipe = {

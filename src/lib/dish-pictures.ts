@@ -1,7 +1,7 @@
 import type { Dish } from "@/lib/example-recipes";
 
 /** Exported from the illustration maker, so edit them there. */
-const icon = (id: string) => `/assets/illustrations/${id}.svg`;
+export const illustration = (id: string) => `/assets/illustrations/${id}.svg`;
 
 type DishPicture = {
   /** Behind the picture. */
@@ -15,43 +15,53 @@ type DishPicture = {
 
 /** The artwork for each example recipe. */
 export const DISH_PICTURES: Record<Dish, DishPicture> = {
-  taco: { ground: "#ff9d7d", dish: icon("taco"), ingredient: icon("lime"), tool: icon("knife") },
+  taco: {
+    ground: "#ff9d7d",
+    dish: illustration("taco"),
+    ingredient: illustration("lime"),
+    tool: illustration("knife"),
+  },
   soup: {
     ground: "#8fd3f4",
-    dish: icon("potato-soup"),
-    ingredient: icon("carrot"),
-    tool: icon("wooden-spoon"),
+    dish: illustration("potato-soup"),
+    ingredient: illustration("carrot"),
+    tool: illustration("wooden-spoon"),
   },
-  loaf: { ground: "#ffcf45", dish: icon("bread"), ingredient: icon("banana"), tool: icon("whisk") },
+  loaf: {
+    ground: "#ffcf45",
+    dish: illustration("bread"),
+    ingredient: illustration("banana"),
+    tool: illustration("whisk"),
+  },
   curry: {
     ground: "#f9a9c3",
-    dish: icon("chickpea-curry"),
-    ingredient: icon("garlic"),
-    tool: icon("measuring-cup"),
+    dish: illustration("chickpea-curry"),
+    ingredient: illustration("garlic"),
+    tool: illustration("measuring-cup"),
   },
   salmon: {
     ground: "#74cdbd",
-    dish: icon("salmon-fillet"),
-    ingredient: icon("lemon"),
-    tool: icon("egg-timer"),
+    dish: illustration("salmon-fillet"),
+    ingredient: illustration("lemon"),
+    tool: illustration("egg-timer"),
   },
   pie: {
     ground: "#c6b5f5",
     // Made with the illustration maker's parts, but not in its catalog yet.
     dish: "/assets/dishes/chicken-pot-pie.svg",
-    ingredient: icon("egg"),
-    tool: icon("rolling-pin"),
+    ingredient: illustration("egg"),
+    tool: illustration("rolling-pin"),
   },
   stew: {
     ground: "#7fcb8f",
-    dish: icon("vegetable-stew"),
-    ingredient: icon("tomato"),
-    tool: icon("wooden-spoon"),
+    dish: illustration("vegetable-stew"),
+    ingredient: illustration("tomato"),
+    tool: illustration("wooden-spoon"),
   },
   pasta: {
     ground: "#5fb6fb",
-    dish: icon("pasta-marinara"),
-    ingredient: icon("basil"),
-    tool: icon("frying-pan"),
+    dish: illustration("pasta-marinara"),
+    ingredient: illustration("basil"),
+    tool: illustration("frying-pan"),
   },
 };

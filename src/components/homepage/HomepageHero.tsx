@@ -48,7 +48,7 @@ function Tick({ on, size = 20 }: { on: boolean; size?: number }) {
 
 const SPAGHETTI: { name: string; food: Food; amount: string }[] = [
   { name: "Spaghetti", food: "spaghetti", amount: "12 oz" },
-  { name: "Cherry tomatoes", food: "tomato", amount: "4 cups" },
+  { name: "Cherry tomatoes", food: "cherry-tomato", amount: "4 cups" },
   { name: "Garlic", food: "garlic", amount: "4 cloves" },
   { name: "Olive oil", food: "olive-oil", amount: "4 tbsp" },
   { name: "Parsley", food: "parsley", amount: "4 sprigs" },

@@ -1,22 +1,16 @@
 import type { ReactNode } from "react";
 import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
+import { illustration } from "@/lib/dish-pictures";
 
 /** One picture per direction, put together from Mizen's own kitchen illustrations. */
 
-function Art({
-  icon,
-  x,
-  y,
-  h,
-  turn = 0,
-}: {
-  icon: BrandIconId;
-  x: number;
-  y: number;
-  h: number;
-  turn?: number;
-}) {
-  const { src, aspect } = BRAND_ICONS_BY_ID[icon];
+type ArtProps = { x: number; y: number; h: number; turn?: number };
+
+/** A tool, by brand icon, or a food, by illustration. */
+function Art({ icon, food, x, y, h, turn = 0 }: ArtProps & { icon?: BrandIconId; food?: string }) {
+  const { src, aspect } = icon
+    ? BRAND_ICONS_BY_ID[icon]
+    : { src: illustration(food ?? ""), aspect: 1 };
   const w = h * aspect;
   return (
     <image
@@ -49,6 +43,7 @@ const SLICES = [
 export function SlicePicture() {
   return (
     <Scene ground="#d9efe3">
+      <Art food="garlic" x={36} y={112} h={50} turn={-10} />
       <Art icon="cutting-board" x={112} y={77} h={128} turn={4} />
       {SLICES.map(([x, y], index) => (
         <path
@@ -83,11 +78,23 @@ export function BoilPicture() {
   );
 }
 
+/** Where the tomatoes sit in the pan. */
+const SIMMERING = [
+  [72, 68, 25, -10],
+  [98, 60, 24, 14],
+  [122, 68, 25, -18],
+  [84, 82, 26, 20],
+  [110, 84, 26, 6],
+];
+
 export function SimmerPicture() {
   return (
     <Scene ground="#ffdccf">
-      <Art icon="skillet-eggs" x={112} y={78} h={122} />
-      <Art icon="tomato" x={196} y={106} h={58} turn={12} />
+      <Art icon="pan" x={118} y={78} h={196} />
+      <ellipse cx="97" cy="74" rx="46" ry="19" fill="#ff5a1f" />
+      {SIMMERING.map(([x, y, h, turn]) => (
+        <Art key={x} food="cherry-tomato" x={x} y={y} h={h} turn={turn} />
+      ))}
     </Scene>
   );
 }
@@ -95,22 +102,8 @@ export function SimmerPicture() {
 export function ServePicture() {
   return (
     <Scene ground="#cfe9fc">
-      <Art icon="plate" x={120} y={86} h={108} />
-      <g fill="none" stroke="#ffb91f" strokeWidth="6.5" strokeLinecap="round">
-        <path d="M74 88c4-22 88-26 94-2s-82 26-88 6 66-24 74-6-54 20-58 6 40-14 44-2" />
-        <path d="M82 76c14-22 66-22 78 0" stroke="#ffc94a" />
-        <path d="M80 100c18 14 64 14 80-2" stroke="#ffc94a" />
-      </g>
-      <g fill="#ff3d0a">
-        <circle cx="98" cy="80" r="8.5" />
-        <circle cx="140" cy="76" r="8.5" />
-        <circle cx="122" cy="98" r="8.5" />
-      </g>
-      <g fill="#4a9a0c">
-        <rect x="114" y="68" width="8" height="8" rx="2" transform="rotate(40 118 72)" />
-        <rect x="144" y="91" width="8" height="8" rx="2" transform="rotate(20 148 95)" />
-        <rect x="90" y="95" width="8" height="8" rx="2" transform="rotate(60 94 99)" />
-      </g>
+      <Art food="pasta-marinara" x={112} y={76} h={164} />
+      <Art food="parsley" x={210} y={112} h={56} turn={18} />
     </Scene>
   );
 }

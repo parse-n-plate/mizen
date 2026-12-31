@@ -13,6 +13,7 @@ import { MotionSpeed } from "@/components/homepage/motion-speed";
 import { useReducedMotionSetting } from "@/hooks/useReducedMotionSetting";
 import { IngredientList } from "@/components/IngredientList";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
+import { illustration } from "@/lib/dish-pictures";
 import type { IngredientGroup } from "@/lib/types";
 import {
   peekStickerArt,
@@ -104,34 +105,28 @@ export function Shot({
   );
 }
 
+/** The illustrations these pictures use, by file name. */
 export type Food =
-  | "curry"
+  | "bread"
+  | "butter"
+  | "cherry-tomato"
   | "flour"
   | "garlic"
   | "lemon"
-  | "loaf"
   | "olive-oil"
   | "parsley"
-  | "pasta"
-  | "pie"
-  | "salmon"
-  | "shortening"
-  | "soup"
+  | "pasta-marinara"
+  | "salmon-fillet"
   | "spaghetti"
-  | "stew"
   | "sugar"
-  | "taco"
   | "tomato";
-
-/** Plain shapes for now. Final artwork can replace these files under the same names. */
-export const foodSrc = (food: Food) => `/assets/food/${food}.svg`;
 
 export function FoodIcon({ food, className }: { food: Food; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       alt=""
-      src={foodSrc(food)}
+      src={illustration(food)}
       draggable={false}
       className={cn("size-6 shrink-0 object-contain", className)}
     />
@@ -145,10 +140,10 @@ const INGREDIENT_ART: Record<string, Food> = {
   "olive oil": "olive-oil",
   parsley: "parsley",
   lemon: "lemon",
-  salmon: "salmon",
+  salmon: "salmon-fillet",
   flour: "flour",
   sugar: "sugar",
-  shortening: "shortening",
+  shortening: "butter",
 };
 const ingredientIcon = (name: string) => <FoodIcon food={INGREDIENT_ART[name]} />;
 
@@ -239,7 +234,7 @@ const IMPORTS: {
     id: "text",
     input: <InputLabel title="Lemon salmon for 4! Rub…" note="Pasted text" />,
     title: "Lemon Salmon",
-    food: "salmon",
+    food: "salmon-fillet",
     groups: SALMON,
   },
   {
@@ -257,19 +252,19 @@ const IMPORTS: {
       </>
     ),
     title: "White Bread",
-    food: "loaf",
+    food: "bread",
     groups: BREAD,
   },
   {
     id: "link",
     input: (
       <>
-        <FoodIcon food="pasta" />
+        <FoodIcon food="pasta-marinara" />
         <InputLabel title="Garlic Spaghetti" note="thenoodlepot.com" />
       </>
     ),
     title: "Garlic Spaghetti",
-    food: "pasta",
+    food: "pasta-marinara",
     groups: PASTA,
   },
 ];
@@ -368,7 +363,10 @@ export function ImportShot({ className }: { className?: string }) {
                     transition={{ duration: open ? 0.3 : 0.15, ease: EASE }}
                     className="absolute -right-2 -top-3 z-10 md:-right-7 md:-top-4"
                   >
-                    <Sticker src={foodSrc(food)} className="size-[68px] rotate-6 md:size-[112px]" />
+                    <Sticker
+                      src={illustration(food)}
+                      className="size-[68px] rotate-6 md:size-[112px]"
+                    />
                   </motion.div>
                 );
               })}
@@ -423,7 +421,7 @@ export function ImportShot({ className }: { className?: string }) {
 
 export const RECIPE_TABS = [
   { id: "prep", label: "Prep", icon: BRAND_ICONS_BY_ID.knife.src },
-  { id: "cook", label: "Cook", icon: "/assets/icon-cook.svg" },
+  { id: "cook", label: "Cook", icon: BRAND_ICONS_BY_ID.pan.src },
 ];
 
 /** A picture of the recipe page's Prep and Cook tabs. */
