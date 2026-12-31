@@ -140,34 +140,34 @@ function RecipePreview({ recipe }: { recipe: ExampleRecipe }) {
   const minutes = { prep: prepTimeMinutes, cook: cookTimeMinutes };
   return (
     <Tabs.Root defaultValue="prep" className="flex min-h-0 flex-1 flex-col">
-      <div className="px-5 pb-7 pt-8 sm:px-8 sm:pt-10">
-        <p
-          aria-hidden
-          className="pr-12 font-serif text-[28px] font-semibold leading-tight tracking-[-0.01em] text-stone-950 sm:text-[34px]"
-        >
-          {recipe.title}
-        </p>
-        <RecipePills recipe={recipe} className="mt-3" />
-      </div>
-      <Tabs.List
-        aria-label={recipe.title}
-        className="flex items-end border-b border-stone-200 px-5 sm:px-8"
-      >
-        {RECIPE_TABS.map(({ id, label, icon }) => (
-          <Tabs.Trigger
-            key={id}
-            value={id}
-            className="folder-tab-trigger -mb-px h-12 !px-5 font-sans text-[15px] font-medium sm:!px-10"
+      {/* The tabs sit beside the title where there's room, under the close button. */}
+      <div className="border-b border-stone-200 px-5 pt-4 sm:flex sm:items-end sm:justify-between sm:gap-6 sm:px-8">
+        <div className="min-w-0 pb-5">
+          <p
+            aria-hidden
+            className="pr-12 font-serif text-[28px] font-semibold leading-tight tracking-[-0.01em] text-stone-950 sm:pr-0 sm:text-[32px]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="" src={icon} draggable={false} className="size-6" />
-            {label}
-            <span className="font-normal text-stone-500">
-              {formatMinutes(minutes[id as keyof typeof minutes] ?? 0)}
-            </span>
-          </Tabs.Trigger>
-        ))}
-      </Tabs.List>
+            {recipe.title}
+          </p>
+          <RecipePills recipe={recipe} className="mt-2.5" />
+        </div>
+        <Tabs.List aria-label={recipe.title} className="flex shrink-0 items-end">
+          {RECIPE_TABS.map(({ id, label, icon }) => (
+            <Tabs.Trigger
+              key={id}
+              value={id}
+              className="folder-tab-trigger -mb-px h-12 !px-5 font-sans text-[15px] font-medium sm:!px-6"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt="" src={icon} draggable={false} className="size-6" />
+              {label}
+              <span className="font-normal text-stone-500">
+                {formatMinutes(minutes[id as keyof typeof minutes] ?? 0)}
+              </span>
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+      </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5 sm:px-8">
         <Tabs.Content value="prep" tabIndex={-1} className="outline-none">
           <IngredientList groups={ingredients} />
