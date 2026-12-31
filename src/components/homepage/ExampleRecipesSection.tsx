@@ -1,13 +1,22 @@
+import dynamic from "next/dynamic";
 import { InlineSticker } from "@/components/NoteStickers";
 import { RecipeWall } from "@/components/homepage/RecipeCards";
 import { EXAMPLES_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 
-/** Example recipes, as cards drifting past. */
+// Loaded only when chosen in the tuning panel, so visitors never download it.
+const RecipeDeck = dynamic(() => import("@/components/homepage/RecipeDeck"));
+
+/** Cards drifting past, or a row of overlapping cards that lift under the pointer. */
+export type RecipesLayout = "carousel" | "cards";
+
+/** Example recipes. */
 export function ExampleRecipesSection({
+  layout,
   className,
   headingClassName,
 }: {
+  layout: RecipesLayout;
   className?: string;
   headingClassName?: string;
 }) {
@@ -31,7 +40,11 @@ export function ExampleRecipesSection({
           </span>
         </span>
       </h2>
-      <RecipeWall className="-mx-6 mt-12 sm:-mx-8 sm:mt-14" />
+      {layout === "cards" ? (
+        <RecipeDeck />
+      ) : (
+        <RecipeWall className="-mx-6 mt-12 sm:-mx-8 sm:mt-14" />
+      )}
     </section>
   );
 }

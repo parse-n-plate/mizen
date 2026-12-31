@@ -421,7 +421,7 @@ export function ImportShot({ className }: { className?: string }) {
   );
 }
 
-const RECIPE_TABS = [
+export const RECIPE_TABS = [
   { id: "prep", label: "Prep", icon: BRAND_ICONS_BY_ID.knife.src },
   { id: "cook", label: "Cook", icon: "/assets/icon-cook.svg" },
 ];

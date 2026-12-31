@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { useDialKit } from "dialkit";
+import type { RecipesLayout } from "@/components/homepage/ExampleRecipesSection";
 import { NOTE_ENTRANCE_DEFAULTS, type NoteEntranceConfig } from "@/lib/sunset-note-motion";
 
 /**
@@ -14,6 +15,7 @@ export default function HomepageDial({
   onReplay,
   onSpeedChange,
   onNoteChange,
+  onRecipesLayoutChange,
 }: {
   /** The page's root, which the layout controls set variables on. */
   pageRef: RefObject<HTMLElement | null>;
@@ -21,8 +23,10 @@ export default function HomepageDial({
   onReplay: () => void;
   onSpeedChange: (speed: number) => void;
   onNoteChange: (config: NoteEntranceConfig) => void;
+  onRecipesLayoutChange: (layout: RecipesLayout) => void;
 }) {
   const {
+    recipes,
     motion,
     pictures,
     layout,
@@ -33,6 +37,14 @@ export default function HomepageDial({
     {
       replayFromTop: { type: "action", label: "Replay from top" },
       replayHere: { type: "action", label: "Replay here" },
+      recipes: {
+        type: "select",
+        options: [
+          { value: "carousel", label: "Carousel" },
+          { value: "cards", label: "Card row" },
+        ],
+        default: "carousel",
+      },
       motion: {
         _collapsed: true,
         speed: [1, 0.1, 2, 0.1],
@@ -45,9 +57,9 @@ export default function HomepageDial({
         sectionSpacing: [1, 0.5, 1.5, 0.05],
         headingSize: [1, 0.75, 1.5, 0.05],
       },
-      // The recipe window in the hero, sized in px. The rest start folded, so the panel is
-      // short enough to see the window's top corner above it.
+      // The recipe window in the hero, sized in px.
       window: {
+        _collapsed: true,
         cornerRadius: [16, 0, 40, 1],
         barHeight: [40, 24, 64, 1],
         barLine: false,
@@ -72,10 +84,14 @@ export default function HomepageDial({
     }
   );
 
-  const callbacks = useRef({ onSpeedChange, onNoteChange });
+  const callbacks = useRef({ onSpeedChange, onNoteChange, onRecipesLayoutChange });
   useEffect(() => {
-    callbacks.current = { onSpeedChange, onNoteChange };
+    callbacks.current = { onSpeedChange, onNoteChange, onRecipesLayoutChange };
   });
+
+  useEffect(() => {
+    callbacks.current.onRecipesLayoutChange(recipes as RecipesLayout);
+  }, [recipes]);
 
   const { distance, duration, delay } = note;
   useEffect(() => {
