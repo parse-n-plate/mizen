@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { InlineSticker } from "@/components/NoteStickers";
+import { SwapSticker } from "@/components/NoteStickers";
 import { RecipeWall } from "@/components/homepage/RecipeCards";
 import { EXAMPLES_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,13 @@ export function ExampleRecipesSection({
           from <br className="hidden sm:inline" />
           tacos to <br className="sm:hidden" />
           <span className="whitespace-nowrap">
-            <InlineSticker icon="rolling-pin" rotate={8} size={1.1} /> banana bread
+            <SwapSticker
+              icon="rolling-pin"
+              swaps={["taco", "pie", "bread"]}
+              rotate={8}
+              size={1.1}
+            />{" "}
+            banana bread
           </span>
         </span>
       </h2>

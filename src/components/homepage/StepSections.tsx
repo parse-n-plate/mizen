@@ -16,7 +16,7 @@ import {
   SimmerPicture,
   SlicePicture,
 } from "@/components/homepage/StepPictures";
-import { InlineSticker } from "@/components/NoteStickers";
+import { InlineSticker, SwapSticker } from "@/components/NoteStickers";
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
 import { STEPS_COPY } from "@/lib/product-copy";
@@ -166,8 +166,11 @@ const STEP_SECTIONS = [
       <>
         A home for the
         <br />
-        recipes you <InlineSticker
+        recipes you{" "}
+        <SwapSticker
           icon="knife"
+          swaps={["cutting-board", "measuring-cup", "whisk"]}
+          fit={0.85}
           rotate={-6}
           size={1.25}
           align={-0.4}
@@ -183,7 +186,16 @@ const STEP_SECTIONS = [
     copy: STEPS_COPY.cook,
     heading: (
       <>
-        Cook <InlineSticker icon="pan" rotate={-8} size={1.15} align={-0.34} /> without
+        Cook{" "}
+        <SwapSticker
+          icon="pan"
+          swaps={["skillet-eggs", "egg-timer", "pepper-shaker"]}
+          fit={0.9}
+          rotate={-8}
+          size={1.15}
+          align={-0.34}
+        />{" "}
+        without
         <br />
         losing your place
       </>

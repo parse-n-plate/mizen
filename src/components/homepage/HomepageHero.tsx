@@ -2,7 +2,7 @@
 
 import { useContext, type ReactNode, type Ref } from "react";
 import { FoodIcon, Sticker, type Food } from "@/components/homepage/AppPictures";
-import { InlineSticker } from "@/components/NoteStickers";
+import { SwapSticker } from "@/components/NoteStickers";
 import { MotionSpeed } from "@/components/homepage/motion-speed";
 import { Stage, Window, type Act } from "@/components/homepage/stageshow";
 import {
@@ -176,9 +176,25 @@ export function HomepageHero({
         <h1 className="font-serif text-[clamp(26px,7.8vw,54px)] font-semibold leading-[1.2] tracking-[-0.02em] text-stone-950">
           <span className="sr-only">{PRODUCT_COPY.heroHeading}</span>
           <span aria-hidden>
-            The <InlineSticker icon="book" rotate={-6} size={1.05} align={-0.22} /> recipe app
+            The{" "}
+            <SwapSticker
+              icon="book"
+              swaps={["pasta", "ramen", "dumplings"]}
+              rotate={-6}
+              size={1.05}
+              align={-0.22}
+            />{" "}
+            recipe app
             <br />
-            made for <InlineSticker icon="pot" rotate={6} size={1.15} align={-0.3} /> cooking
+            made for{" "}
+            <SwapSticker
+              icon="pot"
+              swaps={["saucepan", "wooden-spoon", "spatula"]}
+              rotate={6}
+              size={1.15}
+              align={-0.3}
+            />{" "}
+            cooking
           </span>
         </h1>
         <p className="mt-5 max-w-[29rem] text-balance font-sans text-lg leading-8 text-[#234d6e]">

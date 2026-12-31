@@ -3,12 +3,15 @@
 import {
   useEffect,
   useRef,
+  useState,
   useSyncExternalStore,
+  type ComponentProps,
   type CSSProperties,
   type MouseEventHandler,
+  type ReactNode,
   type Ref,
 } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
 import {
   peekStickerArt,
@@ -202,6 +205,88 @@ export function NoteStickers({ className }: { className?: string }) {
   );
 }
 
+/** Loads a saved sticker ahead of showing it, and says whether it can be shown. */
+async function loadSticker(icon: BrandIconId) {
+  const src = savedStickerArt(stickerArtKey(BRAND_ICONS_BY_ID[icon].src, STROKE_RATIO));
+  if (!src) return false;
+  const image = new Image();
+  image.src = src;
+  return image.decode().then(
+    () => true,
+    () => false
+  );
+}
+
+/**
+ * An inline sticker that turns into others, one per click, then back. They all fit the first
+ * one's space, so the line around it never moves. A small extra for the mouse and touch:
+ * it sits in a heading's decorative copy, which screen readers and the keyboard skip.
+ */
+export function SwapSticker({
+  icon,
+  swaps,
+  fit = 1,
+  ...props
+}: Omit<ComponentProps<typeof InlineSticker>, "label" | "onClick" | "artRef" | "children"> & {
+  /** What it turns into, in order. Each needs a saved sticker. */
+  swaps: BrandIconId[];
+  /** Scales those down, for a first one with space around its artwork. */
+  fit?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+  const icons = [icon, ...swaps];
+  const [turn, setTurn] = useState(0);
+  const loading = useRef(false);
+  const next = icons[(turn + 1) % icons.length];
+  const current = icons[turn % icons.length];
+
+  async function swap() {
+    if (loading.current) return;
+    loading.current = true;
+    const ready = await loadSticker(next);
+    loading.current = false;
+    if (!ready) return;
+    setTurn(turn + 1);
+    void loadSticker(icons[(turn + 2) % icons.length]);
+  }
+
+  return (
+    <span
+      onClick={swap}
+      onPointerEnter={() => void loadSticker(next)}
+      // Quick clicks would otherwise select the words beside it.
+      onMouseDown={(event) => event.preventDefault()}
+      className="cursor-pointer touch-manipulation"
+    >
+      <InlineSticker {...props} icon={icon}>
+        <AnimatePresence initial={false}>
+          <motion.img
+            key={turn}
+            alt=""
+            src={savedStickerArt(stickerArtKey(BRAND_ICONS_BY_ID[current].src, STROKE_RATIO))}
+            draggable={false}
+            data-sticker={current}
+            className="absolute inset-0 h-full w-full max-w-none select-none object-contain"
+            style={{ filter: "drop-shadow(0 3px 6px rgb(12 74 120 / 0.2))" }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -28 }}
+            animate={{ opacity: 1, scale: current === icon ? 1 : fit, rotate: 0 }}
+            exit={{
+              opacity: 0,
+              ...(!reduceMotion && { scale: 0.7, rotate: 24 }),
+              transition: { duration: 0.13, ease: "easeOut" },
+            }}
+            transition={
+              reduceMotion
+                ? { duration: 0.15, scale: { duration: 0 } }
+                : { type: "spring", duration: 0.45, bounce: 0.4, opacity: { duration: 0.1 } }
+            }
+          />
+        </AnimatePresence>
+      </InlineSticker>
+    </span>
+  );
+}
+
 /**
  * One die-cut sticker set into a line of text, sized in `em` so it scales with
  * the heading around it. It sits still and wiggles on hover, like the hero's
@@ -218,6 +303,7 @@ export function InlineSticker({
   label,
   onClick,
   artRef,
+  children,
 }: {
   icon: BrandIconId;
   rotate?: number;
@@ -235,6 +321,8 @@ export function InlineSticker({
   onClick?: MouseEventHandler<HTMLButtonElement>;
   /** The artwork alone, to move it without moving the button. */
   artRef?: Ref<HTMLImageElement>;
+  /** Shown in place of the artwork, in the same space. */
+  children?: ReactNode;
 }) {
   const reduceMotion = useReducedMotion();
   const icon = BRAND_ICONS_BY_ID[iconId];
@@ -257,7 +345,7 @@ export function InlineSticker({
       aria-hidden={onClick ? undefined : true}
       // Never a tab stop itself. A clickable one has a button inside.
       tabIndex={-1}
-      className={cn("inline-block", onClick && "relative", className)}
+      className={cn("inline-block", (onClick || children) && "relative", className)}
       style={{
         width: `${icon.aspect * size + pad * 2}em`,
         height: `${size + pad * 2}em`,
@@ -275,7 +363,9 @@ export function InlineSticker({
       }}
       whileTap={{ scale: 0.95 }}
     >
-      {art ? (
+      {children ? (
+        children
+      ) : art ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           ref={artRef}

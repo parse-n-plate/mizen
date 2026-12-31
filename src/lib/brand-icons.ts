@@ -25,6 +25,14 @@ export type BrandIconId =
   | "tomato"
   | "whisk"
   | "wooden-spoon"
+  | "spatula"
+  | "pepper-shaker"
+  | "pasta"
+  | "ramen"
+  | "dumplings"
+  | "taco"
+  | "pie"
+  | "bread"
   | "negi-studio"
   | "pop-up-ad";
 
@@ -157,6 +165,62 @@ export const BRAND_ICONS: readonly BrandIcon[] = [
     src: "/assets/brand-icons/wooden-spoon.svg",
     aspect: 117.1 / 123.1,
     usage: "Splash screen set",
+  },
+  {
+    id: "spatula",
+    name: "Spatula",
+    src: "/assets/brand-icons/spatula.svg",
+    aspect: 116 / 122.3,
+    usage: "Homepage headings",
+  },
+  {
+    id: "pepper-shaker",
+    name: "Pepper shaker",
+    src: "/assets/brand-icons/pepper-shaker.svg",
+    aspect: 95.4 / 121.4,
+    usage: "Homepage headings",
+  },
+  {
+    id: "pasta",
+    name: "Pasta",
+    src: "/assets/brand-icons/pasta.svg",
+    aspect: 120.1 / 89.5,
+    usage: "Homepage headings",
+  },
+  {
+    id: "ramen",
+    name: "Ramen",
+    src: "/assets/brand-icons/ramen.svg",
+    aspect: 110.9 / 90.5,
+    usage: "Homepage headings",
+  },
+  {
+    id: "dumplings",
+    name: "Dumplings",
+    src: "/assets/brand-icons/dumplings.svg",
+    aspect: 123.1 / 96,
+    usage: "Homepage headings",
+  },
+  {
+    id: "taco",
+    name: "Taco",
+    src: "/assets/brand-icons/taco.svg",
+    aspect: 120.9 / 101.3,
+    usage: "Homepage headings",
+  },
+  {
+    id: "pie",
+    name: "Pot pie",
+    src: "/assets/brand-icons/pie.svg",
+    aspect: 122.8 / 93,
+    usage: "Homepage headings",
+  },
+  {
+    id: "bread",
+    name: "Banana bread",
+    src: "/assets/brand-icons/bread.svg",
+    aspect: 122.1 / 93.9,
+    usage: "Homepage headings",
   },
   {
     id: "negi-studio",
