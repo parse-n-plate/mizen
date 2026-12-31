@@ -161,6 +161,8 @@ export default function HomepageDial({
     const setRates = () => {
       for (const animation of document.getAnimations()) {
         const target = (animation.effect as KeyframeEffect | null)?.target;
+        // The recipe wall sets its own, to slow down under the mouse.
+        if (target?.classList.contains("hd-track")) continue;
         if (animation.playbackRate !== speed && pageRef.current?.contains(target ?? null)) {
           animation.playbackRate = speed;
         }

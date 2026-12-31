@@ -1,6 +1,7 @@
 import "./homepage.css";
 import type { ReactNode } from "react";
 import { DishArt, DishPicture } from "@/components/homepage/DishPicture";
+import { DriftTrack } from "@/components/homepage/DriftTrack";
 import { SlicePicture } from "@/components/homepage/StepPictures";
 import { RecipePills } from "@/components/RecipePills";
 import { DISH_PICTURES } from "@/lib/dish-pictures";
@@ -97,20 +98,6 @@ function Tall({ title }: { title: string }) {
 }
 
 const Slice = () => <Step number={1} title="Slice the garlic" picture={<SlicePicture />} />;
-/** Moving by one copy loops without a seam; the others keep very wide screens full. */
-const COPIES = [0, 1, 2];
-
-function Track({ seconds, children }: { seconds: number; children: ReactNode }) {
-  return (
-    <div className="hd-track" style={{ animationDuration: `var(--home-wall-time, ${seconds}s)` }}>
-      {COPIES.map((copy) => (
-        <div key={copy} className="hd-track__set">
-          {children}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 const Stack = ({ children }: { children: ReactNode }) => <div className="hd-stack">{children}</div>;
 
@@ -121,7 +108,7 @@ const Stack = ({ children }: { children: ReactNode }) => <div className="hd-stac
 export function RecipeWall({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn("hd-moving", className)}>
-      <Track seconds={58}>
+      <DriftTrack seconds={58}>
         <Tall title="Tomato Basil Pasta" />
         <Stack>
           <Standard title="Crispy Potato Tacos" />
@@ -137,7 +124,7 @@ export function RecipeWall({ className }: { className?: string }) {
           <Slice />
           <Standard title="Lemon Orzo Soup" />
         </Stack>
-      </Track>
+      </DriftTrack>
     </div>
   );
 }

@@ -211,11 +211,6 @@
   animation: hd-drift linear infinite;
   will-change: transform;
 }
-@media (hover: hover) {
-  .hd-moving:hover .hd-track {
-    animation-play-state: paused;
-  }
-}
 @keyframes hd-drift {
   to {
     transform: translateX(calc(-100% / 3));
