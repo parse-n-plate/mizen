@@ -30,5 +30,5 @@ export const pantry = Object.fromEntries(
 
 /** Pantry foods that can be shown two or three at a time. */
 export const pantryFoods = Object.keys({ ...produce, ...staples }).filter(
-  (shape) => !["cinnamon", "sausages", "salami", "clams", "scallops", "mozzarella"].includes(shape)
+  (shape) => !["cinnamon", "sprouts", "salami", "clams", "scallops", "mozzarella"].includes(shape)
 );

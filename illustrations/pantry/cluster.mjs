@@ -46,8 +46,9 @@ const kinds = {
   grapes: (c) => [
     stroke("M64 28C64 18 68 10 76 5", 6.5, color.brown.main),
     ...leaf(64, 26, 38, 32, -66, color.green),
-    backing("M48 38L82 40L99 56L90 76L78 98L60 107L41 66L27 53Z", c),
+    backing("M48 38L66 33L82 40L99 56L90 76L78 98L60 107L41 66L27 53Z", c),
     ...[
+      [66, 33, 12],
       [82, 40, 13],
       [48, 38, 16],
       [99, 56, 14.5],
@@ -64,6 +65,8 @@ const kinds = {
     ]),
   ],
   raspberry: (c) => [
+    stroke("M64 34C64 20 66 12 70 6", 6, color.green.main),
+    ...[-74, -34, 34, 74].flatMap((turn) => leaf(64, 33, 33, 18, turn, color.green)),
     backing("M42 42L68 38L92 46L101 68L90 86L76 103L65 115L54 101L40 81L28 62Z", c),
     ...[
       [42, 42, 14],
@@ -83,8 +86,6 @@ const kinds = {
       ball(x, y, r, { ...c, shade: c.deep }),
       ...(i % 4 === 0 ? [oval(x - r * 0.4, y - r * 0.4, 3.6, 2.8, c.light)] : []),
     ]),
-    stroke("M64 28C64 18 66 12 70 6", 6, color.green.main),
-    ...[-74, -34, 34, 74].flatMap((turn) => leaf(64, 27, 28, 16, turn, color.green)),
   ],
   berries: (c) =>
     [

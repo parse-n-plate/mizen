@@ -73,11 +73,12 @@ These come from the original artwork.
 - **Small parts:** keep them to one tone, such as carrot tops, stems and a spatula handle.
 - **No grids:** nothing in nature lines up. When a piece repeats, such as a kernel, berry, seed, scale or chip, change its size, turn and spacing. Bend straight lines, such as the skin of a pineapple. If you can see rows, columns or a ring, move the pieces.
 - **Pairs:** make one larger than the other, such as cherries.
-- **How many:** draw nuts and chips big and in threes. Draw a dozen grains on a heap, not a full covering. Draw one to three leaves, not a bunch.
+- **How many:** draw nuts, beans, chips and tubes of pasta big and in threes. Draw one sausage and one strip of bacon. Draw a dozen grains on a heap, not a full covering. Draw one to three leaves, not a bunch.
 - **Heaps:** low and rounded with an uneven edge, not a cone.
 - **Chunky stems:** no thin or splayed legs. Use three wide stems before five thin ones, and keep roots and stalks short so the food is what you notice.
 - **Lean:** tilt upright produce a little to the right, and give long vegetables a slight curve.
 - **Gaps in groups:** pieces that grow on one stem, such as grapes and the beads of a raspberry, have the deep tone behind them. The background never shows between them.
+- **Leaves on fruit:** tuck in behind the fruit, not over it.
 - **Ties:** vegetables are not held together with a band. Bundles of dry pasta can be.
 - **Highlights on groups:** light a few of the pieces, not all of them. On a leaf, keep the highlight against the edge.
 - **Marks stop short:** score lines and grill marks end before the edge, with a little space on both sides.
@@ -85,8 +86,9 @@ These come from the original artwork.
 - **Liquid:** its surface sits in the wide part of a bottle, below the neck, with space above it. An open glass is tinted inside the rim.
 - **Labels:** bend with the can or jar they are on.
 - **Texture:** plain blocks need one small sign of what they are, such as holes in cheese, dots on tofu, scales on fish skin or a shine on ice.
-- **True colors:** match the food people picture. Raw chicken is pink, peaches are pale with a blush, and pistachios have a tan shell.
-- **Packaging:** when a food has no clear shape, draw the pack people know, such as the foil on cream cheese or the bag around mozzarella.
+- **Look-alikes:** a small version of another food needs a feature of its own. Brussels sprouts show one cut in half, so they are not little cabbages.
+- **True colors:** match the food people picture. Raw chicken is pink, peaches are pale with a blush, pistachios and cashews are tan, and a loaf is brown while a baguette is tan.
+- **Packaging:** when a food has no clear shape, draw the pack people know, such as the tub and knife of cream cheese or the bag around mozzarella.
 - **Tools:** run from lower left to upper right with the working end on top.
 - **Color:** cookware is blue, plates are cream, wood is orange. Bowls can be any palette color.
 

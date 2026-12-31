@@ -137,6 +137,26 @@ const special = {
       ]
     ),
   ],
+  openTub: ({ glass, contents, label }) => [
+    area("M7 58L17 104C20 116 40 121 64 121C88 121 108 116 111 104L121 58Z", glass.main, [
+      area("M90 50C96 84 84 108 52 126L130 130L130 50Z", glass.shade),
+      ...(label ? [oval(58, 98, 25, 12.5, contents.light)] : []),
+    ]),
+    oval(64, 58, 58, 21, glass.light),
+    oval(64, 59, 50, 16, glass.deep),
+    stroke("M78 46L96 14", 13, color.steel.light),
+    stroke("M97 12L109 -10", 11, color.orange.main),
+    // Thick and low, with the marks a knife leaves.
+    area(
+      "M15 60C16 48 28 46 36 42C46 34 62 34 72 40C84 42 112 44 113 60C104 76 24 76 15 60Z",
+      contents.main,
+      [
+        area("M98 36C98 54 84 68 52 80L124 80L124 36Z", contents.shade),
+        stroke("M32 56Q50 66 78 55", 5, contents.shade, 3),
+        stroke("M44 45Q53 40 62 42", 5, contents.light),
+      ]
+    ),
+  ],
   packet: ({ glass, contents, label }) => [
     fill(
       soft(
@@ -208,7 +228,17 @@ const special = {
 };
 
 const UNGLAZED = new Set(["can", "lowCan", "squeeze"]);
-const LIDLESS = new Set(["can", "lowCan", "mug", "cup", "carton", "bag", "box", "packet"]);
+const LIDLESS = new Set([
+  "can",
+  "lowCan",
+  "mug",
+  "cup",
+  "carton",
+  "bag",
+  "box",
+  "packet",
+  "openTub",
+]);
 
 /** Jars, bottles, cans, cartons and bags: one body, with a lid, contents and a label. */
 export const container = {
