@@ -2,61 +2,8 @@ import type { CSSProperties } from "react";
 import { Sticker } from "@/components/homepage/AppPictures";
 import { ExampleRecipeDrawer } from "@/components/homepage/ExampleRecipeDrawer";
 import { RecipePills } from "@/components/RecipePills";
-import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
-import type { Dish, ExampleRecipe } from "@/lib/example-recipes";
-
-const art = (name: string) => `/assets/dishes/${name}.svg`;
-const tool = (id: BrandIconId) => BRAND_ICONS_BY_ID[id].src;
-
-type Picture = {
-  ground: string;
-  /** The finished dish, set straight on the ground. */
-  dish: string;
-  /** Stickers beside it: one thing that goes in, and one tool. */
-  ingredient: string;
-  tool: string;
-};
-
-const PICTURES: Record<Dish, Picture> = {
-  taco: { ground: "#ff9d7d", dish: art("tacos"), ingredient: art("lime"), tool: tool("knife") },
-  soup: {
-    ground: "#8fd3f4",
-    dish: art("soup"),
-    ingredient: art("carrot"),
-    tool: tool("wooden-spoon"),
-  },
-  loaf: {
-    ground: "#ffcf45",
-    dish: art("banana-bread"),
-    ingredient: art("banana"),
-    tool: tool("whisk"),
-  },
-  curry: {
-    ground: "#f9a9c3",
-    dish: art("curry"),
-    ingredient: art("garlic"),
-    tool: tool("measuring-cup"),
-  },
-  salmon: {
-    ground: "#74cdbd",
-    dish: art("salmon"),
-    ingredient: art("lemon"),
-    tool: tool("egg-timer"),
-  },
-  pie: {
-    ground: "#c6b5f5",
-    dish: art("pot-pie"),
-    ingredient: tool("egg"),
-    tool: tool("rolling-pin"),
-  },
-  stew: {
-    ground: "#7fcb8f",
-    dish: art("stew"),
-    ingredient: tool("tomato"),
-    tool: tool("wooden-spoon"),
-  },
-  pasta: { ground: "#5fb6fb", dish: art("pasta"), ingredient: art("basil"), tool: tool("pan") },
-};
+import { DISH_PICTURES } from "@/lib/dish-pictures";
+import type { ExampleRecipe } from "@/lib/example-recipes";
 
 /** Where the stickers sit, in percentages of the picture. */
 const INGREDIENT_SPOT = { left: "85%", top: "20%", width: "23%", height: "27%", "--turn": "12deg" };
@@ -70,7 +17,7 @@ const INGREDIENTS_SHOWN = 3;
  */
 export function RecipePictureCard({ recipe }: { recipe: ExampleRecipe }) {
   const { title, food, ingredients } = recipe;
-  const { ground, dish, ingredient, tool: toolSrc } = PICTURES[food];
+  const { ground, dish, ingredient, tool } = DISH_PICTURES[food];
   return (
     <li className="h-[500px] w-[calc(var(--shown)+44px)] shrink-0 snap-start [--shown:min(320px,100vw-40px)] last:w-[var(--shown)] [&:not(:first-child)]:-ml-[44px]">
       <div className="hd-deck__card relative size-full overflow-hidden rounded-[22px] bg-white p-2 font-sans text-stone-900 shadow-[0_0_0_1px_rgb(14_62_110/0.08),-10px_0_24px_-12px_rgb(14_62_110/0.4)]">
@@ -91,7 +38,7 @@ export function RecipePictureCard({ recipe }: { recipe: ExampleRecipe }) {
               <Sticker src={ingredient} className="size-full" />
             </span>
             <span className="hd-rc__prop" style={TOOL_SPOT as CSSProperties}>
-              <Sticker src={toolSrc} className="size-full" />
+              <Sticker src={tool} className="size-full" />
             </span>
           </div>
         </div>

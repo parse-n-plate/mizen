@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { DISH_PICTURES } from "@/lib/dish-pictures";
 import { RECIPE_DETAILS, toParsedRecipe } from "@/lib/example-recipe-details";
 import { EXAMPLE_RECIPES, formatMinutes } from "@/lib/example-recipes";
 
@@ -9,6 +10,14 @@ describe("example recipes", () => {
     expect(new Set(EXAMPLE_RECIPES.map(({ title }) => title)).size).toBe(EXAMPLE_RECIPES.length);
     for (const { food } of EXAMPLE_RECIPES) {
       expect(existsSync(join(process.cwd(), `public/assets/food/${food}.svg`))).toBe(true);
+    }
+  });
+
+  it("has every picture the card row uses", () => {
+    for (const { dish, ingredient, tool } of Object.values(DISH_PICTURES)) {
+      for (const src of [dish, ingredient, tool]) {
+        expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
+      }
     }
   });
 

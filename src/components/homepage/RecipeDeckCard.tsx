@@ -2,9 +2,10 @@
 
 import { Tabs } from "radix-ui";
 import { ExampleRecipeDrawer } from "@/components/homepage/ExampleRecipeDrawer";
-import { RECIPE_TABS, Sticker, foodSrc } from "@/components/homepage/AppPictures";
+import { RECIPE_TABS, Sticker } from "@/components/homepage/AppPictures";
 import { RecipePills } from "@/components/RecipePills";
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
+import { DISH_PICTURES } from "@/lib/dish-pictures";
 import { RECIPE_DETAILS } from "@/lib/example-recipe-details";
 import type { ExampleRecipe } from "@/lib/example-recipes";
 import { RECIPE_PATTERNS, patternBackground } from "@/lib/recipe-patterns";
@@ -42,7 +43,7 @@ export function RecipeDeckCard({ recipe }: { recipe: ExampleRecipe }) {
           style={{ color: pattern.title ?? "#fff" }}
           className="flex h-[116px] w-[290px] items-center gap-3 pl-6 pr-5"
         >
-          <Sticker src={foodSrc(food)} className="size-14 shrink-0 -rotate-6" />
+          <Sticker src={DISH_PICTURES[food].dish} className="size-14 shrink-0 -rotate-6" />
           <h3 className="text-balance font-serif text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-inherit">
             {title}
           </h3>
