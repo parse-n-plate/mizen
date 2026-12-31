@@ -13,7 +13,7 @@ type DishPicture = {
   tool: string;
 };
 
-/** The artwork for each example recipe on the card row. */
+/** The artwork for each example recipe. */
 export const DISH_PICTURES: Record<Dish, DishPicture> = {
   taco: { ground: "#ff9d7d", dish: icon("taco"), ingredient: icon("lime"), tool: icon("knife") },
   soup: {

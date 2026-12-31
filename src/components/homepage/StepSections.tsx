@@ -40,7 +40,7 @@ const STEPS: { title: string; detail: string; Picture: () => ReactNode }[] = [
   { title: "Slice the garlic", detail: "Cut 4 cloves as thin as you can.", Picture: SlicePicture },
   { title: "Boil the spaghetti", detail: "Cook 12 oz for 9 minutes.", Picture: BoilPicture },
   { title: "Simmer the tomatoes", detail: "Stir until they burst.", Picture: SimmerPicture },
-  { title: "Toss and serve", detail: "Top it with parsley.", Picture: () => <ServePicture /> },
+  { title: "Toss and serve", detail: "Top it with parsley.", Picture: ServePicture },
 ];
 
 type PictureProps = { className?: string };

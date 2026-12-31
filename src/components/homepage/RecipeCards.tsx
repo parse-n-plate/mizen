@@ -1,9 +1,9 @@
 import "./homepage.css";
-import type { CSSProperties, ReactNode } from "react";
-import { Sticker, foodSrc } from "@/components/homepage/AppPictures";
-import { ServePicture, SlicePicture } from "@/components/homepage/StepPictures";
+import type { ReactNode } from "react";
+import { DishArt, DishPicture } from "@/components/homepage/DishPicture";
+import { SlicePicture } from "@/components/homepage/StepPictures";
 import { RecipePills } from "@/components/RecipePills";
-import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
+import { DISH_PICTURES } from "@/lib/dish-pictures";
 import { EXAMPLE_RECIPES, type ExampleRecipe } from "@/lib/example-recipes";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ const recipe = (title: string) => EXAMPLE_RECIPES.find((item) => item.title === 
 function Dish({ item }: { item: ExampleRecipe }) {
   return (
     <div className={cn("hd-rc__art", item.color)}>
-      <Sticker src={foodSrc(item.food)} className="hd-rc__dish -rotate-6" />
+      <DishArt food={item.food} className="hd-rc__dish" />
     </div>
   );
 }
@@ -81,73 +81,13 @@ function Step({ number, title, picture }: { number: number; title: string; pictu
   );
 }
 
-type Prop = {
-  icon?: BrandIconId;
-  dish?: ExampleRecipe["food"];
-  x: number;
-  y: number;
-  h: number;
-  turn: number;
-};
-
-/** The three recipes with a full scene. Positions and heights are percentages of the picture. */
-const SCENES = {
-  "Tomato Basil Pasta": {
-    ground: "#5fb6fb",
-    plate: true,
-    props: [
-      { icon: "tomato", x: 84, y: 82, h: 40, turn: 12 },
-      { icon: "wooden-spoon", x: 14, y: 20, h: 52, turn: -20 },
-    ],
-  },
-  "Banana Bread": {
-    ground: "#ffcf45",
-    plate: false,
-    props: [
-      { icon: "measuring-cup", x: 22, y: 28, h: 40, turn: -10 },
-      { icon: "egg", x: 82, y: 26, h: 36, turn: 12 },
-      { dish: "loaf", x: 50, y: 58, h: 66, turn: -5 },
-      { icon: "whisk", x: 84, y: 76, h: 44, turn: 14 },
-    ],
-  },
-  "Smoky Bean Stew": {
-    ground: "#7fcb8f",
-    plate: false,
-    props: [
-      { icon: "skillet-eggs", x: 47, y: 48, h: 76, turn: -4 },
-      { icon: "tomato", x: 84, y: 80, h: 38, turn: 10 },
-      { icon: "wooden-spoon", x: 15, y: 74, h: 46, turn: -14 },
-    ],
-  },
-} satisfies Record<string, { ground: string; plate: boolean; props: Prop[] }>;
-type SceneTitle = keyof typeof SCENES;
-
-function SceneProps({ items }: { items: Prop[] }) {
-  return items.map(({ icon, dish, x, y, h, turn }) => (
-    <span
-      key={icon ?? dish}
-      className="hd-rc__prop"
-      style={
-        { left: `${x}%`, top: `${y}%`, height: `${h}%`, "--turn": `${turn}deg` } as CSSProperties
-      }
-    >
-      <Sticker
-        src={icon ? BRAND_ICONS_BY_ID[icon].src : foodSrc(dish!)}
-        className="h-full w-auto"
-      />
-    </span>
-  ));
-}
-
-/** Two rows tall: a full scene, then the time, servings and ingredients. */
-function Tall({ title }: { title: SceneTitle }) {
+/** Two rows tall: the dish with an ingredient and a tool, then the time, servings and ingredients. */
+function Tall({ title }: { title: string }) {
   const item = recipe(title);
-  const { ground, plate, props } = SCENES[title];
   return (
     <div className="hd-rc" data-kind="tall">
-      <div className="hd-rc__art" style={{ background: ground }}>
-        {plate && <ServePicture ground={ground} />}
-        <SceneProps items={props} />
+      <div className="hd-rc__art" style={{ background: DISH_PICTURES[item.food].ground }}>
+        <DishPicture food={item.food} />
       </div>
       <div className="hd-rc__title">{title}</div>
       <RecipePills recipe={item} className="hd-rc__pills" />

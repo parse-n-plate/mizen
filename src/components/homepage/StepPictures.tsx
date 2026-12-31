@@ -92,9 +92,9 @@ export function SimmerPicture() {
   );
 }
 
-export function ServePicture({ ground = "#cfe9fc" }: { ground?: string }) {
+export function ServePicture() {
   return (
-    <Scene ground={ground}>
+    <Scene ground="#cfe9fc">
       <Art icon="plate" x={120} y={86} h={108} />
       <g fill="none" stroke="#ffb91f" strokeWidth="6.5" strokeLinecap="round">
         <path d="M74 88c4-22 88-26 94-2s-82 26-88 6 66-24 74-6-54 20-58 6 40-14 44-2" />

@@ -203,7 +203,7 @@
   --hd-row: 242px;
   --hd-gap: 20px;
   --hd-art: 142px;
-  --hd-dish: 96px;
+  --hd-dish: 118px;
 }
 .hd-track {
   display: flex;
@@ -361,7 +361,7 @@
     --hd-row: 206px;
     --hd-gap: 14px;
     --hd-art: 110px;
-    --hd-dish: 78px;
+    --hd-dish: 92px;
   }
   .hd-rc {
     --hd-w: 210px;

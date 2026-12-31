@@ -1,13 +1,8 @@
-import type { CSSProperties } from "react";
-import { Sticker } from "@/components/homepage/AppPictures";
+import { DishPicture } from "@/components/homepage/DishPicture";
 import { ExampleRecipeDrawer } from "@/components/homepage/ExampleRecipeDrawer";
 import { RecipePills } from "@/components/RecipePills";
 import { DISH_PICTURES } from "@/lib/dish-pictures";
 import type { ExampleRecipe } from "@/lib/example-recipes";
-
-/** Where the stickers sit, in percentages of the picture. */
-const INGREDIENT_SPOT = { left: "85%", top: "20%", width: "23%", height: "27%", "--turn": "12deg" };
-const TOOL_SPOT = { left: "15%", top: "78%", width: "24%", height: "36%", "--turn": "-12deg" };
 
 const INGREDIENTS_SHOWN = 3;
 
@@ -17,29 +12,16 @@ const INGREDIENTS_SHOWN = 3;
  */
 export function RecipePictureCard({ recipe }: { recipe: ExampleRecipe }) {
   const { title, food, ingredients } = recipe;
-  const { ground, dish, ingredient, tool } = DISH_PICTURES[food];
   return (
     <li className="h-[500px] w-[calc(var(--shown)+44px)] shrink-0 snap-start [--shown:min(320px,100vw-40px)] last:w-[var(--shown)] [&:not(:first-child)]:-ml-[44px]">
       <div className="hd-deck__card relative size-full overflow-hidden rounded-[22px] bg-white p-2 font-sans text-stone-900 shadow-[0_0_0_1px_rgb(14_62_110/0.08),-10px_0_24px_-12px_rgb(14_62_110/0.4)]">
         <div
           aria-hidden
-          style={{ background: ground }}
+          style={{ background: DISH_PICTURES[food].ground }}
           className="relative h-[260px] overflow-hidden rounded-[15px]"
         >
           <div className="absolute inset-y-0 left-0 w-[calc(var(--shown)-16px)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              alt=""
-              src={dish}
-              draggable={false}
-              className="absolute left-1/2 top-1/2 h-[78%] w-[72%] -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_6px_10px_rgb(28_25_23/0.18)]"
-            />
-            <span className="hd-rc__prop" style={INGREDIENT_SPOT as CSSProperties}>
-              <Sticker src={ingredient} className="size-full" />
-            </span>
-            <span className="hd-rc__prop" style={TOOL_SPOT as CSSProperties}>
-              <Sticker src={tool} className="size-full" />
-            </span>
+            <DishPicture food={food} />
           </div>
         </div>
         <div className="w-[calc(var(--shown)-16px)] px-2.5">

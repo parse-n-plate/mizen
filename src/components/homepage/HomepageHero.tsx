@@ -74,7 +74,7 @@ const COOK_STEPS: { title: string; detail: string; Picture: () => ReactNode }[] 
   {
     title: "Toss and serve",
     detail: "Mix in the pasta and top with parsley.",
-    Picture: () => <ServePicture />,
+    Picture: ServePicture,
   },
 ];
 
