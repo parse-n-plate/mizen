@@ -5,6 +5,8 @@ import AltArrowLeft from "@solar-icons/react/csr/arrows/AltArrowLeft";
 import AltArrowRight from "@solar-icons/react/csr/arrows/AltArrowRight";
 import Monitor from "@solar-icons/react/csr/devices/Monitor";
 import Smartphone from "@solar-icons/react/csr/devices/Smartphone";
+import Moon from "@solar-icons/react/csr/weather/Moon";
+import Sun from "@solar-icons/react/csr/weather/Sun";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -107,7 +109,7 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
   return (
     <main className="flex h-dvh flex-col bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100">
       <MakerHeader page="examples" onPage={onPage}>
-        <DarkSwitch dark={setup.dark} onChange={(dark) => change({ dark })} />
+        <DarkButton dark={setup.dark} onChange={(dark) => change({ dark })} />
       </MakerHeader>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-[1160px] px-4 pb-10 pt-1 lg:px-6">
@@ -158,11 +160,30 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
   );
 }
 
-const DarkSwitch = ({ dark, onChange }: { dark: boolean; onChange: (dark: boolean) => void }) => (
-  <label className="flex shrink-0 items-center gap-2 text-sm font-medium">
-    <Switch checked={dark} onCheckedChange={onChange} />
-    Dark
-  </label>
+/** Shows which of two views is on. A click changes to the other. */
+const ViewButton = ({
+  other,
+  icon: Icon,
+  onSwitch,
+}: {
+  /** The view a click changes to. */
+  other: string;
+  icon: typeof Sun;
+  onSwitch: () => void;
+}) => (
+  <ColorTip name={`Switch to ${other}`}>
+    <Button size="icon" variant="ghost" aria-label={`Switch to ${other}`} onClick={onSwitch}>
+      <Icon aria-hidden />
+    </Button>
+  </ColorTip>
+);
+
+const DarkButton = ({ dark, onChange }: { dark: boolean; onChange: (dark: boolean) => void }) => (
+  <ViewButton
+    other={dark ? "light" : "dark"}
+    icon={dark ? Moon : Sun}
+    onSwitch={() => onChange(!dark)}
+  />
 );
 
 /** One example at full size, with what it can be tried with beside it. */
@@ -187,7 +208,6 @@ function OpenScene({
   const icons = iconsOf(scene, setup);
   const [width, height] = scene.size ?? SCREENS[setup.screen];
   const phone = setup.screen === "phone";
-  const switchTo = phone ? "Switch to desktop" : "Switch to phone";
 
   const keys = useRef({ onStep, onClose });
   useEffect(() => {
@@ -224,20 +244,13 @@ function OpenScene({
           </span>
         </Breadcrumb>
         {!scene.size && (
-          <ColorTip name={switchTo}>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label={switchTo}
-              onClick={() => onChange({ screen: phone ? "desktop" : "phone" })}
-            >
-              {phone ? <Smartphone aria-hidden /> : <Monitor aria-hidden />}
-            </Button>
-          </ColorTip>
+          <ViewButton
+            other={phone ? "desktop" : "phone"}
+            icon={phone ? Smartphone : Monitor}
+            onSwitch={() => onChange({ screen: phone ? "desktop" : "phone" })}
+          />
         )}
-        <div className="px-2">
-          <DarkSwitch dark={setup.dark} onChange={(dark) => onChange({ dark })} />
-        </div>
+        <DarkButton dark={setup.dark} onChange={(dark) => onChange({ dark })} />
         <Button
           size="icon"
           variant="ghost"
