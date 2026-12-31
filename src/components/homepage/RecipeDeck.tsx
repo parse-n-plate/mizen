@@ -7,17 +7,19 @@ import type { CardLook } from "@/components/homepage/ExampleRecipesSection";
 import { RecipeDeckCard } from "@/components/homepage/RecipeDeckCard";
 import { EnsureRecipeProvider } from "@/context/RecipeContext";
 import { RecipePictureCard } from "@/components/homepage/RecipePictureCard";
+import { useDragScroll } from "@/hooks/useDragScroll";
 import { useReducedMotionSetting } from "@/hooks/useReducedMotionSetting";
 import { EXAMPLE_RECIPES } from "@/lib/example-recipes";
 
 const ROUND_BUTTON =
   "flex size-11 items-center justify-center rounded-full bg-stone-100 text-stone-700 transition-none hover:bg-stone-200 hover:text-stone-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue disabled:opacity-40 disabled:hover:bg-stone-100";
 
-/** Example recipes in a row to swipe through, each card tucked under the next. */
+/** Example recipes in a row to swipe or drag through, each card tucked under the next. */
 export default function RecipeDeck({ look }: { look: CardLook }) {
   const Card = look === "picture" ? RecipePictureCard : RecipeDeckCard;
   const scrollerRef = useRef<HTMLUListElement>(null);
   const reduceMotion = useReducedMotionSetting();
+  useDragScroll(scrollerRef, reduceMotion);
   const [edge, setEdge] = useState<"start" | "middle" | "end">("start");
 
   const go = (by: number) => {
@@ -48,7 +50,7 @@ export default function RecipeDeck({ look }: { look: CardLook }) {
                 : "middle"
           );
         }}
-        className="hd-deck -mx-6 mt-5 flex snap-x snap-mandatory scroll-px-6 overflow-x-auto overscroll-x-contain px-6 py-7 [scrollbar-width:none] sm:-mx-8 sm:mt-7 sm:scroll-px-[max(2rem,calc(50%-560px))] sm:px-[max(2rem,calc(50%-528px))] [&::-webkit-scrollbar]:hidden"
+        className="hd-deck select-none data-dragging:cursor-grabbing -mx-6 mt-5 flex snap-x snap-mandatory scroll-px-6 overflow-x-auto overscroll-x-contain px-6 py-7 [scrollbar-width:none] sm:-mx-8 sm:mt-7 sm:scroll-px-[max(2rem,calc(50%-560px))] sm:px-[max(2rem,calc(50%-528px))] [&::-webkit-scrollbar]:hidden"
       >
         {EXAMPLE_RECIPES.map((recipe) => (
           <Card key={recipe.title} recipe={recipe} />
