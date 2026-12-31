@@ -204,9 +204,9 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
         inert={collapsed}
       >
         <div className="flex flex-col gap-6 px-4 pt-6 w-[240px]">
-          {/* Logo + sidebar toggle */}
+          {/* Logo, to the landing page (Home below opens the recipes), and sidebar toggle */}
           <div className="flex items-center justify-between px-1.5 h-7">
-            <Link href="/" className="flex items-center gap-2">
+            <Link href="/homepage" className="flex items-center gap-2">
               <Image
                 src="/apple-touch-icon.png"
                 alt="Mizen"
