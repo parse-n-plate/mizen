@@ -21,7 +21,7 @@ import { Section, Tiles, choice } from "../Picker";
 import { Segments } from "../Segments";
 import { isTyping } from "../typing";
 import { Frame } from "./Frame";
-import { useSamples, type Sample } from "./recipes";
+import { SAMPLES, useSamples, type Sample } from "./recipes";
 import { GROUPS, SCENES, type Scene } from "./scenes";
 
 // Named after what the page was first called, so earlier choices are kept.
@@ -36,9 +36,6 @@ type Setup = {
   /** Icons in the text of the directions, not listed under it. */
   inline: boolean;
 };
-
-/** What the examples show until something is changed. */
-const ORIGINAL: Pick<Setup, "sample" | "icons"> = { sample: "cookies", icons: {} };
 
 const SCREENS: Record<Screen, [number, number]> = { phone: [390, 844], desktop: [1280, 800] };
 /** Wide enough to show most of a page, and still laid out as on a phone. */
@@ -57,22 +54,20 @@ const pick = <T,>(list: T[], not: T[]): T => {
   return left[Math.floor(Math.random() * left.length)];
 };
 
-/** Other icons for each example. The ones that follow a recipe get another recipe. */
-function randomSetup(scenes: Scene[], setup: Setup, samples: Sample[]): Partial<Setup> {
-  const icons = { ...setup.icons };
-  for (const scene of scenes) {
-    if (!scene.icons) continue;
-    // Never the same icon twice, or one that was already there.
-    const used = iconsOf(scene, setup);
-    icons[scene.id] = scene.icons.map(() => {
-      const icon = pick([...known], used);
-      used.push(icon);
-      return icon;
-    });
+/** Other icons for an example, or another recipe where they follow the recipe. */
+function randomSetup(scene: Scene, setup: Setup, samples: Sample[]): Partial<Setup> {
+  if (scene.recipe) {
+    const ids = samples.map(({ id }) => id);
+    return { sample: pick(ids, [setup.sample]) };
   }
-  if (!scenes.some(({ recipe }) => recipe)) return { icons };
-  const ids = samples.map(({ id }) => id);
-  return { icons, sample: pick(ids, [setup.sample]) };
+  // Never the same icon twice, or one that was already there.
+  const used = iconsOf(scene, setup);
+  const icons = used.map(() => {
+    const icon = pick([...known], used);
+    used.push(icon);
+    return icon;
+  });
+  return { icons: { ...setup.icons, [scene.id]: icons } };
 }
 
 const sceneFromUrl = () => {
@@ -86,7 +81,8 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
   const [setup, setSetup] = useState<Setup>(() => ({
     dark: false,
     screen: "phone",
-    ...ORIGINAL,
+    sample: "cookies",
+    icons: {},
     inline: false,
     ...readDraft<Setup>(KEY, () => {}),
   }));
@@ -106,7 +102,6 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
     setSetup(next);
     writeDraft(KEY, next);
   };
-  const original = sample.id === ORIGINAL.sample && !Object.keys(setup.icons).length;
   const shown = SCENES.filter((one) => !group || one.group === group);
 
   if (scene) {
@@ -137,20 +132,7 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
   return (
     <main className="flex h-dvh flex-col bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100">
       <MakerHeader page="examples" onPage={onPage}>
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="ghost" disabled={original} onClick={() => change(ORIGINAL)}>
-            Reset
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => change(randomSetup(shown, setup, samples))}
-          >
-            <Shuffle aria-hidden />
-            Randomize
-          </Button>
-          <DarkButton dark={setup.dark} onChange={(dark) => change({ dark })} />
-        </div>
+        <DarkButton dark={setup.dark} onChange={(dark) => change({ dark })} />
       </MakerHeader>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-[1160px] px-4 pb-10 pt-1 lg:px-6">
@@ -163,6 +145,7 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
             ]}
             onPick={setGroup}
           />
+          {/* Always the originals. Changes show in the example they were made in. */}
           <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 xl:grid-cols-4">
             {shown.map((one) => (
               <li key={one.id} className="group relative">
@@ -179,7 +162,7 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
                     dark={setup.dark}
                     className={cn(one.size && "rounded-lg")}
                   >
-                    {one.render({ sample, icons: iconsOf(one, setup), inline: setup.inline })}
+                    {one.render({ sample: SAMPLES[0], icons: one.icons ?? [], inline: false })}
                   </Frame>
                 </div>
                 <button
@@ -337,7 +320,7 @@ function OpenScene({
           <Button
             variant="outline"
             className="mb-5 w-full"
-            onClick={() => onChange(randomSetup([scene], setup, samples))}
+            onClick={() => onChange(randomSetup(scene, setup, samples))}
           >
             <Shuffle aria-hidden />
             Randomize {scene.recipe ? "recipe" : icons.length > 1 ? "icons" : "icon"}
