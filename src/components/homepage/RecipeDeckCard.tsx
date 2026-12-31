@@ -5,10 +5,11 @@ import { ExampleRecipeDrawer } from "@/components/homepage/ExampleRecipeDrawer";
 import { RECIPE_TABS, Sticker } from "@/components/homepage/AppPictures";
 import { RecipePills } from "@/components/RecipePills";
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
+import { PatternGround } from "@/components/homepage/PatternGround";
 import { DISH_PICTURES } from "@/lib/dish-pictures";
 import { RECIPE_DETAILS } from "@/lib/example-recipe-details";
 import type { ExampleRecipe } from "@/lib/example-recipes";
-import { RECIPE_PATTERNS, patternBackground } from "@/lib/recipe-patterns";
+import { RECIPE_PATTERNS } from "@/lib/recipe-patterns";
 
 const noop = () => {};
 
@@ -29,16 +30,10 @@ export function RecipeDeckCard({ recipe }: { recipe: ExampleRecipe }) {
     <li className="h-[500px] w-[350px] shrink-0 snap-start last:w-[290px] [&:not(:first-child)]:-ml-[60px]">
       <div className="hd-deck__card relative isolate size-full overflow-hidden rounded-[20px] shadow-[-6px_0_16px_-6px_rgb(28_25_23/0.4)]">
         {/* Stops short of the panel's corner, where its color would show as a hairline. */}
-        <span
-          aria-hidden
-          style={{ backgroundColor: pattern.color }}
-          className="absolute inset-0 -z-10 overflow-hidden [clip-path:polygon(0_0,100%_0,100%_140px,60px_140px,60px_100%,0_100%)]"
-        >
-          <span
-            style={{ ...patternBackground(pattern), rotate: `${pattern.angle}deg` }}
-            className="absolute -inset-1/2"
-          />
-        </span>
+        <PatternGround
+          food={food}
+          className="[clip-path:polygon(0_0,100%_0,100%_140px,60px_140px,60px_100%,0_100%)]"
+        />
         <div
           style={{ color: pattern.title ?? "#fff" }}
           className="flex h-[116px] w-[290px] items-center gap-3 pl-6 pr-5"

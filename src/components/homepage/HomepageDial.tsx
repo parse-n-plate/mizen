@@ -29,7 +29,7 @@ export default function HomepageDial({
 }) {
   const {
     recipes,
-    cardRow,
+    cardLook,
     motion,
     pictures,
     layout,
@@ -48,14 +48,14 @@ export default function HomepageDial({
         ],
         default: "carousel",
       },
-      // How the card row's cards look. The carousel ignores it.
-      cardRow: {
+      // How the cards look, in both layouts.
+      cardLook: {
         type: "select",
         options: [
           { value: "pattern", label: "Pattern" },
           { value: "picture", label: "Picture" },
         ],
-        default: "pattern",
+        default: "picture",
       },
       motion: {
         _collapsed: true,
@@ -115,8 +115,8 @@ export default function HomepageDial({
     callbacks.current.onRecipesLayoutChange(recipes as RecipesLayout);
   }, [recipes]);
   useEffect(() => {
-    callbacks.current.onCardLookChange(cardRow as CardLook);
-  }, [cardRow]);
+    callbacks.current.onCardLookChange(cardLook as CardLook);
+  }, [cardLook]);
 
   const { distance, duration, delay } = note;
   useEffect(() => {

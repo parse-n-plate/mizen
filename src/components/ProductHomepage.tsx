@@ -239,7 +239,7 @@ export function ProductHomepage() {
   const [run, setRun] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [recipesLayout, setRecipesLayout] = useState<RecipesLayout>("carousel");
-  const [cardLook, setCardLook] = useState<CardLook>("pattern");
+  const [cardLook, setCardLook] = useState<CardLook>("picture");
   const replayAll = useCallback(() => {
     setRun((current) => current + 1);
     replayNote();

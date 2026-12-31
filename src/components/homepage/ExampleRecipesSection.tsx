@@ -9,7 +9,7 @@ const RecipeDeck = dynamic(() => import("@/components/homepage/RecipeDeck"));
 
 /** Cards drifting past, or a row of overlapping cards that lift under the pointer. */
 export type RecipesLayout = "carousel" | "cards";
-/** The row's cards: a recipe page on a pattern, or a picture above the first ingredients. */
+/** What the dishes sit on, in both layouts: the recipe's own pattern, or a plain color. */
 export type CardLook = "pattern" | "picture";
 
 /** Example recipes. */
@@ -47,7 +47,7 @@ export function ExampleRecipesSection({
       {layout === "cards" ? (
         <RecipeDeck look={cardLook} />
       ) : (
-        <RecipeWall className="-mx-6 mt-12 sm:-mx-8 sm:mt-14" />
+        <RecipeWall look={cardLook} className="-mx-6 mt-12 sm:-mx-8 sm:mt-14" />
       )}
     </section>
   );

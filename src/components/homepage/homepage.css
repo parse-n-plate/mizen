@@ -267,6 +267,7 @@
 }
 .hd-rc__art {
   position: relative;
+  isolation: isolate;
   display: grid;
   flex: none;
   place-items: center;
@@ -331,6 +332,26 @@
   margin-top: 12px;
   padding: 0 10px;
 }
+/* On a pattern, the list sits on a page that runs off the card's right and bottom. */
+.hd-rc[data-patterned] {
+  position: relative;
+  isolation: isolate;
+  padding: 16px 0 0;
+}
+.hd-rc[data-patterned] .hd-rc__title {
+  padding: 0 24px;
+}
+.hd-rc[data-patterned] .hd-rc__list {
+  height: 100%;
+  margin: 14px 0 0 24px;
+  padding: 6px 16px 0;
+  border-radius: 14px 0 0;
+  background: #fff;
+  color: #1c1917;
+}
+.hd-rc[data-patterned] .hd-rc__row:first-child {
+  border-top: 0;
+}
 .hd-rc__row {
   display: flex;
   align-items: center;
@@ -370,6 +391,16 @@
   .hd-rc[data-kind="list"] {
     --hd-w: 226px;
     padding: 16px 8px 0;
+  }
+  .hd-rc[data-patterned] {
+    padding: 14px 0 0;
+  }
+  .hd-rc[data-patterned] .hd-rc__title {
+    padding: 0 18px;
+  }
+  .hd-rc[data-patterned] .hd-rc__list {
+    margin: 10px 0 0 18px;
+    padding: 4px 12px 0;
   }
   .hd-rc[data-kind="step"] {
     --hd-w: 236px;
