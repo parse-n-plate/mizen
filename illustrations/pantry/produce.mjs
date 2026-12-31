@@ -408,7 +408,7 @@ export const produce = {
   },
 
   peach: {
-    colors: { skin: "butter", blush: "coral", leaf: "green" },
+    colors: { skin: "pink", blush: "coral", leaf: "green" },
     draw: ({ skin, blush, leaf: c }) => [
       stroke("M66 30C65 22 68 16 72 12", 7, color.brown.main),
       ...leaf(68, 24, 42, 26, 62, c),
@@ -416,9 +416,8 @@ export const produce = {
         "M64 31C82 18 116 26 118 66C118 100 92 122 64 122C36 122 10 100 10 66C12 26 46 18 64 31Z",
         skin.main,
         [
-          area("M76 10C62 50 70 100 34 126L130 130L130 10Z", blush.light),
-          area("M108 30C118 70 100 104 60 126L130 130L130 30Z", blush.main),
-          stroke("M65 30C56 50 56 74 62 94", 5, skin.deep, 3),
+          area("M104 26C114 68 96 102 54 126L130 130L130 26Z", blush.light),
+          stroke("M65 30C56 50 56 74 62 94", 5, skin.shade, 3),
           stroke("M21 68Q20 48 34 39", 8, skin.light),
         ]
       ),

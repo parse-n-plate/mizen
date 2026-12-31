@@ -77,6 +77,8 @@ These come from the original artwork.
 - **Heaps:** low and rounded with an uneven edge, not a cone.
 - **Chunky stems:** no thin or splayed legs. Use three wide stems before five thin ones, and keep roots and stalks short so the food is what you notice.
 - **Lean:** tilt upright produce a little to the right, and give long vegetables a slight curve.
+- **Gaps in groups:** pieces that grow on one stem, such as grapes and the beads of a raspberry, have the deep tone behind them. The background never shows between them.
+- **Ties:** vegetables are not held together with a band. Bundles of dry pasta can be.
 - **Highlights on groups:** light a few of the pieces, not all of them. On a leaf, keep the highlight against the edge.
 - **Marks stop short:** score lines and grill marks end before the edge, with a little space on both sides.
 - **Lines of one kind:** keep them one color, such as both creases of a pepper.
