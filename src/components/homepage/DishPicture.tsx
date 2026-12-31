@@ -16,10 +16,7 @@ export function DishArt({ food, className }: { food: Dish; className?: string })
       alt=""
       src={DISH_PICTURES[food].dish}
       draggable={false}
-      className={cn(
-        "max-w-none object-contain drop-shadow-[0_6px_10px_rgb(28_25_23/0.18)]",
-        className
-      )}
+      className={cn("max-w-none object-contain", className)}
     />
   );
 }
