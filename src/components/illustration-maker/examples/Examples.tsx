@@ -3,12 +3,15 @@
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import AltArrowLeft from "@solar-icons/react/csr/arrows/AltArrowLeft";
 import AltArrowRight from "@solar-icons/react/csr/arrows/AltArrowRight";
+import Monitor from "@solar-icons/react/csr/devices/Monitor";
+import Smartphone from "@solar-icons/react/csr/devices/Smartphone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { STARTERS } from "@/lib/illustration-maker";
 import { cn } from "@/lib/utils";
 import { Breadcrumb } from "../Breadcrumb";
+import { ColorTip } from "../ColorTip";
 import { readDraft, writeDraft } from "../draft";
 import { MakerHeader, type Page } from "../MakerHeader";
 import { Section, Tiles, choice } from "../Picker";
@@ -183,6 +186,8 @@ function OpenScene({
   const [slot, setSlot] = useState(0);
   const icons = iconsOf(scene, setup);
   const [width, height] = scene.size ?? SCREENS[setup.screen];
+  const phone = setup.screen === "phone";
+  const switchTo = phone ? "Switch to desktop" : "Switch to phone";
 
   const keys = useRef({ onStep, onClose });
   useEffect(() => {
@@ -219,16 +224,16 @@ function OpenScene({
           </span>
         </Breadcrumb>
         {!scene.size && (
-          <Segments
-            label="Screen"
-            value={setup.screen}
-            options={[
-              { value: "phone", label: "Phone" },
-              { value: "desktop", label: "Desktop" },
-            ]}
-            onPick={(screen) => onChange({ screen })}
-            className="max-sm:hidden"
-          />
+          <ColorTip name={switchTo}>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={switchTo}
+              onClick={() => onChange({ screen: phone ? "desktop" : "phone" })}
+            >
+              {phone ? <Smartphone aria-hidden /> : <Monitor aria-hidden />}
+            </Button>
+          </ColorTip>
         )}
         <div className="px-2">
           <DarkSwitch dark={setup.dark} onChange={(dark) => onChange({ dark })} />
