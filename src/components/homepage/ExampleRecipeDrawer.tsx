@@ -26,7 +26,8 @@ import { cn } from "@/lib/utils";
 import { formatMinutes, type ExampleRecipe } from "@/lib/example-recipes";
 
 /**
- * The full-screen button on an example card. Its drawer shows the recipe the way
+ * The full-screen button on an example card. It stretches over the nearest positioned
+ * parent, so the whole card opens it; controls to keep above it need z-[2]. Its drawer shows the recipe the way
  * the app does, without leaving the page, fading out before the final step.
  */
 export function ExampleRecipeDrawer({
@@ -62,7 +63,7 @@ export function ExampleRecipeDrawer({
         <DrawerTrigger
           aria-label={`View ${recipe.title}`}
           className={cn(
-            "relative ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-current/20 outline-none transition-none after:absolute after:-inset-1.5 hover:bg-current/35 focus-visible:ring-2 focus-visible:ring-current",
+            "ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-current/20 outline-none transition-none after:absolute after:inset-0 after:z-[1] hover:bg-current/35 focus-visible:ring-2 focus-visible:ring-current",
             className
           )}
         >

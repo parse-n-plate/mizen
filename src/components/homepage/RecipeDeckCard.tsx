@@ -55,7 +55,7 @@ export function RecipeDeckCard({ recipe }: { recipe: ExampleRecipe }) {
           <RecipePills recipe={recipe} className="px-5" />
           <Tabs.List
             aria-label={title}
-            className="mt-4 flex items-end border-b border-[var(--color-border-light)] px-2"
+            className="relative z-[2] mt-4 flex items-end border-b border-[var(--color-border-light)] px-2"
           >
             {RECIPE_TABS.map(({ id, label, icon }) => (
               <Tabs.Trigger
