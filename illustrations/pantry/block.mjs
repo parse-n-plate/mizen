@@ -151,7 +151,6 @@ const kinds = {
     const h = 42;
     return [
       fill(soft([A, C, D, [125, 56 + h], [3, 68 + h]], [3, 6, 5, 6, 5]), main.main, [
-        area("M96 40L92 130L132 130L132 40Z", main.shade),
         fill(soft([A, C, D], 2), main.light),
         ...(rind ? [fill(line("M88 20L128 55L128 102", 11), detail.main)] : []),
         ...(holes === "none"
@@ -169,9 +168,21 @@ const kinds = {
                   ]
                 : []),
             ].map(([x, y, rx, ry]) => oval(x, y, rx, ry, main.deep))),
-        ...(holes === "many"
-          ? [oval(76, 47, 9, 5, main.shade), oval(100, 52, 5, 3, main.shade)]
-          : []),
+        // Seen from the side, so holes on the top are flatter.
+        ...{
+          none: [],
+          few: [
+            [80, 45, 8, 4.4],
+            [101, 54, 4.6, 2.6],
+            [52, 57, 4.4, 2.4],
+          ],
+          many: [
+            [76, 45, 9, 5],
+            [101, 51, 5.4, 3.2],
+            [48, 58, 6, 3],
+            [90, 34, 3.6, 2.2],
+          ],
+        }[holes].map(([x, y, rx, ry]) => oval(x, y, rx, ry, main.shade)),
       ]),
     ];
   },

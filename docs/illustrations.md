@@ -85,6 +85,7 @@ These come from the original artwork.
 - **Lines of one kind:** keep them one color, such as both creases of a pepper.
 - **Liquid:** its surface sits in the wide part of a bottle, below the neck, with space above it. An open glass is tinted inside the rim.
 - **Labels:** bend with the can or jar they are on.
+- **Cheese:** a wedge has holes on its top as well as its side, and no upright shadow, since that reads as another corner.
 - **Texture:** plain blocks need one small sign of what they are, such as holes in cheese, dots on tofu, scales on fish skin or a shine on ice.
 - **Look-alikes:** a small version of another food needs a feature of its own. Brussels sprouts show one cut in half, so they are not little cabbages.
 - **True colors:** match the food people picture. Raw chicken is pink, peaches are pale with a blush, pistachios and cashews are tan, and a loaf is brown while a baguette is tan.
@@ -130,7 +131,7 @@ The **Wobble** slider makes a round or halved food less even. Use it on anything
 
 Things with their own outline are drawn one at a time in `illustrations/drawings.mjs`, such as the ruler, recipe book, fish and croissant.
 
-Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a slider for the number of marks. The egg timer has one for its minutes, which sets both the number and the red wedge. The shrimp can be peeled, or whole with an eye. The recipe book can be open or closed. Each page can hold text, a list, a picture, both or nothing, and there are eight pictures to choose from. Pictures are reprinted in the paper and print colors of the book. To add a picture, add it to `DISHES`. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
+Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a slider for the number of marks. The egg timer has one for its minutes, which sets both the number and the red wedge. The recipe book can be open or closed. Each page can hold text, a list, a picture, both or nothing, and there are eight pictures to choose from. Pictures are reprinted in the paper and print colors of the book. To add a picture, add it to `DISHES`. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
 
 Some foods and dishes follow two reference sheets in the Mizen Designs Figma file. They are marked `figma` in the catalog.
 
@@ -178,11 +179,11 @@ If a name picks the wrong icon, add the name to the list of the icon it should h
 | <img src="../public/assets/illustrations/potato-soup.svg" height="72" alt=""><br>Potato soup       | <img src="../public/assets/illustrations/salmon-nigiri.svg" height="72" alt=""><br>Salmon nigiri   | <img src="../public/assets/illustrations/bibimbap.svg" height="72" alt=""><br>Bibimbap             |
 | <img src="../public/assets/illustrations/dumplings.svg" height="72" alt=""><br>Steamed dumplings   | <img src="../public/assets/illustrations/poke-bowl.svg" height="72" alt=""><br>Poke bowl           | <img src="../public/assets/illustrations/eggs.svg" height="72" alt=""><br>Eggs                     |
 | <img src="../public/assets/illustrations/steak.svg" height="72" alt=""><br>Steak                   | <img src="../public/assets/illustrations/drumstick.svg" height="72" alt=""><br>Drumstick           | <img src="../public/assets/illustrations/fish.svg" height="72" alt=""><br>Fish                     |
-| <img src="../public/assets/illustrations/noodle-nest.svg" height="72" alt=""><br>Noodle nest       | <img src="../public/assets/illustrations/crab.svg" height="72" alt=""><br>Crab                     | <img src="../public/assets/illustrations/whole-shrimp.svg" height="72" alt=""><br>Whole shrimp     |
-| <img src="../public/assets/illustrations/shrimp.svg" height="72" alt=""><br>Shrimp                 | <img src="../public/assets/illustrations/salt-shaker.svg" height="72" alt=""><br>Salt shaker       | <img src="../public/assets/illustrations/whole-egg.svg" height="72" alt=""><br>Whole egg           |
-| <img src="../public/assets/illustrations/fried-egg.svg" height="72" alt=""><br>Fried egg           | <img src="../public/assets/illustrations/cherry-tomato.svg" height="72" alt=""><br>Cherry tomato   | <img src="../public/assets/illustrations/tomato-wedge.svg" height="72" alt=""><br>Tomato wedge     |
-| <img src="../public/assets/illustrations/basil.svg" height="72" alt=""><br>Basil                   | <img src="../public/assets/illustrations/herb.svg" height="72" alt=""><br>Herb leaf                | <img src="../public/assets/illustrations/lettuce.svg" height="72" alt=""><br>Lettuce               |
-| <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             | <img src="../public/assets/illustrations/pepper-shaker.svg" height="72" alt=""><br>Pepper shaker   |                                                                                                    |
+| <img src="../public/assets/illustrations/noodle-nest.svg" height="72" alt=""><br>Noodle nest       | <img src="../public/assets/illustrations/crab.svg" height="72" alt=""><br>Crab                     | <img src="../public/assets/illustrations/shrimp.svg" height="72" alt=""><br>Shrimp                 |
+| <img src="../public/assets/illustrations/salt-shaker.svg" height="72" alt=""><br>Salt shaker       | <img src="../public/assets/illustrations/whole-egg.svg" height="72" alt=""><br>Whole egg           | <img src="../public/assets/illustrations/fried-egg.svg" height="72" alt=""><br>Fried egg           |
+| <img src="../public/assets/illustrations/cherry-tomato.svg" height="72" alt=""><br>Cherry tomato   | <img src="../public/assets/illustrations/tomato-wedge.svg" height="72" alt=""><br>Tomato wedge     | <img src="../public/assets/illustrations/basil.svg" height="72" alt=""><br>Basil                   |
+| <img src="../public/assets/illustrations/herb.svg" height="72" alt=""><br>Herb leaf                | <img src="../public/assets/illustrations/lettuce.svg" height="72" alt=""><br>Lettuce               | <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             |
+| <img src="../public/assets/illustrations/pepper-shaker.svg" height="72" alt=""><br>Pepper shaker   |                                                                                                    |                                                                                                    |
 
 ## Original artwork
 

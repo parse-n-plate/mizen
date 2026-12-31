@@ -605,12 +605,6 @@ const entries = [
     drawing: { shape: "shrimp" },
   },
   {
-    id: "whole-shrimp",
-    name: "Whole shrimp",
-    group: "food",
-    drawing: { shape: "shrimp", whole: true },
-  },
-  {
     id: "salt-shaker",
     name: "Salt shaker",
     group: "kitchen",
@@ -644,7 +638,6 @@ const entries = [
 export const variants = {
   Tomato: { tomato: "Whole", "cherry-tomato": "Cherry", "tomato-wedge": "Wedge" },
   Egg: { egg: "Half", "whole-egg": "Whole", eggs: "Pair", "fried-egg": "Fried" },
-  Shrimp: { shrimp: "Peeled", "whole-shrimp": "Whole" },
   Shaker: { "salt-shaker": "Salt", "pepper-shaker": "Pepper" },
   Leaves: { basil: "Basil", herb: "Herb", lettuce: "Lettuce" },
   Pot: { pot: "Plain", "pot-on-the-fire": "On the fire" },
@@ -678,7 +671,7 @@ const mainShelves = {
   ],
   "Leaves and herbs": ["lettuce", "basil", "herb"],
   Fruit: ["apple", "pear", "lemon", "orange-half", "avocado"],
-  "Meat and seafood": ["steak", "drumstick", "fish", "shrimp", "whole-shrimp", "crab"],
+  "Meat and seafood": ["steak", "drumstick", "fish", "shrimp", "crab"],
   Eggs: ["egg", "whole-egg", "eggs", "fried-egg"],
   "Bread and noodles": ["croissant", "noodle-nest"],
   "Dairy and tofu": [],

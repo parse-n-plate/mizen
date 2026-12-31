@@ -167,30 +167,6 @@ const peeledShrimp = (meat) => [
   ),
 ];
 
-/** Arched, with the head on the right and the legs hanging below. */
-const wholeShrimp = (meat, eye) => [
-  stroke("M108 50C104 30 108 16 124 12", 4.2, meat.shade, 3),
-  ...["M60 60L52 84", "M74 66L68 92", "M88 70L85 94"].map((d) => leg(d, meat.shade, 8)),
-  area(
-    "M20 92C34 92 46 98 54 108C50 116 42 117 36 113C36 121 30 126 22 124C12 116 10 102 14 92Z",
-    meat.shade
-  ),
-  area(
-    "M124 66C116 42 94 20 62 19C28 19 5 44 6 76C7 90 12 98 20 103C28 104 36 100 40 93C35 84 37 74 46 69C56 65 66 70 76 76C92 84 112 80 124 66Z",
-    meat.main,
-    [
-      area(
-        "M0 60C14 88 26 90 38 84C34 60 60 56 78 64C96 72 112 70 128 60L128 110L0 110Z",
-        meat.shade
-      ),
-      stroke("M78 16C70 32 70 52 78 78", 6.5, meat.light),
-      stroke("M42 18C42 34 46 50 54 72", 6.5, meat.light),
-      stroke("M6 52C18 56 30 64 42 78", 6.5, meat.light),
-    ]
-  ),
-  fill(ellipse(98, 50, 5.6), eye.deep),
-];
-
 /**
  * Foods and kitchen things with an outline of their own. `colors` names each
  * material so it can be changed, and `settings` holds any other dials. Foods that
@@ -544,9 +520,8 @@ const drawings = {
   lettuce: alone("leaf/lettuce", "leaf", "green", 3.6, 67, 72),
 
   shrimp: {
-    colors: { meat: "coral", eye: "charcoal" },
-    settings: { whole: false },
-    draw: ({ meat, eye, whole }) => (whole ? wholeShrimp(meat, eye) : peeledShrimp(meat)),
+    colors: { meat: "coral" },
+    draw: ({ meat }) => peeledShrimp(meat),
   },
 
   saltShaker: {
