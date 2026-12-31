@@ -5,6 +5,7 @@ import AltArrowLeft from "@solar-icons/react/csr/arrows/AltArrowLeft";
 import AltArrowRight from "@solar-icons/react/csr/arrows/AltArrowRight";
 import Monitor from "@solar-icons/react/csr/devices/Monitor";
 import Smartphone from "@solar-icons/react/csr/devices/Smartphone";
+import Shuffle from "@solar-icons/react/csr/video/Shuffle";
 import Moon from "@solar-icons/react/csr/weather/Moon";
 import Sun from "@solar-icons/react/csr/weather/Sun";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,9 @@ type Setup = {
   inline: boolean;
 };
 
+/** What the examples show until something is changed. */
+const ORIGINAL: Pick<Setup, "sample" | "icons"> = { sample: "cookies", icons: {} };
+
 const SCREENS: Record<Screen, [number, number]> = { phone: [390, 844], desktop: [1280, 800] };
 /** Wide enough to show most of a page, and still laid out as on a phone. */
 const THUMBNAIL: [number, number] = [600, 450];
@@ -46,6 +50,30 @@ const iconsOf = ({ id, icons = [] }: Scene, setup: Setup) =>
     const swapped = setup.icons[id]?.[slot];
     return swapped && known.has(swapped) ? swapped : icon;
   });
+
+/** Any of a list, other than the ones to leave out. */
+const pick = <T,>(list: T[], not: T[]): T => {
+  const left = list.filter((one) => !not.includes(one));
+  return left[Math.floor(Math.random() * left.length)];
+};
+
+/** Other icons for each example. The ones that follow a recipe get another recipe. */
+function randomSetup(scenes: Scene[], setup: Setup, samples: Sample[]): Partial<Setup> {
+  const icons = { ...setup.icons };
+  for (const scene of scenes) {
+    if (!scene.icons) continue;
+    // Never the same icon twice, or one that was already there.
+    const used = iconsOf(scene, setup);
+    icons[scene.id] = scene.icons.map(() => {
+      const icon = pick([...known], used);
+      used.push(icon);
+      return icon;
+    });
+  }
+  if (!scenes.some(({ recipe }) => recipe)) return { icons };
+  const ids = samples.map(({ id }) => id);
+  return { icons, sample: pick(ids, [setup.sample]) };
+}
 
 const sceneFromUrl = () => {
   const open = new URLSearchParams(location.search).get("example");
@@ -58,8 +86,7 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
   const [setup, setSetup] = useState<Setup>(() => ({
     dark: false,
     screen: "phone",
-    sample: "cookies",
-    icons: {},
+    ...ORIGINAL,
     inline: false,
     ...readDraft<Setup>(KEY, () => {}),
   }));
@@ -79,6 +106,7 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
     setSetup(next);
     writeDraft(KEY, next);
   };
+  const original = sample.id === ORIGINAL.sample && !Object.keys(setup.icons).length;
   const shown = SCENES.filter((one) => !group || one.group === group);
 
   if (scene) {
@@ -109,7 +137,20 @@ export function Examples({ onPage }: { onPage: (page: Page) => void }) {
   return (
     <main className="flex h-dvh flex-col bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100">
       <MakerHeader page="examples" onPage={onPage}>
-        <DarkButton dark={setup.dark} onChange={(dark) => change({ dark })} />
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="ghost" disabled={original} onClick={() => change(ORIGINAL)}>
+            Reset
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => change(randomSetup(shown, setup, samples))}
+          >
+            <Shuffle aria-hidden />
+            Randomize
+          </Button>
+          <DarkButton dark={setup.dark} onChange={(dark) => change({ dark })} />
+        </div>
       </MakerHeader>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-[1160px] px-4 pb-10 pt-1 lg:px-6">
@@ -293,6 +334,14 @@ function OpenScene({
                 ? "Swap the icons to see others in their place."
                 : "Built from the app’s own components."}
           </p>
+          <Button
+            variant="outline"
+            className="mb-5 w-full"
+            onClick={() => onChange(randomSetup([scene], setup, samples))}
+          >
+            <Shuffle aria-hidden />
+            Randomize {scene.recipe ? "recipe" : icons.length > 1 ? "icons" : "icon"}
+          </Button>
           {scene.directions && (
             <label className="mb-5 flex min-h-11 items-center justify-between gap-4 text-sm font-medium">
               Icons inline with directions

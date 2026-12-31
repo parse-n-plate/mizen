@@ -36,7 +36,7 @@ Changing a shared part updates every illustration that uses it. Check `git diff 
 The maker has two more pages beside **Icons**.
 
 - **Review** goes through the icons one at a time. Swipe right or press the right arrow to accept one. Swipe left or press the left arrow to mark it, with a note on what to change. Filter by batch or section, and open any icon in the editor. An icon that changes after you reviewed it goes back to **To review**, with your note. **Copy notes** copies everything marked in the current filter. When you run the app locally, choices are saved in `.illustration-notes/review.json`. On preview links they stay in your browser.
-- **Examples** shows the icons, recipes and branding in place, such as in an ingredient list, on the homepage or as stickers. Open one to switch the recipe, swap its icons, and see it on a phone, on a desktop and in dark. On Recipe, a switch moves the ingredient icons into the text of the directions. To add one, add an entry to `examples/scenes.tsx` in `src/components/illustration-maker/`. Mark it `idea` if the app does not have it yet.
+- **Examples** shows the icons, recipes and branding in place, such as in an ingredient list, on the homepage or as stickers. Open one to switch the recipe, swap its icons, and see it on a phone, on a desktop and in dark. On Recipe, a switch moves the ingredient icons into the text of the directions. **Randomize** puts other icons or another recipe in every example listed, or in the one that is open. To add one, add an entry to `examples/scenes.tsx` in `src/components/illustration-maker/`. Mark it `idea` if the app does not have it yet.
 
 ![Examples](screenshots/illustration-examples.png)
 

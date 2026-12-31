@@ -131,9 +131,10 @@ function RecipeScreen({ recipe, inline }: { recipe: ParsedRecipe; inline: boolea
           )}
         >
           {tab === "prep" ? (
-            <IngredientList groups={recipe.ingredients} iconFor={iconFor} />
+            <IngredientList key={recipe.title} groups={recipe.ingredients} iconFor={iconFor} />
           ) : (
             <StepList
+              key={recipe.title}
               steps={recipe.instructions}
               iconFor={inline ? undefined : iconFor}
               renderDetail={
@@ -476,9 +477,7 @@ export const SCENES: Scene[] = [
     recipe: true,
     idea: true,
     directions: true,
-    render: ({ sample, inline }) => (
-      <RecipeScreen key={sample.id} recipe={sample.recipe} inline={inline} />
-    ),
+    render: ({ sample, inline }) => <RecipeScreen recipe={sample.recipe} inline={inline} />,
   },
   {
     id: "saved",
