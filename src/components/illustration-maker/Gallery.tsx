@@ -12,14 +12,15 @@ import {
   type Starter,
   type Tab,
 } from "@/lib/illustration-maker";
-import { cn } from "@/lib/utils";
 import { Annotator } from "./Annotator";
 import { readDraft, writeDraft } from "./draft";
 import { IconTile } from "./IconTile";
 import { InfiniteGrid } from "./InfiniteGrid";
 import type { AllMarks } from "./marks";
+import { MakerHeader, type Page } from "./MakerHeader";
 import { MarksMenu } from "./MarksMenu";
 import { Drawing } from "./Picker";
+import { Segments } from "./Segments";
 
 const VIEW_KEY = "mizen-illustration-gallery";
 type View = { infinite: boolean; annotate: boolean };
@@ -30,12 +31,14 @@ export function Gallery({
   marks,
   onMarks,
   onOpen,
+  onPage,
 }: {
   /** Changed illustrations to carry on with. */
   drafts: { id: Tab; draft: Draft; onOpen: () => void }[];
   marks: AllMarks;
   onMarks: (marks: AllMarks) => void;
   onOpen: (icon: Starter) => void;
+  onPage: (page: Page) => void;
 }) {
   const [view, setView] = useState<View>(() => ({
     infinite: false,
@@ -89,48 +92,28 @@ export function Gallery({
         inert={!!annotating}
         className="flex h-dvh flex-col bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100"
       >
-        <header className="mx-auto flex w-full max-w-[1160px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 lg:px-6">
-          <h1 className="sr-only">Illustration maker</h1>
-          <div
-            role="group"
-            aria-label="Show"
-            className="flex rounded-lg bg-stone-100 p-0.5 dark:bg-stone-800"
-          >
-            {[{ id: null, label: "All" }, ...TABS].map(({ id, label }) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={filter === id}
-                onClick={() => setFilter(id)}
-                className={cn(
-                  "h-8 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)]",
-                  filter === id
-                    ? "bg-white text-stone-900 shadow-sm dark:bg-stone-950 dark:text-stone-100"
-                    : "text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="flex min-h-9 flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium sm:ml-auto">
-            <MarksMenu marks={marks} onMarks={onMarks} />
-            <label className="flex items-center gap-2">
-              <Switch
-                checked={view.annotate}
-                onCheckedChange={(annotate) => change({ annotate })}
-              />
-              Annotate
-            </label>
-            <label className="flex items-center gap-2">
-              <Switch
-                checked={view.infinite}
-                onCheckedChange={(infinite) => change({ infinite })}
-              />
-              Infinite grid
-            </label>
-          </div>
-        </header>
+        <MakerHeader page="icons" onPage={onPage}>
+          <MarksMenu marks={marks} onMarks={onMarks} />
+          <label className="flex items-center gap-2">
+            <Switch checked={view.annotate} onCheckedChange={(annotate) => change({ annotate })} />
+            Annotate
+          </label>
+          <label className="flex items-center gap-2">
+            <Switch checked={view.infinite} onCheckedChange={(infinite) => change({ infinite })} />
+            Infinite grid
+          </label>
+        </MakerHeader>
+        <div className="mx-auto w-full max-w-[1160px] px-4 pb-3 pt-1 lg:px-6">
+          <Segments
+            label="Show"
+            value={filter}
+            options={[
+              { value: null, label: "All" },
+              ...TABS.map(({ id, label }) => ({ value: id, label })),
+            ]}
+            onPick={setFilter}
+          />
+        </div>
         {view.infinite ? (
           <InfiniteGrid key={filter} icons={icons} marked={marked} onOpen={pick} />
         ) : (

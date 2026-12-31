@@ -22,7 +22,10 @@ import { Annotator } from "./Annotator";
 import { DishEditor } from "./DishEditor";
 import { readDraft, writeDraft } from "./draft";
 import { Gallery } from "./Gallery";
+import { PAGES, type Page } from "./MakerHeader";
 import { marksKey, readMarks } from "./marks";
+import { Review } from "./Review";
+import { Examples } from "./examples/Examples";
 import { useSavedNotes } from "./use-saved-notes";
 import { SpecEditor } from "./SpecEditor";
 import { useUndo } from "./useUndo";
@@ -37,8 +40,12 @@ const tabFromUrl = (): Tab => {
   return TABS.find(({ id }) => id === make)?.id ?? OLD_TABS[make] ?? "dish";
 };
 
-/** Links without a tab open every saved icon. */
-const galleryFromUrl = () => !new URLSearchParams(location.search).has("make");
+/** Links without an illustration open one of the pages. */
+const pageFromUrl = (): Page | null => {
+  const params = new URLSearchParams(location.search);
+  if (params.has("make")) return null;
+  return PAGES.find(({ id }) => id === params.get("page"))?.id ?? "icons";
+};
 
 const draftKey = (tab: Tab) => `mizen-illustration-draft-${tab}`;
 // The key was used by an earlier version, so check the shape as well as the drawing.
@@ -72,7 +79,8 @@ export default function IllustrationMaker() {
     return opened(first, loadDraft(first));
   });
   const { kind, data } = draft;
-  const [gallery, setGallery] = useState(galleryFromUrl);
+  /** Null while an illustration is being edited. */
+  const [page, setPage] = useState(pageFromUrl);
   const [annotating, setAnnotating] = useState(false);
   const [marks, setMarks] = useState(readMarks);
   useSavedNotes(marks);
@@ -84,9 +92,9 @@ export default function IllustrationMaker() {
 
   useEffect(() => {
     const follow = () => {
-      setGallery(galleryFromUrl());
+      setPage(pageFromUrl());
       setAnnotating(false);
-      if (galleryFromUrl()) return;
+      if (pageFromUrl()) return;
       const next = tabFromUrl();
       setOpen(opened(next, loadDraft(next)));
     };
@@ -96,16 +104,16 @@ export default function IllustrationMaker() {
 
   const { undo, canUndo } = useUndo(
     draft,
-    `${tab}-${gallery}`,
+    `${tab}-${page}`,
     (earlier) => setOpen(opened(tab, earlier)),
-    annotating || gallery
+    annotating || !!page
   );
 
-  /** Shows a draft in the editor. Back returns to the icons. */
+  /** Shows a draft in the editor. Back returns to the page it was opened from. */
   const edit = (next: Tab, nextDraft: Draft) => {
     setOpen(opened(next, nextDraft));
-    history[gallery ? "pushState" : "replaceState"](null, "", `?make=${next}`);
-    setGallery(false);
+    history[page ? "pushState" : "replaceState"](null, "", `?make=${next}`);
+    setPage(null);
     setAnnotating(false);
   };
 
@@ -120,7 +128,7 @@ export default function IllustrationMaker() {
         label: "Undo",
         onClick: () => {
           setOpen(opened(icon.group, previous));
-          setGallery(false);
+          setPage(null);
           history.replaceState(null, "", `?make=${icon.group}`);
         },
       },
@@ -133,13 +141,16 @@ export default function IllustrationMaker() {
 
   const draw = useCallback((id: string) => drawDraft(id, { kind, data } as Draft), [kind, data]);
 
-  const close = () => {
-    history.pushState(null, "", location.pathname);
-    setGallery(true);
+  const openPage = (next: Page) => {
+    history.pushState(null, "", next === "icons" ? location.pathname : `?page=${next}`);
+    setPage(next);
     setAnnotating(false);
   };
+  const close = () => openPage("icons");
 
-  if (gallery) {
+  if (page === "review") return <Review onPage={openPage} onOpen={openIcon} />;
+  if (page === "examples") return <Examples onPage={openPage} />;
+  if (page) {
     // Only drafts with changes are worth coming back to.
     const drafts = TABS.map(({ id }) => ({ id, draft: loadDraft(id) }))
       .filter((item) => edited(item.draft))
@@ -150,7 +161,15 @@ export default function IllustrationMaker() {
           setPart(null);
         },
       }));
-    return <Gallery drafts={drafts} marks={marks} onMarks={setMarks} onOpen={openIcon} />;
+    return (
+      <Gallery
+        drafts={drafts}
+        marks={marks}
+        onMarks={setMarks}
+        onOpen={openIcon}
+        onPage={openPage}
+      />
+    );
   }
 
   if (annotating) {

@@ -25,6 +25,7 @@ import {
 import { MarksMenu } from "./MarksMenu";
 import { PAGE, PAGE_AT, usePens } from "./pens";
 import { Drawing } from "./Picker";
+import { isTyping } from "./typing";
 
 type Props = {
   draft: Draft;
@@ -131,12 +132,6 @@ export function Annotator({ draft, marks, onMarks, onDone, onHome, steps }: Prop
     </div>
   );
 }
-
-const isTyping = (event: KeyboardEvent) =>
-  event.defaultPrevented ||
-  !!(event.target as HTMLElement).closest?.(
-    "input, textarea, [role=slider], [role=menu], [role=dialog]"
-  );
 
 /** The illustration with its marks, and the pens below it. */
 function Page({

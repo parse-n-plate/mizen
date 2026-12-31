@@ -30,6 +30,8 @@ interface IngredientListProps {
   diffGeneration?: number;
   checkedItems?: Set<string>;
   onCheckedItemsChange?: (checkedItems: Set<string>) => void;
+  /** The picture to show beside an ingredient. Left out, there are none. */
+  iconFor?: (ingredient: string) => string;
 }
 
 export function IngredientList({
@@ -38,6 +40,7 @@ export function IngredientList({
   diffGeneration,
   checkedItems,
   onCheckedItemsChange,
+  iconFor,
 }: IngredientListProps) {
   const [internalChecked, setInternalChecked] = useState<Set<string>>(new Set());
   const checked = checkedItems ?? internalChecked;
@@ -85,6 +88,7 @@ export function IngredientList({
           numberFormat={numberFormat}
           diffMap={diffMap}
           diffGeneration={diffGeneration}
+          iconFor={iconFor}
         />
       ))}
     </div>
@@ -99,6 +103,7 @@ function IngredientGroupSection({
   numberFormat,
   diffMap,
   diffGeneration,
+  iconFor,
 }: {
   group: IngredientGroup;
   checked: Set<string>;
@@ -107,6 +112,7 @@ function IngredientGroupSection({
   numberFormat: NumberFormat;
   diffMap?: DiffMap;
   diffGeneration?: number;
+  iconFor?: IngredientListProps["iconFor"];
 }) {
   const ingredientKeys = group.ingredients.map(
     (_, sourceIndex) => `${group.groupName}-${sourceIndex}`
@@ -161,6 +167,16 @@ function IngredientGroupSection({
                   onClick={(e) => e.stopPropagation()}
                 />
               </div>
+              {iconFor && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={iconFor(ing.ingredient)}
+                  alt=""
+                  width={32}
+                  height={32}
+                  className={`size-8 shrink-0 ${isChecked ? "opacity-50" : ""}`}
+                />
+              )}
               <div className="flex-1 min-w-0">
                 <div
                   className={`flex items-baseline justify-between transition-none ${

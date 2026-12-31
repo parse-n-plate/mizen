@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import Lightbulb from "@solar-icons/react/csr/devices/Lightbulb";
 import type { InstructionStep } from "@/lib/types";
@@ -55,9 +55,13 @@ function useNumberFormat(): NumberFormat {
 
 interface StepListProps {
   steps: InstructionStep[];
+  /** The picture for an ingredient. Lists what each step uses. Left out, nothing is listed. */
+  iconFor?: (ingredient: string) => string;
+  /** Shows the text of a step another way, such as with pictures in it. */
+  renderDetail?: (detail: string) => ReactNode;
 }
 
-export function StepList({ steps }: StepListProps) {
+export function StepList({ steps, iconFor, renderDetail }: StepListProps) {
   const numberFormat = useNumberFormat();
   const [lightbox, setLightbox] = useState<{ src: string; rect: DOMRect; el: HTMLElement } | null>(
     null
@@ -79,6 +83,8 @@ export function StepList({ steps }: StepListProps) {
           numberFormat={numberFormat}
           onImageClick={setLightbox}
           showImages={showImages}
+          iconFor={iconFor}
+          renderDetail={renderDetail}
         />
       ))}
       {lightbox && (
@@ -100,12 +106,16 @@ function StepRow({
   numberFormat,
   onImageClick,
   showImages,
+  iconFor,
+  renderDetail = (detail) => detail,
 }: {
   step: InstructionStep;
   index: number;
   numberFormat: NumberFormat;
   onImageClick: (state: { src: string; rect: DOMRect; el: HTMLElement }) => void;
   showImages: boolean;
+  iconFor?: StepListProps["iconFor"];
+  renderDetail?: StepListProps["renderDetail"];
 }) {
   // Resolve images: prefer imageUrls array, fall back to singular imageUrl
   const images = step.imageUrls?.length ? step.imageUrls : step.imageUrl ? [step.imageUrl] : [];
@@ -130,8 +140,28 @@ function StepRow({
             {step.title ? ` ${step.title}` : null}
           </h4>
           <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-300">
-            {displayText(step.detail, numberFormat)}
+            {renderDetail(displayText(step.detail, numberFormat))}
           </p>
+          {iconFor && !!step.ingredients?.length && (
+            <ul aria-label="Ingredients used" className="flex flex-wrap gap-x-4 gap-y-1.5">
+              {step.ingredients.map((name) => (
+                <li
+                  key={name}
+                  className="flex min-w-0 items-center gap-1.5 font-sans text-sm text-stone-500 dark:text-stone-400"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={iconFor(name)}
+                    alt=""
+                    width={28}
+                    height={28}
+                    className="size-7 shrink-0"
+                  />
+                  {name.charAt(0).toUpperCase() + name.slice(1)}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* Side-by-side: portrait/square/mild landscape (0.7–1.4) */}

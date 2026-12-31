@@ -8,28 +8,28 @@ const tie = (c, y = 86, w = 17) => [
 const kinds = {
   spears: (c) =>
     [
-      [38, 26, 48, c.light, c.main, [54, 78]],
-      [92, 22, 81, c.main, c.shade, [50, 74]],
-      [65, 12, 64, c.light, c.main, [44, 64, 112]],
+      [36, 28, 47, c.light, c.main, [62, 84, 104]],
+      [93, 24, 82, c.main, c.shade, [58, 80, 101]],
+      [65, 12, 64, c.light, c.main, [48, 70, 94]],
     ].flatMap(([x, y, foot, lit, shaded, scales]) => {
       const lean = (at) => x + (foot - x) * ((at - y) / 104);
       return [
-        fill(line(`M${x} ${y + 18}L${foot} 120`, 25, 22), lit, [
-          area(`M${x + 5} 0L${foot + 4} 130L${foot + 30} 130L${x + 30} 0Z`, shaded),
+        fill(line(`M${x} ${y + 18}L${foot} 120`, 18, 16), lit, [
+          area(`M${x + 4} 0L${foot + 3} 130L${foot + 30} 130L${x + 30} 0Z`, shaded),
           ...scales.map((at, i) => {
-            const cx = lean(at) + (i % 2 ? 4 : -4);
+            const cx = lean(at) + (i % 2 ? 3 : -3);
             return area(
-              `M${cx - 6} ${at + 6}Q${cx - 6} ${at - 3} ${cx + 1} ${at - 9}Q${cx + 7} ${at - 2} ${cx + 6} ${at + 6}Q${cx} ${at + 9} ${cx - 6} ${at + 6}Z`,
+              `M${cx - 5} ${at + 5}Q${cx - 5} ${at - 3} ${cx + 1} ${at - 8}Q${cx + 6} ${at - 2} ${cx + 5} ${at + 5}Q${cx} ${at + 8} ${cx - 5} ${at + 5}Z`,
               c.deep
             );
           }),
         ]),
         area(
-          `M${x} ${y - 8}C${x + 15} ${y + 4} ${x + 19} ${y + 22} ${x + 12} ${y + 34}C${x + 4} ${y + 40} ${x - 5} ${y + 40} ${x - 12} ${y + 33}C${x - 18} ${y + 20} ${x - 14} ${y + 4} ${x} ${y - 8}Z`,
+          `M${x} ${y - 8}C${x + 11} ${y + 4} ${x + 15} ${y + 22} ${x + 9} ${y + 34}C${x + 3} ${y + 39} ${x - 4} ${y + 39} ${x - 9} ${y + 33}C${x - 14} ${y + 20} ${x - 11} ${y + 4} ${x} ${y - 8}Z`,
           color.forest.light,
           [
             area(
-              `M${x + 3} ${y - 10}C${x + 6} ${y + 10} ${x + 4} ${y + 24} ${x} ${y + 42}L${x + 26} ${y + 42}L${x + 26} ${y - 10}Z`,
+              `M${x + 2} ${y - 10}C${x + 5} ${y + 10} ${x + 3} ${y + 24} ${x} ${y + 42}L${x + 26} ${y + 42}L${x + 26} ${y - 10}Z`,
               color.forest.main
             ),
           ]
@@ -104,7 +104,7 @@ const kinds = {
     ),
 };
 
-const BANDS = { spears: 27, onions: 15, pasta: 15 };
+const BANDS = { spears: 24, onions: 15, pasta: 15 };
 
 /** Stems held together with a band, with the leaves or tips on top. */
 export const bunch = {

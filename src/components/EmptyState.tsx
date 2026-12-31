@@ -7,9 +7,17 @@ type EmptyStateProps = {
   compact?: boolean;
   onAction?: () => void;
   alert?: boolean;
+  /** Shown in place of the usual picture. */
+  illustration?: string;
 };
 
-export function EmptyState({ variant, compact = false, onAction, alert = false }: EmptyStateProps) {
+export function EmptyState({
+  variant,
+  compact = false,
+  onAction,
+  alert = false,
+  illustration,
+}: EmptyStateProps) {
   const state: {
     title: string;
     description: string;
@@ -25,7 +33,7 @@ export function EmptyState({ variant, compact = false, onAction, alert = false }
     >
       <Image
         className="empty-state__illustration"
-        src={state.illustration}
+        src={illustration ?? state.illustration}
         width={96}
         height={80}
         alt=""

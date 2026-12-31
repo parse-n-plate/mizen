@@ -151,7 +151,6 @@ const kinds = {
     const h = 42;
     return [
       fill(soft([A, C, D, [125, 56 + h], [3, 68 + h]], [3, 6, 5, 6, 5]), main.main, [
-        area("M96 40L92 130L132 130L132 40Z", main.shade),
         fill(soft([A, C, D], 2), main.light),
         ...(rind ? [fill(line("M88 20L128 55L128 102", 11), detail.main)] : []),
         ...(holes === "none"
@@ -169,9 +168,21 @@ const kinds = {
                   ]
                 : []),
             ].map(([x, y, rx, ry]) => oval(x, y, rx, ry, main.deep))),
-        ...(holes === "many"
-          ? [oval(76, 47, 9, 5, main.shade), oval(100, 52, 5, 3, main.shade)]
-          : []),
+        // Seen from the side, so holes on the top are flatter.
+        ...{
+          none: [],
+          few: [
+            [80, 45, 8, 4.4],
+            [101, 54, 4.6, 2.6],
+            [52, 57, 4.4, 2.4],
+          ],
+          many: [
+            [76, 45, 9, 5],
+            [101, 51, 5.4, 3.2],
+            [48, 58, 6, 3],
+            [90, 34, 3.6, 2.2],
+          ],
+        }[holes].map(([x, y, rx, ry]) => oval(x, y, rx, ry, main.shade)),
       ]),
     ];
   },
@@ -204,20 +215,25 @@ const kinds = {
       [114, 68, 2.2],
     ].map(([x, y, r]) => oval(x, y, r * 1.3, r, detail.deep)),
   ],
-  strips: ({ main, detail }) =>
-    [
-      ["M12 36C34 26 50 46 72 36C90 28 104 34 118 28", 0],
-      ["M10 84C30 92 50 76 72 86C90 94 104 82 118 88", 1],
-    ].flatMap(([d, i]) => {
-      const moved = (shape, dy) => shape.map(([x, y]) => [x, y + dy]);
-      return [
-        fill(line(d, 38, 34), main.shade, [
-          fill(moved(line(d, 34, 30), -4), main.main),
-          fill(moved(line(d, 9, 7), i ? -13 : -12), detail.main),
-          fill(moved(line(d, 5, 3), i ? 4 : 6), detail.main),
-        ]),
-      ];
-    }),
+  strips: ({ main, detail }) => {
+    // One wavy strip, with the fat running along it.
+    const d = "M12 96C22 66 42 98 58 74C72 50 88 76 116 32";
+    const along = (by, width, end) =>
+      fill(
+        line(d, width, end).map(([x, y]) => [x + by * 0.5, y + by]),
+        detail.main
+      );
+    return [
+      fill(line(d, 42, 38), main.shade, [
+        fill(
+          line(d, 38, 34).map(([x, y]) => [x - 2.5, y - 4]),
+          main.main
+        ),
+        along(-13, 9, 7),
+        along(7, 6, 4),
+      ]),
+    ];
+  },
   sheets: ({ main }) => [
     ...[
       [7, 31, 4],

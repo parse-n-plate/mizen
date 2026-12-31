@@ -45,24 +45,37 @@ const kinds = {
       ]),
     ];
   },
-  open: (c, seed) => [
-    stroke("M64 14C64 8 68 4 74 2", 7, c.shade),
-    area(
-      "M64 8C104 24 114 54 112 72C109 98 88 118 64 127C40 118 19 98 16 72C14 54 24 24 64 8Z",
-      c.main,
-      [area("M64 0C96 40 96 90 64 130L128 130L128 0Z", c.shade)]
-    ),
-    area(
-      "M64 17C88 34 95 54 94 71C92 92 79 109 64 118C49 109 36 92 34 71C33 54 40 34 64 17Z",
-      c.deep
-    ),
-    ...[
-      [65, 34, 12],
-      [62, 56, 17],
-      [66, 81, 18.5],
-      [63, 104, 11.5],
-    ].flatMap(([x, y, r]) => ball(x, y, r, { ...seed, main: seed.light, shade: seed.main })),
-  ],
+  open: (c, seed) => {
+    // A slight curve, since a straight pod looks like a leaf.
+    const curve = (y) => 9 * ((y - 64) / 70) ** 2 - 4;
+    const bent = (d, paint, inside) =>
+      fill(
+        path(d).map(([x, y]) => [x + curve(y), y]),
+        paint,
+        inside
+      );
+    return [
+      stroke("M69 -4C69 -10 72 -14 77 -16", 7, c.shade),
+      bent(
+        "M64 -8C86 10 95 38 94 66C93 96 82 120 64 136C46 120 35 96 34 66C33 38 42 10 64 -8Z",
+        c.main,
+        [bent("M66 -14C88 40 88 90 62 142L128 142L128 -14Z", c.shade)]
+      ),
+      bent(
+        "M64 7C78 24 83 44 82 66C81 90 75 108 64 121C53 108 47 90 46 66C45 44 50 24 64 7Z",
+        c.deep
+      ),
+      ...[
+        [64, 26, 9],
+        [63, 45, 13],
+        [65, 68, 15],
+        [63, 91, 13],
+        [64, 109, 8.5],
+      ].flatMap(([x, y, r]) =>
+        ball(x + curve(y), y, r, { ...seed, main: seed.light, shade: seed.main })
+      ),
+    ];
+  },
   beans: (c) =>
     [
       ["M34 24C26 52 30 84 46 110", c.shade],

@@ -50,6 +50,47 @@ export const produce = {
     ],
   },
 
+  sprouts: {
+    colors: { leaves: "green", inside: "butter" },
+    draw({ leaves: c, inside }) {
+      const body =
+        "M0 -34C18 -34 31 -16 30 6C29 24 16 33 0 33C-16 33 -29 24 -30 6C-31 -16 -18 -34 0 -34Z";
+      const whole = (x, y, size, turn) => {
+        const at = (d) => place(typeof d === "string" ? path(d) : d, x, y, size, turn);
+        return [
+          fill(at(line("M0 26L0 32", 18)), inside.light),
+          fill(at(body), c.main, [
+            fill(at("M14 -40C22 -10 16 20 -4 40L40 40L40 -40Z"), c.shade),
+            fill(at("M-6 38C-6 12 8 -8 29 -13C38 10 26 38 -6 38Z"), c.main, [
+              fill(at("M26 -20C30 6 20 26 0 40L40 40L40 -20Z"), c.shade),
+            ]),
+            fill(at("M8 38C-32 38 -38 6 -28 -12C-10 -8 8 10 8 38Z"), c.light),
+            fill(at(line("M-2 30Q-8 12 -20 2", 3.4, 2)), c.main),
+            fill(at(line("M-14 -20Q-4 -27 8 -26", 3.4)), c.light),
+          ]),
+        ];
+      };
+      const half = (x, y, size, turn) => {
+        const at = (d) => place(typeof d === "string" ? path(d) : d, x, y, size, turn);
+        const inner = path(body).map(([px, py]) => [px * 0.84, py * 0.86]);
+        return [
+          fill(at(line("M0 26L0 32", 18)), inside.light),
+          fill(at(body), c.shade),
+          fill(at(inner), inside.light, [
+            ...["M-17 16C-22 -4 -12 -20 0 -23", "M17 16C22 -4 12 -20 3 -22"].map((d) =>
+              fill(at(line(d, 4)), c.light)
+            ),
+            ...["M-8 8C-10 -4 -5 -10 0 -12", "M9 8C11 -3 7 -9 4 -11"].map((d) =>
+              fill(at(line(d, 3.6)), c.light)
+            ),
+            fill(at("M-9 36C-5 18 -4 8 0 0C4 8 5 18 9 36Z"), inside.main),
+          ]),
+        ];
+      };
+      return [...whole(86, 38, 0.95, 24), ...whole(36, 54, 1.08, -20), ...half(82, 92, 1.12, 10)];
+    },
+  },
+
   pumpkin: {
     colors: { skin: "orange", stem: "green" },
     draw: ({ skin, stem }) => [
@@ -408,7 +449,7 @@ export const produce = {
   },
 
   peach: {
-    colors: { skin: "butter", blush: "coral", leaf: "green" },
+    colors: { skin: "pink", blush: "coral", leaf: "green" },
     draw: ({ skin, blush, leaf: c }) => [
       stroke("M66 30C65 22 68 16 72 12", 7, color.brown.main),
       ...leaf(68, 24, 42, 26, 62, c),
@@ -416,9 +457,8 @@ export const produce = {
         "M64 31C82 18 116 26 118 66C118 100 92 122 64 122C36 122 10 100 10 66C12 26 46 18 64 31Z",
         skin.main,
         [
-          area("M76 10C62 50 70 100 34 126L130 130L130 10Z", blush.light),
-          area("M108 30C118 70 100 104 60 126L130 130L130 30Z", blush.main),
-          stroke("M65 30C56 50 56 74 62 94", 5, skin.deep, 3),
+          area("M104 26C114 68 96 102 54 126L130 130L130 26Z", blush.light),
+          stroke("M65 30C56 50 56 74 62 94", 5, skin.shade, 3),
           stroke("M21 68Q20 48 34 39", 8, skin.light),
         ]
       ),

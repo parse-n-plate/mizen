@@ -31,6 +31,17 @@ Interface icons are separate and come from Solar.
 
 Changing a shared part updates every illustration that uses it. Check `git diff --stat public/assets/illustrations` to see which ones moved.
 
+## Review and try them out
+
+The maker has two more pages beside **Icons**.
+
+- **Review** goes through the icons one at a time. Swipe right or press the right arrow to accept one. Swipe left or press the left arrow to mark it, with a note on what to change. Filter by batch or section, and open any icon in the editor. An icon that changes after you reviewed it goes back to **To review**, with your note. **Copy notes** copies everything marked in the current filter. When you run the app locally, choices are saved in `.illustration-notes/review.json`. On preview links they stay in your browser.
+- **Examples** shows the icons, recipes and branding in place, such as in an ingredient list, on the homepage or as stickers. Open one to switch the recipe, swap its icons, and see it on a phone, on a desktop and in dark. On Recipe, a switch moves the ingredient icons into the text of the directions. **Randomize** puts other icons or another recipe in the open example, while the grid always shows the originals. To add one, add an entry to `examples/scenes.tsx` in `src/components/illustration-maker/`. Mark it `idea` if the app does not have it yet.
+
+![Examples](screenshots/illustration-examples.png)
+
+## How entries work
+
 A tool or ingredient entry lists only what differs from its template, so `tool: { head: "whisk", length: 34 }` is a whisk with a shorter handle. Changing a template updates every entry built on it.
 
 ## Shared parts
@@ -62,18 +73,23 @@ These come from the original artwork.
 - **Small parts:** keep them to one tone, such as carrot tops, stems and a spatula handle.
 - **No grids:** nothing in nature lines up. When a piece repeats, such as a kernel, berry, seed, scale or chip, change its size, turn and spacing. Bend straight lines, such as the skin of a pineapple. If you can see rows, columns or a ring, move the pieces.
 - **Pairs:** make one larger than the other, such as cherries.
-- **How many:** draw nuts and chips big and in threes. Draw a dozen grains on a heap, not a full covering. Draw one to three leaves, not a bunch.
+- **How many:** draw nuts, beans, chips and tubes of pasta big and in threes. Draw one sausage and one strip of bacon. Draw a dozen grains on a heap, not a full covering. Draw one to three leaves, not a bunch.
 - **Heaps:** low and rounded with an uneven edge, not a cone.
 - **Chunky stems:** no thin or splayed legs. Use three wide stems before five thin ones, and keep roots and stalks short so the food is what you notice.
 - **Lean:** tilt upright produce a little to the right, and give long vegetables a slight curve.
+- **Gaps in groups:** pieces that grow on one stem, such as grapes and the beads of a raspberry, have the deep tone behind them. The background never shows between them.
+- **Leaves on fruit:** tuck in behind the fruit, not over it.
+- **Ties:** vegetables are not held together with a band. Bundles of dry pasta can be.
 - **Highlights on groups:** light a few of the pieces, not all of them. On a leaf, keep the highlight against the edge.
 - **Marks stop short:** score lines and grill marks end before the edge, with a little space on both sides.
 - **Lines of one kind:** keep them one color, such as both creases of a pepper.
 - **Liquid:** its surface sits in the wide part of a bottle, below the neck, with space above it. An open glass is tinted inside the rim.
 - **Labels:** bend with the can or jar they are on.
+- **Cheese:** a wedge has holes on its top as well as its side, and no upright shadow, since that reads as another corner.
 - **Texture:** plain blocks need one small sign of what they are, such as holes in cheese, dots on tofu, scales on fish skin or a shine on ice.
-- **True colors:** match the food people picture. Raw chicken is pink, peaches are pale with a blush, and pistachios have a tan shell.
-- **Packaging:** when a food has no clear shape, draw the pack people know, such as the foil on cream cheese or the bag around mozzarella.
+- **Look-alikes:** a small version of another food needs a feature of its own. Brussels sprouts show one cut in half, so they are not little cabbages.
+- **True colors:** match the food people picture. Raw chicken is pink, peaches are pale with a blush, pistachios and cashews are tan, and a loaf is brown while a baguette is tan.
+- **Packaging:** when a food has no clear shape, draw the pack people know, such as the tub and knife of cream cheese or the bag around mozzarella.
 - **Tools:** run from lower left to upper right with the working end on top.
 - **Color:** cookware is blue, plates are cream, wood is orange. Bowls can be any palette color.
 
@@ -115,7 +131,7 @@ The **Wobble** slider makes a round or halved food less even. Use it on anything
 
 Things with their own outline are drawn one at a time in `illustrations/drawings.mjs`, such as the ruler, recipe book, fish and croissant.
 
-Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a slider for the number of marks. The egg timer has one for its minutes, which sets both the number and the red wedge. The shrimp can be peeled, or whole with an eye. The recipe book can be open or closed. Each page can hold text, a list, a picture, both or nothing, and there are eight pictures to choose from. Pictures are reprinted in the paper and print colors of the book. To add a picture, add it to `DISHES`. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
+Their outlines are fixed, but the maker can change the color of each material, the size, the lean and the edge. The ruler and measuring cup also have a slider for the number of marks. The egg timer has one for its minutes, which sets both the number and the red wedge. The recipe book can be open or closed. Each page can hold text, a list, a picture, both or nothing, and there are eight pictures to choose from. Pictures are reprinted in the paper and print colors of the book. To add a picture, add it to `DISHES`. An entry lists only what differs, such as `drawing: { shape: "fish", back: "green" }`.
 
 Some foods and dishes follow two reference sheets in the Mizen Designs Figma file. They are marked `figma` in the catalog.
 
@@ -163,11 +179,11 @@ If a name picks the wrong icon, add the name to the list of the icon it should h
 | <img src="../public/assets/illustrations/potato-soup.svg" height="72" alt=""><br>Potato soup       | <img src="../public/assets/illustrations/salmon-nigiri.svg" height="72" alt=""><br>Salmon nigiri   | <img src="../public/assets/illustrations/bibimbap.svg" height="72" alt=""><br>Bibimbap             |
 | <img src="../public/assets/illustrations/dumplings.svg" height="72" alt=""><br>Steamed dumplings   | <img src="../public/assets/illustrations/poke-bowl.svg" height="72" alt=""><br>Poke bowl           | <img src="../public/assets/illustrations/eggs.svg" height="72" alt=""><br>Eggs                     |
 | <img src="../public/assets/illustrations/steak.svg" height="72" alt=""><br>Steak                   | <img src="../public/assets/illustrations/drumstick.svg" height="72" alt=""><br>Drumstick           | <img src="../public/assets/illustrations/fish.svg" height="72" alt=""><br>Fish                     |
-| <img src="../public/assets/illustrations/noodle-nest.svg" height="72" alt=""><br>Noodle nest       | <img src="../public/assets/illustrations/crab.svg" height="72" alt=""><br>Crab                     | <img src="../public/assets/illustrations/whole-shrimp.svg" height="72" alt=""><br>Whole shrimp     |
-| <img src="../public/assets/illustrations/shrimp.svg" height="72" alt=""><br>Shrimp                 | <img src="../public/assets/illustrations/salt-shaker.svg" height="72" alt=""><br>Salt shaker       | <img src="../public/assets/illustrations/whole-egg.svg" height="72" alt=""><br>Whole egg           |
-| <img src="../public/assets/illustrations/fried-egg.svg" height="72" alt=""><br>Fried egg           | <img src="../public/assets/illustrations/cherry-tomato.svg" height="72" alt=""><br>Cherry tomato   | <img src="../public/assets/illustrations/tomato-wedge.svg" height="72" alt=""><br>Tomato wedge     |
-| <img src="../public/assets/illustrations/basil.svg" height="72" alt=""><br>Basil                   | <img src="../public/assets/illustrations/herb.svg" height="72" alt=""><br>Herb leaf                | <img src="../public/assets/illustrations/lettuce.svg" height="72" alt=""><br>Lettuce               |
-| <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             | <img src="../public/assets/illustrations/pepper-shaker.svg" height="72" alt=""><br>Pepper shaker   |                                                                                                    |
+| <img src="../public/assets/illustrations/noodle-nest.svg" height="72" alt=""><br>Noodle nest       | <img src="../public/assets/illustrations/crab.svg" height="72" alt=""><br>Crab                     | <img src="../public/assets/illustrations/shrimp.svg" height="72" alt=""><br>Shrimp                 |
+| <img src="../public/assets/illustrations/salt-shaker.svg" height="72" alt=""><br>Salt shaker       | <img src="../public/assets/illustrations/whole-egg.svg" height="72" alt=""><br>Whole egg           | <img src="../public/assets/illustrations/fried-egg.svg" height="72" alt=""><br>Fried egg           |
+| <img src="../public/assets/illustrations/cherry-tomato.svg" height="72" alt=""><br>Cherry tomato   | <img src="../public/assets/illustrations/tomato-wedge.svg" height="72" alt=""><br>Tomato wedge     | <img src="../public/assets/illustrations/basil.svg" height="72" alt=""><br>Basil                   |
+| <img src="../public/assets/illustrations/herb.svg" height="72" alt=""><br>Herb leaf                | <img src="../public/assets/illustrations/lettuce.svg" height="72" alt=""><br>Lettuce               | <img src="../public/assets/illustrations/mushroom.svg" height="72" alt=""><br>Mushroom             |
+| <img src="../public/assets/illustrations/pepper-shaker.svg" height="72" alt=""><br>Pepper shaker   |                                                                                                    |                                                                                                    |
 
 ## Original artwork
 

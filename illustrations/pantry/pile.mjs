@@ -1,6 +1,5 @@
 import {
   area,
-  ball,
   color,
   cut,
   ellipse,
@@ -36,25 +35,12 @@ const GRAINS = [
   [58, 106, 0.9, -10],
   [87, 104, 1, 20],
 ];
-/** Nuts and chips are drawn big and three at a time, each a different size. */
+/** Nuts, beans, chips and tubes of pasta are drawn big and three at a time, each a different size. */
 const THREE = [
   [84, 40, 2.35, 24],
   [38, 58, 2.05, -34],
   [80, 94, 2.6, -8],
 ];
-/** An uneven handful, back to front: across, down, size, turn. */
-const HANDFUL = [
-  [58, 38, 0.95, 20],
-  [84, 46, 1.1, -40],
-  [34, 58, 1.1, 60],
-  [62, 64, 1.2, -12],
-  [97, 72, 1, 35],
-  [18, 84, 0.9, -25],
-  [43, 88, 1.15, 28],
-  [74, 91, 1.05, -50],
-  [107, 95, 0.9, 10],
-];
-
 /** Back to front, so each row overlaps the one behind it. */
 const ROWS = [
   [52, 50],
@@ -73,32 +59,29 @@ const ROWS = [
 
 const pieces = {
   round: (x, y, c, turn, size) => {
-    const r = 17 * size;
+    const at = (shape) => place(shape, x, y, size, turn);
+    // The small beak and the crease under it tell a chickpea from a ball.
+    const outline = path(
+      "M-17 1C-18 -9 -10 -16 0 -16C4 -16 7 -18 10 -17C13 -16 13 -13 15 -9C20 2 14 15 1 16C-10 17 -17 10 -17 1Z"
+    );
     return [
-      ball(x, y, r, { ...c, shade: c.deep }),
-      ...(turn > 20 ? [oval(x - r * 0.4, y - r * 0.42, 3.8, 3, c.light)] : []),
+      fill(at(outline), c.deep, [
+        fill(at(outline.map(([px, py]) => [px - 3, py - 2.6])), c.main),
+        fill(at(line("M7 -14Q3 -10 4 -5", 2.6, 1.8)), c.deep),
+        fill(at(line("M-12 -1Q-12 -7 -7 -10", 3)), c.light),
+      ]),
     ];
   },
   bean: (x, y, c, turn, size) => {
-    const at = (shape) => place(shape, x, y, size * 1.12, turn);
+    const at = (shape) => place(shape, x, y, size, turn);
+    const outline = path(
+      "M-20 2C-21 -10 -11 -15 0 -14C12 -15 21 -9 20 3C19 13 9 15 4 9C1 6 -2 6 -5 9C-10 15 -19 13 -20 2Z"
+    );
     return [
-      fill(
-        at(
-          path("M-17 2C-19 -10 -8 -15 0 -10C8 -15 19 -9 17 3C15 13 4 13 0 11C-6 14 -15 12 -17 2Z")
-        ),
-        c.deep,
-        [
-          fill(
-            at(
-              path(
-                "M-20 0C-22 -13 -8 -18 0 -13C7 -18 17 -11 14 -1C12 8 4 9 -1 7C-6 11 -17 11 -20 0Z"
-              )
-            ),
-            c.main
-          ),
-        ]
-      ),
-      fill(at(line("M-11 -3Q-9 -8 -4 -8", 3.4)), c.light),
+      fill(at(outline), c.deep, [
+        fill(at(outline.map(([px, py]) => [px - 2.6, py - 2.8])), c.main),
+        fill(at(line("M-15 -3Q-13 -9 -6 -10", 3.2)), c.light),
+      ]),
     ];
   },
   nut: (x, y, c, turn, size) => {
@@ -159,11 +142,15 @@ const pieces = {
   },
   cashew: (x, y, c, turn, size) => {
     const at = (shape) => place(shape, x, y, size, turn);
+    // One fat end and one thin one, with a shallow bend.
+    const outline = path(
+      "M-18 5C-20 -6 -8 -13 4 -12C14 -11 20 -4 18 2C16 7 10 7 5 4C0 2 -3 5 -6 9C-10 14 -17 12 -18 5Z"
+    );
     return [
-      fill(at(line("M-13 6C-14 -8 10 -12 14 3", 13, 11)), c.shade, [
-        fill(at(line("M-15 4C-16 -11 8 -15 12 0", 12, 9)), c.main),
+      fill(at(outline), c.shade, [
+        fill(at(outline.map(([px, py]) => [px - 2, py - 2.6])), c.main),
+        fill(at(line("M-13 0Q-9 -6 -2 -8", 2.8)), c.light),
       ]),
-      fill(at(line("M-12 -1Q-8 -8 0 -8", 3)), c.light),
     ];
   },
   walnut: (x, y, c, turn, size) => {
@@ -178,15 +165,16 @@ const pieces = {
       ]),
     ];
   },
-  tube: (x, y, c, turn) => {
-    const at = (shape) => place(shape, x, y, 1.12, turn * 1.8);
+  tube: (x, y, c, turn, size) => {
+    const at = (shape) => place(shape, x, y, size, turn);
     return [
       fill(at(path("M-17 -8L13 -8Q17 0 16 8L-15 8Z")), c.main, [
-        fill(at(path("M-20 2L22 2L22 12L-20 12Z")), c.shade),
-        fill(at(line("M-8 -3L8 -3", 2.6)), c.light),
+        fill(at(path("M-20 3L22 3L22 12L-20 12Z")), c.shade),
+        fill(at(line("M-8 -4L10 -4", 1.8)), c.light),
+        fill(at(line("M-7 0L11 0", 1.6)), c.shade),
       ]),
-      fill(at(ellipse(-16, 0, 4.2, 8.4, -20)), c.light),
-      fill(at(ellipse(-16, 0, 2.2, 5.2, -20)), c.deep),
+      fill(at(ellipse(-16, 0, 4.4, 8.4, -20)), c.light),
+      fill(at(ellipse(-16, 0, 2.6, 5.6, -20)), c.deep),
     ];
   },
   popcorn: (x, y, c, turn) => [
@@ -203,13 +191,14 @@ const apart = (by) =>
 
 /** Each food's own way of being heaped. */
 const LAYOUTS = {
-  round: HANDFUL,
-  bean: HANDFUL,
+  round: apart(0.84),
+  bean: apart(0.72),
   nut: THREE,
   pistachio: THREE,
   chip: apart(0.84),
   peanut: THREE,
-  cashew: THREE,
+  cashew: apart(0.8),
+  tube: apart(0.92),
   walnut: apart(0.86),
 };
 

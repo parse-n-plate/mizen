@@ -25,7 +25,7 @@ const sesame = (paint) =>
 /** Bread, meat, cheese and seafood with an outline of their own. */
 export const staples = {
   loaf: {
-    colors: { crust: "tan", crumb: "shell" },
+    colors: { crust: "brown", crumb: "shell" },
     draw: ({ crust, crumb }) => {
       const face = path(
         "M6 62C2 44 18 36 38 36C58 36 74 44 70 62C69 69 65 70 65 76L65 102C65 109 60 111 38 111C16 111 11 109 11 102L11 76C11 70 7 69 6 62Z"
@@ -33,7 +33,8 @@ export const staples = {
       const back = face.map(([x, y]) => [x + 52, y - 15]);
       const cutFace = face.map(([x, y]) => [38 + (x - 38) * 0.84, 73 + (y - 73) * 0.87]);
       return [
-        fill(wrap([...face, ...back]), crust.main, [
+        // Only from the middle of the slice, so the loaf never shows on its left.
+        fill(wrap([...face.filter(([x]) => x > 38), ...back]), crust.main, [
           area("M66 66C84 62 110 54 128 46L128 130L50 130Z", crust.shade),
           ...["M56 30Q68 34 74 46", "M78 24Q90 28 95 40"].map((d) =>
             stroke(d, 7.5, crust.light, 5)
@@ -106,7 +107,7 @@ export const staples = {
   dough: {
     colors: { dough: "shell", flour: "cream" },
     draw: ({ dough: c, flour }) => [
-      oval(64, 98, 62, 15, flour.shade, [oval(60, 95, 60, 13, flour.main)]),
+      oval(64, 98, 62, 15, flour.shade, [oval(64, 94.5, 61, 13, flour.main, [], 0)], 0),
       area(
         "M16 78C12 46 36 24 66 24C96 24 116 48 112 78C110 98 92 102 64 102C36 102 18 98 16 78Z",
         c.main,
@@ -157,10 +158,13 @@ export const staples = {
                 ),
               ])
             : [
-                [40, 44, 11, 7, 20],
-                [84, 52, 7, 4.6, -30],
-                [62, 80, 13, 7, -8],
-                [28, 70, 5, 3.4, 0],
+                [38, 44, 5.4, 3.6, 20],
+                [66, 36, 3.4, 2.4, 0],
+                [90, 50, 4.8, 3.2, -30],
+                [62, 62, 4, 2.8, 10],
+                [30, 70, 3.4, 2.4, 0],
+                [80, 78, 5.8, 3.6, -8],
+                [52, 88, 3.6, 2.4, 0],
               ].map(([x, y, rx, ry, turn]) => oval(x, y, rx, ry, spots.light, [], turn))),
         ]),
       ];
@@ -189,33 +193,20 @@ export const staples = {
 
   sausages: {
     colors: { meat: "wood" },
-    draw: ({ meat: c }) =>
-      [
-        ["M20 62C40 76 76 66 104 24", -1],
-        ["M26 98C52 108 92 96 116 60", 0],
-      ].flatMap(([d]) => {
-        const [first, ...rest] = [line(d, 30)];
-        const [x, y] = d
-          .match(/M(\S+) (\S+)C/)
-          .slice(1)
-          .map(Number);
-        const [ex, ey] = d
-          .match(/(\S+) (\S+)$/)
-          .slice(1)
-          .map(Number);
-        return [
-          stroke(`M${x - 8} ${y - 4}L${x - 20} ${y - 10}`, 7, c.deep, 9),
-          stroke(`M${ex + 4} ${ey - 8}L${ex + 9} ${ey - 21}`, 7, c.deep, 9),
-          fill(first, c.shade, [
-            fill(
-              line(d, 24).map(([px, py]) => [px - 3, py - 4]),
-              c.main
-            ),
-            stroke(`M${x + 12} ${y - 1}Q${x + 28} ${y + 4} ${x + 42} ${y - 1}`, 5, c.light),
-          ]),
-          ...rest,
-        ];
-      }),
+    draw: ({ meat: c }) => {
+      const d = "M20 88C48 104 92 82 108 36";
+      return [
+        stroke("M12 84L1 78", 9, c.deep, 12),
+        stroke("M111 28L116 14", 9, c.deep, 12),
+        fill(line(d, 42), c.shade, [
+          fill(
+            line(d, 35).map(([x, y]) => [x - 4, y - 5]),
+            c.main
+          ),
+          stroke("M30 77Q50 82 68 71", 6.5, c.light),
+        ]),
+      ];
+    },
   },
 
   salami: {
