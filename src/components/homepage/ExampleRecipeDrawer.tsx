@@ -22,13 +22,21 @@ import { useRecipe } from "@/context/RecipeContext";
 import { useAppAccess } from "@/hooks/useAppAccess";
 import { accountsEnabled } from "@/lib/accounts";
 import { toParsedRecipe } from "@/lib/example-recipe-details";
+import { cn } from "@/lib/utils";
 import { formatMinutes, type ExampleRecipe } from "@/lib/example-recipes";
 
 /**
  * The full-screen button on an example card. Its drawer shows the recipe the way
  * the app does, without leaving the page, fading out before the final step.
  */
-export function ExampleRecipeDrawer({ recipe }: { recipe: ExampleRecipe }) {
+export function ExampleRecipeDrawer({
+  recipe,
+  className,
+}: {
+  recipe: ExampleRecipe;
+  /** For the button. */
+  className?: string;
+}) {
   const router = useRouter();
   const { setRecipe } = useRecipe();
   const { inApp } = useAppAccess();
@@ -53,7 +61,10 @@ export function ExampleRecipeDrawer({ recipe }: { recipe: ExampleRecipe }) {
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerTrigger
           aria-label={`View ${recipe.title}`}
-          className="relative ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-current/20 outline-none transition-none after:absolute after:-inset-1.5 hover:bg-current/35 focus-visible:ring-2 focus-visible:ring-current"
+          className={cn(
+            "relative ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-current/20 outline-none transition-none after:absolute after:-inset-1.5 hover:bg-current/35 focus-visible:ring-2 focus-visible:ring-current",
+            className
+          )}
         >
           <ExpandIcon size={16} />
         </DrawerTrigger>

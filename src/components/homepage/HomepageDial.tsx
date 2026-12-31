@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { useDialKit } from "dialkit";
-import type { RecipesLayout } from "@/components/homepage/ExampleRecipesSection";
+import type { CardLook, RecipesLayout } from "@/components/homepage/ExampleRecipesSection";
 import { NOTE_ENTRANCE_DEFAULTS, type NoteEntranceConfig } from "@/lib/sunset-note-motion";
 
 /**
@@ -16,6 +16,7 @@ export default function HomepageDial({
   onSpeedChange,
   onNoteChange,
   onRecipesLayoutChange,
+  onCardLookChange,
 }: {
   /** The page's root, which the layout controls set variables on. */
   pageRef: RefObject<HTMLElement | null>;
@@ -24,9 +25,11 @@ export default function HomepageDial({
   onSpeedChange: (speed: number) => void;
   onNoteChange: (config: NoteEntranceConfig) => void;
   onRecipesLayoutChange: (layout: RecipesLayout) => void;
+  onCardLookChange: (look: CardLook) => void;
 }) {
   const {
     recipes,
+    cardRow,
     motion,
     pictures,
     layout,
@@ -44,6 +47,15 @@ export default function HomepageDial({
           { value: "cards", label: "Card row" },
         ],
         default: "carousel",
+      },
+      // How the card row's cards look. The carousel ignores it.
+      cardRow: {
+        type: "select",
+        options: [
+          { value: "pattern", label: "Pattern" },
+          { value: "picture", label: "Picture" },
+        ],
+        default: "pattern",
       },
       motion: {
         _collapsed: true,
@@ -84,14 +96,27 @@ export default function HomepageDial({
     }
   );
 
-  const callbacks = useRef({ onSpeedChange, onNoteChange, onRecipesLayoutChange });
+  const callbacks = useRef({
+    onSpeedChange,
+    onNoteChange,
+    onRecipesLayoutChange,
+    onCardLookChange,
+  });
   useEffect(() => {
-    callbacks.current = { onSpeedChange, onNoteChange, onRecipesLayoutChange };
+    callbacks.current = {
+      onSpeedChange,
+      onNoteChange,
+      onRecipesLayoutChange,
+      onCardLookChange,
+    };
   });
 
   useEffect(() => {
     callbacks.current.onRecipesLayoutChange(recipes as RecipesLayout);
   }, [recipes]);
+  useEffect(() => {
+    callbacks.current.onCardLookChange(cardRow as CardLook);
+  }, [cardRow]);
 
   const { distance, duration, delay } = note;
   useEffect(() => {

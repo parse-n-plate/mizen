@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { RecipeDeckCard } from "@/components/homepage/RecipeDeckCard";
+import { RecipePictureCard } from "@/components/homepage/RecipePictureCard";
 import { RECIPE_DETAILS, toParsedRecipe } from "@/lib/example-recipe-details";
 import { EXAMPLE_RECIPES } from "@/lib/example-recipes";
 
@@ -64,4 +65,14 @@ it("previews the recipe in a drawer, then opens it in the app", () => {
   act(() => button("Open full recipe").click());
   expect(setRecipe).toHaveBeenCalledWith(toParsedRecipe(tacos));
   expect(push).toHaveBeenCalledWith("/recipe");
+});
+
+it("shows every recipe as a picture card that opens the same drawer", () => {
+  act(() =>
+    root.render(EXAMPLE_RECIPES.map((item) => <RecipePictureCard key={item.food} recipe={item} />))
+  );
+  expect(host.querySelectorAll("h3")).toHaveLength(EXAMPLE_RECIPES.length);
+  expect(host.textContent).toContain(tacos.ingredients[0].name);
+  act(() => host.querySelector<HTMLButtonElement>(`[aria-label="View ${tacos.title}"]`)!.click());
+  expect(document.querySelector("[role=dialog]")!.textContent).toContain(rest[0].name);
 });

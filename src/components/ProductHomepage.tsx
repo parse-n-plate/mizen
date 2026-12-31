@@ -10,6 +10,7 @@ import { TryItNowButton } from "@/components/LandingAuthCta";
 import { InlineSticker, NoteStickers } from "@/components/NoteStickers";
 import {
   ExampleRecipesSection,
+  type CardLook,
   type RecipesLayout,
 } from "@/components/homepage/ExampleRecipesSection";
 import { HomepageHero } from "@/components/homepage/HomepageHero";
@@ -238,6 +239,7 @@ export function ProductHomepage() {
   const [run, setRun] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [recipesLayout, setRecipesLayout] = useState<RecipesLayout>("carousel");
+  const [cardLook, setCardLook] = useState<CardLook>("pattern");
   const replayAll = useCallback(() => {
     setRun((current) => current + 1);
     replayNote();
@@ -303,6 +305,7 @@ export function ProductHomepage() {
             <StepSections className={PAGE_X} headingClassName={SECTION_HEADING} />
             <ExampleRecipesSection
               layout={recipesLayout}
+              cardLook={cardLook}
               className={PAGE_X}
               headingClassName={SECTION_HEADING}
             />
@@ -396,6 +399,7 @@ export function ProductHomepage() {
           onSpeedChange={setSpeed}
           onNoteChange={setNoteConfig}
           onRecipesLayoutChange={setRecipesLayout}
+          onCardLookChange={setCardLook}
         />
       )}
       {accountsEnabled && <BetaAuthModal open={authOpen} onOpenChange={setAuthOpen} />}

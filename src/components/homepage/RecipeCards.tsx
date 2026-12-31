@@ -1,6 +1,6 @@
 import "./homepage.css";
 import type { CSSProperties, ReactNode } from "react";
-import { Sticker, foodSrc } from "@/components/homepage/AppPictures";
+import { Sticker, foodSrc, type Food } from "@/components/homepage/AppPictures";
 import { ServePicture, SlicePicture } from "@/components/homepage/StepPictures";
 import { RecipePills } from "@/components/RecipePills";
 import { BRAND_ICONS_BY_ID, type BrandIconId } from "@/lib/brand-icons";
@@ -83,15 +83,17 @@ function Step({ number, title, picture }: { number: number; title: string; pictu
 
 type Prop = {
   icon?: BrandIconId;
-  dish?: ExampleRecipe["food"];
+  dish?: Food;
   x: number;
   y: number;
   h: number;
   turn: number;
 };
 
+export type RecipeScene = { ground: string; plate: boolean; props: Prop[] };
+
 /** The three recipes with a full scene. Positions and heights are percentages of the picture. */
-const SCENES = {
+export const SCENES = {
   "Tomato Basil Pasta": {
     ground: "#5fb6fb",
     plate: true,
@@ -119,10 +121,10 @@ const SCENES = {
       { icon: "wooden-spoon", x: 15, y: 74, h: 46, turn: -14 },
     ],
   },
-} satisfies Record<string, { ground: string; plate: boolean; props: Prop[] }>;
+} satisfies Record<string, RecipeScene>;
 type SceneTitle = keyof typeof SCENES;
 
-function SceneProps({ items }: { items: Prop[] }) {
+export function SceneProps({ items }: { items: Prop[] }) {
   return items.map(({ icon, dish, x, y, h, turn }) => (
     <span
       key={icon ?? dish}

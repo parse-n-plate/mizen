@@ -283,7 +283,8 @@
   width: 172px;
   height: 100%;
 }
-.hd-rc__art > .hd-step__art {
+.hd-rc__art > .hd-step__art,
+.hd-rc__scene > .hd-step__art {
   width: 100%;
   height: 100%;
   border-radius: 0;
