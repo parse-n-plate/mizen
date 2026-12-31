@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Tabs } from "radix-ui";
 import { useRouter } from "next/navigation";
 import CloseCircle from "@solar-icons/react/csr/ui/CloseCircle";
@@ -27,8 +27,7 @@ import { formatMinutes, type ExampleRecipe } from "@/lib/example-recipes";
 
 /**
  * The full-screen button on an example card. It stretches over the nearest positioned
- * parent, so the whole card opens it; controls to keep above it need z-[2]. Its drawer shows the recipe the way
- * the app does, without leaving the page, fading out before the final step.
+ * parent, so the whole card opens its drawer; controls to keep above it need z-[2].
  */
 export function ExampleRecipeDrawer({
   recipe,
@@ -38,17 +37,51 @@ export function ExampleRecipeDrawer({
   /** For the button. */
   className?: string;
 }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <RecipeDrawer recipe={recipe} open={open} onOpenChange={setOpen}>
+      <DrawerTrigger
+        aria-label={`View ${recipe.title}`}
+        className={cn(
+          "ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-current/20 outline-none transition-none after:absolute after:inset-0 after:z-[1] hover:bg-current/35 focus-visible:ring-2 focus-visible:ring-current",
+          className
+        )}
+      >
+        <ExpandIcon size={16} />
+      </DrawerTrigger>
+    </RecipeDrawer>
+  );
+}
+
+/**
+ * An example recipe the way the app shows it, without leaving the page, fading out before
+ * the final step.
+ */
+export function RecipeDrawer({
+  recipe,
+  open,
+  onOpenChange,
+  returnFocusTo,
+  children,
+}: {
+  recipe: ExampleRecipe;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** What opened it, where that isn't a trigger inside it. */
+  returnFocusTo?: HTMLElement;
+  /** Its trigger. */
+  children?: ReactNode;
+}) {
   const router = useRouter();
   const { setRecipe } = useRecipe();
   const { inApp } = useAppAccess();
-  const [open, setOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const stepCount = toParsedRecipe(recipe).instructions.length;
   const needsSignIn = accountsEnabled && !inApp;
 
   const openInApp = () => {
     if (needsSignIn) {
-      setOpen(false);
+      onOpenChange(false);
       setAuthOpen(true);
       return;
     }
@@ -59,18 +92,11 @@ export function ExampleRecipeDrawer({
 
   return (
     <>
-      <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerTrigger
-          aria-label={`View ${recipe.title}`}
-          className={cn(
-            "ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-current/20 outline-none transition-none after:absolute after:inset-0 after:z-[1] hover:bg-current/35 focus-visible:ring-2 focus-visible:ring-current",
-            className
-          )}
-        >
-          <ExpandIcon size={16} />
-        </DrawerTrigger>
+      <Drawer open={open} onOpenChange={onOpenChange}>
+        {children}
         <DrawerContent
           aria-describedby={undefined}
+          onCloseAutoFocus={() => returnFocusTo?.focus({ preventScroll: true })}
           className="mx-auto h-[92dvh] !max-h-[860px] w-full max-w-[760px] overflow-hidden bg-white"
         >
           <DrawerTitle className="sr-only">{recipe.title}</DrawerTitle>

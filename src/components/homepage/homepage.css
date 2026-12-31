@@ -227,7 +227,23 @@
   flex: none;
   gap: var(--hd-gap);
 }
-.hd-stack > .hd-rc {
+/* A card's place in the wall, which its button fills. */
+.hd-slot {
+  position: relative;
+  flex: none;
+}
+.hd-slot > button {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  outline: none;
+  cursor: pointer;
+}
+.hd-slot:has(> button:focus-visible) > .hd-rc {
+  outline: 3px solid var(--color-mizen-blue);
+  outline-offset: 3px;
+}
+.hd-stack .hd-rc {
   width: 100%;
   min-width: var(--hd-w);
 }
@@ -431,6 +447,13 @@
   .hd-track {
     animation: none;
   }
+  /* Nothing brings the other cards past, so the row scrolls. The padding keeps its shadows. */
+  .hd-moving {
+    overflow-x: auto;
+    margin-bottom: -48px;
+    padding: 6px 0 48px;
+    scrollbar-width: none;
+  }
 }
 
 /* Phones: a closer crop, not the wide scene shrunk */
@@ -501,13 +524,16 @@
  * The row of overlapping recipe cards: the card under the pointer lifts, and the others
  * fan away from it. Only the card inside each li moves, so the area to point at stays put.
  */
-.hd-deck {
+.hd-deck,
+.hd-moving {
   --deck-lift: 14px;
   --deck-spread: 10px;
   --deck-tilt: 0.6deg;
 }
 
-.hd-deck__card {
+.hd-deck__card,
+.hd-slot > .hd-rc,
+.hd-track__set > * {
   transform-origin: 50% 100%;
   transition:
     translate 280ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -530,6 +556,28 @@
 
   .hd-deck > li:has(~ li:hover) > .hd-deck__card {
     translate: calc(var(--deck-spread) * -0.6) 0;
+    rotate: calc(var(--deck-tilt) * -1);
+  }
+
+  /* The wall does the same, by column, across its repeated sets. */
+  .hd-slot:hover > .hd-rc {
+    translate: 0 calc(var(--deck-lift) * -1);
+  }
+  .hd-slot:hover > button {
+    top: calc(var(--deck-lift) * -1);
+  }
+  /* Makes room for the card below. */
+  .hd-slot:has(+ .hd-slot:hover) > .hd-rc {
+    translate: 0 calc(var(--deck-lift) * -0.5);
+  }
+  .hd-track__set > :hover ~ *,
+  .hd-track__set:hover ~ .hd-track__set > * {
+    translate: var(--deck-spread) 0;
+    rotate: var(--deck-tilt);
+  }
+  .hd-track__set > :has(~ :hover),
+  .hd-track__set:has(~ .hd-track__set:hover) > * {
+    translate: calc(var(--deck-spread) * -1) 0;
     rotate: calc(var(--deck-tilt) * -1);
   }
 }

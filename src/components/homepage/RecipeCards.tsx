@@ -1,7 +1,17 @@
+"use client";
+
 import "./homepage.css";
-import { createContext, useContext, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+} from "react";
+import dynamic from "next/dynamic";
 import { DishArt, DishPicture } from "@/components/homepage/DishPicture";
-import { DriftTrack } from "@/components/homepage/DriftTrack";
+import { DriftTrack, RepeatContext } from "@/components/homepage/DriftTrack";
 import type { CardLook } from "@/components/homepage/ExampleRecipesSection";
 import { PatternGround } from "@/components/homepage/PatternGround";
 import { SlicePicture } from "@/components/homepage/StepPictures";
@@ -14,6 +24,35 @@ import { cn } from "@/lib/utils";
 /** Recipe cards for the example recipes section. Each shape shows a different part of a recipe. */
 
 const recipe = (title: string) => EXAMPLE_RECIPES.find((item) => item.title === title)!;
+
+// Loaded once a card is hovered or opened, so most visitors never download it.
+const loadDrawer = () => import("@/components/homepage/WallDrawer");
+const WallDrawer = dynamic(loadDrawer);
+
+type Opened = { recipe: ExampleRecipe; from: HTMLElement };
+const OpenContext = createContext<(opened: Opened) => void>(() => {});
+
+/** A card that opens its recipe. Its button stays put while the card lifts away from it. */
+function Card({
+  item,
+  label = item.title,
+  ...props
+}: { item: ExampleRecipe; label?: string } & HTMLAttributes<HTMLDivElement>) {
+  const open = useContext(OpenContext);
+  const repeat = useContext(RepeatContext);
+  return (
+    <div className="hd-slot">
+      <div aria-hidden {...props} />
+      <button
+        type="button"
+        aria-label={`View ${label}`}
+        tabIndex={repeat ? -1 : undefined}
+        onPointerEnter={() => void loadDrawer().catch(() => {})}
+        onClick={(event) => open({ recipe: item, from: event.currentTarget })}
+      />
+    </div>
+  );
+}
 
 /** What the dishes sit on: a plain color, or the recipe's own pattern. */
 const LookContext = createContext<CardLook>("picture");
@@ -46,11 +85,11 @@ function Ingredients({ item, count }: { item: ExampleRecipe; count: number }) {
 function Standard({ title }: { title: string }) {
   const item = recipe(title);
   return (
-    <div className="hd-rc" data-kind="standard">
+    <Card item={item} className="hd-rc" data-kind="standard">
       <Dish item={item} />
       <div className="hd-rc__title">{title}</div>
       <RecipePills recipe={item} className="hd-rc__pills" />
-    </div>
+    </Card>
   );
 }
 
@@ -58,14 +97,14 @@ function Standard({ title }: { title: string }) {
 function Wide({ title }: { title: string }) {
   const item = recipe(title);
   return (
-    <div className="hd-rc" data-kind="wide">
+    <Card item={item} className="hd-rc" data-kind="wide">
       <Dish item={item} />
       <div className="hd-rc__side">
         <div className="hd-rc__title">{title}</div>
         <RecipePills recipe={item} className="hd-rc__pills" />
         <Ingredients item={item} count={3} />
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -74,7 +113,8 @@ function List({ title }: { title: string }) {
   const item = recipe(title);
   const patterned = usePatterned();
   return (
-    <div
+    <Card
+      item={item}
       className={cn("hd-rc", !patterned && item.color)}
       style={patterned ? { color: RECIPE_PATTERNS[item.food].title ?? "#fff" } : undefined}
       data-kind="list"
@@ -89,18 +129,30 @@ function List({ title }: { title: string }) {
       )}
       <div className="hd-rc__title">{title}</div>
       <Ingredients item={item} count={4} />
-    </div>
+    </Card>
   );
 }
 
-/** One direction, with its picture. */
-function Step({ number, title, picture }: { number: number; title: string; picture: ReactNode }) {
+/** One of a recipe's directions, with its picture. */
+function Step({
+  of,
+  number,
+  title,
+  picture,
+}: {
+  of: string;
+  number: number;
+  title: string;
+  picture: ReactNode;
+}) {
   return (
-    <div className="hd-rc" data-kind="step">
+    <Card item={recipe(of)} label={`${title}, from ${of}`} className="hd-rc" data-kind="step">
       <div className="hd-rc__art">{picture}</div>
       <div className="hd-rc__title">{title}</div>
-      <div className="hd-rc__meta">Tomato Basil Pasta, step {number}</div>
-    </div>
+      <div className="hd-rc__meta">
+        {of}, step {number}
+      </div>
+    </Card>
   );
 }
 
@@ -109,7 +161,7 @@ function Tall({ title }: { title: string }) {
   const item = recipe(title);
   const patterned = usePatterned();
   return (
-    <div className="hd-rc" data-kind="tall">
+    <Card item={item} className="hd-rc" data-kind="tall">
       <div
         className="hd-rc__art"
         style={patterned ? undefined : { background: DISH_PICTURES[item.food].ground }}
@@ -120,40 +172,59 @@ function Tall({ title }: { title: string }) {
       <div className="hd-rc__title">{title}</div>
       <RecipePills recipe={item} className="hd-rc__pills" />
       <Ingredients item={item} count={3} />
-    </div>
+    </Card>
   );
 }
 
-const Slice = () => <Step number={1} title="Slice the garlic" picture={<SlicePicture />} />;
+const Slice = () => (
+  <Step of="Tomato Basil Pasta" number={1} title="Slice the garlic" picture={<SlicePicture />} />
+);
 
 const Stack = ({ children }: { children: ReactNode }) => <div className="hd-stack">{children}</div>;
 
 /**
  * Recipes drifting past, edge to edge, where some are as tall as both rows.
- * Decorative: the section's text says what they are.
+ * Each opens in a drawer.
  */
 export function RecipeWall({ look, className }: { look: CardLook; className?: string }) {
+  // Kept after closing, so the recipe stays put while the drawer slides away.
+  const [opened, setOpened] = useState<Opened>();
+  const [open, setOpen] = useState(false);
+  const show = useCallback((next: Opened) => {
+    setOpened(next);
+    setOpen(true);
+  }, []);
   return (
     <LookContext value={look}>
-      <div aria-hidden className={cn("hd-moving", className)}>
-        <DriftTrack seconds={58}>
-          <Tall title="Tomato Basil Pasta" />
-          <Stack>
-            <Standard title="Crispy Potato Tacos" />
-            <List title="Chickpea Curry" />
-          </Stack>
-          <Tall title="Banana Bread" />
-          <Stack>
-            <Wide title="Lemon Salmon" />
-            <Wide title="Chicken Pot Pie" />
-          </Stack>
-          <Tall title="Smoky Bean Stew" />
-          <Stack>
-            <Slice />
-            <Standard title="Lemon Orzo Soup" />
-          </Stack>
-        </DriftTrack>
-      </div>
+      <OpenContext value={show}>
+        <div role="group" aria-label="Example recipes" className={cn("hd-moving", className)}>
+          <DriftTrack seconds={58} held={open}>
+            <Tall title="Tomato Basil Pasta" />
+            <Stack>
+              <Standard title="Crispy Potato Tacos" />
+              <List title="Chickpea Curry" />
+            </Stack>
+            <Tall title="Banana Bread" />
+            <Stack>
+              <Wide title="Lemon Salmon" />
+              <Wide title="Chicken Pot Pie" />
+            </Stack>
+            <Tall title="Smoky Bean Stew" />
+            <Stack>
+              <Slice />
+              <Standard title="Lemon Orzo Soup" />
+            </Stack>
+          </DriftTrack>
+        </div>
+      </OpenContext>
+      {opened && (
+        <WallDrawer
+          recipe={opened.recipe}
+          open={open}
+          onOpenChange={setOpen}
+          returnFocusTo={opened.from}
+        />
+      )}
     </LookContext>
   );
 }
