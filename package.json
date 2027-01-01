@@ -27,7 +27,6 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "agentation": "^3.1.2",
-    "axios": "^1.13.5",
     "cheerio": "^1.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -44,7 +43,7 @@
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.5.0",
     "vaul": "^1.1.2",
-    "zod": "^4.3.6"
+    "zod": "^4.6.7"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
@@ -86,5 +85,11 @@
     "@tailwindcss/oxide-linux-x64-musl": "^4.2.0",
     "lightningcss-linux-x64-gnu": "^1.31.1",
     "lightningcss-linux-x64-musl": "^1.31.1"
+  },
+  "overrides": {
+    "cheerio": {
+      "parse5": "^8.1.1",
+      "undici": "^7.30.1"
+    }
   }
 }

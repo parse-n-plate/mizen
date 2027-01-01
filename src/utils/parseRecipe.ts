@@ -16,6 +16,7 @@ import {
 import { EXTRACTION_PROMPT, ENRICHMENT_PROMPT } from "@/lib/prompts/extraction";
 import { cleanRecipeHTML, type CleanedHTML } from "./htmlCleaner";
 import { COLLECTION_MESSAGE } from "./urlPatterns";
+import { isPageTooComplex, PAGE_TOO_COMPLEX_MESSAGE } from "./page-limits";
 import { normalizeAmount, normalizeDecimalsInText } from "./ingredientScaler";
 import type {
   Ingredient,
@@ -1075,6 +1076,9 @@ export async function parseRecipeFromUrl(url: string): Promise<ParserResult> {
     const rawHtml = await response.text();
     if (!rawHtml || rawHtml.trim().length === 0) {
       return { success: false, error: "Fetched HTML is empty", method: "none" };
+    }
+    if (isPageTooComplex(rawHtml)) {
+      return { success: false, error: PAGE_TOO_COMPLEX_MESSAGE, method: "none" };
     }
 
     // Extract step images from raw HTML before cleaning strips <img> tags
