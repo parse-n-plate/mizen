@@ -26,13 +26,16 @@ export type BrandIconId =
   | "whisk"
   | "wooden-spoon"
   | "spatula"
-  | "pepper-shaker"
+  | "salt-shaker"
   | "pasta"
   | "ramen"
   | "dumplings"
   | "taco"
   | "pie"
   | "bread"
+  | "greek-salad"
+  | "sushi"
+  | "cookie"
   | "negi-studio"
   | "pop-up-ad";
 
@@ -174,9 +177,9 @@ export const BRAND_ICONS: readonly BrandIcon[] = [
     usage: "Homepage headings",
   },
   {
-    id: "pepper-shaker",
-    name: "Pepper shaker",
-    src: "/assets/brand-icons/pepper-shaker.svg",
+    id: "salt-shaker",
+    name: "Salt shaker",
+    src: "/assets/brand-icons/salt-shaker.svg",
     aspect: 95.4 / 121.4,
     usage: "Homepage headings",
   },
@@ -220,6 +223,27 @@ export const BRAND_ICONS: readonly BrandIcon[] = [
     name: "Banana bread",
     src: "/assets/brand-icons/bread.svg",
     aspect: 122.1 / 93.9,
+    usage: "Homepage headings",
+  },
+  {
+    id: "greek-salad",
+    name: "Greek salad",
+    src: "/assets/brand-icons/greek-salad.svg",
+    aspect: 122.8 / 95.5,
+    usage: "Homepage headings",
+  },
+  {
+    id: "sushi",
+    name: "Salmon nigiri",
+    src: "/assets/brand-icons/sushi.svg",
+    aspect: 121.5 / 88.8,
+    usage: "Homepage headings",
+  },
+  {
+    id: "cookie",
+    name: "Cookie",
+    src: "/assets/brand-icons/cookie.svg",
+    aspect: 122 / 94.4,
     usage: "Homepage headings",
   },
   {
