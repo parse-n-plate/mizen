@@ -175,12 +175,7 @@ const STEP_SECTIONS = [
     heading: (
       <>
         Save any{" "}
-        <SwapSticker
-          icon="book"
-          swaps={["greek-salad", "sushi", "cookie"]}
-          rotate={-6}
-          align={-0.22}
-        />{" "}
+        <SwapSticker icon="greek-salad" swaps={["sushi", "cookie"]} rotate={-6} align={-0.22} />{" "}
         recipe,
         <br />
         cook it step by step
