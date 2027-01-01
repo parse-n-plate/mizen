@@ -7,9 +7,17 @@ type EmptyStateProps = {
   compact?: boolean;
   onAction?: () => void;
   alert?: boolean;
+  /** Set when this is all the page shows, so the page still has a main heading. */
+  isPageHeading?: boolean;
 };
 
-export function EmptyState({ variant, compact = false, onAction, alert = false }: EmptyStateProps) {
+export function EmptyState({
+  variant,
+  compact = false,
+  onAction,
+  alert = false,
+  isPageHeading = false,
+}: EmptyStateProps) {
   const state: {
     title: string;
     description: string;
@@ -17,7 +25,7 @@ export function EmptyState({ variant, compact = false, onAction, alert = false }
     action: string;
     href?: string;
   } = content[variant];
-  const Heading = compact ? "h3" : "h2";
+  const Heading = isPageHeading ? "h1" : compact ? "h3" : "h2";
   return (
     <div
       className={`empty-state${compact ? " empty-state--compact" : ""}`}

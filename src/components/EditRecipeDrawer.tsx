@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import {
   Dialog,
@@ -185,15 +185,6 @@ export function EditRecipeDrawer({ open, onOpenChange, recipe, onSave }: EditRec
 
   const body = (
     <div className="-mx-1 flex flex-col gap-5 overflow-y-auto px-5 pb-4 sm:px-1 sm:pb-0">
-      {(formError || saveError) && (
-        <div
-          role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
-        >
-          {formError || saveError}
-        </div>
-      )}
-
       <div className="space-y-1.5">
         <label htmlFor="edit-recipe-title" className="font-sans text-sm font-medium">
           Title
@@ -298,9 +289,25 @@ export function EditRecipeDrawer({ open, onOpenChange, recipe, onSave }: EditRec
     </div>
   );
 
+  // Beside the save button, where it is in view however far the form is scrolled.
+  const error = (formError || saveError) && (
+    <div
+      role="alert"
+      className="shrink-0 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 max-sm:mx-5 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+    >
+      {formError || saveError}
+    </div>
+  );
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void handleSave();
+  };
+
   const footer = (
     <>
       <Button
+        type="button"
         variant="outline"
         className={isMobile ? "flex-1" : undefined}
         onClick={() => onOpenChange(false)}
@@ -308,7 +315,7 @@ export function EditRecipeDrawer({ open, onOpenChange, recipe, onSave }: EditRec
       >
         Cancel
       </Button>
-      <Button className={isMobile ? "flex-1" : undefined} onClick={handleSave} disabled={saving}>
+      <Button className={isMobile ? "flex-1" : undefined} type="submit" disabled={saving}>
         {saving ? "Saving..." : "Save"}
       </Button>
     </>
@@ -322,8 +329,11 @@ export function EditRecipeDrawer({ open, onOpenChange, recipe, onSave }: EditRec
             <DrawerTitle>Edit recipe</DrawerTitle>
             <DrawerDescription>Edit each recipe section, then save your changes.</DrawerDescription>
           </DrawerHeader>
-          {body}
-          <DrawerFooter className="flex-row gap-2">{footer}</DrawerFooter>
+          <form onSubmit={handleSubmit} noValidate className="contents">
+            {body}
+            {error}
+            <DrawerFooter className="flex-row gap-2">{footer}</DrawerFooter>
+          </form>
         </DrawerContent>
       </Drawer>
     );
@@ -334,8 +344,11 @@ export function EditRecipeDrawer({ open, onOpenChange, recipe, onSave }: EditRec
           <DialogTitle>Edit recipe</DialogTitle>
           <DialogDescription>Edit each recipe section, then save your changes.</DialogDescription>
         </DialogHeader>
-        {body}
-        <DialogFooter>{footer}</DialogFooter>
+        <form onSubmit={handleSubmit} noValidate className="contents">
+          {body}
+          {error}
+          <DialogFooter>{footer}</DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

@@ -11,6 +11,7 @@ import { useAppAccess } from "@/hooks/useAppAccess";
 import { accountsEnabled } from "@/lib/accounts";
 import { listSavedRecipes, RECIPES_CHANGED_EVENT } from "@/lib/recipe-store";
 import { useRecipe } from "@/context/RecipeContext";
+import { PHOTO_ACCEPT, photoProblem, preparePhoto } from "@/lib/recipe-photo";
 import { detectCollectionUrl } from "@/utils/urlPatterns";
 import { SettingsModal } from "@/components/SettingsModal";
 import { BetaAuthModal } from "@/components/BetaAuthModal";
@@ -79,9 +80,6 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
   // does not pull focus back to the button and away from the link field.
   const quickAddHandoffRef = useRef(false);
 
-  const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-  const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
-
   const closeQuickAdd = () => {
     setQuickAddMenuOpen(false);
     setQuickAddLinkOpen(false);
@@ -120,28 +118,17 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
   };
 
   const handleImageFile = async (file: File) => {
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      toast.error("Only JPEG, PNG, and WebP images are supported.");
-      return;
-    }
-    if (file.size > MAX_IMAGE_SIZE) {
-      toast.error("Image is too large (max 4 MB).");
+    const problem = photoProblem(file);
+    if (problem) {
+      toast.error(problem);
       return;
     }
     closeQuickAdd();
     setQuickAddLoading(true);
     try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve((reader.result as string).split(",")[1]);
-        reader.onerror = () => reject(new Error("Failed to read file"));
-        reader.readAsDataURL(file);
-      });
-      const res = await fetch("/api/parse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: base64, mimeType: file.type }),
-      });
+      const body = new FormData();
+      body.append("file", await preparePhoto(file));
+      const res = await fetch("/api/parse", { method: "POST", body });
       const result = await res.json();
       if (result.success && result.data) {
         setRecipe(result.data);
@@ -159,7 +146,9 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
   useEffect(() => {
     if (!accountsEnabled) {
       const refreshCount = () => {
-        void listSavedRecipes().then((recipes) => setRecipeCount(recipes.length));
+        listSavedRecipes()
+          .then((recipes) => setRecipeCount(recipes.length))
+          .catch(() => setRecipeCount(null));
       };
       refreshCount();
       window.addEventListener(RECIPES_CHANGED_EVENT, refreshCount);
@@ -237,11 +226,11 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
           >
             <div className="flex items-center gap-2">
               <Magnifer size={15} className="text-stone-400 dark:text-stone-500 shrink-0" />
-              <span className="font-sans text-sm text-stone-400 dark:text-stone-500">
+              <span className="font-sans text-sm text-stone-500 dark:text-stone-400">
                 Search...
               </span>
             </div>
-            <kbd className="font-sans text-xs text-stone-400 dark:text-stone-500">⌘K</kbd>
+            <kbd className="font-sans text-xs text-stone-500 dark:text-stone-400">⌘K</kbd>
           </button>
 
           {/* Nav items */}
@@ -274,7 +263,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                     ) : null}
                     <span className="flex-1">{item.label}</span>
                     {item.label === "Home" && inApp && recipeCount != null && (
-                      <span className="font-sans text-xs tabular-nums text-stone-400 dark:text-stone-500">
+                      <span className="font-sans text-xs tabular-nums text-stone-500 dark:text-stone-400">
                         {recipeCount}
                       </span>
                     )}
@@ -338,7 +327,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                   }}
                   className="w-44 rounded-xl border-stone-200 bg-white px-0 py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900"
                 >
-                  <DropdownMenuLabel className="px-3 py-1.5 font-sans text-xs font-medium text-stone-400 dark:text-stone-500">
+                  <DropdownMenuLabel className="px-3 py-1.5 font-sans text-xs font-medium text-stone-500 dark:text-stone-400">
                     Add recipe
                   </DropdownMenuLabel>
                   <DropdownMenuItem
@@ -405,8 +394,8 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="sr-only"
+                accept={PHOTO_ACCEPT}
+                className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) handleImageFile(file);
@@ -493,7 +482,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                     <span className="block truncate text-sm font-medium text-stone-900 dark:text-stone-100">
                       {name}
                     </span>
-                    <span className="block truncate text-xs font-normal text-stone-400 dark:text-stone-500">
+                    <span className="block truncate text-xs font-normal text-stone-500 dark:text-stone-400">
                       {user.email}
                     </span>
                   </span>

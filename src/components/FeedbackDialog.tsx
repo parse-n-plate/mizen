@@ -278,7 +278,7 @@ export function FeedbackDialog({
                   className="w-full resize-none rounded-t-md bg-transparent p-3 text-base pointer-fine:text-sm placeholder:text-muted-foreground outline-none"
                 />
                 <div className="flex items-center justify-between px-2 pb-2">
-                  <span className="text-xs tabular-nums text-stone-400 dark:text-stone-500 pl-1">
+                  <span className="text-xs tabular-nums text-stone-500 dark:text-stone-400 pl-1">
                     {description.length}/1000
                   </span>
                   <input
@@ -357,7 +357,7 @@ export function FeedbackDialog({
                       {recipe.title}
                     </p>
                     {recipeDomain && (
-                      <p className="truncate text-xs text-stone-400 dark:text-stone-500">
+                      <p className="truncate text-xs text-stone-500 dark:text-stone-400">
                         {recipeDomain}
                       </p>
                     )}
@@ -378,7 +378,7 @@ export function FeedbackDialog({
                   className="flex flex-1 items-center gap-2 rounded-lg border border-dashed border-stone-300 dark:border-stone-600 px-3 py-2 transition-colors hover:bg-stone-50 dark:hover:bg-stone-800/50"
                 >
                   <AddCircle size={16} className="text-stone-400 flex-shrink-0" />
-                  <span className="text-[13px] font-sans text-stone-400 dark:text-stone-500 truncate">
+                  <span className="text-[13px] font-sans text-stone-500 dark:text-stone-400 truncate">
                     Attach current recipe
                   </span>
                 </button>

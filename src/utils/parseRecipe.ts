@@ -14,6 +14,7 @@ import {
   PrepNotesSchema,
 } from "@/lib/schemas/recipe";
 import { EXTRACTION_PROMPT, ENRICHMENT_PROMPT } from "@/lib/prompts/extraction";
+import { BlockedUrlError, fetchPage, readPage } from "./fetchPage";
 import { cleanRecipeHTML, type CleanedHTML } from "./htmlCleaner";
 import { COLLECTION_MESSAGE } from "./urlPatterns";
 import { isPageTooComplex, PAGE_TOO_COMPLEX_MESSAGE } from "./page-limits";
@@ -879,10 +880,7 @@ export async function parseRecipeFromImage(dataUrl: string): Promise<ParserResul
     const validated = CoreRecipeSchema.safeParse(parsedData);
 
     if (!validated.success) {
-      log.error(
-        { issues: validated.error.issues, raw: result },
-        "Image parser Zod validation failed"
-      );
+      log.error({ issues: validated.error.issues }, "Image parser Zod validation failed");
       return {
         success: false,
         error: "Could not parse recipe from image",
@@ -981,10 +979,7 @@ export async function parseRecipeFromText(text: string): Promise<ParserResult> {
     const validated = CoreRecipeSchema.safeParse(parsedData);
 
     if (!validated.success) {
-      log.error(
-        { issues: validated.error.issues, raw: result },
-        "Text parser Zod validation failed"
-      );
+      log.error({ issues: validated.error.issues }, "Text parser Zod validation failed");
       return {
         success: false,
         error: "Could not parse recipe from text",
@@ -1037,11 +1032,8 @@ export async function parseRecipeFromText(text: string): Promise<ParserResult> {
 
 export async function parseRecipeFromUrl(url: string): Promise<ParserResult> {
   try {
-    // Fetch HTML
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-    const response = await fetch(url, {
+    // Fetch HTML. The time limit covers the whole download, not only the first reply.
+    const response = await fetchPage(url, {
       headers: {
         "User-Agent":
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -1060,10 +1052,8 @@ export async function parseRecipeFromUrl(url: string): Promise<ParserResult> {
         "Sec-Fetch-User": "?1",
         "Upgrade-Insecure-Requests": "1",
       },
-      signal: controller.signal,
-      redirect: "follow",
+      signal: AbortSignal.timeout(10000),
     });
-    clearTimeout(timeoutId);
 
     if (!response.ok) {
       const error =
@@ -1073,7 +1063,7 @@ export async function parseRecipeFromUrl(url: string): Promise<ParserResult> {
       return { success: false, error, method: "none" };
     }
 
-    const rawHtml = await response.text();
+    const rawHtml = await readPage(response);
     if (!rawHtml || rawHtml.trim().length === 0) {
       return { success: false, error: "Fetched HTML is empty", method: "none" };
     }
@@ -1212,6 +1202,14 @@ export async function parseRecipeFromUrl(url: string): Promise<ParserResult> {
       };
     }
 
+    if (error instanceof BlockedUrlError) {
+      return {
+        success: false,
+        error:
+          "That link isn't a public web page. Try copying the recipe text and pasting it instead.",
+        method: "none",
+      };
+    }
     return recipeImportError(error, "url");
   }
 }

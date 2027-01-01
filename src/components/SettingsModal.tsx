@@ -37,6 +37,8 @@ import {
 } from "@/lib/preferences";
 import { type NumberFormat, getNumberFormat, setNumberFormat } from "@/lib/numberFormat";
 import { feedbackFeaturesEnabled } from "@/lib/features";
+import { MOBILE_NAV_CONTENT_BOTTOM_PAD } from "@/components/MobileBottomNav";
+import { updateSavedRecipe } from "@/lib/recipe-store";
 import { useRecipe } from "@/context/RecipeContext";
 import { applySubstitutionsToGroups, countApplicableSubstitutions } from "@/lib/recipe-preferences";
 import { toast } from "sonner";
@@ -210,7 +212,15 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] sm:px-6 sm:py-8">
+    <div
+      className={cn(
+        "min-h-[calc(100dvh-3.5rem)] shrink-0 sm:px-6 sm:pt-8",
+        // From 640px the floating nav sits under the desktop layout, until it goes at md.
+        MOBILE_NAV_CONTENT_BOTTOM_PAD,
+        "max-sm:pb-0 md:pb-8"
+      )}
+    >
+      <h1 className="sr-only max-sm:hidden">Settings</h1>
       <div className="mx-auto hidden min-h-[min(86dvh,680px)] max-w-[760px] overflow-hidden rounded-xl border border-stone-200 bg-white sm:flex dark:border-stone-800 dark:bg-stone-900">
         <DesktopSettingsContent
           active={active}
@@ -228,6 +238,28 @@ export function SettingsPage() {
   );
 }
 
+/** Applies swaps to the open recipe and its saved copy. Resolves to false if it couldn't. */
+function useApplySubstitutions() {
+  const { recipe, savedMeta, updateRecipe } = useRecipe();
+
+  return async (substitutions: Substitution[]) => {
+    if (!recipe) return false;
+    const updated = {
+      ...recipe,
+      ingredients: applySubstitutionsToGroups(recipe.ingredients, substitutions),
+    };
+    try {
+      if (savedMeta) await updateSavedRecipe(savedMeta.id, updated);
+    } catch {
+      toast.error("Failed to save changes. Please try again.");
+      return false;
+    }
+    updateRecipe(updated);
+    toast.success("Substitutions applied to recipe");
+    return true;
+  };
+}
+
 const MOBILE_SETTING_TEXT =
   "font-sans text-[13px] font-medium leading-[18px] text-stone-900 dark:text-[#FAFAF9]";
 
@@ -238,7 +270,8 @@ export function MobileSettingsContent({
   email?: string;
   onSignOut?: () => void;
 }) {
-  const { recipe, setRecipe } = useRecipe();
+  const { recipe } = useRecipe();
+  const applyToRecipe = useApplySubstitutions();
   const [theme, setThemeState] = useState<Theme>(getTheme);
   const [unitSystem, setUnitSystemState] = useState<UnitSystem>(getUnitSystem);
   const [tempUnit, setTempUnitState] = useState<TemperatureUnit>(getTemperatureUnit);
@@ -337,14 +370,8 @@ export function MobileSettingsContent({
     setSubstitutions(next);
   };
 
-  const applySubstitutions = () => {
-    if (!recipe) return;
-    setRecipe({
-      ...recipe,
-      ingredients: applySubstitutionsToGroups(recipe.ingredients, substitutions),
-    });
-    setShowApplyConfirm(false);
-    toast.success("Substitutions applied to recipe");
+  const applySubstitutions = async () => {
+    if (await applyToRecipe(substitutions)) setShowApplyConfirm(false);
   };
 
   return (
@@ -355,6 +382,7 @@ export function MobileSettingsContent({
         <MobileSettingsGroup title="General">
           <MobileSettingsRow label="Theme">
             <MobileSelect
+              ariaLabel="Theme"
               value={theme}
               onChange={handleThemeChange}
               options={THEME_OPTIONS.map((option) => ({
@@ -368,6 +396,7 @@ export function MobileSettingsContent({
         <MobileSettingsGroup title="Recipe">
           <MobileSettingsRow label="Unit system">
             <MobileSelect
+              ariaLabel="Unit system"
               value={unitSystem}
               onChange={handleUnitChange}
               options={UNIT_OPTIONS.map((option) => ({
@@ -425,6 +454,14 @@ export function MobileSettingsContent({
               className="h-8 w-14 text-center font-sans text-base pointer-fine:text-[13px]"
             />
           </MobileSettingsRow>
+          {defaultServingsError && (
+            <p
+              role="alert"
+              className="border-b border-stone-200 px-3.5 py-2 font-sans text-[13px] text-red-600 dark:border-[#3A3633] dark:text-red-400"
+            >
+              {defaultServingsError}
+            </p>
+          )}
 
           <MobileSettingsDisclosure
             label="Dietary profile"
@@ -437,6 +474,7 @@ export function MobileSettingsContent({
                   <button
                     key={diet}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => toggleDiet(diet)}
                     className={cn(
                       "rounded-full border px-3 py-1.5 font-sans text-[13px] transition-none",
@@ -462,6 +500,7 @@ export function MobileSettingsContent({
                   value={substitution.from}
                   onChange={(event) => updateSubstitution(index, "from", event.target.value)}
                   placeholder="From"
+                  aria-label={`Substitution ${index + 1}, from`}
                   className="h-8 min-w-0 flex-1 font-sans text-base pointer-fine:text-[13px]"
                 />
                 <AltArrowRight aria-hidden className="size-4 shrink-0 text-stone-400" />
@@ -469,12 +508,13 @@ export function MobileSettingsContent({
                   value={substitution.to}
                   onChange={(event) => updateSubstitution(index, "to", event.target.value)}
                   placeholder="To"
+                  aria-label={`Substitution ${index + 1}, to`}
                   className="h-8 min-w-0 flex-1 font-sans text-base pointer-fine:text-[13px]"
                 />
                 <button
                   type="button"
                   onClick={() => removeSubstitution(index)}
-                  aria-label="Remove substitution"
+                  aria-label={`Remove substitution ${index + 1}`}
                   className="relative shrink-0 text-stone-400 dark:text-[#A8A29E] after:absolute after:-inset-y-2 after:-left-2 after:-right-3 after:content-['']"
                 >
                   <CloseIcon className="size-4" />
@@ -635,10 +675,12 @@ function MobileSettingsLink({ href, label }: { href: string; label: string }) {
 }
 
 function MobileSelect({
+  ariaLabel,
   value,
   onChange,
   options,
 }: {
+  ariaLabel: string;
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
@@ -646,9 +688,10 @@ function MobileSelect({
   return (
     <label className="relative flex items-center text-stone-500 dark:text-[#A8A29E]">
       <select
+        aria-label={ariaLabel}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="max-w-28 appearance-none bg-transparent pr-7 text-right font-sans text-base pointer-fine:text-[13px] leading-4 outline-none"
+        className="max-w-28 appearance-none bg-transparent pr-7 text-right font-sans text-base pointer-fine:text-[13px] leading-4 outline-none focus-visible:underline"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -807,6 +850,7 @@ function PreferencesSection() {
         <ToggleGroup
           type="single"
           variant="outline"
+          aria-label="Theme"
           value={theme}
           onValueChange={handleThemeChange}
           className="rounded-lg"
@@ -827,7 +871,8 @@ function PreferencesSection() {
 }
 
 function CookingSection() {
-  const { recipe, setRecipe } = useRecipe();
+  const { recipe } = useRecipe();
+  const applyToRecipe = useApplySubstitutions();
   const [unitSystem, setUnitSystemState] = useState<UnitSystem>(getUnitSystem);
   const [tempUnit, setTempUnitState] = useState<TemperatureUnit>(getTemperatureUnit);
   const [numberFormat, setNumberFormatState] = useState<NumberFormat>(getNumberFormat);
@@ -847,12 +892,8 @@ function CookingSection() {
     [recipe, substitutions]
   );
 
-  const handleApplySubstitutions = () => {
-    if (!recipe) return;
-    const updatedGroups = applySubstitutionsToGroups(recipe.ingredients, substitutions);
-    setRecipe({ ...recipe, ingredients: updatedGroups });
-    setShowApplyConfirm(false);
-    toast.success("Substitutions applied to recipe");
+  const handleApplySubstitutions = async () => {
+    if (await applyToRecipe(substitutions)) setShowApplyConfirm(false);
   };
 
   const commitDefaultServings = () => {
@@ -963,6 +1004,7 @@ function CookingSection() {
         <ToggleGroup
           type="single"
           variant="outline"
+          aria-label="Temperature unit"
           value={tempUnit}
           onValueChange={handleTempChange}
           className="rounded-lg"
@@ -983,6 +1025,7 @@ function CookingSection() {
         <ToggleGroup
           type="single"
           variant="outline"
+          aria-label="Number format"
           value={numberFormat}
           onValueChange={(v) => {
             if (v) handleNumberFormatChange(v as NumberFormat);
@@ -1005,7 +1048,11 @@ function CookingSection() {
         label="Round amounts"
         description="Scale ingredients to friendlier fractions when recipe math gets awkward."
       >
-        <Switch checked={roundAmounts} onCheckedChange={handleRoundAmountsChange} />
+        <Switch
+          aria-label="Round amounts"
+          checked={roundAmounts}
+          onCheckedChange={handleRoundAmountsChange}
+        />
       </SettingRow>
 
       <div className="border-b border-stone-100 py-4 dark:border-stone-800">
@@ -1046,7 +1093,9 @@ function CookingSection() {
         </div>
 
         {defaultServingsError && (
-          <p className="mt-2 font-sans text-[12px] text-red-500">{defaultServingsError}</p>
+          <p role="alert" className="mt-2 font-sans text-[12px] text-red-600 dark:text-red-400">
+            {defaultServingsError}
+          </p>
         )}
       </div>
 
@@ -1066,6 +1115,7 @@ function CookingSection() {
               <button
                 key={diet}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => toggleDiet(diet)}
                 className={cn(
                   "rounded-full border px-3 py-1.5 font-sans text-[13px] transition-none",
@@ -1097,22 +1147,24 @@ function CookingSection() {
                   value={substitution.from}
                   onChange={(event) => updateSubstitution(index, "from", event.target.value)}
                   placeholder="From"
+                  aria-label={`Substitution ${index + 1}, from`}
                   className="h-9 flex-1 font-sans text-base pointer-fine:text-[13px]"
                 />
-                <span className="shrink-0 font-sans text-xs text-stone-400 dark:text-stone-500">
+                <span className="shrink-0 font-sans text-xs text-stone-500 dark:text-stone-400">
                   →
                 </span>
                 <Input
                   value={substitution.to}
                   onChange={(event) => updateSubstitution(index, "to", event.target.value)}
                   placeholder="To"
+                  aria-label={`Substitution ${index + 1}, to`}
                   className="h-9 flex-1 font-sans text-base pointer-fine:text-[13px]"
                 />
                 <button
                   type="button"
                   onClick={() => removeSubstitution(index)}
                   className="relative shrink-0 text-stone-300 transition-colors hover:text-stone-500 dark:text-stone-600 dark:hover:text-stone-400 after:absolute after:-inset-y-2 after:-left-2 after:-right-3 after:content-['']"
-                  aria-label="Remove substitution"
+                  aria-label={`Remove substitution ${index + 1}`}
                 >
                   <CloseIcon className="size-4" />
                 </button>

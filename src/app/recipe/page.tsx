@@ -124,6 +124,14 @@ function RecipePageContent() {
   const [tabTransition, setTabTransition] = useState<"forward" | "backward">("forward");
   const [checkedIngredients, setCheckedIngredients] = useState<Set<string>>(new Set());
   const [checkedEquipment, setCheckedEquipment] = useState<Set<string>>(new Set());
+  // Checkmarks belong to one recipe. Opening another from the switcher starts clean.
+  const recipeKey = recipe ? recipe.sourceUrl || recipe.title : null;
+  const [checkedFor, setCheckedFor] = useState(recipeKey);
+  if (checkedFor !== recipeKey) {
+    setCheckedFor(recipeKey);
+    setCheckedIngredients(new Set());
+    setCheckedEquipment(new Set());
+  }
   useTabScrollMemory(activeTab);
   const isPhoneViewport = useIsMobile();
   const isMobileRecipeLayout = useMediaQuery("(max-width: 767px)");
@@ -149,8 +157,7 @@ function RecipePageContent() {
         if (!savedRecipe || cancelled) return;
 
         loadedLinkedRecipeSlug.current = linkedRecipeSlug;
-        setRecipe(savedRecipe.recipe);
-        setSavedMeta({
+        setRecipe(savedRecipe.recipe, {
           id: savedRecipe.id,
           slug: savedRecipe.slug,
           isFavorite: savedRecipe.is_favorite,
@@ -167,7 +174,7 @@ function RecipePageContent() {
     return () => {
       cancelled = true;
     };
-  }, [linkedRecipeSlug, router, setRecipe, setSavedMeta]);
+  }, [linkedRecipeSlug, router, setRecipe]);
   const numberFormat = useSyncExternalStore(
     (cb) => {
       window.addEventListener("storage", cb);
@@ -451,7 +458,7 @@ function RecipePageContent() {
             Loading recipe…
           </p>
         ) : (
-          <EmptyState variant="recipe" />
+          <EmptyState variant="recipe" isPageHeading />
         )}
       </div>
     );

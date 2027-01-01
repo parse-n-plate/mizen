@@ -12,6 +12,9 @@ import UndoLeftRound from "@solar-icons/react/csr/arrows-action/UndoLeftRound";
 import BookMinimalistic from "@solar-icons/react/csr/school/BookMinimalistic";
 import ClockCircle from "@solar-icons/react/csr/time/ClockCircle";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { PHOTO_ACCEPT, photoProblem, preparePhoto } from "@/lib/recipe-photo";
+import { MOBILE_NAV_CONTENT_BOTTOM_PAD } from "@/components/MobileBottomNav";
 
 import {
   Command,
@@ -27,9 +30,6 @@ import { Button } from "@/components/ui/button";
 import { useRecipe, type HistoryEntry } from "@/context/RecipeContext";
 import type { ParsedRecipe, SavedRecipe } from "@/lib/types";
 import { listSavedRecipes } from "@/lib/recipe-store";
-
-const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
 interface SearchCommandModalProps {
   open: boolean;
@@ -145,7 +145,7 @@ export function SearchCommandView({
   showDesktopFooter = false,
 }: SearchCommandViewProps) {
   const router = useRouter();
-  const { history, isLoading, setError, setIsLoading, setRecipe, setSavedMeta } = useRecipe();
+  const { history, isLoading, setError, setIsLoading, setRecipe } = useRecipe();
   const [search, setSearch] = useState("");
   const [savedRecipes, setSavedRecipes] = useState<SavedRecipe[]>([]);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -215,24 +215,19 @@ export function SearchCommandView({
 
   const openRecipe = useCallback(
     (item: RecipeResult) => {
-      setRecipe(item.recipe);
-      setSavedMeta(item.savedMeta ?? null);
+      setRecipe(item.recipe, item.savedMeta);
       closeAndGo("/recipe");
     },
-    [closeAndGo, setRecipe, setSavedMeta]
+    [closeAndGo, setRecipe]
   );
 
   const parseImageFile = useCallback(
     async (file: File) => {
       if (isLoading) return;
 
-      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-        toast.error("Only JPEG, PNG, and WebP images are supported.");
-        return;
-      }
-
-      if (file.size > MAX_IMAGE_SIZE) {
-        toast.error("Image is too large (max 10 MB).");
+      const problem = photoProblem(file);
+      if (problem) {
+        toast.error(problem);
         return;
       }
 
@@ -243,7 +238,7 @@ export function SearchCommandView({
 
       try {
         const body = new FormData();
-        body.append("file", file);
+        body.append("file", await preparePhoto(file));
 
         const response = await fetch("/api/parse", { method: "POST", body });
         const result = await response.json();
@@ -268,8 +263,8 @@ export function SearchCommandView({
       <input
         ref={imageInputRef}
         type="file"
-        accept={ALLOWED_IMAGE_TYPES.join(",")}
-        className="sr-only"
+        accept={PHOTO_ACCEPT}
+        className="hidden"
         onChange={(event) => {
           const input = event.currentTarget;
           const file = input.files?.[0];
@@ -455,7 +450,14 @@ export function SearchCommandModal({ open, onOpenChange }: SearchCommandModalPro
 
 export function SearchCommandFullScreen({ onClose }: { onClose: () => void }) {
   return (
-    <Command className="min-h-dvh rounded-none bg-background text-foreground dark:[&_[data-slot=command-input-wrapper]]:bg-[var(--color-surface)]">
+    <Command
+      className={cn(
+        "min-h-dvh rounded-none bg-background text-foreground dark:[&_[data-slot=command-input-wrapper]]:bg-[var(--color-surface)]",
+        MOBILE_NAV_CONTENT_BOTTOM_PAD,
+        "md:pb-0"
+      )}
+    >
+      <h1 className="sr-only">Search recipes</h1>
       <SearchCommandView
         onClose={onClose}
         closeOnNavigate={false}

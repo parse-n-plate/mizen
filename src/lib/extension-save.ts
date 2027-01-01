@@ -36,8 +36,8 @@ function isPrivateIpv6(hostname: string): boolean {
   return (
     normalized === "::" ||
     normalized === "::1" ||
-    normalized.startsWith("::ffff:127.") ||
-    normalized.startsWith("::ffff:10.") ||
+    // An IPv4 address written as IPv6. URL rewrites it in hex, and no real link uses it.
+    normalized.startsWith("::ffff:") ||
     (Number.isInteger(firstValue) &&
       ((firstValue >= 0xfc00 && firstValue <= 0xfdff) ||
         (firstValue >= 0xfe80 && firstValue <= 0xfebf)))
@@ -47,7 +47,7 @@ function isPrivateIpv6(hostname: string): boolean {
 export function isNormalWebUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    const hostname = url.hostname.toLowerCase().replace(/^\[|\]$|\.$/g, "");
 
     if (url.protocol !== "http:" && url.protocol !== "https:") return false;
     if (url.username || url.password) return false;

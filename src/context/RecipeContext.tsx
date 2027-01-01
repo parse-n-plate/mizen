@@ -1,9 +1,25 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { toast } from "sonner";
 import type { ParsedRecipe, SavedRecipe } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 import { accountsEnabled } from "@/lib/accounts";
+import { writeStored } from "@/lib/browser-storage";
+import {
+  getHiddenRecipeIds,
+  getServerHiddenRecipeIds,
+  subscribeHiddenRecipes,
+} from "@/lib/delete-recipe";
 import { markAppEntered } from "@/hooks/useAppAccess";
 import { listSavedRecipes, RECIPES_CHANGED_EVENT, saveRecipe } from "@/lib/recipe-store";
 
@@ -21,7 +37,8 @@ export interface HistoryEntry {
 
 interface RecipeContextType {
   recipe: ParsedRecipe | null;
-  setRecipe: (recipe: ParsedRecipe | null) => void;
+  /** Pass `meta` when opening a saved recipe, so it stays tied to that saved copy. */
+  setRecipe: (recipe: ParsedRecipe | null, meta?: SavedMeta | null) => void;
   savedMeta: SavedMeta | null;
   setSavedMeta: (meta: SavedMeta | null) => void;
   isLoading: boolean;
@@ -45,6 +62,14 @@ function recipeIdentityKey(recipe: ParsedRecipe): string {
   const sourceUrl = recipe.sourceUrl?.trim();
   if (sourceUrl) return `url:${sourceUrl}`;
   return `title:${recipe.title.trim().toLowerCase()}`;
+}
+
+function toMeta(saved: SavedRecipe): SavedMeta {
+  return { id: saved.id, slug: saved.slug, isFavorite: saved.is_favorite };
+}
+
+function storeJson(key: string, value: unknown) {
+  writeStored(key, value ? JSON.stringify(value) : null);
 }
 
 export function RecipeProvider({ children }: { children: ReactNode }) {
@@ -115,8 +140,10 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
         }
         if (cancelled || !Array.isArray(saved)) return;
 
+        const byId = new Map<string, SavedRecipe>();
         const byKey = new Map<string, SavedRecipe>();
         for (const s of saved) {
+          byId.set(s.id, s);
           const sourceUrl = s.source_url || s.recipe?.sourceUrl;
           if (sourceUrl) {
             byKey.set(`url:${sourceUrl.trim()}`, s);
@@ -124,15 +151,24 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
             byKey.set(`title:${s.recipe.title.trim().toLowerCase()}`, s);
           }
         }
-        const matchFor = (r: ParsedRecipe): SavedMeta | null => {
-          const hit = byKey.get(recipeIdentityKey(r));
-          return hit ? { id: hit.id, slug: hit.slug, isFavorite: hit.is_favorite } : null;
+        // A link identifies a recipe for good. A title doesn't: it can be edited, or
+        // shared by two recipes, so the saved ID comes first when there is no link.
+        const matchFor = (r: ParsedRecipe, current?: SavedMeta | null): SavedMeta | null => {
+          const byCurrentId = current && !r.sourceUrl?.trim() ? byId.get(current.id) : undefined;
+          const hit = byCurrentId ?? byKey.get(recipeIdentityKey(r));
+          return hit ? toMeta(hit) : null;
         };
 
         setHistory((prev) => {
           let changed = false;
-          const next = prev.map((h) => {
-            const meta = matchFor(h.recipe);
+          const next = prev.flatMap((h) => {
+            const meta = matchFor(h.recipe, h.savedMeta);
+            // It was saved and no longer is, so it was deleted. Keeping it here would
+            // save it again the next time it was opened.
+            if (!accountsEnabled && h.savedMeta && !meta) {
+              changed = true;
+              return [];
+            }
             const same =
               (meta?.id ?? null) === (h.savedMeta?.id ?? null) &&
               (meta?.isFavorite ?? false) === (h.savedMeta?.isFavorite ?? false);
@@ -151,8 +187,8 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
 
         setRecipeState((current) => {
           if (!current) return current;
-          const meta = matchFor(current);
           setSavedMetaState((prev) => {
+            const meta = matchFor(current, prev);
             const same =
               (meta?.id ?? null) === (prev?.id ?? null) &&
               (meta?.isFavorite ?? false) === (prev?.isFavorite ?? false);
@@ -208,130 +244,116 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const setRecipe = (newRecipe: ParsedRecipe | null) => {
+  // The recipe on screen right now, for saves that finish after another one was opened.
+  const latestRecipe = useRef<ParsedRecipe | null>(null);
+
+  const storeHistory = (next: HistoryEntry[]) => {
+    setHistory(next);
+    storeJson(HISTORY_KEY, next);
+  };
+
+  const setRecipe = (newRecipe: ParsedRecipe | null, meta?: SavedMeta | null) => {
+    latestRecipe.current = newRecipe;
     setRecipeState(newRecipe);
-    try {
-      if (newRecipe) {
-        // Restore persisted metadata when this recipe is already in history.
-        const newRecipeKey = recipeIdentityKey(newRecipe);
-        const existing = history.find((h) => recipeIdentityKey(h.recipe) === newRecipeKey);
-        const restoredMeta = existing?.savedMeta ?? null;
-        setSavedMetaState(restoredMeta);
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(newRecipe));
-        if (restoredMeta) {
-          localStorage.setItem(META_STORAGE_KEY, JSON.stringify(restoredMeta));
-        } else {
-          localStorage.removeItem(META_STORAGE_KEY);
-        }
-
-        // Add to parse history, newest first.
-        const entry: HistoryEntry = {
-          recipe: newRecipe,
-          parsedAt: new Date().toISOString(),
-          savedMeta: restoredMeta,
-        };
-        const updated = [
-          entry,
-          ...history.filter((h) => recipeIdentityKey(h.recipe) !== newRecipeKey),
-        ].slice(0, MAX_HISTORY);
-        setHistory(updated);
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-
-        // Parsed recipes belong in a user's cookbook immediately. The heart only
-        // controls whether this already-persisted recipe is a favorite.
-        if (!accountsEnabled) markAppEntered();
-        if (!restoredMeta) {
-          void saveRecipe(newRecipe)
-            .then((saved) => {
-              if (!saved?.id || !saved?.slug) return;
-              const meta = {
-                id: saved.id,
-                slug: saved.slug,
-                isFavorite: saved.is_favorite,
-              };
-              setSavedMetaState(meta);
-              const synchronized = updated.map((entry) =>
-                recipeIdentityKey(entry.recipe) === newRecipeKey
-                  ? { ...entry, savedMeta: meta }
-                  : entry
-              );
-              setHistory(synchronized);
-              localStorage.setItem(HISTORY_KEY, JSON.stringify(synchronized));
-              localStorage.setItem(META_STORAGE_KEY, JSON.stringify(meta));
-            })
-            .catch(() => {
-              // Signed-out visitors and transient failures keep the recent recipe available.
-            });
-        }
-      } else {
-        setSavedMetaState(null);
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(META_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage errors
+    if (!newRecipe) {
+      setSavedMetaState(null);
+      storeJson(STORAGE_KEY, null);
+      storeJson(META_STORAGE_KEY, null);
+      return;
     }
+
+    const newRecipeKey = recipeIdentityKey(newRecipe);
+    const isNewRecipe = (entry: HistoryEntry) =>
+      recipeIdentityKey(entry.recipe) === newRecipeKey ||
+      (!!meta && entry.savedMeta?.id === meta.id);
+    // Restore persisted metadata when this recipe is already in history.
+    const restoredMeta = meta ?? history.find(isNewRecipe)?.savedMeta ?? null;
+    setSavedMetaState(restoredMeta);
+    storeJson(STORAGE_KEY, newRecipe);
+    storeJson(META_STORAGE_KEY, restoredMeta);
+
+    // Add to parse history, newest first.
+    const entry: HistoryEntry = {
+      recipe: newRecipe,
+      parsedAt: new Date().toISOString(),
+      savedMeta: restoredMeta,
+    };
+    storeHistory([entry, ...history.filter((other) => !isNewRecipe(other))].slice(0, MAX_HISTORY));
+
+    // Parsed recipes belong in a user's cookbook immediately. The heart only
+    // controls whether this already-persisted recipe is a favorite.
+    if (!accountsEnabled) markAppEntered();
+    if (restoredMeta) return;
+    void saveRecipe(newRecipe)
+      .then((saved) => {
+        if (!saved?.id || !saved?.slug) return;
+        const savedAs = toMeta(saved);
+        setHistory((prev) => {
+          const next = prev.map((other) =>
+            recipeIdentityKey(other.recipe) === newRecipeKey
+              ? { ...other, savedMeta: savedAs }
+              : other
+          );
+          storeJson(HISTORY_KEY, next);
+          return next;
+        });
+        if (latestRecipe.current !== newRecipe) return;
+        setSavedMetaState(savedAs);
+        storeJson(META_STORAGE_KEY, savedAs);
+      })
+      .catch(() => {
+        // With accounts, signed-out visitors land here too, and keep the recent recipe.
+        if (!accountsEnabled) toast.error("Couldn’t save this recipe in your browser");
+      });
   };
 
   // Updates the current recipe in place (e.g. after editing). Unlike setRecipe,
   // this never touches savedMeta — the underlying saved DB row (if any) is the
   // same row, just with new content — and it updates the matching history
-  // entry by its previous title rather than treating this as a new recipe.
+  // entry rather than treating this as a new recipe.
   const updateRecipe = (updated: ParsedRecipe) => {
-    const previousTitle = recipe?.title;
+    const previousKey = recipe ? recipeIdentityKey(recipe) : null;
+    latestRecipe.current = updated;
     setRecipeState(updated);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      const next = history.map((h) =>
-        h.recipe.title === previousTitle ? { ...h, recipe: updated } : h
-      );
-      setHistory(next);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage errors
-    }
+    storeJson(STORAGE_KEY, updated);
+    storeHistory(
+      history.map((h) =>
+        recipeIdentityKey(h.recipe) === previousKey ? { ...h, recipe: updated } : h
+      )
+    );
   };
 
   const removeFromHistory = () => {
     if (!recipe) return;
-    try {
-      const currentRecipeKey = recipeIdentityKey(recipe);
-      const updated = history.filter((h) => recipeIdentityKey(h.recipe) !== currentRecipeKey);
-      setHistory(updated);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-      // Clear current recipe state
-      setRecipeState(null);
-      setSavedMetaState(null);
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(META_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
+    const currentRecipeKey = recipeIdentityKey(recipe);
+    storeHistory(history.filter((h) => recipeIdentityKey(h.recipe) !== currentRecipeKey));
+    setRecipe(null);
   };
 
   const setSavedMeta = (meta: SavedMeta | null) => {
     setSavedMetaState(meta);
-    try {
-      if (meta) {
-        localStorage.setItem(META_STORAGE_KEY, JSON.stringify(meta));
-      } else {
-        localStorage.removeItem(META_STORAGE_KEY);
-      }
-      // Sync saved status into the matching history entry so the recipe
-      // switcher dropdown can indicate which recent recipes are saved.
-      if (recipe) {
-        const currentRecipeKey = recipeIdentityKey(recipe);
-        const updated = history.map((h) =>
-          recipeIdentityKey(h.recipe) === currentRecipeKey ? { ...h, savedMeta: meta } : h
-        );
-        setHistory(updated);
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-      }
-    } catch {
-      // Ignore storage errors
-    }
+    storeJson(META_STORAGE_KEY, meta);
+    // Sync saved status into the matching history entry so the recipe
+    // switcher dropdown can indicate which recent recipes are saved.
+    if (!recipe) return;
+    const currentRecipeKey = recipeIdentityKey(recipe);
+    storeHistory(
+      history.map((h) =>
+        recipeIdentityKey(h.recipe) === currentRecipeKey ? { ...h, savedMeta: meta } : h
+      )
+    );
   };
+
+  // A deleted recipe waits out its Undo window before it is really gone.
+  const hiddenIds = useSyncExternalStore(
+    subscribeHiddenRecipes,
+    getHiddenRecipeIds,
+    getServerHiddenRecipeIds
+  );
+  const visibleHistory = useMemo(
+    () => history.filter((h) => !h.savedMeta || !hiddenIds.has(h.savedMeta.id)),
+    [history, hiddenIds]
+  );
 
   return (
     <RecipeContext.Provider
@@ -344,7 +366,7 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
         setIsLoading,
         error,
         setError,
-        history,
+        history: visibleHistory,
         hasHydrated,
         removeFromHistory,
         updateRecipe,
