@@ -33,19 +33,19 @@ function Scene({ ground, children }: { ground: string; children: ReactNode }) {
   );
 }
 
-const SLICES = [
+const PIECES = [
   [92, 66],
   [108, 78],
   [92, 88],
   [110, 98],
 ];
 
-export function SlicePicture() {
+export function ChopPicture() {
   return (
     <Scene ground="#d9efe3">
       <Art food="garlic" x={36} y={112} h={50} turn={-10} />
       <Art icon="cutting-board" x={112} y={77} h={128} turn={4} />
-      {SLICES.map(([x, y], index) => (
+      {PIECES.map(([x, y], index) => (
         <path
           key={index}
           d="M0-8 7.5 6H-7.5Z"

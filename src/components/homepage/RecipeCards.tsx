@@ -14,7 +14,7 @@ import { DishArt, DishPicture } from "@/components/homepage/DishPicture";
 import { DriftTrack, RepeatContext } from "@/components/homepage/DriftTrack";
 import type { CardLook } from "@/components/homepage/ExampleRecipesSection";
 import { PatternGround } from "@/components/homepage/PatternGround";
-import { SlicePicture } from "@/components/homepage/StepPictures";
+import { ChopPicture } from "@/components/homepage/StepPictures";
 import { RecipePills } from "@/components/RecipePills";
 import { DISH_PICTURES } from "@/lib/dish-pictures";
 import { EXAMPLE_RECIPES, type ExampleRecipe } from "@/lib/example-recipes";
@@ -176,8 +176,8 @@ function Tall({ title }: { title: string }) {
   );
 }
 
-const Slice = () => (
-  <Step of="Tomato Basil Pasta" number={1} title="Slice the garlic" picture={<SlicePicture />} />
+const Chop = () => (
+  <Step of="Tomato Basil Pasta" number={1} title="Chop the garlic" picture={<ChopPicture />} />
 );
 
 const Stack = ({ children }: { children: ReactNode }) => <div className="hd-stack">{children}</div>;
@@ -211,7 +211,7 @@ export function RecipeWall({ look, className }: { look: CardLook; className?: st
             </Stack>
             <Tall title="Smoky Bean Stew" />
             <Stack>
-              <Slice />
+              <Chop />
               <Standard title="Lemon Orzo Soup" />
             </Stack>
           </DriftTrack>

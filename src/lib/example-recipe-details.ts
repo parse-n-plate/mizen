@@ -291,8 +291,8 @@ export const RECIPE_DETAILS: Record<Dish, RecipeDetails> = {
     ],
     steps: [
       {
-        title: "Slice the garlic",
-        brief: "Cut it thin so it cooks evenly.",
+        title: "Chop the garlic",
+        brief: "Chop it fine so it cooks evenly.",
         detail: "Halve the tomatoes while you are at the board.",
       },
       {

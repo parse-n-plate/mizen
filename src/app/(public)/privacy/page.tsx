@@ -1,57 +1,86 @@
 import type { Metadata } from "next";
-import { LegalPage } from "@/components/LegalPage";
+import { LegalContact, LegalPage, LegalSection } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Privacy policy | Mizen",
-  description: "How Mizen collects, uses, and retains your information.",
+  description: "What Mizen stores, what it sends, and who it goes to.",
 };
 
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy policy">
+      <p className="mt-3 font-sans text-sm text-stone-500 dark:text-stone-400">
+        Last updated December 31, 2026
+      </p>
       <div className="mt-8 space-y-6">
-        <section className="space-y-2">
-          <h2 className="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100">
-            Information we collect
-          </h2>
-          <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-400">
-            We collect only the information necessary to provide our service. When you sign in with
-            Google, we receive your name, email address, and profile photo. We also store the recipe
-            URLs you submit for parsing and the extracted recipe data saved to your cookbook.
+        <LegalSection title="The short version">
+          <p>
+            Mizen has no accounts. Your recipes are saved in your browser, not with us. When you add
+            a recipe, we send it to an AI service that turns it into ingredients and steps. We
+            don&rsquo;t show ads, and we don&rsquo;t sell your information.
           </p>
-        </section>
+        </LegalSection>
 
-        <section className="space-y-2">
-          <h2 className="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100">
-            How we use information
-          </h2>
-          <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-400">
-            Your data is used solely to operate and improve Mizen. We use recipe URLs to extract and
-            display clean recipes, and account information to manage your saved cookbook. We do not
-            sell your data to third parties.
+        <LegalSection title="What stays in your browser">
+          <p>
+            Your recipes, favorites, settings, dietary profile, substitutions, and cooking progress
+            are saved in this browser. We can&rsquo;t see them or get them back for you. You can
+            delete a recipe in Mizen, or clear this site&rsquo;s data to remove everything.
           </p>
-        </section>
+        </LegalSection>
 
-        <section className="space-y-2">
-          <h2 className="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100">
-            Cookies
-          </h2>
-          <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-400">
-            We use cookies to maintain your authentication session and remember your preferences.
-            You can disable cookies through your browser settings, though this may affect your
-            ability to use the service.
+        <LegalSection title="What happens when you add a recipe">
+          <p>
+            The link, photo, or text you add goes to our server. For a link, we open the page and
+            read the recipe from it. We send the page&rsquo;s content, your photo, or your text to
+            Groq, which runs the AI that reads it. We don&rsquo;t keep a copy once the recipe is
+            back in your browser.
           </p>
-        </section>
+          <p>
+            Groq says it doesn&rsquo;t keep this by default, but may log it for up to 30 days to fix
+            errors or look into misuse. Please don&rsquo;t add photos or text with private
+            information in them.
+          </p>
+        </LegalSection>
 
-        <section className="space-y-2">
-          <h2 className="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100">
-            Data retention
-          </h2>
-          <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-400">
-            We retain your information only as long as needed to provide our service. You can delete
-            your saved recipes at any time from your cookbook.
+        <LegalSection title="Daily limit and cookies">
+          <p>
+            Adding recipes costs us money, so there&rsquo;s a daily limit. To count toward it, we
+            set one cookie with a random ID that lasts a year. We also count by network address. We
+            store both only in scrambled form, with the number of recipes added that day. We
+            don&rsquo;t use cookies for ads or to follow you to other sites.
           </p>
-        </section>
+        </LegalSection>
+
+        <LegalSection title="Other services">
+          <p>
+            Vercel hosts Mizen, so it handles every visit, including your network address and
+            browser type. We also use its analytics to see which pages people visit and how fast
+            they load. Those don&rsquo;t use cookies, but the page address can include a recipe link
+            you pasted into search.
+          </p>
+          <p>
+            Supabase stores the daily limit counts. The small site icons beside your recipes come
+            from Google, which sees the recipe site&rsquo;s name. Step photos load from the site the
+            recipe came from, just as they would if you visited it.
+          </p>
+        </LegalSection>
+
+        <LegalSection title="If you used the beta">
+          <p>
+            Earlier versions of Mizen had accounts. If you signed in to one, we still have your
+            name, email address, profile photo, and the recipes you saved. Email us for a copy, or
+            to have them deleted.
+          </p>
+        </LegalSection>
+
+        <LegalSection title="Changes and questions">
+          <p>
+            If this policy changes, we&rsquo;ll update this page and the date at the top. For
+            questions, or to ask about your information, email{" "}
+            <LegalContact>hello@mizen.recipes</LegalContact>.
+          </p>
+        </LegalSection>
       </div>
     </LegalPage>
   );

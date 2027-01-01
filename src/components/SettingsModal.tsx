@@ -1199,7 +1199,7 @@ function AboutSection() {
         </SettingRow>
       )}
 
-      <SettingRow label="Privacy Policy" description="See how account and recipe data are handled.">
+      <SettingRow label="Privacy Policy" description="See what Mizen stores and where it goes.">
         <a
           href="/privacy"
           target="_blank"
