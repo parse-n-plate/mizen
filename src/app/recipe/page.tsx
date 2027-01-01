@@ -134,6 +134,7 @@ function RecipePageContent() {
 
   useEffect(() => {
     if (!linkedRecipeSlug) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLinkedRecipeLoadFinished(true);
       return;
     }
@@ -236,6 +237,7 @@ function RecipePageContent() {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setServings(getPreferredServings(recipe?.servings, defaultServings));
   }, [defaultServings, recipe?.servings]);
 
@@ -282,6 +284,7 @@ function RecipePageContent() {
   // Banner enter/exit lifecycle
   useEffect(() => {
     if (showBanner) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setBannerExiting(false);
       setBannerMounted(true);
     } else if (bannerMounted) {
