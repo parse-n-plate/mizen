@@ -428,10 +428,16 @@ export function Search({
       return;
     }
 
-    params.delete("url");
-    params.delete("action");
-    const nextQuery = params.toString();
-    window.history.replaceState(null, "", nextQuery ? `/?${nextQuery}` : "/");
+    // On phones the screen that slides away shows Home too for a moment. Clearing the address
+    // only once this has mounted everywhere lets the copy that stays read it as well.
+    setTimeout(() => {
+      const query = new URLSearchParams(window.location.search);
+      if (window.location.pathname !== "/" || query.get("url") !== initialUrl) return;
+      query.delete("url");
+      query.delete("action");
+      const nextQuery = query.toString();
+      window.history.replaceState(null, "", nextQuery ? `/?${nextQuery}` : "/");
+    }, 500);
   }, []);
 
   const handleFile = useCallback(
