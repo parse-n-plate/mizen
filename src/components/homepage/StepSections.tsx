@@ -14,6 +14,7 @@ import { SwapSticker } from "@/components/NoteStickers";
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
 import { STEPS_COPY } from "@/lib/product-copy";
+import { STEP_PHOTOS } from "@/lib/step-photos";
 import { cn } from "@/lib/utils";
 import "./homepage.css";
 
@@ -30,31 +31,26 @@ const INGREDIENTS: { name: string; amount: string; food: Food }[] = [
   { name: "Olive oil", amount: "1/4 cup", food: "olive-oil" },
   { name: "Parsley", amount: "1 handful", food: "parsley" },
 ];
-/**
- * The photos are from Unsplash, under its license: garlic by Sehajpal Singh, spaghetti by
- * Christine Sandu, tomatoes by Filipp Romanovski, and the plate from
- * unsplash.com/photos/-9UJTnXpUXM.
- */
 const STEPS: { title: string; detail: string; photo: string }[] = [
   {
     title: "Chop the garlic",
     detail: "Chop 4 cloves as fine as you can.",
-    photo: "/assets/steps/chop-garlic.webp",
+    photo: STEP_PHOTOS.garlic,
   },
   {
     title: "Boil the spaghetti",
     detail: "Cook 12 oz for 9 minutes.",
-    photo: "/assets/steps/boil-spaghetti.webp",
+    photo: STEP_PHOTOS.spaghetti,
   },
   {
     title: "Simmer the tomatoes",
     detail: "Stir until they burst.",
-    photo: "/assets/steps/simmer-tomatoes.webp",
+    photo: STEP_PHOTOS.tomatoes,
   },
   {
     title: "Toss and serve",
     detail: "Top it with parsley.",
-    photo: "/assets/steps/serve-spaghetti.webp",
+    photo: STEP_PHOTOS.serve,
   },
 ];
 

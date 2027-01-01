@@ -5,14 +5,9 @@ import { FoodIcon, Sticker, type Food } from "@/components/homepage/AppPictures"
 import { SwapSticker } from "@/components/NoteStickers";
 import { MotionSpeed } from "@/components/homepage/motion-speed";
 import { Stage, Window, type Act } from "@/components/homepage/stageshow";
-import {
-  BoilPicture,
-  ServePicture,
-  SimmerPicture,
-  SlicePicture,
-} from "@/components/homepage/StepPictures";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
 import { PRODUCT_COPY } from "@/lib/product-copy";
+import { STEP_PHOTOS } from "@/lib/step-photos";
 import "./homepage.css";
 
 /**
@@ -54,26 +49,26 @@ const SPAGHETTI: { name: string; food: Food; amount: string }[] = [
 ];
 
 type CookState = { tab: "prep" | "cook"; checked: number; step: number };
-const COOK_STEPS: { title: string; detail: string; Picture: () => ReactNode }[] = [
+const COOK_STEPS: { title: string; detail: string; photo: string }[] = [
   {
-    title: "Slice the garlic",
-    detail: "Slice 4 cloves as thin as you can.",
-    Picture: SlicePicture,
+    title: "Chop the garlic",
+    detail: "Chop 4 cloves as fine as you can.",
+    photo: STEP_PHOTOS.garlic,
   },
   {
     title: "Boil the spaghetti",
     detail: "Cook 12 oz in salted water for 9 minutes.",
-    Picture: BoilPicture,
+    photo: STEP_PHOTOS.spaghetti,
   },
   {
     title: "Simmer the tomatoes",
     detail: "Add 4 cups and stir until they burst.",
-    Picture: SimmerPicture,
+    photo: STEP_PHOTOS.tomatoes,
   },
   {
     title: "Toss and serve",
     detail: "Mix in the pasta and top with parsley.",
-    Picture: ServePicture,
+    photo: STEP_PHOTOS.serve,
   },
 ];
 
@@ -145,7 +140,7 @@ function CookSteps({ step }: { step: number }) {
       className="hd-cook__steps"
       style={{ transform: `translateY(calc(var(--hd-step) * ${-step}))` }}
     >
-      {COOK_STEPS.map(({ title, detail, Picture }, index) => (
+      {COOK_STEPS.map(({ title, detail, photo }, index) => (
         <div key={title} className="hd-step">
           <div className="hd-step__copy">
             <div className="hd-step__title">
@@ -153,7 +148,15 @@ function CookSteps({ step }: { step: number }) {
             </div>
             <div className="hd-step__detail">{detail}</div>
           </div>
-          <Picture />
+          {/* Out of sight until the Cook tab opens, so they wait behind the rest of the page. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            alt=""
+            src={photo}
+            fetchPriority="low"
+            draggable={false}
+            className="hd-step__art object-cover"
+          />
         </div>
       ))}
     </div>
