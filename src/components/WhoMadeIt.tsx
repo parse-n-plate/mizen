@@ -26,7 +26,7 @@ export function WhoMadeIt({ borderColor, textClassName, label }: WhoMadeItProps)
 
   return (
     <div className="flex items-center gap-1.5">
-      <p className={textClassName ?? "font-sans text-xs text-stone-400 dark:text-stone-500"}>
+      <p className={textClassName ?? "font-sans text-xs text-stone-500 dark:text-stone-400"}>
         {label ?? "Cooked with love by"}
       </p>
       <div className="flex -space-x-1.5">

@@ -144,7 +144,7 @@ export function LinksPageContent() {
                           <span className="truncate font-serif text-base font-semibold leading-snug text-stone-900 dark:text-stone-50">
                             {favorite.title}
                           </span>
-                          <span className="min-w-0 truncate font-sans text-[13px] text-stone-400 dark:text-stone-500 min-[420px]:ml-2">
+                          <span className="min-w-0 truncate font-sans text-[13px] text-stone-500 dark:text-stone-400 min-[420px]:ml-2">
                             {favorite.domain}
                           </span>
                         </div>

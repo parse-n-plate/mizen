@@ -283,7 +283,7 @@ export function ChangelogGitHub({ appVersion }: ChangelogGitHubProps) {
                     >
                       <time
                         dateTime={group.dateTime}
-                        className="font-sans text-sm leading-6 text-stone-400 dark:text-stone-500"
+                        className="font-sans text-sm leading-6 text-stone-500 dark:text-stone-400"
                       >
                         {group.date}
                       </time>

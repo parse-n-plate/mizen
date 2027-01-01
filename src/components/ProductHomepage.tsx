@@ -130,7 +130,8 @@ function HeroCta({
     return () => observer.disconnect();
   }, [onInView]);
   return (
-    <div ref={ref} data-hero-cta className={className}>
+    // Flex, so the button and the space held for it while it loads are the same height.
+    <div ref={ref} data-hero-cta className={cn("flex", className)}>
       <PrimaryCta onSignIn={onSignIn} />
     </div>
   );
@@ -296,46 +297,51 @@ export function ProductHomepage() {
 
       {/* Content sits above the sky layer. */}
       <div className="relative flex flex-1 flex-col">
-        <MotionSpeed value={speed}>
-          <Fragment key={run}>
-            <HomepageHero
-              ref={heroRef}
-              action={<HeroCta className="mt-8" onSignIn={openAuth} onInView={setHeroCtaInView} />}
-            />
-            <StepSections className={PAGE_X} headingClassName={SECTION_HEADING} />
-            <ExampleRecipesSection
-              layout={recipesLayout}
-              cardLook={cardLook}
-              className={PAGE_X}
-              headingClassName={SECTION_HEADING}
-            />
-          </Fragment>
-        </MotionSpeed>
+        {/* The closing section and footer sit outside, in the block the sky fades in behind. */}
+        <main>
+          <MotionSpeed value={speed}>
+            <Fragment key={run}>
+              <HomepageHero
+                ref={heroRef}
+                action={
+                  <HeroCta className="mt-8" onSignIn={openAuth} onInView={setHeroCtaInView} />
+                }
+              />
+              <StepSections className={PAGE_X} headingClassName={SECTION_HEADING} />
+              <ExampleRecipesSection
+                layout={recipesLayout}
+                cardLook={cardLook}
+                className={PAGE_X}
+                headingClassName={SECTION_HEADING}
+              />
+            </Fragment>
+          </MotionSpeed>
 
-        <section
-          id={ABOUT_SECTION_ID}
-          aria-labelledby="about-heading"
-          className={cn(
-            // A screen of its own, so the note is read before the sky and the button arrive.
-            "flex min-h-svh flex-col justify-center py-[calc(8rem*var(--home-spacing,1))]",
-            PAGE_X
-          )}
-        >
-          {/* The block is the animated unit; the section (and its #about anchor) never moves. */}
-          <div ref={noteRef} className="mx-auto w-full max-w-[544px]">
-            <h2 id="about-heading" className="sr-only">
-              {PRODUCT_COPY.aboutHeading}
-            </h2>
-            <div className="space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900">
-              {ABOUT_NOTE.map((paragraph, i) => (
-                <p key={i}>
-                  <NoteSegments segments={paragraph} />
-                </p>
-              ))}
-              <AboutSignoff />
+          <section
+            id={ABOUT_SECTION_ID}
+            aria-labelledby="about-heading"
+            className={cn(
+              // A screen of its own, so the note is read before the sky and the button arrive.
+              "flex min-h-svh flex-col justify-center py-[calc(8rem*var(--home-spacing,1))]",
+              PAGE_X
+            )}
+          >
+            {/* The block is the animated unit; the section (and its #about anchor) never moves. */}
+            <div ref={noteRef} className="mx-auto w-full max-w-[544px]">
+              <h2 id="about-heading" className="sr-only">
+                {PRODUCT_COPY.aboutHeading}
+              </h2>
+              <div className="space-y-7 text-pretty font-sans text-[17px] leading-7 text-stone-900">
+                {ABOUT_NOTE.map((paragraph, i) => (
+                  <p key={i}>
+                    <NoteSegments segments={paragraph} />
+                  </p>
+                ))}
+                <AboutSignoff />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </main>
 
         {/* Scroll target for the sky fade: the closing section (when shown) and footer. */}
         <motion.div

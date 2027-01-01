@@ -13,7 +13,6 @@ import {
 } from "@/components/homepage/StepPictures";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
 import { PRODUCT_COPY } from "@/lib/product-copy";
-import { cn } from "@/lib/utils";
 import "./homepage.css";
 
 /**
@@ -216,7 +215,7 @@ export function HomepageHero({
           tokens={TOKENS}
           className="hd-stage hd-cook"
         >
-          {(s, _rect, layout) => (
+          {(s) => (
             <>
               <div className="hd-sky__mask">
                 <Window className="hd-sky__window">
@@ -240,19 +239,12 @@ export function HomepageHero({
               </div>
               <Sticker
                 src={BRAND_ICONS_BY_ID.tomato.src}
-                className={cn(
-                  "hd-float absolute rotate-12",
-                  layout === "compact"
-                    ? "right-0 top-0 h-[76px]"
-                    : "right-[6px] top-[-6px] h-[112px]"
-                )}
+                className="hd-float absolute right-[6px] top-[-6px] h-[112px] rotate-12 max-[699px]:right-0 max-[699px]:top-0 max-[699px]:h-[76px]"
               />
-              {layout === "wide" && (
-                <Sticker
-                  src={BRAND_ICONS_BY_ID.whisk.src}
-                  className="hd-float absolute left-[6px] top-[230px] h-[132px] -rotate-12"
-                />
-              )}
+              <Sticker
+                src={BRAND_ICONS_BY_ID.whisk.src}
+                className="hd-float absolute left-[6px] top-[230px] h-[132px] -rotate-12 max-[699px]:hidden"
+              />
             </>
           )}
         </Stage>

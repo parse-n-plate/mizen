@@ -113,6 +113,11 @@
 .hd-cook .ss-stage[data-layout="compact"] {
   --hd-step: 280px;
 }
+@media (max-width: 699px) {
+  .hd-cook .ss-stage {
+    --hd-step: 280px;
+  }
+}
 .hd-cook .hd-sky__mask {
   mask-image: linear-gradient(#000 74%, transparent 99%);
 }
@@ -456,7 +461,10 @@
   }
 }
 
-/* Phones: a closer crop, not the wide scene shrunk */
+/*
+ * Phones: a closer crop, not the wide scene shrunk. The server can't know the screen, so it sends
+ * the wide layout; until the stage has measured itself, the second block lays that out as a phone's.
+ */
 .hd-stage .ss-stage[data-layout="compact"] {
   .hd-title {
     font-size: 24px;
@@ -506,6 +514,62 @@
   .hd-cook__rest {
     top: 292px;
     left: 80%;
+  }
+}
+@media (max-width: 699px) {
+  .hd-stage .ss-stage[data-layout="wide"] {
+    width: 390px !important;
+    margin-left: max(0px, (100vw - 390px) / 2) !important;
+
+    .hd-title {
+      font-size: 24px;
+    }
+    .hd-sky__mask {
+      padding: 34px 16px 0;
+    }
+    .hd-row {
+      height: 52px;
+      font-size: 17px;
+    }
+    .hd-cook__head {
+      display: block;
+      padding: 20px 20px 0;
+    }
+    .hd-cook__head > :first-child {
+      padding-bottom: 12px;
+    }
+    .hd-cook__tab {
+      height: 46px;
+      padding: 0 20px;
+      font-size: 16px;
+    }
+    .hd-cook__tab img {
+      width: 24px;
+      height: 24px;
+    }
+    .hd-cook__panel {
+      padding: 6px 20px 0;
+    }
+    .hd-step {
+      display: block;
+      padding-top: 14px;
+    }
+    .hd-step__title {
+      font-size: 18px;
+    }
+    .hd-step__detail {
+      margin-top: 2px;
+      font-size: 16px;
+    }
+    .hd-step__art {
+      width: 100%;
+      height: 184px;
+      margin-top: 12px;
+    }
+    .hd-cook__rest {
+      top: 292px;
+      left: 80%;
+    }
   }
 }
 
