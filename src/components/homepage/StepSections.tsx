@@ -10,12 +10,6 @@ import {
   Surface,
   type Food,
 } from "@/components/homepage/AppPictures";
-import {
-  BoilPicture,
-  ServePicture,
-  SimmerPicture,
-  SlicePicture,
-} from "@/components/homepage/StepPictures";
 import { SwapSticker } from "@/components/NoteStickers";
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
@@ -36,11 +30,32 @@ const INGREDIENTS: { name: string; amount: string; food: Food }[] = [
   { name: "Olive oil", amount: "1/4 cup", food: "olive-oil" },
   { name: "Parsley", amount: "1 handful", food: "parsley" },
 ];
-const STEPS: { title: string; detail: string; Picture: () => ReactNode }[] = [
-  { title: "Slice the garlic", detail: "Cut 4 cloves as thin as you can.", Picture: SlicePicture },
-  { title: "Boil the spaghetti", detail: "Cook 12 oz for 9 minutes.", Picture: BoilPicture },
-  { title: "Simmer the tomatoes", detail: "Stir until they burst.", Picture: SimmerPicture },
-  { title: "Toss and serve", detail: "Top it with parsley.", Picture: ServePicture },
+/**
+ * The photos are from Unsplash, under its license: garlic by Sehajpal Singh, spaghetti by
+ * Christine Sandu, tomatoes by Filipp Romanovski, and the plate from
+ * unsplash.com/photos/-9UJTnXpUXM.
+ */
+const STEPS: { title: string; detail: string; photo: string }[] = [
+  {
+    title: "Chop the garlic",
+    detail: "Chop 4 cloves as fine as you can.",
+    photo: "/assets/steps/chop-garlic.webp",
+  },
+  {
+    title: "Boil the spaghetti",
+    detail: "Cook 12 oz for 9 minutes.",
+    photo: "/assets/steps/boil-spaghetti.webp",
+  },
+  {
+    title: "Simmer the tomatoes",
+    detail: "Stir until they burst.",
+    photo: "/assets/steps/simmer-tomatoes.webp",
+  },
+  {
+    title: "Toss and serve",
+    detail: "Top it with parsley.",
+    photo: "/assets/steps/serve-spaghetti.webp",
+  },
 ];
 
 type PictureProps = { className?: string };
@@ -115,10 +130,10 @@ function CookShot({ className }: PictureProps) {
             style={{ transform: `translateY(calc(var(--step) * ${-step}))` }}
             className="px-6 transition-transform duration-[900ms] ease-[cubic-bezier(0.4,0,0.1,1)] [--step:300px] motion-reduce:transition-none md:[--step:244px]"
           >
-            {STEPS.map(({ title, detail, Picture }, index) => (
+            {STEPS.map(({ title, detail, photo }, index) => (
               <li
                 key={title}
-                className="h-[var(--step)] pt-4 [&_svg]:!mt-3 [&_svg]:!h-[196px] [&_svg]:!w-full md:flex md:items-center md:justify-between md:gap-6 md:pt-0 md:[&_svg]:!mt-0 md:[&_svg]:!h-[208px] md:[&_svg]:!w-[300px]"
+                className="h-[var(--step)] pt-4 md:flex md:items-center md:justify-between md:gap-6 md:pt-0"
               >
                 <div>
                   <p className="text-[18px] font-semibold leading-6">
@@ -126,7 +141,14 @@ function CookShot({ className }: PictureProps) {
                   </p>
                   <p className="text-[16px] leading-6 text-stone-500">{detail}</p>
                 </div>
-                <Picture />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  alt=""
+                  src={photo}
+                  loading="lazy"
+                  draggable={false}
+                  className="mt-3 h-[196px] w-full shrink-0 rounded-[14px] object-cover md:mt-0 md:h-[208px] md:w-[300px]"
+                />
               </li>
             ))}
           </ol>
