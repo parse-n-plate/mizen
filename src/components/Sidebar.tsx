@@ -540,7 +540,7 @@ export function Sidebar({ collapsed, onToggle, onOpenSearch }: SidebarProps) {
                 <InfoCircle size={17} className="shrink-0" />
                 About Mizen
               </Link>
-              <p className="mt-3 px-2.5 font-sans text-xs leading-5 text-stone-400 dark:text-stone-500">
+              <p className="mt-3 px-2.5 font-sans text-xs leading-5 text-stone-500 dark:text-stone-400">
                 {PRODUCT_COPY.storageNotice} {PRODUCT_COPY.storageNoticeDetail}
               </p>
             </>

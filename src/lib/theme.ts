@@ -5,7 +5,12 @@ const LIGHT_ONLY_ATTRIBUTE = "data-light-only";
 
 export function getTheme(): Theme {
   if (typeof window === "undefined") return "system";
-  return (localStorage.getItem("theme") as Theme) || "system";
+  try {
+    return (localStorage.getItem("theme") as Theme) || "system";
+  } catch {
+    // The browser blocks storage, so there is no saved choice to read.
+    return "system";
+  }
 }
 
 /** Matches the page to the saved theme, or to the system when there is none. */
@@ -20,8 +25,12 @@ function applyTheme() {
 }
 
 export function setTheme(theme: Theme) {
-  if (theme === "system") localStorage.removeItem("theme");
-  else localStorage.setItem("theme", theme);
+  try {
+    if (theme === "system") localStorage.removeItem("theme");
+    else localStorage.setItem("theme", theme);
+  } catch {
+    // The choice can't be remembered without storage.
+  }
   applyTheme();
 }
 
