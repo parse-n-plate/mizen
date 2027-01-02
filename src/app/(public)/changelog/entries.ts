@@ -12,9 +12,8 @@ export type ChangelogEntry = {
 };
 
 /**
- * One entry per release, newest first. New features raise the middle number, and releases with
- * only fixes raise the last one. Write for people who cook with Mizen, and leave out internal work.
- * Fixes, improvements and MCP changes stay closed until someone opens “What changed”.
+ * One entry per release, newest first. Gage decides when to make one: see docs/releasing.md.
+ * Write for people who cook with Mizen. The lists stay closed until someone opens them.
  */
 export const changelogEntries: ChangelogEntry[] = [
   {
