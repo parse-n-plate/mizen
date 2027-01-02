@@ -58,14 +58,14 @@ export default async function ChangelogPage() {
                   {entry.description}
                 </p>
 
-                <div className="-mb-2.5 mt-3">
+                <div className="mt-5 divide-y divide-stone-100 rounded-xl border border-stone-200 px-4 dark:divide-stone-800 dark:border-stone-800">
                   {changeGroups.map(({ key, label }) => {
                     const changes = entry[key];
                     if (!changes) return null;
 
                     return (
                       <ChangeGroup key={key} label={label} release={entry.title}>
-                        <ul className="list-disc space-y-1 pl-5 font-sans text-base leading-7 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
+                        <ul className="list-disc space-y-1 text-pretty pl-5 font-sans text-base leading-7 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
                           {changes.map((change) => (
                             <li key={change}>{change}</li>
                           ))}

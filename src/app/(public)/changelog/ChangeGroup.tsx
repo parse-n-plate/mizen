@@ -6,7 +6,6 @@ import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
 import { cn } from "@/lib/utils";
 import styles from "./change-group.module.css";
 
-// Looks like the ingredient groups in Prep.
 export function ChangeGroup({
   label,
   release,
@@ -28,9 +27,11 @@ export function ChangeGroup({
       }}
     >
       <h3>
-        <Collapsible.Trigger className="-mx-3 flex w-[calc(100%+1.5rem)] cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left font-sans text-base font-semibold leading-6 text-stone-950 transition-none hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-mizen-blue dark:text-stone-50 dark:hover:bg-stone-800">
-          {label}
-          <span className="sr-only">in {release}</span>
+        <Collapsible.Trigger className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md text-left font-sans text-base font-medium leading-6 text-stone-700 transition-none hover:text-stone-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue dark:text-stone-300 dark:hover:text-stone-50">
+          <span>
+            {label}
+            <span className="sr-only"> in {release}</span>
+          </span>
           <AltArrowDown
             aria-hidden="true"
             className={cn(styles.arrow, "text-stone-500 dark:text-stone-400")}
