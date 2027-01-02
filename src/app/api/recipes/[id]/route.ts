@@ -3,6 +3,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { logger } from "@/lib/logger";
 import { NextResponse } from "next/server";
 import type { ParsedRecipe } from "@/lib/types";
+import { getRecipeSaveError } from "@/lib/recipes/validation";
 
 const log = logger.child({ module: "api/recipes/[id]" });
 
@@ -29,14 +30,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Invalid update" }, { status: 400 });
   }
 
-  if (typeof isFavorite !== "boolean") {
-    if (
-      !recipe?.title?.trim() ||
-      !recipe.ingredients?.some((group) => group.ingredients.length > 0) ||
-      !recipe.instructions?.length
-    ) {
-      return NextResponse.json({ error: "Invalid recipe" }, { status: 400 });
-    }
+  if (typeof isFavorite !== "boolean" && getRecipeSaveError(recipe)) {
+    return NextResponse.json({ error: "Invalid recipe" }, { status: 400 });
   }
 
   try {

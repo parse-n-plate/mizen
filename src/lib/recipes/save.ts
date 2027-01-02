@@ -16,7 +16,14 @@ export async function upsertRecipeForUser(
 ): Promise<SavedRecipe> {
   const sourceUrl = recipe.sourceUrl || null;
 
-  const existingQuery = supabase.from("recipes").select("id, slug").eq("user_id", userId);
+  // Titles and source links can repeat (an agent may save two recipes with the same title), so
+  // take the oldest match instead of failing when there is more than one.
+  const existingQuery = supabase
+    .from("recipes")
+    .select("id, slug")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true })
+    .limit(1);
   const { data: existing, error: lookupError } = sourceUrl
     ? await existingQuery.eq("source_url", sourceUrl).maybeSingle()
     : await existingQuery.contains("recipe", { title: recipe.title }).maybeSingle();
