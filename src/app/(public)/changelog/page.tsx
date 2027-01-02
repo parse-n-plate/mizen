@@ -1,3 +1,4 @@
+import AltArrowDown from "@solar-icons/react/ssr/arrows/AltArrowDown";
 import {
   PublicPage,
   PublicPageTitle,
@@ -36,23 +37,33 @@ export default function ChangelogPage() {
                 {entry.description}
               </p>
 
-              {changeGroups.map(({ key, label }) => {
-                const changes = entry[key];
-                if (!changes) return null;
+              <details className="group mt-3">
+                <summary className="-mx-2 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 font-sans text-sm font-medium text-stone-600 transition-none hover:text-stone-950 focus-visible:outline-2 focus-visible:outline-mizen-blue dark:text-stone-400 dark:hover:text-stone-50 [&::-webkit-details-marker]:hidden">
+                  What changed
+                  <span className="sr-only">in {entry.title}</span>
+                  <AltArrowDown aria-hidden="true" className="size-4 group-open:rotate-180" />
+                </summary>
 
-                return (
-                  <section key={key} className="mt-6">
-                    <h3 className="font-sans text-base font-semibold leading-7 text-stone-950 dark:text-stone-50">
-                      {label}
-                    </h3>
-                    <ul className="mt-1 list-disc space-y-1.5 pl-5 font-sans text-base leading-7 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
-                      {changes.map((change) => (
-                        <li key={change}>{change}</li>
-                      ))}
-                    </ul>
-                  </section>
-                );
-              })}
+                <div className="space-y-5 pb-1 pt-2">
+                  {changeGroups.map(({ key, label }) => {
+                    const changes = entry[key];
+                    if (!changes) return null;
+
+                    return (
+                      <section key={key}>
+                        <h3 className="font-sans text-sm font-semibold leading-6 text-stone-950 dark:text-stone-50">
+                          {label}
+                        </h3>
+                        <ul className="mt-1 list-disc space-y-1 pl-5 font-sans text-sm leading-6 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
+                          {changes.map((change) => (
+                            <li key={change}>{change}</li>
+                          ))}
+                        </ul>
+                      </section>
+                    );
+                  })}
+                </div>
+              </details>
             </article>
           ))}
         </div>
