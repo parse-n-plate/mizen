@@ -106,7 +106,7 @@ export async function POST(request: Request) {
 
       if (file.size > MAX_IMAGE_BYTES) {
         return NextResponse.json(
-          { success: false, error: "Image too large (max 10 MB)" },
+          { success: false, error: "Image too large (max 4 MB)" },
           { status: 400 }
         );
       }
@@ -128,7 +128,7 @@ export async function POST(request: Request) {
 
       if (legacyImage.length > MAX_IMAGE_BYTES * 1.37) {
         return NextResponse.json(
-          { success: false, error: "Image too large (max 10 MB)" },
+          { success: false, error: "Image too large (max 4 MB)" },
           { status: 400 }
         );
       }

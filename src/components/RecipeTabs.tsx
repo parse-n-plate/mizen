@@ -42,7 +42,7 @@ export function RecipeTabs({ recipe }: RecipeTabsProps) {
               <span className="text-stone-300 dark:text-stone-600" aria-hidden>
                 ·
               </span>
-              <span className="font-normal text-stone-400 dark:text-stone-500">
+              <span className="font-normal text-stone-500 dark:text-stone-400">
                 {formatTime(recipe.prepTimeMinutes)}
               </span>
             </>
@@ -58,7 +58,7 @@ export function RecipeTabs({ recipe }: RecipeTabsProps) {
               <span className="text-stone-300 dark:text-stone-600" aria-hidden>
                 ·
               </span>
-              <span className="font-normal text-stone-400 dark:text-stone-500">
+              <span className="font-normal text-stone-500 dark:text-stone-400">
                 {formatTime(recipe.cookTimeMinutes)}
               </span>
             </>

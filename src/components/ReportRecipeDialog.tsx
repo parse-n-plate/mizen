@@ -237,7 +237,7 @@ export function ReportRecipeDialog({
             </div>
           )}
 
-          <span className="text-xs text-stone-400 dark:text-stone-500">
+          <span className="text-xs text-stone-500 dark:text-stone-400">
             {description.length}/1000
           </span>
         </div>
@@ -257,7 +257,7 @@ export function ReportRecipeDialog({
                   {recipe.title}
                 </p>
                 {recipe.sourceUrl && safeHostname(recipe.sourceUrl) && (
-                  <p className="truncate text-xs text-stone-400 dark:text-stone-500">
+                  <p className="truncate text-xs text-stone-500 dark:text-stone-400">
                     {safeHostname(recipe.sourceUrl)}
                   </p>
                 )}

@@ -131,7 +131,7 @@ export function RecipeHeader({
         {meta.map((m) => (
           <span key={m.label} className="flex items-center gap-1.5">
             <span>
-              <span className="text-stone-400 dark:text-stone-500">{m.label}</span>{" "}
+              <span className="text-stone-500 dark:text-stone-400">{m.label}</span>{" "}
               <span className="font-medium text-stone-600 dark:text-stone-300">{m.value}</span>
             </span>
           </span>
@@ -154,7 +154,7 @@ export function RecipeHeader({
                   </span>
                   <span
                     className={
-                      isAdjusted ? "text-[var(--color-blue)]" : "text-stone-400 dark:text-stone-500"
+                      isAdjusted ? "text-[var(--color-blue)]" : "text-stone-500 dark:text-stone-400"
                     }
                   >
                     Serves
@@ -194,7 +194,7 @@ export function RecipeHeader({
                 <span>
                   <span
                     className={
-                      isAdjusted ? "text-[var(--color-blue)]" : "text-stone-400 dark:text-stone-500"
+                      isAdjusted ? "text-[var(--color-blue)]" : "text-stone-500 dark:text-stone-400"
                     }
                   >
                     Serves
@@ -210,7 +210,7 @@ export function RecipeHeader({
           ) : (
             <span className="flex items-center gap-1.5">
               <span>
-                <span className="text-stone-400 dark:text-stone-500">Serves</span>{" "}
+                <span className="text-stone-500 dark:text-stone-400">Serves</span>{" "}
                 <span className="font-medium tabular-nums text-stone-600 dark:text-stone-300">
                   {displayServings}
                 </span>

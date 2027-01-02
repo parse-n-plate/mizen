@@ -1753,6 +1753,19 @@ body {
     font-size: 12pt !important;
   }
 
+  /* On screen the recipe scrolls inside a screen-high shell. On paper that would
+     cut it off after the first page, so let every box grow with the recipe. */
+  html,
+  body,
+  .app-shell,
+  .app-shell > div,
+  .app-shell main,
+  .app-shell main > div {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
   /* Hide non-print elements */
   header,
   .folder-tab-trigger,

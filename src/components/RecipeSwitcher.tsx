@@ -90,7 +90,7 @@ function SwitcherContent({
       sideOffset={8}
       className="min-w-64 max-w-[calc(100vw-2rem)] p-1"
     >
-      <DropdownMenuLabel className="font-sans text-xs uppercase tracking-wider text-stone-400 dark:text-stone-500 font-medium">
+      <DropdownMenuLabel className="font-sans text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400 font-medium">
         Recent recipes
       </DropdownMenuLabel>
       {entries.map((entry) => {

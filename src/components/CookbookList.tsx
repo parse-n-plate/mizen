@@ -134,7 +134,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
   const [recipes, setRecipes] = useState(initialRecipes);
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [updatingFavoriteId, setUpdatingFavoriteId] = useState<string | null>(null);
-  const { setRecipe, setSavedMeta } = useRecipe();
+  const { setRecipe } = useRecipe();
   const router = useRouter();
   // Recipes waiting out their Undo window (or already deleted) stay in state so
   // Undo puts them back in the same place; they are only skipped when rendering.
@@ -150,8 +150,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
   const groups = groupRecipes(visibleRecipes);
 
   const handleOpen = (item: SavedRecipe) => {
-    setRecipe(item.recipe);
-    setSavedMeta({ id: item.id, slug: item.slug, isFavorite: item.is_favorite });
+    setRecipe(item.recipe, { id: item.id, slug: item.slug, isFavorite: item.is_favorite });
     router.push("/recipe");
   };
 
@@ -185,7 +184,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
       {groups.map((group, groupIndex) => (
         <div key={group.label}>
           <h2
-            className={`font-sans text-xs font-medium text-stone-400 dark:text-stone-500 px-0 ${groupIndex === 0 ? "pb-2" : "pt-6 pb-2"}`}
+            className={`font-sans text-xs font-medium text-stone-500 dark:text-stone-400 px-0 ${groupIndex === 0 ? "pb-2" : "pt-6 pb-2"}`}
           >
             {group.label}
           </h2>
@@ -222,7 +221,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
                       {item.recipe.title}
                     </span>
                     {domain && (
-                      <span className="max-w-full truncate font-sans text-xs text-stone-400 dark:text-stone-500 sm:ml-2 sm:shrink-0 sm:text-[13px]">
+                      <span className="max-w-full truncate font-sans text-xs text-stone-500 dark:text-stone-400 sm:ml-2 sm:shrink-0 sm:text-[13px]">
                         {domain}
                       </span>
                     )}
@@ -251,7 +250,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
                       <button
                         type="button"
                         onClick={(e) => e.stopPropagation()}
-                        className="relative after:absolute after:content-[''] after:-inset-y-1.5 after:-left-1 after:-right-1.5 flex h-8 w-8 items-center justify-center rounded-md text-stone-400 dark:text-stone-500 hover:bg-stone-300 dark:hover:bg-stone-600 hover:text-stone-700 dark:hover:text-stone-200 transition-none"
+                        className="relative after:absolute after:content-[''] after:-inset-y-1.5 after:-left-1 after:-right-1.5 flex h-8 w-8 items-center justify-center rounded-md text-stone-500 dark:text-stone-400 hover:bg-stone-300 dark:hover:bg-stone-600 hover:text-stone-700 dark:hover:text-stone-200 transition-none"
                         aria-label="More actions"
                         suppressHydrationWarning
                       >
@@ -299,7 +298,7 @@ export function CookbookList({ initialRecipes, onlyFavorites = false }: Cookbook
 
       <Link
         href="/#search"
-        className="-mx-3 flex items-center gap-3 rounded-xl px-3 py-3.5 text-stone-400 dark:text-stone-500 hover:bg-stone-200/60 dark:hover:bg-stone-700/35 hover:text-stone-600 dark:hover:text-stone-300 transition-none"
+        className="-mx-3 flex items-center gap-3 rounded-xl px-3 py-3.5 text-stone-500 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-700/35 hover:text-stone-600 dark:hover:text-stone-300 transition-none"
       >
         <AddCircle className="h-4 w-4" aria-hidden="true" />
         <span className="font-sans text-[13px]">Add Recipe</span>

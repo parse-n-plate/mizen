@@ -1,3 +1,5 @@
+import { readStored, writeStored } from "@/lib/browser-storage";
+
 const PREFERENCES_EVENT = "mizen-preferences-changed";
 
 const ROUND_AMOUNTS_KEY = "round-amounts";
@@ -40,16 +42,16 @@ export function subscribePreferences(callback: () => void) {
 
 export function getRoundAmounts(): boolean {
   if (typeof window === "undefined") return false;
-  return localStorage.getItem(ROUND_AMOUNTS_KEY) === "true";
+  return readStored(ROUND_AMOUNTS_KEY) === "true";
 }
 
 export function setRoundAmounts(enabled: boolean) {
   if (typeof window === "undefined") return;
 
   if (enabled) {
-    localStorage.setItem(ROUND_AMOUNTS_KEY, "true");
+    writeStored(ROUND_AMOUNTS_KEY, "true");
   } else {
-    localStorage.removeItem(ROUND_AMOUNTS_KEY);
+    writeStored(ROUND_AMOUNTS_KEY, null);
   }
 
   emitPreferenceChange(ROUND_AMOUNTS_KEY);
@@ -57,7 +59,7 @@ export function setRoundAmounts(enabled: boolean) {
 
 export function getDefaultServings(): number | null {
   if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem(DEFAULT_SERVINGS_KEY);
+  const raw = readStored(DEFAULT_SERVINGS_KEY);
   if (!raw) return null;
   const n = parseInt(raw, 10);
   return Number.isFinite(n) && n >= 1 && n <= 99 ? n : null;
@@ -65,14 +67,14 @@ export function getDefaultServings(): number | null {
 
 export function clearDefaultServings() {
   if (typeof window === "undefined") return;
-  localStorage.removeItem(DEFAULT_SERVINGS_KEY);
+  writeStored(DEFAULT_SERVINGS_KEY, null);
   emitPreferenceChange(DEFAULT_SERVINGS_KEY);
 }
 
 export function setDefaultServings(n: number) {
   if (typeof window === "undefined") return;
   const clamped = Math.max(1, Math.min(99, Math.round(n)));
-  localStorage.setItem(DEFAULT_SERVINGS_KEY, String(clamped));
+  writeStored(DEFAULT_SERVINGS_KEY, String(clamped));
   emitPreferenceChange(DEFAULT_SERVINGS_KEY);
 }
 
@@ -82,7 +84,7 @@ export type UnitSystem = "original" | "metric" | "imperial";
 
 export function getUnitSystem(): UnitSystem {
   if (typeof window === "undefined") return "original";
-  const raw = localStorage.getItem(UNIT_SYSTEM_KEY);
+  const raw = readStored(UNIT_SYSTEM_KEY);
   if (raw === "metric" || raw === "imperial") return raw;
   return "original";
 }
@@ -91,9 +93,9 @@ export function setUnitSystem(unit: UnitSystem) {
   if (typeof window === "undefined") return;
 
   if (unit === "original") {
-    localStorage.removeItem(UNIT_SYSTEM_KEY);
+    writeStored(UNIT_SYSTEM_KEY, null);
   } else {
-    localStorage.setItem(UNIT_SYSTEM_KEY, unit);
+    writeStored(UNIT_SYSTEM_KEY, unit);
   }
 
   emitPreferenceChange(UNIT_SYSTEM_KEY);
@@ -105,16 +107,16 @@ export type TemperatureUnit = "f" | "c";
 
 export function getTemperatureUnit(): TemperatureUnit {
   if (typeof window === "undefined") return "f";
-  return localStorage.getItem(TEMPERATURE_UNIT_KEY) === "c" ? "c" : "f";
+  return readStored(TEMPERATURE_UNIT_KEY) === "c" ? "c" : "f";
 }
 
 export function setTemperatureUnit(unit: TemperatureUnit) {
   if (typeof window === "undefined") return;
 
   if (unit === "f") {
-    localStorage.removeItem(TEMPERATURE_UNIT_KEY);
+    writeStored(TEMPERATURE_UNIT_KEY, null);
   } else {
-    localStorage.setItem(TEMPERATURE_UNIT_KEY, unit);
+    writeStored(TEMPERATURE_UNIT_KEY, unit);
   }
 
   emitPreferenceChange(TEMPERATURE_UNIT_KEY);
@@ -142,7 +144,7 @@ let _dietaryCache: { raw: string | null; result: DietaryOption[] } = {
 
 export function getDietaryProfile(): DietaryOption[] {
   if (typeof window === "undefined") return EMPTY_DIETARY;
-  const raw = localStorage.getItem(DIETARY_PROFILE_KEY);
+  const raw = readStored(DIETARY_PROFILE_KEY);
   if (raw === _dietaryCache.raw) return _dietaryCache.result;
   try {
     if (!raw) {
@@ -169,9 +171,9 @@ export function setDietaryProfile(profile: DietaryOption[]) {
   if (typeof window === "undefined") return;
 
   if (profile.length === 0) {
-    localStorage.removeItem(DIETARY_PROFILE_KEY);
+    writeStored(DIETARY_PROFILE_KEY, null);
   } else {
-    localStorage.setItem(DIETARY_PROFILE_KEY, JSON.stringify(profile));
+    writeStored(DIETARY_PROFILE_KEY, JSON.stringify(profile));
   }
 
   emitPreferenceChange(DIETARY_PROFILE_KEY);
@@ -192,7 +194,7 @@ let _subsCache: { raw: string | null; result: Substitution[] } = {
 
 export function getSubstitutions(): Substitution[] {
   if (typeof window === "undefined") return EMPTY_SUBS;
-  const raw = localStorage.getItem(MY_SUBSTITUTIONS_KEY);
+  const raw = readStored(MY_SUBSTITUTIONS_KEY);
   if (raw === _subsCache.raw) return _subsCache.result;
   try {
     if (!raw) {
@@ -224,9 +226,9 @@ export function setSubstitutions(subs: Substitution[]) {
 
   const filtered = subs.filter((s) => s.from.trim() || s.to.trim());
   if (filtered.length === 0) {
-    localStorage.removeItem(MY_SUBSTITUTIONS_KEY);
+    writeStored(MY_SUBSTITUTIONS_KEY, null);
   } else {
-    localStorage.setItem(MY_SUBSTITUTIONS_KEY, JSON.stringify(filtered));
+    writeStored(MY_SUBSTITUTIONS_KEY, JSON.stringify(filtered));
   }
 
   emitPreferenceChange(MY_SUBSTITUTIONS_KEY);
@@ -236,7 +238,7 @@ export function setSubstitutions(subs: Substitution[]) {
 
 export function getShowStepImages(): boolean {
   if (typeof window === "undefined") return true;
-  const raw = localStorage.getItem(SHOW_STEP_IMAGES_KEY);
+  const raw = readStored(SHOW_STEP_IMAGES_KEY);
   return raw !== "false";
 }
 
@@ -244,9 +246,9 @@ export function setShowStepImages(show: boolean) {
   if (typeof window === "undefined") return;
 
   if (show) {
-    localStorage.removeItem(SHOW_STEP_IMAGES_KEY);
+    writeStored(SHOW_STEP_IMAGES_KEY, null);
   } else {
-    localStorage.setItem(SHOW_STEP_IMAGES_KEY, "false");
+    writeStored(SHOW_STEP_IMAGES_KEY, "false");
   }
 
   emitPreferenceChange(SHOW_STEP_IMAGES_KEY);

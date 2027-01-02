@@ -9,10 +9,9 @@ import { useRouter } from "next/navigation";
 import { ImageLightbox } from "@/components/ImageLightbox";
 import { useRecipe } from "@/context/RecipeContext";
 import { toast } from "sonner";
+import { PHOTO_ACCEPT, photoProblem, preparePhoto } from "@/lib/recipe-photo";
 import { looksLikeRecipeUrl, detectCollectionUrl } from "@/utils/urlPatterns";
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
 const TEXT_PASTE_MIN_LENGTH = 50;
 
 // Heights for the morph transition
@@ -184,7 +183,7 @@ function UrlChip({ url, onRemove }: { url: string; onRemove: () => void }) {
           <span className="text-[13px] font-medium leading-[17px] text-stone-700 dark:text-stone-200 truncate max-w-[240px]">
             {dishName ?? domain}
           </span>
-          <span className="text-[11px] leading-[14px] text-stone-400 dark:text-stone-500 truncate">
+          <span className="text-[11px] leading-[14px] text-stone-500 dark:text-stone-400 truncate">
             {domain}
           </span>
         </div>
@@ -429,20 +428,23 @@ export function Search({
       return;
     }
 
-    params.delete("url");
-    params.delete("action");
-    const nextQuery = params.toString();
-    window.history.replaceState(null, "", nextQuery ? `/?${nextQuery}` : "/");
+    // On phones the screen that slides away shows Home too for a moment. Clearing the address
+    // only once this has mounted everywhere lets the copy that stays read it as well.
+    setTimeout(() => {
+      const query = new URLSearchParams(window.location.search);
+      if (window.location.pathname !== "/" || query.get("url") !== initialUrl) return;
+      query.delete("url");
+      query.delete("action");
+      const nextQuery = query.toString();
+      window.history.replaceState(null, "", nextQuery ? `/?${nextQuery}` : "/");
+    }, 500);
   }, []);
 
   const handleFile = useCallback(
     (file: File) => {
-      if (!ALLOWED_TYPES.includes(file.type)) {
-        toast.error("Only JPEG, PNG, and WebP images are supported.");
-        return;
-      }
-      if (file.size > MAX_SIZE) {
-        toast.error("Image is too large (max 10 MB).");
+      const problem = photoProblem(file);
+      if (problem) {
+        toast.error(problem);
         return;
       }
       setImageFile((prev) => {
@@ -625,7 +627,7 @@ export function Search({
 
       try {
         const body = new FormData();
-        body.append("file", imageFile.file);
+        body.append("file", await preparePhoto(imageFile.file));
 
         const response = await fetch("/api/parse", { method: "POST", body });
         const result = await response.json();
@@ -737,7 +739,7 @@ export function Search({
                 <span className="text-[15px] font-medium text-stone-700 dark:text-stone-300">
                   Drop your image here
                 </span>
-                <span className="text-[13px] text-stone-400 dark:text-stone-500">
+                <span className="text-[13px] text-stone-500 dark:text-stone-400">
                   JPEG, PNG, or WebP
                 </span>
               </div>
@@ -769,6 +771,7 @@ export function Search({
                   type="text"
                   placeholder="Paste a URL, text, or image…"
                   name="recipe-url"
+                  aria-label="Recipe link or text"
                   autoComplete="off"
                   value={url}
                   onChange={(e) => {
@@ -779,7 +782,7 @@ export function Search({
                   onPaste={onPaste}
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
-                  className={`grow text-base pointer-fine:text-[15px] leading-[18px] bg-transparent border-0 outline-none placeholder:text-stone-300 dark:placeholder:text-stone-600 font-sans pl-3 ${
+                  className={`grow text-base pointer-fine:text-[15px] leading-[18px] bg-transparent border-0 outline-none placeholder:text-stone-500 dark:placeholder:text-stone-400 font-sans pl-3 ${
                     isLoading
                       ? "text-[var(--color-blue)] opacity-50"
                       : "text-stone-800 dark:text-stone-200"
@@ -838,6 +841,7 @@ export function Search({
                 {/* Submit button */}
                 <button
                   type="submit"
+                  aria-label="Add recipe"
                   disabled={!hasInput || isLoading}
                   className={`press-scale flex items-center justify-center rounded-xl shrink-0 size-10 transition-[color,background-color,opacity,transform] ${
                     submitIsBlue
@@ -872,6 +876,7 @@ export function Search({
                 )}
                 <button
                   type="submit"
+                  aria-label="Add recipe"
                   disabled={isLoading}
                   className="press-scale flex items-center justify-center rounded-xl bg-[var(--color-blue)] text-white shrink-0 size-10 transition-[opacity,transform] disabled:opacity-60"
                 >
@@ -906,6 +911,7 @@ export function Search({
                   )}
                   <button
                     type="submit"
+                    aria-label="Add recipe"
                     disabled={isLoading}
                     className="press-scale flex items-center justify-center rounded-xl bg-[var(--color-blue)] text-white shrink-0 size-10 transition-[opacity,transform] disabled:opacity-60"
                   >
@@ -935,8 +941,8 @@ export function Search({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="sr-only"
+          accept={PHOTO_ACCEPT}
+          className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (file) handleFile(file);
@@ -953,7 +959,7 @@ export function Search({
             onClick={handleClipboardPaste}
             className="flex items-center text-[14px] leading-[22px]"
           >
-            <span className="text-stone-400 dark:text-stone-500">Paste</span>
+            <span className="text-stone-500 dark:text-stone-400">Paste</span>
             <span className="text-[var(--color-blue)]">&nbsp;{clipboardDomain}</span>
           </button>
           <button

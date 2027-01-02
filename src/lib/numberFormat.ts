@@ -1,14 +1,16 @@
+import { readStored, writeStored } from "@/lib/browser-storage";
+
 export type NumberFormat = "fractions" | "decimals";
 
 export function getNumberFormat(): NumberFormat {
   if (typeof window === "undefined") return "fractions";
-  return (localStorage.getItem("numberFormat") as NumberFormat) || "fractions";
+  return (readStored("numberFormat") as NumberFormat) || "fractions";
 }
 
 export function setNumberFormat(format: NumberFormat) {
   if (format === "fractions") {
-    localStorage.removeItem("numberFormat");
+    writeStored("numberFormat", null);
   } else {
-    localStorage.setItem("numberFormat", format);
+    writeStored("numberFormat", format);
   }
 }

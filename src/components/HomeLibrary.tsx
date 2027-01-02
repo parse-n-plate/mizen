@@ -108,7 +108,7 @@ function HomeCollection() {
           // The top padding leaves room for the tour's outline, which this container would clip.
           "-mx-3 -mt-2 flex min-h-0 min-w-0 flex-1 flex-col gap-5 overflow-x-hidden overflow-y-auto overscroll-y-contain px-3 pt-2",
           MOBILE_NAV_CONTENT_BOTTOM_PAD,
-          "sm:pb-12"
+          "md:pb-12"
         )}
       >
         <nav
@@ -133,7 +133,7 @@ function HomeCollection() {
         </nav>
         {!accountsEnabled && (
           // The desktop sidebar carries the same notice.
-          <p className="-mt-2 font-sans text-xs leading-5 text-stone-400 dark:text-stone-500 md:hidden">
+          <p className="-mt-2 font-sans text-xs leading-5 text-stone-500 dark:text-stone-400 md:hidden">
             {PRODUCT_COPY.storageNotice} {PRODUCT_COPY.storageNoticeDetail}
           </p>
         )}

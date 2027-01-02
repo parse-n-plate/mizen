@@ -87,7 +87,7 @@ export function RecipeDesktopTabsBar({
           />
           Prep
           {recipe.prepTimeMinutes ? (
-            <span className="ml-1.5 font-normal text-stone-400 dark:text-stone-500">
+            <span className="ml-1.5 font-normal text-stone-500 dark:text-stone-400">
               {formatTime(recipe.prepTimeMinutes)}
             </span>
           ) : null}
@@ -110,7 +110,7 @@ export function RecipeDesktopTabsBar({
           />
           Cook
           {recipe.cookTimeMinutes ? (
-            <span className="ml-1.5 font-normal text-stone-400 dark:text-stone-500">
+            <span className="ml-1.5 font-normal text-stone-500 dark:text-stone-400">
               {formatTime(recipe.cookTimeMinutes)}
             </span>
           ) : null}
