@@ -31,7 +31,7 @@ If nothing is worth announcing, tell Gage and stop.
 Send Gage a short plan:
 
 - the version number and why
-- the title, date and paragraph
+- the title, date, icon and paragraph
 - the Fixes, Improvements and MCP lists
 - whether it's big enough for a thumbnail, and an idea for what the picture shows
 - what you left out, and anything you're unsure about
@@ -61,6 +61,7 @@ On a new branch from `main`:
    ```ts
    {
      version: "0.15.0",
+     icon: "spatula",
      title: "Undo a deleted recipe",
      date: "2027-01-15",
      description: "Deleted the wrong recipe? You now have five seconds to bring it back.",
@@ -73,6 +74,7 @@ On a new branch from `main`:
 
 - **Title:** two to five words about the main change, in sentence case. Don't use the version number.
 - **Date:** the day it goes out.
+- **Icon:** a drawing that suits the main change, from `src/lib/brand-icons.ts`. Use one that no recent release has. Once it's live, leave it.
 - **Paragraph:** one to three sentences. Lead with what people can do now. Announce new features here, because many people won't open the lists.
 - **Fixes:** things that were broken and now work.
 - **Improvements:** things that worked and are now better.
