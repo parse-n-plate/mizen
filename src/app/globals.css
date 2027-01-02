@@ -551,8 +551,6 @@ html[data-early-splash="true"] #mizen-early-splash {
 }
 
 /* Base Typography — Outside @layer for higher specificity over Tailwind preflight */
-/* Note: font vars (--font-albert, --font-domine) are set on <body> by Next.js font loader,
-   so font-family must be applied on body (not html) to resolve the CSS variables. */
 html {
   line-height: var(--line-height-body);
   color: var(--color-text-body);

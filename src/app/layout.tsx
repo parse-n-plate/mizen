@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Domine, Albert_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Agentation } from "agentation";
@@ -11,22 +10,11 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeSync } from "@/components/ThemeSync";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { sunsetEdgesHeadScript } from "@/lib/sunset-edge-colors";
+import "@/fonts";
 import "./globals.css";
 import "dialkit/styles.css";
 
 /* eslint-disable @next/next/no-img-element */
-
-const domine = Domine({
-  variable: "--font-domine",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const albertSans = Albert_Sans({
-  variable: "--font-albert",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
 
 export const metadata: Metadata = {
   title: "Mizen",
@@ -64,7 +52,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${domine.variable} ${albertSans.variable} antialiased`}>
+      <body className="antialiased">
         {/* Mobile Safari edge strips for the signed-out homepage (hidden elsewhere). */}
         <div aria-hidden="true" className="edge-top" />
         <div aria-hidden="true" className="edge-bottom" />
