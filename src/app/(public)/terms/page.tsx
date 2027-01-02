@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage } from "@/components/LegalPage";
+import { LegalContact, LegalPage, LegalSection } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Terms of Service | Mizen",
@@ -9,57 +9,57 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service">
+      <p className="mt-3 font-sans text-sm text-stone-500 dark:text-stone-400">
+        Last updated January 4, 2027
+      </p>
       <div className="mt-8 space-y-6">
-        <section className="space-y-2">
-          <h2 className="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100">
-            Terms
-          </h2>
-          <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-400">
-            By accessing Mizen, you agree to be bound by these terms of use. If you do not agree
-            with any part of these terms, please do not use the service.
+        <LegalSection title="Terms">
+          <p>
+            By using Mizen, you agree to these terms. If you don&rsquo;t agree with them, please
+            don&rsquo;t use it.
           </p>
-        </section>
+        </LegalSection>
 
-        <section className="space-y-2">
-          <h2 className="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100">
-            Use of the Service
-          </h2>
-          <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-400">
-            You agree to use Mizen only for lawful purposes. You are responsible for the URLs you
-            submit and any content generated from them. Do not use the service to extract or
-            redistribute content in ways that violate the rights of recipe authors or publishers.
+        <LegalSection title="Using Mizen">
+          <p>
+            Use Mizen only for lawful purposes. You&rsquo;re responsible for the links, photos, and
+            text you add. Don&rsquo;t use Mizen to copy or share recipes in ways that violate the
+            rights of the people who wrote or published them.
           </p>
-        </section>
+          <p>
+            There&rsquo;s a daily limit on adding recipes. Please don&rsquo;t try to get around it.
+          </p>
+        </LegalSection>
 
-        <section className="space-y-2">
-          <h2 className="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100">
-            Accounts
-          </h2>
-          <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-400">
-            You are responsible for maintaining the security of your account. Account information is
-            provided through Google sign-in and should be kept accurate and up to date.
+        <LegalSection title="Your recipes">
+          <p>
+            There are no accounts. Your recipes are saved only in your browser, and we don&rsquo;t
+            have a backup. Clearing your browser&rsquo;s data, or switching to another browser or
+            device, means you won&rsquo;t have them there.
           </p>
-        </section>
+        </LegalSection>
 
-        <section className="space-y-2">
-          <h2 className="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100">
-            Termination
-          </h2>
-          <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-400">
-            We may suspend or terminate your access to Mizen at any time, without prior notice, for
-            conduct that we believe violates these terms or is harmful to the service.
+        <LegalSection title="Check before you cook">
+          <p>
+            AI reads the recipes you add, and it can make mistakes. Check amounts, temperatures, and
+            times against the original. Dietary notes and substitutions are only a guide, so always
+            check ingredients yourself if you have an allergy.
           </p>
-        </section>
+        </LegalSection>
 
-        <section className="space-y-2">
-          <h2 className="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100">
-            Changes
-          </h2>
-          <p className="font-sans text-base leading-relaxed text-stone-600 dark:text-stone-400">
-            We reserve the right to update these terms at any time. Continued use of Mizen after
-            changes constitutes acceptance of the revised terms.
+        <LegalSection title="Ending access">
+          <p>
+            We may block access to Mizen for anyone who breaks these terms or harms the service. We
+            may also change or stop offering Mizen.
           </p>
-        </section>
+        </LegalSection>
+
+        <LegalSection title="Changes and questions">
+          <p>
+            We may update these terms. If you keep using Mizen after that, you accept the new ones.
+            For questions, email <LegalContact>hello@mizen.recipes</LegalContact>.
+          </p>
+        </LegalSection>
       </div>
     </LegalPage>
   );

@@ -52,13 +52,8 @@ export function useNoteEntrance(
     observerRef.current = null;
   }, []);
 
-  /** Restart the entrance from the beginning (used by the dev replay control). */
-  const replay = useCallback(() => {
-    stopObserving();
-    create();
-  }, [create, stopObserving]);
-
-  useEffect(() => {
+  /** Holds the first frame until the note scrolls into view. Returns how to undo it. */
+  const arm = useCallback(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
 
@@ -95,13 +90,30 @@ export function useNoteEntrance(
     observerRef.current = observer;
     observer.observe(el);
     window.addEventListener("beforeprint", reveal);
+    return reveal;
+  }, [ref, create, stopObserving]);
 
+  const disarmRef = useRef<(() => void) | undefined>(undefined);
+
+  /**
+   * Start the entrance over (used by the tuning panel): right away, or when the note
+   * next scrolls into view if it is still below the screen.
+   */
+  const replay = useCallback(() => {
+    disarmRef.current?.();
+    stopObserving();
+    disarmRef.current = arm();
+    if (!disarmRef.current) create();
+  }, [arm, create, stopObserving]);
+
+  useEffect(() => {
+    disarmRef.current = arm();
     return () => {
-      reveal();
+      disarmRef.current?.();
       animationRef.current?.cancel();
       animationRef.current = null;
     };
-  }, [ref, create, stopObserving]);
+  }, [arm]);
 
   return { replay };
 }

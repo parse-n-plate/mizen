@@ -3,14 +3,19 @@
 import { useEffect, type RefObject } from "react";
 import {
   computeSunsetEdgeColors,
+  isOverSky,
   SUNSET_EDGES_ATTRIBUTE,
   type Box,
+  type EdgeColorInput,
   type EdgeColors,
 } from "@/lib/sunset-edge-colors";
 
 export type SunsetEdgeRefs = {
   page: RefObject<HTMLElement | null>;
+  hero: RefObject<HTMLElement | null>;
   sky: RefObject<HTMLElement | null>;
+  /** The fixed corner button's box. Gets `data-on-sky` while there is blue behind it. */
+  corner: RefObject<HTMLElement | null>;
 };
 
 function box(element: HTMLElement | null): Box | null {
@@ -23,6 +28,27 @@ function visibleViewportHeight() {
   // Safari's toolbar grows and shrinks the visual viewport as you scroll.
   const vv = window.visualViewport;
   return vv ? vv.offsetTop + vv.height : window.innerHeight;
+}
+
+/**
+ * The middle of the corner button. Worked out from its box, as the button isn't always there:
+ * it is 44px tall and about 108px wide, at the top right inside the padding.
+ */
+function cornerButtonMiddle(corner: HTMLElement) {
+  const rect = corner.getBoundingClientRect();
+  const style = getComputedStyle(corner);
+  return {
+    x: rect.right - (Number.parseFloat(style.paddingRight) || 0) - 54,
+    y: rect.top + (Number.parseFloat(style.paddingTop) || 0) + 22,
+  };
+}
+
+/** The hero's recipe window is white, so a button touching it isn't on the sky. */
+function touchesHeroWindow({ x, y }: { x: number; y: number }, hero: HTMLElement | null) {
+  const rect = hero?.querySelector(".hd-sky__window")?.getBoundingClientRect();
+  return (
+    !!rect && x + 54 > rect.left && x - 54 < rect.right && y + 22 > rect.top && y - 22 < rect.bottom
+  );
 }
 
 /** Remember a meta tag's value once, so it can be put back later. */
@@ -77,12 +103,24 @@ export function useSunsetEdgeColors(refs: SunsetEdgeRefs) {
       frame = 0;
       const page = box(refs.page.current);
       if (!page) return;
-      const next = computeSunsetEdgeColors({
-        theme: html.classList.contains("dark") ? "dark" : "light",
+      const input: EdgeColorInput = {
         viewportHeight: visibleViewportHeight(),
         page,
+        hero: box(refs.hero.current),
         sky: box(refs.sky.current),
-      });
+        skyOpacity: refs.sky.current
+          ? Number.parseFloat(getComputedStyle(refs.sky.current).opacity) || 0
+          : 1,
+      };
+      const corner = refs.corner.current;
+      if (corner) {
+        const middle = cornerButtonMiddle(corner);
+        corner.toggleAttribute(
+          "data-on-sky",
+          isOverSky(middle.y, input) && !touchesHeroWindow(middle, refs.hero.current)
+        );
+      }
+      const next = computeSunsetEdgeColors(input);
       if (last && last.top === next.top && last.bottom === next.bottom) return;
       last = next;
       apply(next);
@@ -111,9 +149,11 @@ export function useSunsetEdgeColors(refs: SunsetEdgeRefs) {
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     if (refs.page.current) resizeObserver?.observe(refs.page.current);
 
-    // Theme toggles flip the `dark` class on <html>.
-    const themeObserver = new MutationObserver(schedule);
-    themeObserver.observe(html, { attributes: true, attributeFilter: ["class"] });
+    // The sky fades in on scroll by changing its inline opacity.
+    const skyObserver = new MutationObserver(schedule);
+    if (refs.sky.current) {
+      skyObserver.observe(refs.sky.current, { attributes: true, attributeFilter: ["style"] });
+    }
 
     return () => {
       if (frame) cancelAnimationFrame(frame);
@@ -125,7 +165,7 @@ export function useSunsetEdgeColors(refs: SunsetEdgeRefs) {
       vv?.removeEventListener("resize", schedule);
       vv?.removeEventListener("scroll", schedule);
       resizeObserver?.disconnect();
-      themeObserver.disconnect();
+      skyObserver.disconnect();
 
       html.removeAttribute(SUNSET_EDGES_ATTRIBUTE);
       html.style.removeProperty("--edge-top-background");

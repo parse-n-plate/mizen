@@ -2,7 +2,7 @@
 
 import { IngredientCheckbox } from "@/components/ui/ingredient-checkbox";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { RecipeSection } from "@/components/shared/recipe-section";
 import { Button } from "@/components/ui/button";
 import type { IngredientGroup } from "@/lib/types";
@@ -30,6 +30,8 @@ interface IngredientListProps {
   diffGeneration?: number;
   checkedItems?: Set<string>;
   onCheckedItemsChange?: (checkedItems: Set<string>) => void;
+  /** Artwork beside an ingredient's name. Only the homepage pictures use it. */
+  renderIcon?: (ingredient: string) => ReactNode;
 }
 
 export function IngredientList({
@@ -38,6 +40,7 @@ export function IngredientList({
   diffGeneration,
   checkedItems,
   onCheckedItemsChange,
+  renderIcon,
 }: IngredientListProps) {
   const [internalChecked, setInternalChecked] = useState<Set<string>>(new Set());
   const checked = checkedItems ?? internalChecked;
@@ -85,6 +88,7 @@ export function IngredientList({
           numberFormat={numberFormat}
           diffMap={diffMap}
           diffGeneration={diffGeneration}
+          renderIcon={renderIcon}
         />
       ))}
     </div>
@@ -99,6 +103,7 @@ function IngredientGroupSection({
   numberFormat,
   diffMap,
   diffGeneration,
+  renderIcon,
 }: {
   group: IngredientGroup;
   checked: Set<string>;
@@ -107,6 +112,7 @@ function IngredientGroupSection({
   numberFormat: NumberFormat;
   diffMap?: DiffMap;
   diffGeneration?: number;
+  renderIcon?: IngredientListProps["renderIcon"];
 }) {
   const ingredientKeys = group.ingredients.map(
     (_, sourceIndex) => `${group.groupName}-${sourceIndex}`
@@ -161,6 +167,7 @@ function IngredientGroupSection({
                   onClick={(e) => e.stopPropagation()}
                 />
               </div>
+              {renderIcon?.(ing.ingredient)}
               <div className="flex-1 min-w-0">
                 <div
                   className={`flex items-baseline justify-between transition-none ${

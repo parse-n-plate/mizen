@@ -27,7 +27,7 @@ const scaleYLand = 1 - ANIMATION_PARAMS.squash * 0.1;
 
 const icons = [
   {
-    src: "/assets/splash/tomato.png",
+    src: "/assets/splash/tomato.webp",
     alt: "Tomato",
     clipStyle: { overflow: "hidden" },
     imgStyle: {
@@ -39,7 +39,7 @@ const icons = [
     },
   },
   {
-    src: "/assets/splash/tomato-slice.png",
+    src: "/assets/splash/tomato-slice.webp",
     alt: "Tomato slice",
     clipStyle: {},
     imgStyle: {
@@ -52,7 +52,7 @@ const icons = [
     },
   },
   {
-    src: "/assets/splash/tomato-half.png",
+    src: "/assets/splash/tomato-half.webp",
     alt: "Tomato half",
     clipStyle: { overflow: "hidden" },
     imgStyle: {
@@ -64,7 +64,7 @@ const icons = [
     },
   },
   {
-    src: "/assets/splash/pan.png",
+    src: "/assets/splash/pan.webp",
     alt: "Pan",
     clipStyle: { overflow: "hidden" },
     imgStyle: {

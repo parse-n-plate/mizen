@@ -2,7 +2,7 @@
 
 One place for every recipe you find online. Clean ingredients, clear steps.
 
-Mizen is a free recipe app from [Negi Studio](https://negi.studio/). Use it at [mizen.recipes](https://www.mizen.recipes/) with no account: recipes are saved in your browser. The code is public, so you can also run your own copy for personal, noncommercial use. See [License](#license).
+Mizen is a free recipe app from [Negi Studio](https://negi.studio/). Use it at [mizen.recipes](https://www.mizen.recipes/) with no account: recipes are saved in your browser. You can also run your own copy for personal, noncommercial use. See [License](#license).
 
 ## Host your own copy
 

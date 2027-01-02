@@ -1,0 +1,327 @@
+/* The hero. Every rule sits under hd- so nothing here reaches the rest of the page. */
+
+.hd-sky {
+  background: var(--sunset-hero);
+}
+
+.hd-stage .hd-title {
+  color: var(--ss-text-strong);
+  font-family: var(--font-family-serif);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.hd-stage .hd-meta {
+  margin-top: 6px;
+  color: var(--ss-text);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.hd-stage .hd-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 58px;
+  border-top: 1px solid var(--ss-line);
+  color: var(--ss-text-strong);
+  font-size: 18px;
+  line-height: 1.3;
+}
+.hd-stage .hd-row__name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+.hd-stage .hd-row__amount {
+  flex: none;
+  color: var(--ss-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hd-stage .hd-row[data-done] .hd-row__name {
+  color: #a8a29e;
+}
+
+.hd-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 1.5px solid #d6d3d1;
+  border-radius: 6px;
+  color: #fff;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+.hd-tick svg {
+  width: 72%;
+}
+.hd-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.hd-tick[data-on] {
+  border-color: #18a1f7;
+  background: #18a1f7;
+}
+.hd-tick[data-on] path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.25s ease 0.06s;
+}
+
+/* The hero. The mask sits on a wrapper with room, so the window keeps its shadow. */
+.hd-sky__mask {
+  position: absolute;
+  inset: 0;
+  padding: 44px 80px 0;
+  mask-image: linear-gradient(#000 62%, transparent 98%);
+}
+.hd-sky__window {
+  width: 100%;
+  height: 620px;
+  box-shadow:
+    0 0 0 1px rgb(14 62 110 / 0.08),
+    0 36px 70px -24px rgb(14 62 110 / 0.5);
+}
+.hd-sky__window .ss-window__body {
+  background: #fff;
+}
+/* The top of a Mac window: 12px grey lights, 8px apart, in a white bar. The tuning panel sets the variables. */
+.hd-sky__window .ss-window__bar {
+  --ss-dot: var(--home-window-light, 12px);
+  height: var(--home-window-bar, 40px);
+  padding: 0 var(--home-window-inset, 16px);
+  background: #fff;
+  border-bottom: var(--home-window-line, 0) solid var(--ss-line);
+}
+.hd-sky__window .ss-window__lights {
+  gap: var(--home-window-gap, 8px);
+}
+.landing-scroll:not([data-window-lights="color"]) .hd-sky__window .ss-window__dot {
+  background: #dcdfe4;
+  box-shadow: none;
+}
+
+/* Each step is one fixed height, so the list scrolls a step at a time. The steps have no divider: it would stop against the tab line. */
+.hd-cook .ss-stage {
+  --hd-step: 178px;
+}
+.hd-cook .ss-stage[data-layout="compact"] {
+  --hd-step: 280px;
+}
+@media (max-width: 699px) {
+  .hd-cook .ss-stage {
+    --hd-step: 280px;
+  }
+}
+.hd-cook .hd-sky__mask {
+  mask-image: linear-gradient(#000 74%, transparent 99%);
+}
+.hd-cook .hd-sky__window {
+  height: 640px;
+}
+.hd-cook__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 26px 56px 0;
+  border-bottom: 1px solid #e7e5e4;
+}
+.hd-cook__head > :first-child {
+  padding-bottom: 20px;
+}
+.hd-cook__tabs {
+  display: flex;
+}
+.hd-stage .hd-cook__tab {
+  height: 54px;
+  padding: 0 26px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.hd-cook__tab img {
+  width: 28px;
+  height: 28px;
+}
+.hd-cook__view {
+  position: relative;
+  height: 460px;
+  overflow: hidden;
+}
+.hd-cook__panel {
+  position: absolute;
+  inset: 0;
+  padding: 8px 56px 0;
+  opacity: 0;
+}
+/* The old tab goes at once, so the two never overlap; the new one fades in. */
+.hd-cook__panel[data-open] {
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+.hd-cook__panel > .hd-row:first-child {
+  border-top: 0;
+}
+.hd-cook__steps {
+  transition: transform 0.9s cubic-bezier(0.4, 0, 0.1, 1);
+  will-change: transform;
+}
+.hd-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  height: var(--hd-step);
+}
+.hd-step__title {
+  color: var(--ss-text-strong);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hd-step__detail {
+  margin-top: 6px;
+  color: var(--ss-text);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.hd-step__art {
+  flex: none;
+  width: 240px;
+  height: 150px;
+  border-radius: 14px;
+}
+.hd-cook__rest {
+  position: absolute;
+  top: 150px;
+  left: 58%;
+  width: 1px;
+  height: 1px;
+}
+
+/*
+ * Phones: a closer crop, not the wide scene shrunk. The server can't know the screen, so it sends
+ * the wide layout; until the stage has measured itself, the second block lays that out as a phone's.
+ */
+.hd-stage .ss-stage[data-layout="compact"] {
+  .hd-title {
+    font-size: 24px;
+  }
+  .hd-sky__mask {
+    padding: 34px 16px 0;
+  }
+  .hd-row {
+    height: 52px;
+    font-size: 17px;
+  }
+  .hd-cook__head {
+    display: block;
+    padding: 20px 20px 0;
+  }
+  .hd-cook__head > :first-child {
+    padding-bottom: 12px;
+  }
+  .hd-cook__tab {
+    height: 46px;
+    padding: 0 20px;
+    font-size: 16px;
+  }
+  .hd-cook__tab img {
+    width: 24px;
+    height: 24px;
+  }
+  .hd-cook__panel {
+    padding: 6px 20px 0;
+  }
+  .hd-step {
+    display: block;
+    padding-top: 14px;
+  }
+  .hd-step__title {
+    font-size: 18px;
+  }
+  .hd-step__detail {
+    margin-top: 2px;
+    font-size: 16px;
+  }
+  .hd-step__art {
+    width: 100%;
+    height: 184px;
+    margin-top: 12px;
+  }
+  .hd-cook__rest {
+    top: 292px;
+    left: 80%;
+  }
+}
+@media (max-width: 699px) {
+  .hd-stage .ss-stage[data-layout="wide"] {
+    width: 390px !important;
+    margin-left: max(0px, (100vw - 390px) / 2) !important;
+
+    .hd-title {
+      font-size: 24px;
+    }
+    .hd-sky__mask {
+      padding: 34px 16px 0;
+    }
+    .hd-row {
+      height: 52px;
+      font-size: 17px;
+    }
+    .hd-cook__head {
+      display: block;
+      padding: 20px 20px 0;
+    }
+    .hd-cook__head > :first-child {
+      padding-bottom: 12px;
+    }
+    .hd-cook__tab {
+      height: 46px;
+      padding: 0 20px;
+      font-size: 16px;
+    }
+    .hd-cook__tab img {
+      width: 24px;
+      height: 24px;
+    }
+    .hd-cook__panel {
+      padding: 6px 20px 0;
+    }
+    .hd-step {
+      display: block;
+      padding-top: 14px;
+    }
+    .hd-step__title {
+      font-size: 18px;
+    }
+    .hd-step__detail {
+      margin-top: 2px;
+      font-size: 16px;
+    }
+    .hd-step__art {
+      width: 100%;
+      height: 184px;
+      margin-top: 12px;
+    }
+    .hd-cook__rest {
+      top: 292px;
+      left: 80%;
+    }
+  }
+}
+
+/* The stickers beside the hero's window lean a little under the pointer. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hd-float {
+    pointer-events: auto;
+    transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .hd-float:hover {
+    transform: rotate(3deg) scale(1.04);
+  }
+}

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Magnifer from "@solar-icons/react/ssr/search/Magnifer";
@@ -8,6 +9,9 @@ import { DesignSystemNavActions } from "./nav-actions";
 import { DesignSystemSidebar } from "./sidebar";
 
 const designSystemSearchEnabled = process.env.NEXT_PUBLIC_DESIGN_SYSTEM_SEARCH_ENABLED === "true";
+
+/** For people working on Mizen, so search engines leave it out. */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function DesignSystemLayout({ children }: { children: React.ReactNode }) {
   return (

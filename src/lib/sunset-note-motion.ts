@@ -3,7 +3,7 @@
  * as one unit. Transform and opacity only.
  *
  * These are the shipped values. In local dev and on preview/staging builds
- * they can be tuned with the Dialkit panel ("Mizen note entrance");
+ * they can be tuned with the Dialkit panel ("Homepage", under Note);
  * production always uses these.
  */
 

@@ -118,9 +118,16 @@ html[data-sunset-edges] body {
   display: none;
 }
 
+/* Only phones and tablets tint their bars from these; elsewhere they would just cover the page. */
+@media (pointer: coarse) {
+  html[data-sunset-edges] .edge-top,
+  html[data-sunset-edges] .edge-bottom {
+    display: block;
+  }
+}
+
 html[data-sunset-edges] .edge-top,
 html[data-sunset-edges] .edge-bottom {
-  display: block;
   position: fixed;
   left: 0;
   right: 0;

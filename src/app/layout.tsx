@@ -2,17 +2,16 @@ import type { Metadata } from "next";
 import { Domine, Albert_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Agentation } from "agentation";
-import { DialRoot } from "dialkit";
 import { AppShell } from "@/components/AppShell";
 import { PUBLIC_PAGE_PATHS } from "@/lib/public-pages";
-import { developerFeedbackToolsEnabled } from "@/lib/features";
+import { DevTools } from "@/components/DevTools";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeSync } from "@/components/ThemeSync";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { sunsetEdgesHeadScript } from "@/lib/sunset-edge-colors";
+import { siteUrl } from "@/lib/site-url";
+import { themeHeadScript } from "@/lib/theme";
 import "./globals.css";
-import "dialkit/styles.css";
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -28,9 +27,17 @@ const albertSans = Albert_Sans({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const url = siteUrl();
+
 export const metadata: Metadata = {
+  ...(url && { metadataBase: new URL(url) }),
   title: "Mizen",
-  description: "Clean recipes, calm cooking.",
+  description: "Save any recipe you find, for free. Prep the ingredients, then cook step by step.",
+  // Each page is its own canonical address, whichever domain it was opened on.
+  alternates: { canonical: "./" },
+  // Links use each page's own title and description, with opengraph-image.png beside this file.
+  openGraph: { siteName: "Mizen", type: "website" },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: [
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
@@ -51,12 +58,7 @@ export default function RootLayout({
       <head>
         <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#242424" media="(prefers-color-scheme: dark)" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})()`,
-          }}
-        />
-        {/* Runs after the theme script so it can read the dark class. */}
+        <script dangerouslySetInnerHTML={{ __html: themeHeadScript }} />
         <script dangerouslySetInnerHTML={{ __html: sunsetEdgesHeadScript }} />
         <script
           dangerouslySetInnerHTML={{
@@ -76,7 +78,7 @@ export default function RootLayout({
                   <img
                     alt=""
                     draggable={false}
-                    src="/assets/splash/tomato.png"
+                    src="/assets/splash/tomato.webp"
                     className="mizen-early-splash-img mizen-early-splash-img-tomato"
                   />
                 </div>
@@ -85,7 +87,7 @@ export default function RootLayout({
                 <img
                   alt=""
                   draggable={false}
-                  src="/assets/splash/tomato-slice.png"
+                  src="/assets/splash/tomato-slice.webp"
                   className="mizen-early-splash-img mizen-early-splash-img-slice"
                 />
               </div>
@@ -94,7 +96,7 @@ export default function RootLayout({
                   <img
                     alt=""
                     draggable={false}
-                    src="/assets/splash/tomato-half.png"
+                    src="/assets/splash/tomato-half.webp"
                     className="mizen-early-splash-img mizen-early-splash-img-half"
                   />
                 </div>
@@ -104,7 +106,7 @@ export default function RootLayout({
                   <img
                     alt=""
                     draggable={false}
-                    src="/assets/splash/pan.png"
+                    src="/assets/splash/pan.webp"
                     className="mizen-early-splash-img mizen-early-splash-img-pan"
                   />
                 </div>
@@ -119,15 +121,7 @@ export default function RootLayout({
         <Toaster />
         <Analytics />
         <SpeedInsights />
-        {process.env.NODE_ENV === "development" && developerFeedbackToolsEnabled && (
-          <Agentation endpoint="http://localhost:4747" />
-        )}
-        {(process.env.NODE_ENV === "development" || process.env.MIZEN_MOTION_TUNING === "true") &&
-          developerFeedbackToolsEnabled && (
-            // Gated above; productionEnabled keeps the panel on preview builds,
-            // where NODE_ENV is "production" and DialKit 3 would hide it.
-            <DialRoot position="bottom-right" productionEnabled />
-          )}
+        <DevTools />
       </body>
     </html>
   );
