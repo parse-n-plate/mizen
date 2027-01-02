@@ -355,6 +355,11 @@ export function RecipeProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** For pages that can show with or without the app around them, like the homepage. */
+export function EnsureRecipeProvider({ children }: { children: ReactNode }) {
+  return useContext(RecipeContext) ? children : <RecipeProvider>{children}</RecipeProvider>;
+}
+
 export function useRecipe() {
   const context = useContext(RecipeContext);
   if (context === undefined) {

@@ -6,6 +6,7 @@ import {
   MIZEN_REPO_URL,
   NEGI_STUDIO_URL,
   PRODUCT_COPY,
+  EXAMPLES_COPY,
   STEPS_COPY,
   type CopySegment,
 } from "@/lib/product-copy";
@@ -16,6 +17,7 @@ const text = (segments: CopySegment[]) =>
 const allCopy = [
   ...Object.values(PRODUCT_COPY),
   ...Object.values(STEPS_COPY).map(({ heading }) => heading),
+  ...Object.values(EXAMPLES_COPY),
   ...ABOUT_NOTE.map(text),
 ].join(" ");
 

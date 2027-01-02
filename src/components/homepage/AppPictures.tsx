@@ -13,6 +13,7 @@ import { MotionSpeed } from "@/components/homepage/motion-speed";
 import { useReducedMotionSetting } from "@/hooks/useReducedMotionSetting";
 import { IngredientList } from "@/components/IngredientList";
 import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
+import { illustration } from "@/lib/dish-pictures";
 import type { IngredientGroup } from "@/lib/types";
 import {
   peekStickerArt,
@@ -21,9 +22,6 @@ import {
   subscribeStickerArt,
 } from "@/lib/sticker-art";
 import { cn } from "@/lib/utils";
-
-/** Exported from the illustration maker, so edit them there. */
-const illustration = (id: string) => `/assets/illustrations/${id}.svg`;
 
 /**
  * Close-up pictures of the app, and the pieces they share. Each is built from the app's

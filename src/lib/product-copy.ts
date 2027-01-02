@@ -39,6 +39,10 @@ export const STEPS_COPY: Record<"save" | "prep" | "cook", { heading: string }> =
   },
 };
 
+export const EXAMPLES_COPY = {
+  heading: "Keep everything from tacos to banana bread",
+} as const;
+
 export const ABOUT_NOTE: CopySegment[][] = [
   [
     "Mizen started out as a way to fix our own frustration with online recipes. Finding one usually means scrolling through a long story, written mostly to fit in more ",
