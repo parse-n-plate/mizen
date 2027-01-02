@@ -46,13 +46,12 @@ export default async function ChangelogPage() {
               <h2 className="text-balance lg:col-start-2 lg:row-start-2 font-serif text-2xl font-semibold leading-tight text-stone-950 dark:text-stone-50">
                 {entry.title}
               </h2>
-              <div className="mt-2 self-start font-sans text-sm leading-6 text-stone-500 dark:text-stone-400 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-0.5 lg:text-base">
-                <time dateTime={entry.date}>{formatEntryDate(entry.date)}</time>
-                <span aria-hidden="true" className="lg:hidden">
-                  {" · "}
-                </span>
-                <span className="tabular-nums lg:block">Version {entry.version}</span>
-              </div>
+              <time
+                dateTime={entry.date}
+                className="mt-2 block self-start font-sans text-sm leading-6 text-stone-500 dark:text-stone-400 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-0.5 lg:text-base"
+              >
+                {formatEntryDate(entry.date)}
+              </time>
               <div className="max-w-[608px] lg:col-start-2 lg:row-start-3">
                 <p className="mt-4 text-pretty font-sans text-base leading-7 text-stone-600 dark:text-stone-400">
                   {entry.description}
