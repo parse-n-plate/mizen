@@ -37,14 +37,14 @@ export default function ChangelogPage() {
                 {entry.description}
               </p>
 
-              <details className="group mt-3">
-                <summary className="-mx-2 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 font-sans text-sm font-medium text-stone-600 transition-none hover:text-stone-950 focus-visible:outline-2 focus-visible:outline-mizen-blue dark:text-stone-400 dark:hover:text-stone-50 [&::-webkit-details-marker]:hidden">
+              <details className="group mt-5">
+                <summary className="relative inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-lg bg-stone-100 pl-3 pr-2.5 font-sans text-sm font-medium text-stone-600 transition-none after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] hover:bg-stone-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 [&::-webkit-details-marker]:hidden">
                   What changed
                   <span className="sr-only">in {entry.title}</span>
                   <AltArrowDown aria-hidden="true" className="size-4 group-open:rotate-180" />
                 </summary>
 
-                <div className="space-y-5 pb-1 pt-2">
+                <div className="space-y-5 pt-5">
                   {changeGroups.map(({ key, label }) => {
                     const changes = entry[key];
                     if (!changes) return null;
