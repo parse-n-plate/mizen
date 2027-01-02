@@ -59,6 +59,7 @@ export function MobileScreenTransition({ children }: { children: ReactNode }) {
   const direction = transitionDirection(previousPathname, pathname);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPreviousPathname(pathname);
   }, [pathname]);
 

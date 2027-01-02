@@ -5,6 +5,8 @@ const RETIRED_PAGES = ["/homepage", "/get-started", "/changelog", "/recipes/:slu
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // Keep `next dev` from adding upgrade reminders to AGENTS.md.
+  experimental: { agentUpgrade: false },
   env: {
     // Inlined at build time: "true" only on Vercel preview/staging builds.
     MIZEN_MOTION_TUNING: isMotionTuningBuild(process.env) ? "true" : "false",

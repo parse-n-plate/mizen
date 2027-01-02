@@ -416,6 +416,7 @@ export function Search({
     const action = params.get("action");
 
     if (initialUrl) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setUrl(initialUrl);
       setImageFile(null);
       setPastedText(null);

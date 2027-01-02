@@ -204,6 +204,8 @@ export function SettingsPage() {
 
   const handleSignOut = async () => {
     await signOut();
+    // A full reload clears everything the signed-in session left in memory.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
   };
 

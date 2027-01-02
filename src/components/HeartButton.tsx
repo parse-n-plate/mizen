@@ -96,7 +96,7 @@ export function HeartButton({
 
     // Save: false → true → particle burst
     if (!wasSaved && isFavorite) {
-      setJustSaved(true); // eslint-disable-line react-hooks/set-state-in-effect -- animation reaction to prop change
+      setJustSaved(true);
       setParticles(generateParticles());
       const t = setTimeout(() => {
         setParticles([]);

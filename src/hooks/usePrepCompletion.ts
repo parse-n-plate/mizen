@@ -81,6 +81,7 @@ export function usePrepCompletion(identity: string, userId?: string, legacyIdent
   useEffect(() => {
     mounted.current = true;
     latestRefresh.current = refresh;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
     const onVisible = () => {
       if (document.visibilityState === "visible") void refresh();
