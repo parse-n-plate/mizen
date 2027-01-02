@@ -47,10 +47,6 @@ export const changelogEntries: ChangelogEntry[] = [
     date: "2026-12-23",
     description:
       "You can now open Mizen and start adding recipes without signing up. Everything you save stays in the browser you’re using, and you can import up to 10 recipes a day.",
-    fixes: [
-      "Prep progress loads for recipes you pasted as text.",
-      "Your recipe list no longer scrolls sideways.",
-    ],
     improvements: ["Favorites, edits and prep progress are saved in your browser too."],
   },
   {
@@ -58,6 +54,10 @@ export const changelogEntries: ChangelogEntry[] = [
     date: "2026-10-10",
     description:
       "Search opens faster, and you can start typing right away. Recipe pages also feel steadier: checking off ingredients is instant, and changing the servings no longer moves everything down.",
+    fixes: [
+      "Prep progress loads for recipes you pasted as text.",
+      "Your recipe list no longer scrolls sideways.",
+    ],
     improvements: [
       "Search opens faster and is ready for you to type.",
       "Prep items respond as soon as you point at or check them.",
@@ -70,11 +70,6 @@ export const changelogEntries: ChangelogEntry[] = [
     date: "2026-09-08",
     description:
       "Some recipes need a head start, like butter to soften or dough to chill. Mizen now lists those jobs at the top so they don’t catch you out. You can also tap the heart on the recipes you love and find them together on Home.",
-    fixes: [
-      "Cooking steps now follow your choice of metric or imperial.",
-      "Checked items stay checked when you switch between Prep and Cook.",
-      "Recipes pasted as text import again.",
-    ],
     improvements: [
       "You can check off prep notes as you go.",
       "All your recipes and favorites are now together on Home.",
@@ -85,6 +80,11 @@ export const changelogEntries: ChangelogEntry[] = [
     date: "2026-08-24",
     description:
       "You can now swipe left or right to switch between Prep and Cook. Anything you’ve checked off stays checked when you go back, and the cooking steps use the same units as your ingredients.",
+    fixes: [
+      "Cooking steps now follow your choice of metric or imperial.",
+      "Checked items stay checked when you switch between Prep and Cook.",
+      "Recipes pasted as text import again.",
+    ],
     improvements: ["If a recipe can’t be imported, the message now tells you what to try next."],
   },
   {
