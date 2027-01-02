@@ -8,9 +8,9 @@ import {
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { ChangeGroup } from "./ChangeGroup";
 import { changeGroups, changelogEntries, formatEntryDate } from "./entries";
 import { pickIcons } from "./icons";
-import { WhatChanged } from "./WhatChanged";
 
 const ICON_HEIGHT = 60;
 
@@ -46,41 +46,34 @@ export default async function ChangelogPage() {
               <h2 className="text-balance lg:col-start-2 lg:row-start-2 font-serif text-2xl font-semibold leading-tight text-stone-950 dark:text-stone-50">
                 {entry.title}
               </h2>
-              <time
-                dateTime={entry.date}
-                className="mt-2 block self-start font-sans text-sm leading-6 text-stone-500 dark:text-stone-400 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-0.5 lg:text-base"
-              >
-                {formatEntryDate(entry.date)}
-              </time>
+              <div className="mt-2 self-start font-sans text-sm leading-6 text-stone-500 dark:text-stone-400 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-0.5 lg:text-base">
+                <time dateTime={entry.date}>{formatEntryDate(entry.date)}</time>
+                <span aria-hidden="true" className="lg:hidden">
+                  {" · "}
+                </span>
+                <span className="tabular-nums lg:block">Version {entry.version}</span>
+              </div>
               <div className="max-w-[608px] lg:col-start-2 lg:row-start-3">
                 <p className="mt-4 text-pretty font-sans text-base leading-7 text-stone-600 dark:text-stone-400">
                   {entry.description}
                 </p>
 
-                <WhatChanged title={entry.title}>
-                  <div className="space-y-5">
-                    <p className="font-sans text-base leading-7 tabular-nums text-stone-500 dark:text-stone-400">
-                      Version {entry.version}
-                    </p>
-                    {changeGroups.map(({ key, label }) => {
-                      const changes = entry[key];
-                      if (!changes) return null;
+                <div className="-mb-2.5 mt-3">
+                  {changeGroups.map(({ key, label }) => {
+                    const changes = entry[key];
+                    if (!changes) return null;
 
-                      return (
-                        <section key={key}>
-                          <h3 className="font-sans text-base font-semibold leading-7 text-stone-950 dark:text-stone-50">
-                            {label}
-                          </h3>
-                          <ul className="mt-1 list-disc space-y-1 pl-5 font-sans text-base leading-7 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
-                            {changes.map((change) => (
-                              <li key={change}>{change}</li>
-                            ))}
-                          </ul>
-                        </section>
-                      );
-                    })}
-                  </div>
-                </WhatChanged>
+                    return (
+                      <ChangeGroup key={key} label={label} release={entry.title}>
+                        <ul className="list-disc space-y-1 pl-5 font-sans text-base leading-7 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
+                          {changes.map((change) => (
+                            <li key={change}>{change}</li>
+                          ))}
+                        </ul>
+                      </ChangeGroup>
+                    );
+                  })}
+                </div>
               </div>
             </article>
           ))}
