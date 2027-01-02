@@ -1,4 +1,3 @@
-import AltArrowDown from "@solar-icons/react/ssr/arrows/AltArrowDown";
 import {
   PublicPage,
   PublicPageTitle,
@@ -11,6 +10,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { changeGroups, changelogEntries, formatEntryDate } from "./entries";
 import { pickIcons } from "./icons";
+import { WhatChanged } from "./WhatChanged";
 
 const ICON_HEIGHT = 60;
 
@@ -57,14 +57,8 @@ export default async function ChangelogPage() {
                   {entry.description}
                 </p>
 
-                <details className="group mt-5">
-                  <summary className="relative inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-lg bg-stone-100 pl-3 pr-2.5 font-sans text-sm font-medium text-stone-600 transition-none after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] hover:bg-stone-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 [&::-webkit-details-marker]:hidden">
-                    What changed
-                    <span className="sr-only">in {entry.title}</span>
-                    <AltArrowDown aria-hidden="true" className="size-4 group-open:rotate-180" />
-                  </summary>
-
-                  <div className="space-y-5 pt-5">
+                <WhatChanged title={entry.title}>
+                  <div className="space-y-5">
                     <p className="font-sans text-base leading-7 tabular-nums text-stone-500 dark:text-stone-400">
                       Version {entry.version}
                     </p>
@@ -86,7 +80,7 @@ export default async function ChangelogPage() {
                       );
                     })}
                   </div>
-                </details>
+                </WhatChanged>
               </div>
             </article>
           ))}
