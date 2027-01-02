@@ -1,11 +1,13 @@
 import dynamic from "next/dynamic";
 import { SwapSticker } from "@/components/NoteStickers";
-import { RecipeWall } from "@/components/homepage/RecipeCards";
+import RecipeDeck from "@/components/homepage/RecipeDeck";
 import { EXAMPLES_COPY } from "@/lib/product-copy";
 import { cn } from "@/lib/utils";
 
 // Loaded only when chosen in the tuning panel, so visitors never download it.
-const RecipeDeck = dynamic(() => import("@/components/homepage/RecipeDeck"));
+const RecipeWall = dynamic(() =>
+  import("@/components/homepage/RecipeCards").then((module) => module.RecipeWall)
+);
 
 /** Cards drifting past, or a row of overlapping cards that lift under the pointer. */
 export type RecipesLayout = "carousel" | "cards";
@@ -29,6 +31,8 @@ export function ExampleRecipesSection({
       aria-labelledby="examples-heading"
       className={cn(
         "flex min-h-svh flex-col justify-center overflow-x-clip py-[calc(4rem*var(--home-spacing,1))]",
+        // The card row fills a phone screen, so the heading needs room under the corner button.
+        layout === "cards" && "max-lg:pt-[calc(6rem*var(--home-spacing,1))]",
         className
       )}
     >

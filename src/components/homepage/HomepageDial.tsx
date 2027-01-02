@@ -46,7 +46,7 @@ export default function HomepageDial({
           { value: "carousel", label: "Carousel" },
           { value: "cards", label: "Card row" },
         ],
-        default: "carousel",
+        default: "cards",
       },
       // How the cards look, in both layouts.
       cardLook: {
@@ -55,7 +55,7 @@ export default function HomepageDial({
           { value: "pattern", label: "Pattern" },
           { value: "picture", label: "Picture" },
         ],
-        default: "picture",
+        default: "pattern",
       },
       motion: {
         _collapsed: true,

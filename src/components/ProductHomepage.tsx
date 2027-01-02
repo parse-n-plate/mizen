@@ -239,8 +239,8 @@ export function ProductHomepage() {
   // For the tuning panel. A new run remounts the animated parts, so they start over.
   const [run, setRun] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const [recipesLayout, setRecipesLayout] = useState<RecipesLayout>("carousel");
-  const [cardLook, setCardLook] = useState<CardLook>("picture");
+  const [recipesLayout, setRecipesLayout] = useState<RecipesLayout>("cards");
+  const [cardLook, setCardLook] = useState<CardLook>("pattern");
   const replayAll = useCallback(() => {
     setRun((current) => current + 1);
     replayNote();
