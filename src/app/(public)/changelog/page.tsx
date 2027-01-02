@@ -6,6 +6,7 @@ import {
   publicPageContainer,
   publicPageWidths,
 } from "@/components/PublicPage";
+import { BRAND_ICONS_BY_ID } from "@/lib/brand-icons";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { changeGroups, changelogEntries, formatEntryDate } from "./entries";
@@ -25,7 +26,7 @@ export default function ChangelogPage() {
           {changelogEntries.map((entry) => (
             <article
               key={entry.date}
-              className="py-10 sm:py-12 lg:grid lg:grid-cols-[224px_minmax(0,608px)] lg:grid-rows-[auto_1fr]"
+              className="py-10 sm:py-12 lg:grid lg:grid-cols-[224px_minmax(0,608px)_1fr] lg:grid-rows-[auto_1fr]"
             >
               <h2 className="text-balance lg:col-start-2 font-serif text-2xl font-semibold leading-tight text-stone-950 dark:text-stone-50">
                 {entry.title}
@@ -68,6 +69,23 @@ export default function ChangelogPage() {
                     })}
                   </div>
                 </details>
+              </div>
+              <div
+                aria-hidden="true"
+                className="hidden justify-end gap-1.5 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:flex xl:gap-3"
+              >
+                {entry.icons.map((id) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- small SVG drawings
+                  <img
+                    key={id}
+                    src={BRAND_ICONS_BY_ID[id].src}
+                    alt=""
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    className="size-8 object-contain xl:size-12"
+                  />
+                ))}
               </div>
             </article>
           ))}
