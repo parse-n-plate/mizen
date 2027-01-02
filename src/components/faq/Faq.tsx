@@ -5,12 +5,7 @@ import Link from "next/link";
 import AltArrowDown from "@solar-icons/react/csr/arrows/AltArrowDown";
 import { Accordion } from "@base-ui/react/accordion";
 import styles from "./faq.module.css";
-import {
-  MIZEN_LICENSE_URL,
-  MIZEN_REPO_URL,
-  MIZEN_SELF_HOST_GUIDE_URL,
-  ABOUT_HREF,
-} from "@/lib/product-copy";
+import { ABOUT_HREF } from "@/lib/product-copy";
 
 const answerLink =
   "underline underline-offset-4 hover:text-stone-900 dark:hover:text-stone-100 transition-none";
@@ -47,48 +42,6 @@ const questions = [
         In the browser you used to add them. They won&rsquo;t show up on another device or in a
         private window, and clearing your browser&rsquo;s site data removes them. To keep a recipe
         somewhere else, use Copy or Print on the recipe page.
-      </>
-    ),
-  },
-  {
-    id: "self-host",
-    question: "Can I host my own copy?",
-    answer: (
-      <>
-        Yes. The code is on{" "}
-        <a href={MIZEN_REPO_URL} target="_blank" rel="noopener noreferrer" className={answerLink}>
-          GitHub
-        </a>
-        . Follow the{" "}
-        <a
-          href={MIZEN_SELF_HOST_GUIDE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={answerLink}
-        >
-          setup guide
-        </a>
-        . You need Node.js and a Groq API key. Add a free Supabase project if you want sign-in and
-        recipes that sync across devices.
-      </>
-    ),
-  },
-  {
-    id: "license",
-    question: "What can I do with the code?",
-    answer: (
-      <>
-        Mizen is licensed under the{" "}
-        <a
-          href={MIZEN_LICENSE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={answerLink}
-        >
-          PolyForm Noncommercial License 1.0.0
-        </a>
-        . You can use, change, and share it for personal and other noncommercial purposes. You
-        can&rsquo;t use it to make money, including charging for a hosted copy.
       </>
     ),
   },
