@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { useDialKit } from "dialkit";
-import type { CardLook, RecipesLayout } from "@/components/homepage/ExampleRecipesSection";
 import { NOTE_ENTRANCE_DEFAULTS, type NoteEntranceConfig } from "@/lib/sunset-note-motion";
 
 /**
@@ -15,8 +14,6 @@ export default function HomepageDial({
   onReplay,
   onSpeedChange,
   onNoteChange,
-  onRecipesLayoutChange,
-  onCardLookChange,
 }: {
   /** The page's root, which the layout controls set variables on. */
   pageRef: RefObject<HTMLElement | null>;
@@ -24,12 +21,8 @@ export default function HomepageDial({
   onReplay: () => void;
   onSpeedChange: (speed: number) => void;
   onNoteChange: (config: NoteEntranceConfig) => void;
-  onRecipesLayoutChange: (layout: RecipesLayout) => void;
-  onCardLookChange: (look: CardLook) => void;
 }) {
   const {
-    recipes,
-    cardLook,
     motion,
     pictures,
     layout,
@@ -40,27 +33,9 @@ export default function HomepageDial({
     {
       replayFromTop: { type: "action", label: "Replay from top" },
       replayHere: { type: "action", label: "Replay here" },
-      recipes: {
-        type: "select",
-        options: [
-          { value: "carousel", label: "Carousel" },
-          { value: "cards", label: "Card row" },
-        ],
-        default: "cards",
-      },
-      // How the cards look, in both layouts.
-      cardLook: {
-        type: "select",
-        options: [
-          { value: "pattern", label: "Pattern" },
-          { value: "picture", label: "Picture" },
-        ],
-        default: "pattern",
-      },
       motion: {
         _collapsed: true,
         speed: [1, 0.1, 2, 0.1],
-        recipeWallSeconds: [58, 15, 120, 1],
       },
       // The colored grounds behind the save, prep and cook pictures.
       pictures: { _collapsed: true, background: true },
@@ -99,24 +74,13 @@ export default function HomepageDial({
   const callbacks = useRef({
     onSpeedChange,
     onNoteChange,
-    onRecipesLayoutChange,
-    onCardLookChange,
   });
   useEffect(() => {
     callbacks.current = {
       onSpeedChange,
       onNoteChange,
-      onRecipesLayoutChange,
-      onCardLookChange,
     };
   });
-
-  useEffect(() => {
-    callbacks.current.onRecipesLayoutChange(recipes as RecipesLayout);
-  }, [recipes]);
-  useEffect(() => {
-    callbacks.current.onCardLookChange(cardLook as CardLook);
-  }, [cardLook]);
 
   const { distance, duration, delay } = note;
   useEffect(() => {
@@ -124,14 +88,13 @@ export default function HomepageDial({
   }, [distance, duration, delay]);
 
   const { sectionSpacing, headingSize } = layout;
-  const { speed, recipeWallSeconds } = motion;
+  const { speed } = motion;
   useEffect(() => {
     const page = pageRef.current;
     if (!page) return;
     page.style.setProperty("--home-spacing", String(sectionSpacing));
     page.style.setProperty("--home-heading", String(headingSize));
-    page.style.setProperty("--home-wall-time", `${recipeWallSeconds}s`);
-  }, [pageRef, sectionSpacing, headingSize, recipeWallSeconds]);
+  }, [pageRef, sectionSpacing, headingSize]);
 
   const { cornerRadius, barHeight, barLine, colorLights, lightSize, lightGap, lightInset } =
     heroWindow;
@@ -161,8 +124,6 @@ export default function HomepageDial({
     const setRates = () => {
       for (const animation of document.getAnimations()) {
         const target = (animation.effect as KeyframeEffect | null)?.target;
-        // The recipe wall sets its own, to slow down under the mouse.
-        if (target?.classList.contains("hd-track")) continue;
         if (animation.playbackRate !== speed && pageRef.current?.contains(target ?? null)) {
           animation.playbackRate = speed;
         }
