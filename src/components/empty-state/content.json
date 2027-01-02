@@ -52,12 +52,6 @@
     "action": "Try again",
     "href": "/?view=favorites"
   },
-  "changelog": {
-    "title": "Updates aren’t available",
-    "description": "We couldn’t load the changelog. Please try again.",
-    "illustration": "/assets/hero-book.svg",
-    "action": "Try again"
-  },
   "pageError": {
     "title": "This page didn’t load",
     "description": "Something went wrong on our side. Please try again.",
