@@ -18,52 +18,57 @@ export const metadata: Metadata = {
 export default function ChangelogPage() {
   return (
     <PublicPage>
-      <main className={cn(publicPageContainer, publicPageWidths.document, "flex-1 py-10 sm:py-14")}>
+      <main className={cn(publicPageContainer, publicPageWidths.wide, "flex-1 py-10 sm:py-14")}>
         <PublicPageTitle>Changelog</PublicPageTitle>
 
         <div className="mt-10 divide-y divide-stone-200 border-t border-stone-200 dark:divide-stone-800 dark:border-stone-800 sm:mt-12">
           {changelogEntries.map((entry) => (
-            <article key={entry.date} className="py-10 sm:py-12">
-              <h2 className="text-balance font-serif text-2xl font-semibold leading-tight text-stone-950 dark:text-stone-50">
+            <article
+              key={entry.date}
+              className="py-10 sm:py-12 lg:grid lg:grid-cols-[224px_minmax(0,608px)] lg:grid-rows-[auto_1fr]"
+            >
+              <h2 className="text-balance lg:col-start-2 font-serif text-2xl font-semibold leading-tight text-stone-950 dark:text-stone-50">
                 {entry.title}
               </h2>
               <time
                 dateTime={entry.date}
-                className="mt-2 block font-sans text-sm leading-6 text-stone-500 dark:text-stone-400"
+                className="mt-2 block self-start font-sans text-sm leading-6 text-stone-500 dark:text-stone-400 lg:sticky lg:top-8 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0.5 lg:text-base"
               >
                 {formatEntryDate(entry.date)}
               </time>
-              <p className="mt-4 text-pretty font-sans text-base leading-7 text-stone-600 dark:text-stone-400">
-                {entry.description}
-              </p>
+              <div className="max-w-[608px] lg:col-start-2">
+                <p className="mt-4 text-pretty font-sans text-base leading-7 text-stone-600 dark:text-stone-400">
+                  {entry.description}
+                </p>
 
-              <details className="group mt-5">
-                <summary className="relative inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-lg bg-stone-100 pl-3 pr-2.5 font-sans text-sm font-medium text-stone-600 transition-none after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] hover:bg-stone-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 [&::-webkit-details-marker]:hidden">
-                  What changed
-                  <span className="sr-only">in {entry.title}</span>
-                  <AltArrowDown aria-hidden="true" className="size-4 group-open:rotate-180" />
-                </summary>
+                <details className="group mt-5">
+                  <summary className="relative inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-lg bg-stone-100 pl-3 pr-2.5 font-sans text-sm font-medium text-stone-600 transition-none after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] hover:bg-stone-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mizen-blue dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 [&::-webkit-details-marker]:hidden">
+                    What changed
+                    <span className="sr-only">in {entry.title}</span>
+                    <AltArrowDown aria-hidden="true" className="size-4 group-open:rotate-180" />
+                  </summary>
 
-                <div className="space-y-5 pt-5">
-                  {changeGroups.map(({ key, label }) => {
-                    const changes = entry[key];
-                    if (!changes) return null;
+                  <div className="space-y-5 pt-5">
+                    {changeGroups.map(({ key, label }) => {
+                      const changes = entry[key];
+                      if (!changes) return null;
 
-                    return (
-                      <section key={key}>
-                        <h3 className="font-sans text-sm font-semibold leading-6 text-stone-950 dark:text-stone-50">
-                          {label}
-                        </h3>
-                        <ul className="mt-1 list-disc space-y-1 pl-5 font-sans text-sm leading-6 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
-                          {changes.map((change) => (
-                            <li key={change}>{change}</li>
-                          ))}
-                        </ul>
-                      </section>
-                    );
-                  })}
-                </div>
-              </details>
+                      return (
+                        <section key={key}>
+                          <h3 className="font-sans text-sm font-semibold leading-6 text-stone-950 dark:text-stone-50">
+                            {label}
+                          </h3>
+                          <ul className="mt-1 list-disc space-y-1 pl-5 font-sans text-sm leading-6 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
+                            {changes.map((change) => (
+                              <li key={change}>{change}</li>
+                            ))}
+                          </ul>
+                        </section>
+                      );
+                    })}
+                  </div>
+                </details>
+              </div>
             </article>
           ))}
         </div>
