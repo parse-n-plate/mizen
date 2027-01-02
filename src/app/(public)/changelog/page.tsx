@@ -32,7 +32,7 @@ export default function ChangelogPage() {
               </h2>
               <time
                 dateTime={entry.date}
-                className="mt-2 block self-start font-sans text-sm leading-6 text-stone-500 dark:text-stone-400 lg:sticky lg:top-8 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0.5 lg:text-base"
+                className="mt-2 block self-start font-sans text-sm leading-6 text-stone-500 dark:text-stone-400 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0.5 lg:text-base"
               >
                 {formatEntryDate(entry.date)}
               </time>
