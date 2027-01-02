@@ -20,7 +20,7 @@ export default function FaqPage() {
       <main className={cn(publicPageContainer, publicPageWidths.document, "flex-1 py-10 sm:py-14")}>
         <PublicPageTitle>FAQ</PublicPageTitle>
         <p className="mt-6 font-sans text-base leading-7 text-stone-600 dark:text-stone-400">
-          How Mizen works, where your recipes are saved, and how to run your own copy.
+          How Mizen works and where your recipes are saved.
         </p>
         <div className="mt-10">
           <Faq />

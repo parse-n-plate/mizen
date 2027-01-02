@@ -36,7 +36,7 @@ type ReleaseNoticeProps = {
 
 const defaultContactEmail = "hello@mizen.recipes";
 const defaultDescription =
-  "This is a self-hosted copy of Mizen. It turns recipes from links, photos and pasted text into one clean format for cooking. The code is free for personal, noncommercial use.";
+  "It turns recipes from links, photos and pasted text into one clean format for cooking.";
 
 export function ReleaseNotice({
   badgeLabel = appVersion,
