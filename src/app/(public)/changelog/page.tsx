@@ -1,4 +1,3 @@
-import Image from "next/image";
 import {
   PublicPage,
   PublicPageTitle,
@@ -8,39 +7,55 @@ import {
 } from "@/components/PublicPage";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
-import { ChangelogGitHub } from "./changelog-github";
-import { appVersion } from "@/lib/app-version";
+import { changeGroups, changelogEntries, formatEntryDate } from "./entries";
 
 export const metadata: Metadata = {
-  title: "What’s New | Mizen",
-  description: "Recent Mizen product updates and fixes.",
+  title: "Changelog | Mizen",
+  description: "What’s new, improved and fixed in Mizen.",
 };
 
 export default function ChangelogPage() {
   return (
     <PublicPage>
-      <main className={cn(publicPageContainer, publicPageWidths.wide, "flex-1 py-10 sm:py-14")}>
-        <section className="grid gap-8 pb-12 md:grid-cols-[minmax(0,0.82fr)_minmax(280px,0.55fr)] md:items-end lg:pb-16">
-          <div className="max-w-2xl">
-            <PublicPageTitle>What’s New</PublicPageTitle>
-            <p className="mt-6 max-w-xl font-sans text-lg leading-8 text-stone-600 dark:text-stone-400">
-              Product updates and fixes, pulled from merged pull requests on GitHub.
-            </p>
-          </div>
+      <main className={cn(publicPageContainer, publicPageWidths.document, "flex-1 py-10 sm:py-14")}>
+        <PublicPageTitle>Changelog</PublicPageTitle>
 
-          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-[0_18px_40px_rgba(44,42,37,0.10)] dark:border-stone-800 dark:bg-stone-900 dark:shadow-none">
-            <Image
-              src="/assets/changelog-notice-header.png"
-              alt="Recipe view preview"
-              width={640}
-              height={444}
-              className="aspect-[1.45] w-full object-cover"
-              priority
-            />
-          </div>
-        </section>
+        <div className="mt-10 divide-y divide-stone-200 border-t border-stone-200 dark:divide-stone-800 dark:border-stone-800 sm:mt-12">
+          {changelogEntries.map((entry) => (
+            <article key={entry.date} className="py-10 sm:py-12">
+              <h2 className="text-balance font-serif text-2xl font-semibold leading-tight text-stone-950 dark:text-stone-50">
+                {entry.title}
+              </h2>
+              <time
+                dateTime={entry.date}
+                className="mt-2 block font-sans text-sm leading-6 text-stone-500 dark:text-stone-400"
+              >
+                {formatEntryDate(entry.date)}
+              </time>
+              <p className="mt-4 text-pretty font-sans text-base leading-7 text-stone-600 dark:text-stone-400">
+                {entry.description}
+              </p>
 
-        <ChangelogGitHub appVersion={appVersion} />
+              {changeGroups.map(({ key, label }) => {
+                const changes = entry[key];
+                if (!changes) return null;
+
+                return (
+                  <section key={key} className="mt-6">
+                    <h3 className="font-sans text-base font-semibold leading-7 text-stone-950 dark:text-stone-50">
+                      {label}
+                    </h3>
+                    <ul className="mt-1 list-disc space-y-1.5 pl-5 font-sans text-base leading-7 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
+                      {changes.map((change) => (
+                        <li key={change}>{change}</li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </article>
+          ))}
+        </div>
       </main>
       <PublicFooter />
     </PublicPage>
