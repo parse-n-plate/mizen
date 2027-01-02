@@ -65,7 +65,7 @@ export default async function ChangelogPage() {
                   </summary>
 
                   <div className="space-y-5 pt-5">
-                    <p className="font-sans text-sm leading-6 tabular-nums text-stone-500 dark:text-stone-400">
+                    <p className="font-sans text-base leading-7 tabular-nums text-stone-500 dark:text-stone-400">
                       Version {entry.version}
                     </p>
                     {changeGroups.map(({ key, label }) => {
@@ -74,10 +74,10 @@ export default async function ChangelogPage() {
 
                       return (
                         <section key={key}>
-                          <h3 className="font-sans text-sm font-semibold leading-6 text-stone-950 dark:text-stone-50">
+                          <h3 className="font-sans text-base font-semibold leading-7 text-stone-950 dark:text-stone-50">
                             {label}
                           </h3>
-                          <ul className="mt-1 list-disc space-y-1 pl-5 font-sans text-sm leading-6 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
+                          <ul className="mt-1 list-disc space-y-1 pl-5 font-sans text-base leading-7 text-stone-600 marker:text-stone-400 dark:text-stone-400 dark:marker:text-stone-600">
                             {changes.map((change) => (
                               <li key={change}>{change}</li>
                             ))}
