@@ -10,7 +10,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service">
       <p className="mt-3 font-sans text-sm text-stone-500 dark:text-stone-400">
-        Last updated December 31, 2026
+        Last updated January 4, 2027
       </p>
       <div className="mt-8 space-y-6">
         <LegalSection title="Terms">
