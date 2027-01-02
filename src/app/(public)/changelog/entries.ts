@@ -1,6 +1,10 @@
+import type { BrandIconId } from "@/lib/brand-icons";
+
 export type ChangelogEntry = {
   /** The newest one should match the version in package.json. */
   version: string;
+  /** The drawing above the title. Pick one that suits the release and isn’t used nearby. */
+  icon: BrandIconId;
   title: string;
   /** The day it went out, as YYYY-MM-DD. */
   date: string;
@@ -18,6 +22,7 @@ export type ChangelogEntry = {
 export const changelogEntries: ChangelogEntry[] = [
   {
     version: "0.14.0",
+    icon: "egg",
     title: "A smoother start",
     date: "2027-01-01",
     description:
@@ -32,6 +37,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.13.0",
+    icon: "spatula",
     title: "Undo a deleted recipe",
     date: "2026-12-26",
     description:
@@ -48,6 +54,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.12.0",
+    icon: "bread",
     title: "No account needed",
     date: "2026-12-23",
     description:
@@ -56,6 +63,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.11.0",
+    icon: "knife",
     title: "Quicker search and prep",
     date: "2026-10-10",
     description:
@@ -73,6 +81,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.10.0",
+    icon: "cutting-board",
     title: "Prep notes and favorites",
     date: "2026-09-08",
     description:
@@ -84,6 +93,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.9.0",
+    icon: "pan",
     title: "Swipe from prep to cook",
     date: "2026-08-24",
     description:
@@ -97,6 +107,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.8.0",
+    icon: "salt-shaker",
     title: "Edit your recipes",
     date: "2026-07-31",
     description:
@@ -108,6 +119,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.7.0",
+    icon: "ramen",
     title: "Search from anywhere",
     date: "2026-06-22",
     description:
@@ -119,6 +131,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.6.0",
+    icon: "taco",
     title: "Easier on your phone",
     date: "2026-05-31",
     description:
@@ -132,6 +145,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.5.0",
+    icon: "pot",
     title: "Find your place faster",
     date: "2026-04-25",
     description:
@@ -147,6 +161,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.4.0",
+    icon: "cookie",
     title: "Copy a recipe anywhere",
     date: "2026-03-31",
     description:
@@ -159,6 +174,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.3.0",
+    icon: "measuring-cup",
     title: "Cook it your way",
     date: "2026-03-09",
     description:
@@ -175,6 +191,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.2.0",
+    icon: "book",
     title: "A cookbook of your own",
     date: "2026-02-28",
     description:
@@ -187,6 +204,7 @@ export const changelogEntries: ChangelogEntry[] = [
   },
   {
     version: "0.1.0",
+    icon: "tomato",
     title: "Hello, Mizen",
     date: "2026-02-07",
     description:
