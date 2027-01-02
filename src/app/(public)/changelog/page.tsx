@@ -12,7 +12,7 @@ import { changeGroups, changelogEntries, formatEntryDate } from "./entries";
 
 export const metadata: Metadata = {
   title: "Changelog | Mizen",
-  description: "What’s new, improved and fixed in Mizen.",
+  description: "What’s new in Mizen, with the latest fixes and improvements.",
 };
 
 export default function ChangelogPage() {
